@@ -205,11 +205,13 @@ function callsModal(){ const log=(Array.isArray(S.callLog)?S.callLog:[]).filter(
     d=>d.querySelector('#cl-clear')?.addEventListener('click',ev=>{ const b=ev.currentTarget; if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Confirmer : vider'; return; } S.callLog=[]; save(); d.close(); toast('Liste des appels vidée'); })); }
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('[data-calls]')) callsModal(); });
 
-/* ---- essai — Panneau « profil du mate » à droite d'une conversation privée (ordinateur large), façon Discord ----
-   Tout vient de données qui existent déjà, sauf le statut et la bio écrits par le joueur (p.status, p.bio : à venir). */
+/* ---- v29 — Panneau « profil du mate » à droite d'une conversation privée (ordinateur large, 1 200 px et plus), façon Discord ----
+   Tout vient de données qui existent déjà, plus le statut et la bio écrits par le joueur (p.status, p.bio dans son profil, « Modifier mon profil »).
+   Un statut ou une bio qui contiendrait un numéro ou un lien (ancienne version, écriture directe) n'est jamais affiché. */
 const mpTxt = (v,n) => String(v||'').replace(/\s+/g,' ').trim().slice(0,n);
-const pStatus = p => mpTxt(p&&p.status,60);
-const pBio = p => String((p&&p.bio)||'').trim().slice(0,190);
+const pSafe = t => t&&!hasPhone(t)&&!hasLink(t) ? t : '';
+const pStatus = p => pSafe(mpTxt(p&&p.status,60));
+const pBio = p => pSafe(String((p&&p.bio)||'').trim().slice(0,190));
 function mateSide(p){ if(!p||!S.me) return ''; let h=0; for(const c of String(p.name||p.id)) h=(h*33+c.charCodeAt(0))%360; if(p.avatar&&p.avatar.hue!=null) h=+p.avatar.hue||h;
   const c=compat(S.me,p), f=flameState(p.id), st=pStatus(p), bio=pBio(p), pg=playGame(p), on=isOnline(p);
   const groups=GROUPS.filter(g=>gIn(g)&&g.members.includes(p.id)).slice(0,6);
