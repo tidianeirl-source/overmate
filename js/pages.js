@@ -249,6 +249,10 @@ function viewProfile(tab){
           <span class="btn btn-ghost btn-sm upload">Importer une image<input type="file" accept="image/*" id="f-av" aria-label="Importer une image d\'avatar"></span>${ageGroup(draft)==='minor'?'<span class="hint">Ta photo est vue par tous les joueurs. Choisis-en une qui ne montre ni ton adresse, ni ton école.</span>':''}
           <span id="av-prev">${draft.avatar.src?avatar(draft,48):''}</span></div></div>
     </section>
+    <section class="panel"><h3>Toi en quelques mots</h3>
+      <div class="field"><label for="f-status">Statut <span class="muted">(facultatif)</span></label><input id="f-status" type="text" maxlength="60" autocomplete="off" placeholder="ex. Je passe exam, de retour ce soir 😅" value="${esc(draft.status||'')}"><span class="hint">60 caractères. Il s'affiche sous ton nom et en haut de tes conversations.</span></div>
+      <div class="field"><label for="f-bio">À propos <span class="muted">(facultatif)</span></label><textarea id="f-bio" rows="3" maxlength="190" placeholder="ex. Sniper sur CoD Mobile. Ranked le soir, vocal ok.">${esc(draft.bio||'')}</textarea><span class="hint">190 caractères. Pas de numéro de téléphone ni de lien : ton profil est vu par tous les joueurs.</span></div>
+    </section>
     <section class="panel"><h3>Jeux joués</h3>
       ${(()=>{ const all=[...new Set([...GAMES,...draft.games])], main=all.filter(g=>TOP_GAMES.includes(g)||draft.games.includes(g)), more=all.filter(g=>!main.includes(g));
         return chips('games',main.map(g=>[g,g]),draft.games)+`<details class="ob-more"><summary>Autres jeux (${more.length})</summary><div style="margin:10px 0">${chips('games',more.map(g=>[g,g]),draft.games)}</div>
@@ -372,6 +376,8 @@ function loadAvatar(file){
 async function submitProfile(e){
   e.preventDefault(); const sbtn=e.target.querySelector('button[type=submit]'); if(sbtn&&sbtn.disabled) return;
   const isNew=!S.me, pw=document.getElementById('f-pw')?.value||'', pw2=document.getElementById('f-pw2')?.value||'';
+  // v29 — statut et bio, écrits par le joueur (vus par tous) : sans numéro de téléphone ni lien
+  { const st=document.getElementById('f-status'), bi=document.getElementById('f-bio'); if(st) draft.status=st.value.replace(/\s+/g,' ').trim().slice(0,60); if(bi) draft.bio=bi.value.replace(/\n{3,}/g,'\n\n').trim().slice(0,190); }
   draft.name=draft.name.trim(); delete draft.discord; delete draft.whatsapp; delete draft.socials;   // Coopô ne garde plus aucun pseudo d'autres réseaux
   const errs=[];
   if(!new RegExp(`^[A-Za-z0-9_.-]{${CONFIG.minUsername},${CONFIG.maxUsername}}$`).test(draft.name)) errs.push("Choisis un nom d'utilisateur de 3 à 20 caractères (lettres, chiffres, _ . -).");
@@ -382,6 +388,8 @@ async function submitProfile(e){
   if(age===null) errs.push('Indique ta date de naissance.');
   else if(age<CONFIG.minAge) errs.push(`Tu dois avoir au moins ${CONFIG.minAge} ans pour utiliser Coopô.`);
   else if(age>100) errs.push('Vérifie ta date de naissance.');
+  if([draft.status,draft.bio].some(t=>t&&hasPhone(t))) errs.push('Pas de numéro de téléphone dans ton statut ni dans « À propos » : ton profil est vu par tous les joueurs.');
+  if([draft.status,draft.bio].some(t=>t&&hasLink(t))) errs.push('Pas de lien dans ton statut ni dans « À propos ».');
   if(!draft.games.length) errs.push('Sélectionne au moins un jeu.');
   if(!draft.hours.length) errs.push('Indique au moins un horaire de jeu.');
   if(!draft.style) errs.push('Choisis ton style de jeu.');
@@ -574,8 +582,9 @@ function viewPlayer(id){
     : `<p class="mates-ok">✓ Vous êtes mates</p><a class="btn btn-ac" href="#/messages/${p.id}">Envoyer un message</a><button class="btn btn-ghost unmate-btn" type="button" id="unmate">${UNMATE_SVG}Retirer des mates</button>`;
   app.innerHTML=`<div class="wrap page"><a class="back" href="#/matchs" data-back><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Retour</a>
   <div class="pp">
-    <div class="pp-head">${plateOf(p)?`<div class="pp-id${plqOn(p,1)}">${plq(p)}`:''}${avatar(p,88)}<div><h1>${esc(p.name)}${modBadge(p)}</h1><div class="pp-meta">${isMod(p)?`<span class="mod-tag">${MOD_SVG}Modérateur</span>`:''}${isOnline(p)?'<span class="online">En ligne</span>':`<span class="muted" style="font-size:13px">${seenTxt(p)}</span>`}${p.country?`<span class="muted">· ${esc(L(COUNTRIES,p.country))}</span>`:''}${(p.langs||[]).length?`<span class="muted">· ${p.langs.map(x=>L(LANGS,x)).join(', ')}</span>`:''}${p.rejoue?`<span class="rejoue" title="Nombre de mates qui rejoueraient avec ce joueur">👍 ${+p.rejoue||0} ${(+p.rejoue||0)>1?'rejoueraient':'rejouerait'} avec lui</span>`:''}</div></div>${plateOf(p)?'</div>':''}${!self&&dispoActive(p)?`<p class="pp-dispo"><i class="dot-live"></i><span><b>Dispo maintenant</b> pour ${esc(p.dispo.game)}, jusqu'à ${fmtUntil(p.dispo.until)}${p.dispo.note?`<em>${esc(p.dispo.note)}</em>`:''}</span></p>`:''}</div>
+    <div class="pp-head">${plateOf(p)?`<div class="pp-id${plqOn(p,1)}">${plq(p)}`:''}${avatar(p,88)}<div><h1>${esc(p.name)}${modBadge(p)}</h1>${pStatus(p)?`<p class="pp-status">${esc(pStatus(p))}</p>`:''}<div class="pp-meta">${isMod(p)?`<span class="mod-tag">${MOD_SVG}Modérateur</span>`:''}${isOnline(p)?'<span class="online">En ligne</span>':`<span class="muted" style="font-size:13px">${seenTxt(p)}</span>`}${p.country?`<span class="muted">· ${esc(L(COUNTRIES,p.country))}</span>`:''}${(p.langs||[]).length?`<span class="muted">· ${p.langs.map(x=>L(LANGS,x)).join(', ')}</span>`:''}${p.rejoue?`<span class="rejoue" title="Nombre de mates qui rejoueraient avec ce joueur">👍 ${+p.rejoue||0} ${(+p.rejoue||0)>1?'rejoueraient':'rejouerait'} avec lui</span>`:''}</div></div>${plateOf(p)?'</div>':''}${!self&&dispoActive(p)?`<p class="pp-dispo"><i class="dot-live"></i><span><b>Dispo maintenant</b> pour ${esc(p.dispo.game)}, jusqu'à ${fmtUntil(p.dispo.until)}${p.dispo.note?`<em>${esc(p.dispo.note)}</em>`:''}</span></p>`:''}</div>
     <div class="pp-main">
+    ${pBio(p)?`<section class="panel pp-bio"><h3>À propos</h3><p>${esc(pBio(p))}</p></section>`:''}
     <section class="panel"><h3>Jeux</h3><div class="tags" id="pp-games">${ppGames(p,showTags,shared)}</div></section>
     <section class="panel"><h3>Habitudes de jeu</h3><dl class="facts">
       <div><dt>Horaires</dt><dd>${list(p.hours,h=>L(HOURS,h))}</dd></div>

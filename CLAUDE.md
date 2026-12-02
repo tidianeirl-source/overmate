@@ -38,7 +38,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 1. Pars de `main` à jour (`git pull`), puis crée une branche.
 2. **Avant de changer quoi que ce soit**, lance les vérifications sur `main` : `node tests/tout.js avant`.
 3. Fais le changement, et seulement lui.
-4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` dans `index.html`. Il est à **62** : la prochaine mise en ligne sera 63. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
+4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` dans `index.html`. Il est à **63** : la prochaine mise en ligne sera 64. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
 5. Relance `node tests/tout.js apres`, puis `node tests/comparer.js avant apres`. Tout doit être « même », sauf ce que tu as voulu changer. Si une ancienne vérification n'a plus de sens, adapte-la et dis pourquoi dans la PR.
 6. Regarde le résultat pour de vrai, avec des captures : téléphone (360 px de large) et ordinateur (1280 px), dans les thèmes Coopô et Sombre.
 7. Ouvre la PR en français (ce qui change, comment c'est vérifié), fusionne-la, puis vérifie que GitHub Pages a bien publié et que le site en ligne sert la nouvelle version.
@@ -46,7 +46,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 
 ## Les vérifications (dossier `tests/`)
 
-- 46 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
+- 47 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
 - Il faut Node.js et Playwright : `npm install playwright` puis `npx playwright install chromium` (une seule fois).
 - Le mode d'emploi est dans `tests/README.md`.
 
@@ -56,8 +56,9 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 - Feuilles : **Choses à faire** (une ligne par demande : titre, demande, avancement, taille, état, priorité), **Choses à retenir**, **Limites**, **Journal** (une ligne par jour, la plus récente en haut), **Dépenses**.
 - Si tu ne peux pas l'ouvrir d'ici, dis-le à Aki et donne-lui, à la fin, les lignes à ajouter.
 
-## Où on en est (28 novembre 2026)
+## Où on en est (2 décembre 2026)
 
+- **Version 63 : profil du mate, statut et bio** (Aki trouvait Coopô « vide » à côté de Discord). Sur ordinateur large (≥ 1 200 px), un panneau à droite d'une conversation privée montre le mate : bannière, statut, bio, « Joue à », compatibilité, flamme, groupes en commun (`mateSide` dans `js/messages.js`, styles `coopo-profil-mate`). Statut (60 caractères) et bio (190) écrits dans « Modifier mon profil », enregistrés dans le profil (`status`, `bio` : les règles v15 l'acceptent déjà) ; numéros et liens refusés, et jamais affichés (`pSafe`).
 - **Version 62 : salons dans les groupes** (ligne 79), façon Discord. Le groupe garde `channels = { c1:'ranked', … }` (8 cases, créateur seulement) et un message porte `ch` ; sans `ch`, il est dans #général. Un salon supprimé garde sa case vide et ses messages reviennent dans #général. Code : `gChans`, `gChansDialog` dans `js/groupes.js`. **Il faut les règles Firebase v15** (Aki les publie lui-même : Claude n'a pas accès à Firebase, Aki colle les règles dans la conversation et Claude lui rend les lignes à changer).
 - **Version 61** (27 novembre), demandes d'Aki « tout est trop espacé » et « un onglet communauté comme Root » : toutes les pages plus serrées (quatre blocs de styles à la fin de `index.html` : `coopo-serre-msg`, `coopo-serre-pages`, `coopo-statut-roles`, `coopo-commu`) ; l'heure sur la ligne du message ; statut « Joue à… » (il suit « Je suis dispo ») ; rôles colorés dans les groupes ; onglet Communauté › Communautés (`viewCommus` dans `js/groupes.js`), qui montre les groupes publics en cartes. Rien de nouveau n'est enregistré dans Firebase.
 - **Pas encore fait** (lignes 80, 81 du Excel) : salon vocal ouvert (règles Firebase et sans doute un service audio), boosts et décorations animées des communautés (serveur de paiement). La place d'une décoration est prête dans les bannières (`.cm-deco[data-deco]`).
