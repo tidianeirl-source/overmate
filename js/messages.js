@@ -114,11 +114,11 @@ function viewChat(id){ EDIT=null; chatMotif();
   const p=visible().find(x=>x.id===id);
   if(!p||!isMate(id)){ app.innerHTML=`<div class="wrap page"><div class="empty"><h3>Vous n'êtes pas encore mates</h3><p class="muted">Les messages s'ouvrent une fois la demande de mate acceptée.</p><a class="btn" href="#/messages">Retour aux messages</a></div></div>`; return; }
   S.unread[id]=0; { const seen=S.notifs.filter(n=>!n.read&&n.type==='message'&&n.from===id); seen.forEach(n=>n.read=true); DB.markRead(seen.map(n=>n.id)); } save(); renderNotifBadge();
-  app.innerHTML=`<div class="dm-shell">${dmSide('c:'+id)}<div class="wrap page chat-page"><div class="chat-head">${backLink('#/messages','Messages')}<a class="chat-who${plqOn(p,1)}" href="#/joueur/${p.id}">${plq(p)}${avatar(p,44)}<div><b>${esc(p.name)}${modBadge(p)}</b>${playLine(p)||(isOnline(p)?'<span class="online">En ligne</span>':'<span class="muted" style="font-size:12px">Hors ligne</span>')}</div></a>${callBtns(p)}</div>
+  app.innerHTML=`<div class="dm-shell">${dmSide('c:'+id)}<div class="wrap page chat-page"><div class="chat-head">${backLink('#/messages','Messages')}<a class="chat-who${plqOn(p,1)}" href="#/joueur/${p.id}">${plq(p)}${avatar(p,44)}<div><b>${esc(p.name)}${modBadge(p)}</b>${playLine(p)||(pStatus(p)?`<span class="muted mp-hst" style="font-size:12px">${esc(pStatus(p))}</span>`:'')||(isOnline(p)?'<span class="online">En ligne</span>':'<span class="muted" style="font-size:12px">Hors ligne</span>')}</div></a>${callBtns(p)}</div>
     <p class="flame-hint" id="flame-hint"></p>
     ${crossAge(p)?`<p class="age-safe" role="note">${SHIELD_SVG}<span>Ne partage jamais ton adresse, ton école ni ton numéro. Quelque chose te gêne&nbsp;? <button class="linkbtn" type="button" data-age-report>Signaler</button></span></p>`:''}
     <div class="chat-box" id="chatbox"></div>${typingHTML()}${qrHTML()}
-    ${composerHTML('Message…',!minorP(p))}${cpanelHTML()}</div></div>`;
+    ${composerHTML('Message…',!minorP(p))}${cpanelHTML()}</div>${mateSide(p)}</div>`;
   dmFit();
   app.querySelector('[data-age-report]')?.addEventListener('click',()=>reportDialog(p));   // v24 — bandeau de prudence : le même signalement que sur le profil
   // v11 — chaque envoi passe dans la file : un message par seconde au plus (règle Firebase), dans l'ordre, même avec plusieurs photos ou stickers d'affilée
@@ -204,3 +204,28 @@ function callsModal(){ const log=(Array.isArray(S.callLog)?S.callLog:[]).filter(
     <div class="dlg-actions">${log.length?'<button class="btn btn-ghost" type="button" id="cl-clear">Vider la liste</button>':''}<button class="btn" type="button" data-close>Fermer</button></div>`,
     d=>d.querySelector('#cl-clear')?.addEventListener('click',ev=>{ const b=ev.currentTarget; if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Confirmer : vider'; return; } S.callLog=[]; save(); d.close(); toast('Liste des appels vidée'); })); }
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('[data-calls]')) callsModal(); });
+
+/* ---- essai — Panneau « profil du mate » à droite d'une conversation privée (ordinateur large), façon Discord ----
+   Tout vient de données qui existent déjà, sauf le statut et la bio écrits par le joueur (p.status, p.bio : à venir). */
+const mpTxt = (v,n) => String(v||'').replace(/\s+/g,' ').trim().slice(0,n);
+const pStatus = p => mpTxt(p&&p.status,60);
+const pBio = p => String((p&&p.bio)||'').trim().slice(0,190);
+function mateSide(p){ if(!p||!S.me) return ''; let h=0; for(const c of String(p.name||p.id)) h=(h*33+c.charCodeAt(0))%360; if(p.avatar&&p.avatar.hue!=null) h=+p.avatar.hue||h;
+  const c=compat(S.me,p), f=flameState(p.id), st=pStatus(p), bio=pBio(p), pg=playGame(p), on=isOnline(p);
+  const groups=GROUPS.filter(g=>gIn(g)&&g.members.includes(p.id)).slice(0,6);
+  const sec=(t,b)=>`<section class="mp-sec"><h4>${t}</h4>${b}</section>`;
+  return `<aside class="mp-side" aria-label="Profil de ${esc(p.name)}">
+    <div class="mp-banner" style="--h:${h}"></div>
+    <div class="mp-head"><span class="mp-av">${avatar(p,80)}${on?'<i class="mp-on" title="En ligne"></i>':''}</span>
+      ${st?`<div class="mp-bubble" title="Statut de ${esc(p.name)}">${esc(st)}</div>`:''}</div>
+    <div class="mp-body">
+      <div class="mp-name"><b>${esc(p.name)}</b>${modBadge(p)}</div>
+      <div class="mp-sub">${on?'En ligne':esc(seenTxt(p))}${p.country?` · ${esc(L(COUNTRIES,p.country))}`:''}</div>
+      ${bio?sec('À propos',`<p class="mp-bio">${esc(bio)}</p>`):''}
+      ${pg?`<section class="mp-sec mp-play"><h4>Joue à</h4><div class="mp-play-in">${PLAY_SVG}<span><b>${esc(pg)}</b><small>dispo jusqu'à ${fmtUntil(p.dispo.until)}</small></span></div></section>`:''}
+      ${sec('Compatibilité',`<div class="mp-compat"><b style="color:${tierTx(c.pct)}">${c.pct}<small>%</small></b><span>${c.common.games.length?`${c.common.games.length} jeu${c.common.games.length>1?'x':''} en commun`:'Aucun jeu en commun'}${c.common.hours.length?` · mêmes horaires`:''}</span></div>${c.common.games.length?`<div class="mp-chips">${c.common.games.map(g=>`<span>${esc(g)}</span>`).join('')}</div>`:''}`)}
+      ${f&&f.count>=FLAME_FROM?sec('Votre flamme',`<p class="mp-flame">${f.warn?'⏳':'🔥'} <b>${f.count} jours</b> d'affilée</p>`):''}
+      ${groups.length?sec(`Groupes en commun · ${groups.length}`,`<div class="mp-groups">${groups.map(g=>`<a href="#/groupe/${esc(g.id)}" title="${esc(g.name)}">${gAvatar(g,32)}<span>${esc(g.name)}</span></a>`).join('')}</div>`):''}
+      ${(+p.rejoue||0)>0?`<p class="mp-rejoue">👍 ${+p.rejoue} ${(+p.rejoue)>1?'rejoueraient':'rejouerait'} avec ${esc(p.name)}</p>`:''}
+    </div>
+    <a class="btn mp-full" href="#/joueur/${esc(p.id)}">Voir le profil complet</a></aside>`; }
