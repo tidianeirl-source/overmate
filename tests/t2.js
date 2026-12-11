@@ -72,13 +72,13 @@ const { launch, seed, open, nav, overflow, mkSeed } = require('./lib');
   note('signalement', [await toast(), await page.evaluate(() => location.hash), await mdb(`d=>Object.values(d).filter(x=>x&&x.target==='a05'&&x.reason).length`)]);
   await nav(page, 'joueur/a06', 400); await page.click('#block'); await page.waitForTimeout(200); await page.click('#bok'); await page.waitForTimeout(400);
   note('blocage', [await toast(), await mdb(`d=>!!d['blocks/a01/list/a06']`), await page.evaluate(() => visible().some(p => p.id === 'a06'))]);
-  // paramètres : confidentialité, mode léger, déblocage
-  await nav(page, 'parametres', 400);
+  // paramètres : confidentialité, mode léger, déblocage (v65 : chaque rubrique a sa page)
+  await nav(page, 'parametres/confidentialite', 400);
   await page.click('#pv-tags'); await page.waitForTimeout(400);
   note('pseudos masqués', [await mdb(`d=>d['profiles/a01'].tags`), await mdb(`d=>d['private/a01'].tags`), await mdb(`d=>d['profiles/a01'].privacy`)]);
   await page.click('#pv-online'); await page.waitForTimeout(400); note('statut masqué', await mdb(`d=>[d['profiles/a01'].online,d['profiles/a01'].lastSeen]`));
   await page.click('#pv-tags'); await page.click('#pv-online'); await page.waitForTimeout(400);
-  await page.evaluate(() => document.querySelectorAll('details.fold').forEach(d => d.open = true)); await page.click('[data-unblock]'); await page.waitForTimeout(300); note('débloqué', [await toast(), await mdb(`d=>!!d['blocks/a01/list/a06']`)]);
+  await nav(page, 'parametres/bloques', 400); await page.evaluate(() => document.querySelectorAll('details.fold').forEach(d => d.open = true)); await page.click('[data-unblock]'); await page.waitForTimeout(300); note('débloqué', [await toast(), await mdb(`d=>!!d['blocks/a01/list/a06']`)]);
   // thèmes : sombre (gratuit), samouraï (payant -> modale), aperçu
   await nav(page, 'boutique/objets', 500); await page.click('[data-use-skin="sombre"]'); await page.waitForTimeout(900); note('thème sombre', [await toast(), await page.evaluate(() => document.documentElement.dataset.skin), await mdb(`d=>d['profiles/a01'].skin`)]);
   await page.click('[data-use-skin="defaut"]'); await page.waitForTimeout(700);
@@ -89,7 +89,7 @@ const { launch, seed, open, nav, overflow, mkSeed } = require('./lib');
   await nav(page, 'profil/modifier', 500); await page.fill('#f-name', 'AwaBuild'); await page.click('#pf button[type=submit]'); await page.waitForTimeout(700);
   note('pseudo pris', await page.textContent('#ferr'));
   // suppression du compte
-  await nav(page, 'parametres', 400); await page.evaluate(() => document.querySelectorAll('details.fold').forEach(d => d.open = true)); await page.click('#del'); await page.waitForTimeout(200); await page.click('#dok'); await page.waitForTimeout(1200);
+  await nav(page, 'parametres/compte', 400); await page.evaluate(() => document.querySelectorAll('details.fold').forEach(d => d.open = true)); await page.click('#del'); await page.waitForTimeout(200); await page.click('#dok'); await page.waitForTimeout(1200);
   note('suppression', [await toast(), await page.evaluate(() => location.hash), await mdb(`d=>Object.keys(d).filter(k=>k.includes('a01')&&!k.startsWith('chats/')).join(', ')`)]);
   errs('fin');
   note('requêtes bloquées', log.blocked);
