@@ -274,38 +274,44 @@ function groupInvite(id,fromInfo){ const g=gById(id); if(!g) return; const can=m
 /* ---- v27 — Onglet « Communautés » (Communauté › Communautés) : découvrir les groupes publics, disposé comme la page Découverte de Root ----
    En haut : des catégories (les jeux des groupes) et une recherche. Puis un grand titre, les plus grandes communautés, un tri, et une grille de cartes :
    une bannière, la photo du groupe à cheval dessus, le nom, « jeu · membres », la description.
-   Une communauté = un groupe public qui existe déjà : rien de nouveau n'est enregistré, et les groupes listés sont exactement ceux de gPublic().
+   Une communauté = un groupe public qui existe déjà : rien de nouveau n'est enregistré (v30 : cmPool, les groupes publics, les miens compris).
    La bannière est dessinée à partir du nom du groupe (les groupes n'ont pas d'image de bannière).
-   PLUS TARD (boosts) : une décoration animée de bannière pourra se poser dans <i class="cm-deco" data-deco="…"> — voir .cm-deco dans le bloc de styles « coopo-commu ». */
+   PLUS TARD (Hype) : une décoration animée de bannière pourra se poser dans <i class="cm-deco" data-deco="…"> — voir .cm-deco dans le bloc de styles « coopo-commu ».
+   v30 — « exactement comme Root » (demande d'Aki) : toutes les communautés publiques, les siennes comprises (marquées « Membre »), en grandes cartes ;
+   des bannières en couleurs (jamais violettes) avec le nom du groupe en grand ; plus de rangée « Tes communautés » (ses groupes sont dans la colonne de gauche et dans Messages). */
 const CM={ cat:'', q:'', sort:'members' };
-const cmHue = g => { let h=0; for(const c of String(g.name||g.id)) h=(h*33+c.charCodeAt(0))%360; return h; };
+const CM_HUES=[4,14,26,38,50,140,152,166,180,194,206,218,348];   // des teintes sans violet (Aki n'aime pas le violet)
+const cmHue = g => { let h=0; for(const c of String(g.name||g.id)) h=(h*33+c.charCodeAt(0))%9973; return CM_HUES[h%CM_HUES.length]; };
+// les communautés qu'on peut découvrir : les groupes publics, y compris les miens (jamais un groupe privé, un groupe dont on a été retiré, ou celui d'un joueur bloqué)
+const cmPool = () => GROUPS.filter(g=>!g.private&&!(g.kicked||[]).includes(myId())&&!S.blocked.includes(g.owner));
+const cmBanner = g => `<div class="cm-banner" style="--h:${cmHue(g)}"><i class="cm-deco" data-deco="" aria-hidden="true"></i><span class="cm-bt" aria-hidden="true">${esc(g.name)}</span>${gIn(g)?'<em class="cm-in">Membre</em>':''}</div>`;
 const cmGame = g => String(g.game||'').trim();
 const cmMeta = g => `${esc(cmGame(g)||'Tous les jeux')} · ${g.members.length} membre${g.members.length>1?'s':''}`;
-function cmList(){ const q=CM.q.trim().toLowerCase(); let l=gPublic();
+function cmList(){ const q=CM.q.trim().toLowerCase(); let l=cmPool();
   if(CM.cat==='*') { const top=cmCats().map(c=>c[0]); l=l.filter(g=>!top.includes(cmGame(g))); } else if(CM.cat) l=l.filter(g=>cmGame(g)===CM.cat);
   if(q) l=l.filter(g=>[g.name,g.game,g.desc].some(x=>String(x||'').toLowerCase().includes(q)));
   return CM.sort==='active' ? l.sort((a,b)=>tsMs(b.lastAt||b.at)-tsMs(a.lastAt||a.at)) : l.sort((a,b)=>b.members.length-a.members.length||tsMs(b.lastAt||b.at)-tsMs(a.lastAt||a.at)); }
 // les catégories : les jeux les plus présents parmi les groupes publics (6 au plus)
-function cmCats(){ const n={}; gPublic().forEach(g=>{ const k=cmGame(g); if(k) n[k]=(n[k]||0)+1; }); return Object.entries(n).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,6); }
-const cmCard = (g,mine) => `<article class="cm-card" data-cm="${esc(g.id)}" tabindex="0" role="button" aria-label="${esc(g.name)}, ${cmMeta(g)}">
-    <div class="cm-banner" style="--h:${cmHue(g)}"><i class="cm-deco" data-deco="" aria-hidden="true"></i></div>
-    <div class="cm-body"><span class="cm-av">${gAvatar(g,52)}</span>${mine?'<em class="cm-in">Membre</em>':''}
+function cmCats(){ const n={}; cmPool().forEach(g=>{ const k=cmGame(g); if(k) n[k]=(n[k]||0)+1; }); return Object.entries(n).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,6); }
+const cmCard = g => `<article class="cm-card" data-cm="${esc(g.id)}" tabindex="0" role="button" aria-label="${esc(g.name)}, ${cmMeta(g)}${gIn(g)?', tu es membre':''}">
+    ${cmBanner(g)}
+    <div class="cm-body"><span class="cm-av">${gAvatar(g,56)}</span>
       <h3>${esc(g.name)}</h3><span class="cm-meta">${cmMeta(g)}</span>${g.desc?`<p class="cm-desc">${esc(g.desc)}</p>`:''}</div></article>`;
 function cmGridHTML(){ const l=cmList();
   return l.length ? l.slice(0,60).map(g=>cmCard(g)).join('')
-    : `<div class="empty cm-none"><h3>${gPublic().length?'Aucune communauté ne correspond':'Pas encore de communauté publique'}</h3><p class="muted">${gPublic().length?'Essaie une autre catégorie ou un autre mot.':'Crée la première : un groupe public apparaît ici, et tout le monde peut le rejoindre.'}</p>${S.me?'<button class="btn btn-ac" type="button" data-g-new>Créer une communauté</button>':''}</div>`; }
+    : `<div class="empty cm-none"><h3>${cmPool().length?'Aucune communauté ne correspond':'Pas encore de communauté publique'}</h3><p class="muted">${cmPool().length?'Essaie une autre catégorie ou un autre mot.':'Crée la première : un groupe public apparaît ici, et tout le monde peut le rejoindre.'}</p>${S.me?'<button class="btn btn-ac" type="button" data-g-new>Créer une communauté</button>':''}</div>`; }
 function viewCommus(){
-  const me=S.me, cats=cmCats(), pub=gPublic(), mine=me?gMine():[], top=[...pub].sort((a,b)=>b.members.length-a.members.length).slice(0,3);
+  const me=S.me, cats=cmCats(), pub=cmPool(), top=[...pub].sort((a,b)=>b.members.length-a.members.length).slice(0,3);
   if(CM.cat&&CM.cat!=='*'&&!cats.some(c=>c[0]===CM.cat)) CM.cat='';
   const others=pub.some(g=>!cats.some(c=>c[0]===cmGame(g)));
   const chip=(k,l)=>`<button type="button" class="chip" data-cm-cat="${esc(k)}" aria-pressed="${CM.cat===k}">${esc(l)}</button>`;
   app.innerHTML=`<div class="wrap page cm-page">${boardHead('communautes','Des groupes publics à rejoindre, par jeu ou par envie.',me?'<button class="btn btn-ac" type="button" data-g-new>Créer une communauté</button>':'<a class="btn btn-ac" href="#/inscription">Créer mon compte</a>')}
     <div class="cm-bar"><div class="cm-cats" role="group" aria-label="Catégories">${chip('','Toutes')}${cats.map(c=>chip(c[0],c[0])).join('')}${others&&cats.length?chip('*','Autres'):''}</div>
-      <label class="cm-search"><span class="sr-only">Rechercher des communautés</span><input type="search" id="cm-q" placeholder="Rechercher des communautés" autocomplete="off" value="${esc(CM.q)}" maxlength="40"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></label></div>
+      <label class="cm-search"><span class="sr-only">Rechercher des communautés</span><input type="search" id="cm-q" placeholder="Rechercher des communautés" autocomplete="off" value="${esc(CM.q)}" maxlength="40"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></label>
+      ${me?'<button class="btn btn-ac cm-new" type="button" data-g-new>Créer une communauté</button>':''}</div>
     <section class="cm-hero"><div class="cm-hero-txt"><span class="cm-kicker">Découverte de communautés</span><h3 class="cm-title">Trouve ta communauté, <b>rejoins la conversation.</b></h3>
         <p>Des groupes publics autour de tes jeux. Chaque communauté ici a choisi d'être visible.</p></div>
       ${top.length?`<aside class="cm-top" aria-label="Les plus grandes communautés"><span class="cm-top-h">Les plus grandes</span>${top.map(g=>`<button type="button" class="cm-top-row" data-cm="${esc(g.id)}">${gAvatar(g,40)}<span><b>${esc(g.name)}</b><small>${g.members.length} membre${g.members.length>1?'s':''}</small></span></button>`).join('')}</aside>`:''}</section>
-    ${mine.length?`<section class="cm-mine" aria-label="Tes communautés"><h3 class="cm-h on-world">Tes communautés</h3><div class="cm-mine-row">${gPinSort(mine).map(g=>`<a class="cm-mine-it" href="#/groupe/${esc(g.id)}">${gAvatar(g,40)}<span><b>${esc(g.name)}</b><small>${g.members.length} membre${g.members.length>1?'s':''}${gUnread(g)?' · nouveau':''}</small></span></a>`).join('')}</div></section>`:''}
     <div class="cm-sort" role="group" aria-label="Trier">${[['members','Plus de membres'],['active','Plus actives']].map(([k,l])=>`<button type="button" class="chip" data-cm-sort="${k}" aria-pressed="${CM.sort===k}">${l}</button>`).join('')}</div>
     <div class="cm-grid" id="cm-grid">${cmGridHTML()}</div></div>`;
   const grid=document.getElementById('cm-grid'), redraw=()=>{ grid.innerHTML=cmGridHTML(); grid.querySelectorAll('[data-g-new]').forEach(b=>b.onclick=()=>groupForm()); };
@@ -321,7 +327,7 @@ function viewCommus(){
 // Aperçu d'une communauté : sa bannière, sa description, quelques membres, et « Rejoindre » (le même geste que sur la page des groupes)
 function cmPreview(id){ const g=gById(id); if(!g) return; const inn=gIn(g), full=g.members.length>=GROUP_MAX, kicked=(g.kicked||[]).includes(myId());
   const mem=g.members.slice(0,6).map(u=>gPlayer(u)).filter(Boolean);
-  modal(`<div class="cm-pv"><div class="cm-banner" style="--h:${cmHue(g)}"><i class="cm-deco" data-deco="" aria-hidden="true"></i></div><span class="cm-av">${gAvatar(g,64)}</span>
+  modal(`<div class="cm-pv">${cmBanner(g)}<span class="cm-av">${gAvatar(g,64)}</span>
       <h3>${esc(g.name)}</h3><span class="cm-meta">${cmMeta(g)}${full?' · complet':''}</span>${g.desc?`<p class="cm-pv-desc">${esc(g.desc)}</p>`:''}
       ${mem.length?`<div class="cm-pv-mem" aria-label="Quelques membres">${mem.map(p=>avatar(p,30)).join('')}${g.members.length>mem.length?`<span class="muted">+${g.members.length-mem.length}</span>`:''}</div>`:''}</div>
     <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Fermer</button>${inn?`<a class="btn btn-ac" href="#/groupe/${esc(g.id)}" data-close>Ouvrir</a>`:kicked?'<span class="muted">Tu ne peux plus rejoindre ce groupe.</span>':full?'<span class="muted">Complet</span>':!S.me?'<a class="btn btn-ac" href="#/inscription" data-close>Créer mon compte</a>':'<button class="btn btn-ac" type="button" id="cm-join">Rejoindre</button>'}</div>`,
