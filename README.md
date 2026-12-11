@@ -10,7 +10,7 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `index.html` | La page : le HTML, tout le CSS (thèmes compris) et trois petits scripts qui doivent tourner avant le premier affichage (thème, logo, écran d'ouverture). |
 | `js/base.js` | Configuration, données de démo, moteur de compatibilité, état local (`S`, `save`), composants d'affichage (`avatar`, `toast`, fenêtres). |
 | `js/navigation.js` | Menus, barre du bas, `route()` qui affiche chaque page, glissement des conversations, animations après affichage. |
-| `js/pages.js` | Accueil (affiches), profil, matchs, recherche, page d'un joueur, réglages. |
+| `js/pages.js` | Accueil (affiches), profil, matchs, recherche, page d'un joueur, réglages (`viewSettings` : une rubrique par adresse `#/parametres/<rubrique>`). |
 | `js/themes.js` | Illustrations, effets animés, décor derrière l'appli, thème Lotus (carpes koï). |
 | `js/boutique.js` | Boutique, paiement, inventaire, retour de paiement. |
 | `js/appareil.js` | Notifications du téléphone et « push », parrainage, appli installable, enregistrement du service worker. |
@@ -38,7 +38,7 @@ Les fichiers de `js/` sont des scripts classiques, pas des modules : `index.html
 
 Changer le numéro de version au même endroit dans les deux fichiers :
 
-- `sw.js` : `const V = 64;`
-- `index.html` : le `?v=64` de chaque balise `<script src="js/…">`
+- `sw.js` : `const V = 65;`
+- `index.html` : le `?v=65` de chaque balise `<script src="js/…">`
 
 Ainsi, la page et son code vont toujours ensemble : jamais une page neuve avec un vieux fichier gardé en cache.

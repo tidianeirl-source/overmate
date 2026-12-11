@@ -38,7 +38,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 1. Pars de `main` à jour (`git pull`), puis crée une branche.
 2. **Avant de changer quoi que ce soit**, lance les vérifications sur `main` : `node tests/tout.js avant`.
 3. Fais le changement, et seulement lui.
-4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` dans `index.html`. Il est à **64** : la prochaine mise en ligne sera 65. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
+4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` dans `index.html`. Il est à **65** : la prochaine mise en ligne sera 66. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
 5. Relance `node tests/tout.js apres`, puis `node tests/comparer.js avant apres`. Tout doit être « même », sauf ce que tu as voulu changer. Si une ancienne vérification n'a plus de sens, adapte-la et dis pourquoi dans la PR.
 6. Regarde le résultat pour de vrai, avec des captures : téléphone (360 px de large) et ordinateur (1280 px), dans les thèmes Coopô et Sombre.
 7. Ouvre la PR en français (ce qui change, comment c'est vérifié), fusionne-la, puis vérifie que GitHub Pages a bien publié et que le site en ligne sert la nouvelle version.
@@ -46,7 +46,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 
 ## Les vérifications (dossier `tests/`)
 
-- 49 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
+- 50 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
 - Il faut Node.js et Playwright : `npm install playwright` puis `npx playwright install chromium` (une seule fois).
 - Le mode d'emploi est dans `tests/README.md`.
 
@@ -58,6 +58,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 
 ## Où on en est (11 décembre 2026)
 
+- **Version 65 (11 décembre) : Réglages façon Root** (capture des réglages de Root envoyée par Aki). `viewSettings(tab)` dans `js/pages.js`, une rubrique par adresse `#/parametres/<rubrique>` : profil, confidentialite, bloques, compte, apparence, notifications, appli, parrainage, aide (et moderation pour les admins). Ordinateur (≥ 1 000 px) : les rubriques à gauche (`set-nav`), la rubrique à droite (`set-main`) avec une croix ; `#/parametres` ouvre « Mon profil ». Téléphone : `#/parametres` montre la liste, chaque rubrique a sa page. « Mon profil » : aperçu en direct (classes `mp-*` du panneau du mate) et « Modifier » pour le pseudo, le statut, la bio et la photo (`saveMePatch` : mêmes règles et même enregistrement que `submitProfile`). « Changer le mot de passe » envoie un lien (`sendPasswordResetEmail`). Styles : bloc `coopo-reglages`. Vérification : `tests/reglages.js`. Pas de changement d'adresse e-mail depuis Coopô.
 - **Version 64 (11 décembre) : Communautés façon Root, et moins d'arrondis.** Sur ordinateur (≥ 1 000 px), les quatre onglets de la Communauté sont dans une colonne à gauche (`board-nav` dans `boardHead`, `js/communaute.js`). Les communautés sont de grandes cartes : bannière en couleurs (5 pour 2, jamais de violet : `CM_HUES`) avec le nom en grand ; mes groupes publics y sont, avec « Membre » (`cmPool`, `cmBanner` dans `js/groupes.js`). « Il y a trop d'arrondi » : les jetons `--rf`, `--rc`, `--ri`, `--r` de chaque thème sont baissés, `--rp` vaut 8 px (les boutons ne sont plus des pilules), les étiquettes 6 px ; restent ronds : avatars, pastilles de nombre, interrupteurs. Le bloc `coopo-moins-rond` ne règle que le morceau des plaques (fabriqué par `atelier/plaques`). Vérifications : `tests/communautes.js`, `tests/arrondis.js`.
 - **Hype** (ligne 81) : le nom choisi par Aki pour le « boost » des communautés. Proposition envoyée, on attend sa réponse : un Hype = 500 F pour 30 jours ; niveau 1 (2 Hype) bannière perso, niveau 2 (5) bannière animée, niveau 3 (10) mise en avant. Il faudra une collection que seul le serveur de paiement écrit (règles Firebase, sinon un créateur pourrait tricher) et l'accès à `coopo-paiement`.
 - **Version 63 : profil du mate, statut et bio** (Aki trouvait Coopô « vide » à côté de Discord). Sur ordinateur large (≥ 1 200 px), un panneau à droite d'une conversation privée montre le mate : bannière, statut, bio, « Joue à », compatibilité, flamme, groupes en commun (`mateSide` dans `js/messages.js`, styles `coopo-profil-mate`). Statut (60 caractères) et bio (190) écrits dans « Modifier mon profil », enregistrés dans le profil (`status`, `bio` : les règles v15 l'acceptent déjà) ; numéros et liens refusés, et jamais affichés (`pSafe`).

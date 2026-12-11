@@ -58,7 +58,7 @@ const mk = () => { const sd = mkSeed(), db = sd.db, now = Date.now();
     await skin('defaut'); await nav(page, tel ? 'messages' : 'messages/a03', 1000);
     const rond = await ev(() => { const e = document.querySelector(innerWidth < 1000 ? '.sn-row:not(.grp):not(.sn-more) .sn-av > *:first-child' : '#dm-side .dm-row .av'); return e ? getComputedStyle(e).borderTopLeftRadius : 'absent'; });
     ok(`${dev} : les avatars des joueurs restent ronds`, rond === '50%', rond);
-    await nav(page, 'parametres', 900);
+    await nav(page, 'parametres/confidentialite', 900);
     const sw = await ev(() => { const e = document.querySelector('.switch'); if (!e) return 'absent'; const r = e.getBoundingClientRect(); return parseFloat(getComputedStyle(e).borderTopLeftRadius) >= r.height / 2; });
     ok(`${dev} : les interrupteurs restent ronds`, sw === true, sw);
     const bd = await ev(() => { const e = document.createElement('span'); e.className = 'badge'; e.textContent = '3'; document.body.appendChild(e); const v = getComputedStyle(e).borderTopLeftRadius; e.remove(); return v; });

@@ -36,7 +36,7 @@ const FCM = `(function(){ const c = window.__fcm = { get: [], del: 0 };
   ok(p && JSON.stringify(p.push) === JSON.stringify(['fcmTokenA_' + 'x'.repeat(40)]) && p.dob === sd.db['private/a01'].dob, 'l\'adresse est rangée dans private/a01.push ; la date de naissance n\'a pas bougé', p);
   ok(/Notifications activées : tes appels sonneront même quand Coopô est fermée\./.test(tt) && !(await page.$('#nt-ban')) && (await ev(() => S.notifyOn)), 'message « tes appels sonneront même quand Coopô est fermée »', tt);
   // --- le réglage
-  await nav(page, 'parametres', 700);
+  await nav(page, 'parametres/notifications', 700);
   let set = await ev(() => { const t = document.getElementById('notif-toggle'); return t && { btn: t.textContent, txt: t.closest('.toggle').innerText.replace(/\s+/g, ' ') }; });
   ok(set && set.btn === 'Désactiver' && /Les appels sonnent même quand Coopô est fermée\./.test(set.txt), 'Réglages : « Désactiver », et l\'explication des appels', set);
   // --- à la visite suivante, l'adresse est tenue à jour (elle a changé)
@@ -46,13 +46,13 @@ const FCM = `(function(){ const c = window.__fcm = { get: [], del: 0 };
   ok(p && JSON.stringify(p.push) === JSON.stringify(['fcmTokenB_' + 'y'.repeat(40)]) && (await ev(() => localStorage.getItem('coopo_push'))) === 'fcmTokenB_' + 'y'.repeat(40), 'visite suivante : la nouvelle adresse remplace l\'ancienne', p);
   // --- un deuxième appareil, puis on désactive sur celui-ci
   await ev(() => { const k = 'private/a01'; window.__mock.set(k, { ...window.__mock.db[k], push: ['autreAppareil_' + 'z'.repeat(30), ...window.__mock.db[k].push] }); });
-  await nav(page, 'parametres', 700); await page.click('#notif-toggle'); await page.waitForTimeout(1200);
+  await nav(page, 'parametres/notifications', 700); await page.click('#notif-toggle'); await page.waitForTimeout(1200);
   p = await priv(); fc = await ev(() => window.__fcm);
   ok(JSON.stringify(p.push) === JSON.stringify(['autreAppareil_' + 'z'.repeat(30)]) && fc.del === 1 && !(await ev(() => S.notifyOn)) && !(await ev(() => localStorage.getItem('coopo_push'))), 'Désactiver : seule l\'adresse de cet appareil est retirée (l\'autre appareil garde la sienne)', { p, fc });
   // --- notifications bloquées : pas de bandeau, une explication dans les Réglages
   await ev(() => { localStorage.setItem('__perm', 'denied'); localStorage.removeItem('coopo_nb_x'); }); await page.reload(); await page.waitForTimeout(2500);
   await nav(page, 'messages', 600); const b2 = !!(await page.$('#nt-ban'));
-  await nav(page, 'parametres', 600); const hint = await ev(() => [...document.querySelectorAll('.hint')].map(x => x.textContent).find(t => /bloquées/.test(t)));
+  await nav(page, 'parametres/notifications', 600); const hint = await ev(() => [...document.querySelectorAll('.hint')].map(x => x.textContent).find(t => /bloquées/.test(t)));
   ok(!b2 && hint, 'notifications bloquées : pas de bandeau, et les Réglages expliquent pourquoi', { b2, hint });
   // --- iPhone sans Coopô sur l'écran d'accueil : on explique comment faire
   const ios = await ev(() => { const N = window.Notification; Object.defineProperty(navigator, 'userAgent', { configurable: true, get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' }); delete window.Notification; const h = notifySettingHTML(); window.Notification = N; return h; });

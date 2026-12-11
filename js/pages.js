@@ -110,7 +110,7 @@ function affList(){
   if(L.length<7&&me){ const tips=[], hasTags=Object.values(S.me.tags||{}).some(Boolean);
     let nt=false; try{ nt='Notification' in window&&Notification.permission!=='denied'&&!(S.notifyOn&&Notification.permission==='granted'); }catch(e){}
     if(!hasTags) tips.push({ic:'tag',title:'Ajoute tes pseudos en jeu',text:'Tes mates te retrouvent plus vite dans la partie.',cta:['Modifier mon profil','href="#/profil/modifier"']});
-    if(nt) tips.push({ic:'bell',title:'Active les notifications',text:'Tes appels et tes messages arrivent même quand Coopô est fermée.',cta:['Ouvrir les réglages','href="#/parametres"']});
+    if(nt) tips.push({ic:'bell',title:'Active les notifications',text:'Tes appels et tes messages arrivent même quand Coopô est fermée.',cta:['Ouvrir les réglages','href="#/parametres/notifications"']});
     const daily=[{ic:'mega',title:'Publie une annonce',text:'« Je cherche 2 joueurs ce soir » : les joueurs intéressés te répondent.',cta:['Voir les annonces','href="#/groupes/annonces"']},
       {ic:'users',title:'Crée ton groupe',text:'Un salon pour ton équipe : messages, vocaux et appels à plusieurs.',cta:['Mes groupes','href="#/groupe"']},
       {ic:'pin',title:'Épingle tes mates préférés',text:'Dans Messages, garde le doigt sur un mate pour le garder en haut de la liste.',cta:['Ouvrir mes messages','href="#/messages"']}];
@@ -365,13 +365,16 @@ function renderTags(){
   el.querySelectorAll('select[data-role]').forEach(x=>x.addEventListener('change',()=>{ if(x.value) draft.roles[x.dataset.role]=x.value; else delete draft.roles[x.dataset.role]; }));
 }
 function pwStrength(p){ let s=0; if(p.length>=CONFIG.minPassword) s++; if(/[a-zA-Z]/.test(p)&&/\d/.test(p)) s++; if(/[^a-zA-Z0-9]/.test(p)) s++; if(p.length>=12) s++; return p?Math.max(s,1):0; }
-function loadAvatar(file){
-  if(!file||!file.type.startsWith('image/')) return;
+// une image choisie → un carré de 128 px en JPEG (128 px suffisent : affichage 88 px au plus, image 2 fois plus légère)
+function avatarSrc(file){ return new Promise(res=>{ if(!file||!file.type.startsWith('image/')) return res(null);
   const img=new Image(), url=URL.createObjectURL(file);
-  img.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'), m=Math.min(img.width,img.height);   // 128 px suffisent (affichage 88 px max) : image 2 fois plus légère
-    x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,128,128); draft.avatar={src:c.toDataURL('image/jpeg',.72)}; URL.revokeObjectURL(url);
-    document.querySelectorAll('[data-hue]').forEach(b=>b.setAttribute('aria-pressed','false')); document.getElementById('av-prev').innerHTML=avatar(draft,48); };
-  img.src=url;
+  img.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'), m=Math.min(img.width,img.height);
+    x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,128,128); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',.72)); };
+  img.onerror=()=>{ URL.revokeObjectURL(url); res(null); };
+  img.src=url; }); }
+function loadAvatar(file){
+  avatarSrc(file).then(src=>{ if(!src) return; draft.avatar={src};
+    document.querySelectorAll('[data-hue]').forEach(b=>b.setAttribute('aria-pressed','false')); document.getElementById('av-prev').innerHTML=avatar(draft,48); });
 }
 async function submitProfile(e){
   e.preventDefault(); const sbtn=e.target.querySelector('button[type=submit]'); if(sbtn&&sbtn.disabled) return;
@@ -643,38 +646,186 @@ if(discordOK()){ const ft=document.querySelector('.foot'); if(ft) ft.insertAdjac
 const backAuto = () => `<a class="back" href="${S.me?'#/profil':'#/bienvenue'}" data-back><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Retour</a>`;
 const backLink = (href,label) => `<a class="back" href="${href}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>${label}</a>`;
 const fold = (title,body,open=false,id='') => `<details class="panel fold"${id?` id="${id}"`:''}${open?' open':''}><summary><h3>${title}</h3></summary><div class="fold-body">${body}</div></details>`;
+/* ----- Réglages ----- v31 (version 65) : disposés comme ceux de Root (demande d'Aki du 11 décembre 2026, avec une capture).
+   Ordinateur : à gauche, moi puis les rubriques par groupe ; à droite, la rubrique choisie, avec une croix pour fermer.
+   Téléphone : #/parametres montre la liste des rubriques ; chaque rubrique s'ouvre sur sa page (#/parametres/<rubrique>).
+   Mon profil : un aperçu en direct (ce que les autres voient) et une ligne « Modifier » par chose (pseudo, statut, bio, photo).
+   Chaque « Modifier » ouvre une petite fenêtre, puis le même enregistrement que le formulaire complet (saveMePatch → DB.saveProfile).
+   Rien de nouveau n'est enregistré dans la base. */
+const SET_ICO={
+  profil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-4 4.4-6 8-6s6.6 2 8 6"/>',
+  confidentialite:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  bloques:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+  compte:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  apparence:MENU_ICO.palette,
+  notifications:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  appli:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+  parrainage:MENU_ICO.gift, aide:MENU_ICO.help, moderation:MENU_ICO.shield };
+const SET_CHEV='<path d="M9 6l6 6-6 6"/>', SET_PEN='<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>';
+const setSvg = (d,cls='') => `<svg${cls?` class="${cls}"`:''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const setBlocked = () => PLAYERS.filter(p=>S.blocked.includes(p.id));
+// les rubriques, par groupe : [clé (#/parametres/<clé>), titre, nombre à afficher]
+const setGroups = () => [
+  ['Mon compte',[['profil','Mon profil'],['confidentialite','Confidentialité'],['bloques','Joueurs bloqués',setBlocked().length],['compte','Compte']]],
+  ["L'appli",[['apparence','Thème et affichage'],['notifications','Notifications'],['appli','Installer Coopô']]],
+  ['Plus',[['parrainage','Inviter des amis'],['aide','Aide et infos'],...(isAdmin()?[['moderation','Modération']]:[])]] ];
+// une ligne de réglage : son titre, sa valeur ou son explication, et à droite ce qu'on peut faire
+const setRow = (t,v,act='') => `<div class="set-row"><div class="set-row-t"><b>${t}</b>${v?`<span>${v}</span>`:''}</div>${act?`<div class="set-row-a">${act}</div>`:''}</div>`;
+// une ligne qui mène ailleurs (lien ou bouton), avec sa flèche
+const setGo = (attr,t,v,tag='a') => `<${tag} class="set-row set-link" ${attr}><div class="set-row-t"><b>${t}</b>${v?`<span>${v}</span>`:''}</div>${setSvg(SET_CHEV,'set-chev')}</${tag}>`;
+const setVer = () => { const s=document.querySelector('script[src*="js/base.js"]'), m=s&&/[?&]v=(\d+)/.exec(s.getAttribute('src')); return m?m[1]:''; };
+const SET_BODY={
+  profil(){ const me=publicMe(), st=pStatus(me), bio=pBio(me), pg=playGame(me), on=!!S.privacy.online, th=(SKINS[S.skin]||SKINS.defaut).label, pl=plateOf(S.me);
+    let h=0; for(const c of String(me.name||'')) h=(h*33+c.charCodeAt(0))%360; if(me.avatar&&me.avatar.hue!=null) h=+me.avatar.hue||h;
+    const mod=k=>`<button class="btn btn-sm" type="button" data-set-edit="${k}">Modifier</button>`;
+    return `<div class="set-prof">
+      <div class="set-prev"><p class="set-live"><i aria-hidden="true"></i>Aperçu en direct</p>
+        <div class="set-pc">
+          <div class="mp-banner" style="--h:${h}"></div>
+          <div class="mp-head"><button class="mp-av set-pc-av" type="button" data-set-edit="photo" aria-label="Changer ta photo de profil">${avatar(me,80)}${on?'<i class="mp-on" title="En ligne"></i>':''}</button>
+            ${st?`<div class="mp-bubble">${esc(st)}</div>`:'<button class="mp-bubble set-pc-st" type="button" data-set-edit="status">Ajoute un statut</button>'}</div>
+          <div class="mp-body">
+            <button class="set-pc-name" type="button" data-set-edit="name" aria-label="Changer de pseudo"><b>${esc(me.name)}</b>${modBadge(me)}${setSvg(SET_PEN,'set-pen')}</button>
+            <button class="set-pc-bio" type="button" data-set-edit="bio" aria-label="Changer ta bio">${bio?`<span class="mp-bio">${esc(bio)}</span>`:'<span class="muted">Ajoute une bio</span>'}${setSvg(SET_PEN,'set-pen')}</button>
+            ${pg?`<section class="mp-sec mp-play"><h4>Joue à</h4><div class="mp-play-in">${PLAY_SVG}<span><b>${esc(pg)}</b><small>dispo jusqu'à ${fmtUntil(me.dispo.until)}</small></span></div></section>`:''}
+            <div class="set-pc-msg" aria-hidden="true">Écrire à @${esc(me.name)}</div></div></div>
+        <p class="hint">C'est ce que les autres joueurs voient de toi. Touche ta photo, ton pseudo ou ta bio pour les changer.</p></div>
+      <div class="set-col">
+        <h3 class="set-h">Profil</h3><div class="set-card">
+          ${setRow('Pseudo',esc(me.name),mod('name'))}
+          ${setRow('Statut',st?esc(st):'Ajoute un statut : ce que tu fais, ce que tu cherches…',mod('status'))}
+          ${setRow('Bio',bio?esc(bio):'Ajoute une bio',mod('bio'))}
+          ${setRow('Photo de profil','',`${me.avatar&&me.avatar.src?'<button class="btn btn-sm btn-ghost" type="button" data-set-photo-off>Retirer</button>':''}${mod('photo')}`)}</div>
+        <h3 class="set-h">Style du profil</h3><div class="set-card">
+          ${setGo('href="#/inventaire"','Thème et plaque nominative',`Thème ${esc(th)} · plaque ${pl?esc(PLATES[pl].label):'aucune'}. Change-les dans l'inventaire.`)}
+          ${setGo('href="#/profil/modifier"','Jeux, rangs et horaires','Tout ton profil de joueur : il sert à trouver tes matchs.')}
+          ${setGo('type="button" data-preview-profile','Voir mon profil public','Ta carte, telle qu\'elle apparaît dans les matchs des autres.','button')}</div></div></div>`; },
+  confidentialite(){ const tg=(k,t,h)=>`<div class="toggle"><div><label for="pv-${k}" class="lbl">${t}</label><p class="hint">${h}</p></div><input class="switch" type="checkbox" id="pv-${k}" data-pv="${k}" ${S.privacy[k]?'checked':''}></div>`;
+    return `<div class="set-card set-pad">${tg('tags','Afficher mes pseudos en jeu',myGroupNow()==='minor'?'Seulement aux 13-17 ans et à tes mates.':'Sur ton profil public.')}
+      ${tg('online','Afficher quand je suis en ligne','Les autres joueurs voient ton statut et ta dernière visite.')}</div>`; },
+  bloques(){ const bl=setBlocked();
+    return `<div class="set-card set-pad">${bl.length?bl.map(p=>`<div class="toggle"><span style="display:flex;gap:10px;align-items:center">${avatar(p,32)}${esc(p.name)}${modBadge(p)}</span><button class="btn btn-sm" data-unblock="${p.id}">Débloquer</button></div>`).join(''):'<p class="muted">Tu n\'as bloqué personne.</p>'}</div>`; },
+  compte(){ const pw=!!S.auth&&S.auth.provider==='password';
+    return `${emailVerifyPanel()}<div class="set-card">
+        ${S.auth?setRow('E-mail',`${esc(S.auth.email||'')}<small>Il n'est pas sur ton profil : les autres joueurs ne le voient pas.</small>`)
+          :setRow('Connexion','Compte avec mot de passe. Tu peux aussi relier ton compte Google pour te connecter plus vite.')}
+        ${S.auth?setRow('Connexion',pw?'Avec ton e-mail et ton mot de passe.':'Avec ton compte Google.'):''}
+        ${pw?setGo('type="button" id="set-pw"','Changer le mot de passe','On t\'envoie un lien par e-mail pour en choisir un nouveau.','button'):''}
+        ${S.auth?setRow('Se déconnecter','Sur cet appareil.','<button class="btn btn-sm btn-ghost" type="button" data-signout>Se déconnecter</button>'):''}</div>
+      ${S.auth?'':'<div class="gbtn" style="justify-content:flex-start"></div>'}
+      <button class="set-row set-link set-del" type="button" id="del">${setSvg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>','set-del-ico')}<div class="set-row-t"><b>Supprimer mon compte</b><span>Ton profil, tes mates et tes réglages sont effacés définitivement.</span></div>${setSvg(SET_CHEV,'set-chev')}</button>`; },
+  apparence(){ const pl=plateOf(S.me);
+    return `<h3 class="set-h">Thème et plaque</h3><div class="set-card">
+        ${setRow('Thème',esc((SKINS[S.skin]||SKINS.defaut).label),'<a class="btn btn-sm" href="#/inventaire">Changer</a>')}
+        ${setRow('Plaque nominative',pl?esc(PLATES[pl].label):'Aucune','<a class="btn btn-sm" href="#/inventaire">Changer</a>')}
+        ${setGo('href="#/boutique"','Boutique','De nouveaux thèmes et de nouvelles plaques.')}</div>
+      <h3 class="set-h">Affichage</h3><div class="set-card set-pad">
+        <div class="toggle"><div><label for="set-lite" class="lbl">Mode léger</label><p class="hint">Moins d'animations : plus fluide sur les petits téléphones, et la batterie tient mieux.</p></div><input class="switch" type="checkbox" id="set-lite" ${liteOn()?'checked':''}></div></div>`; },
+  notifications(){ return `<div class="set-card set-pad">${notifySettingHTML()}</div>`; },
+  appli(){ return `<div class="set-card set-pad" data-install-box>${installHTML()}</div>`; },
+  parrainage(){ return refSection(); },
+  aide(){ return `<div class="set-card">${[['#/aide','Aide et questions fréquentes'],['#/contact','Nous écrire'],['#/cgu',"Conditions d'utilisation"],['#/confidentialite','Confidentialité'],['#/cookies','Cookies'],['#/remboursement','Remboursement']].map(([h,t])=>setGo(`href="${h}"`,t,'')).join('')}</div>${discordBtn('btn btn-sm')}`; },
+  moderation(){ const w=S.weights||CONFIG.weights;
+    return `<div class="set-card set-pad"><p class="hint">Réglage de test : l'importance de chaque critère. 0 désactive le critère.</p>
+      <div class="tags">${Object.keys(CRITERIA).map(k=>`<div class="field"><label for="w-${k}">${CRITERIA[k].label}</label><input id="w-${k}" type="text" inputmode="numeric" data-w="${k}" value="${w[k]||0}"></div>`).join('')}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><button class="btn btn-sm btn-ac" id="wsave">Appliquer</button><button class="btn btn-sm btn-ghost" id="wreset">Valeurs par défaut</button><a class="btn btn-sm" href="#/moderation">Ouvrir la modération</a></div></div>`; },
+};
 function viewSettings(tab){
   if(tab==='themes'){ location.replace('#/boutique'); return; }   // ancien lien « Mes thèmes »
   if(!S.me) return needProfile('Réglages');
-  const blocked=PLAYERS.filter(p=>S.blocked.includes(p.id)), w=S.weights||CONFIG.weights;
-  const tg=(k,t,h)=>`<div class="toggle"><div><label for="pv-${k}" class="lbl">${t}</label><p class="hint">${h}</p></div><input class="switch" type="checkbox" id="pv-${k}" data-pv="${k}" ${S.privacy[k]?'checked':''}></div>`;
-  app.innerHTML=`<div class="wrap page" style="max-width:760px">${backLink('#/profil','Profil')}<div class="page-head"><div><h2>Réglages</h2><p>Thème, confidentialité, notifications et compte.</p></div></div><div class="form">${emailVerifyPanel()}
-    <section class="panel"><h3>Thème et plaque</h3><p class="muted">Thème actuel : ${esc((SKINS[S.skin]||SKINS.defaut).label)}${plateOf(S.me)?` · plaque ${esc(PLATES[plateOf(S.me)].label)}`:''}.</p><div><a class="btn btn-sm" href="#/inventaire">Changer dans l'inventaire</a></div></section>
-    <section class="panel"><h3>Affichage</h3><div>
-      <div class="toggle"><div><label for="set-lite" class="lbl">Mode léger</label><p class="hint">Moins d'animations : plus fluide sur les petits téléphones, et la batterie tient mieux.</p></div><input class="switch" type="checkbox" id="set-lite" ${liteOn()?'checked':''}></div></div></section>
-    <section class="panel"><h3>Confidentialité</h3><div>
-      ${tg('tags','Afficher mes pseudos en jeu',myGroupNow()==='minor'?'Seulement aux 13-17 ans et à tes mates.':'Sur ton profil public.')}
-      ${tg('online','Afficher quand je suis en ligne','Les autres joueurs voient ton statut et ta dernière visite.')}</div></section>
-    ${refSection()}
-    <section class="panel"><h3>Application</h3><div data-install-box>${installHTML()}</div><div style="margin-top:14px">${notifySettingHTML()}</div></section>
-    ${fold(`Joueurs bloqués${blocked.length?` (${blocked.length})`:''}`, blocked.length?blocked.map(p=>`<div class="toggle"><span style="display:flex;gap:10px;align-items:center">${avatar(p,32)}${esc(p.name)}${modBadge(p)}</span><button class="btn btn-sm" data-unblock="${p.id}">Débloquer</button></div>`).join(''):'<p class="muted">Tu n\'as bloqué personne.</p>')}
-    ${isAdmin()?fold('Modération : calcul du score',`<p class="hint">Réglage de test : l'importance de chaque critère. 0 désactive le critère.</p>
-      <div class="tags">${Object.keys(CRITERIA).map(k=>`<div class="field"><label for="w-${k}">${CRITERIA[k].label}</label><input id="w-${k}" type="text" inputmode="numeric" data-w="${k}" value="${w[k]||0}"></div>`).join('')}</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-sm btn-ac" id="wsave">Appliquer</button><button class="btn btn-sm btn-ghost" id="wreset">Valeurs par défaut</button><a class="btn btn-sm" href="#/moderation">Ouvrir la modération</a></div>`):''}
-    <section class="panel"><h3>Aide et infos</h3>
-      <div class="menu-list"><a href="#/aide">Aide et questions fréquentes</a><a href="#/contact">Nous écrire</a><a href="#/cgu">Conditions d'utilisation</a><a href="#/confidentialite">Confidentialité</a><a href="#/cookies">Cookies</a><a href="#/remboursement">Remboursement</a></div>${discordBtn('btn btn-sm')}</section>
-    <section class="panel"><h3>Compte</h3>
-      ${S.auth?`<div class="google-note"><strong>${S.auth.provider==='password'?'Compte e-mail':'Connecté avec Google'}</strong><span class="muted">${esc(S.auth.email)}</span></div><div><button class="btn btn-ghost" data-signout>Se déconnecter</button></div>`
-        :`<p class="muted">Compte avec mot de passe. Tu peux aussi relier ton compte Google pour te connecter plus vite.</p><div class="gbtn" style="justify-content:flex-start"></div>`}</section>
-    ${fold('Supprimer mon compte',`<p class="muted">Ton profil, tes mates et tes réglages sont effacés définitivement.</p><div><button class="btn btn-danger" id="del">Supprimer mon compte</button></div>`)}
-  </div></div>`;
+  const groups=setGroups(), items=groups.flatMap(g=>g[1]), home=!tab;
+  if(!items.some(x=>x[0]===tab)) tab='profil';   // #/parametres (ou une rubrique inconnue) : « Mon profil » à droite sur ordinateur, la liste sur téléphone
+  const me=publicMe(), on=!!S.privacy.online, ver=setVer();
+  app.innerHTML=`<div class="wrap page set-page${home?' set-home':''}" data-set="${tab}">
+    <nav class="set-nav" aria-label="Rubriques des réglages">${backLink('#/profil','Profil')}<div class="page-head set-title"><div><h2>Réglages</h2></div></div>
+      <div class="set-me">${avatar(me,44)}<span><b>${esc(me.name)}</b><small><i class="set-dot${on?'':' off'}" aria-hidden="true"></i>${on?'En ligne':'En ligne, statut masqué'}</small></span></div>
+      ${groups.map(([h,l])=>`<p class="set-nav-h">${h}</p><div class="set-nav-g">${l.map(([k,t,n])=>`<a class="set-nav-it" href="#/parametres/${k}"${k===tab?' aria-current="page"':''}><i aria-hidden="true">${setSvg(SET_ICO[k])}</i><span>${t}</span>${n?`<em>${n}</em>`:''}${setSvg(SET_CHEV,'set-chev')}</a>`).join('')}</div>`).join('')}
+      ${S.auth?'<button class="set-out" type="button" data-signout>Se déconnecter</button>':''}
+      ${ver?`<p class="set-ver">Version de Coopô : ${ver}</p>`:''}</nav>
+    <section class="set-main" aria-labelledby="set-h2">${backLink('#/parametres','Réglages')}
+      <div class="page-head set-top"><div><h2 id="set-h2">${esc(items.find(x=>x[0]===tab)[1])}</h2></div>
+        <a class="set-x" href="#/profil" aria-label="Fermer les réglages" title="Fermer">${setSvg('<path d="M6 6l12 12M18 6L6 18"/>')}</a></div>
+      ${SET_BODY[tab]()}</section></div>`;
+  const again=()=>viewSettings(home?'':tab);
   app.querySelectorAll('[data-pv]').forEach(i=>i.onchange=()=>{ S.privacy[i.dataset.pv]=i.checked; save(); DB.savePrivacy(); toast('Préférence enregistrée'); });
-  document.getElementById('set-lite').onchange=e=>{ setLite(e.target.checked); toast(e.target.checked?'Mode léger activé':'Animations rétablies'); };
-  app.querySelectorAll('[data-unblock]').forEach(b=>b.onclick=()=>{ S.blocked=S.blocked.filter(x=>x!==b.dataset.unblock); save(); DB.saveBlock(b.dataset.unblock,false); toast('Joueur débloqué'); viewSettings(); });
+  document.getElementById('set-lite')?.addEventListener('change',e=>{ setLite(e.target.checked); toast(e.target.checked?'Mode léger activé':'Animations rétablies'); });
+  app.querySelectorAll('[data-unblock]').forEach(b=>b.onclick=()=>{ S.blocked=S.blocked.filter(x=>x!==b.dataset.unblock); save(); DB.saveBlock(b.dataset.unblock,false); toast('Joueur débloqué'); again(); });
   document.getElementById('wsave')?.addEventListener('click',()=>{ const nw={}; app.querySelectorAll('[data-w]').forEach(i=>nw[i.dataset.w]=Math.max(0,Math.min(100,parseInt(i.value,10)||0)));
-    if(!Object.values(nw).some(v=>v>0)){ toast('Au moins un critère doit avoir un poids'); return; } S.weights=nw; save(); toast('Poids appliqués'); viewSettings(); });
-  document.getElementById('wreset')?.addEventListener('click',()=>{ S.weights=null; save(); toast('Valeurs par défaut rétablies'); viewSettings(); });
-  document.getElementById('del').onclick=()=>modal(`<h3>Supprimer ton compte ?</h3><p class="muted">Cette action est définitive.</p>
+    if(!Object.values(nw).some(v=>v>0)){ toast('Au moins un critère doit avoir un poids'); return; } S.weights=nw; save(); toast('Poids appliqués'); again(); });
+  document.getElementById('wreset')?.addEventListener('click',()=>{ S.weights=null; save(); toast('Valeurs par défaut rétablies'); again(); });
+  document.getElementById('del')?.addEventListener('click',()=>modal(`<h3>Supprimer ton compte ?</h3><p class="muted">Cette action est définitive.</p>
     <div class="dlg-actions"><button class="btn btn-ghost" data-close>Annuler</button><button class="btn btn-danger" id="dok">Supprimer définitivement</button></div>`,
-    d=>d.querySelector('#dok').onclick=async()=>{ const b=d.querySelector('#dok'); if(b.disabled) return; b.disabled=true; if(S.auth && !(await deleteGoogleAccount())){ b.disabled=false; return; } try{ localStorage.removeItem(KEY); localStorage.removeItem('coopo_cache'); localStorage.removeItem('coopo_known'); }catch(e){} const sk=S.skin; S=fresh(); S.skin=sk; save(); d.close(); toast('Compte supprimé'); location.hash='#/accueil'; });
+    d=>d.querySelector('#dok').onclick=async()=>{ const b=d.querySelector('#dok'); if(b.disabled) return; b.disabled=true; if(S.auth && !(await deleteGoogleAccount())){ b.disabled=false; return; } try{ localStorage.removeItem(KEY); localStorage.removeItem('coopo_cache'); localStorage.removeItem('coopo_known'); }catch(e){} const sk=S.skin; S=fresh(); S.skin=sk; save(); d.close(); toast('Compte supprimé'); location.hash='#/accueil'; }));
+  document.getElementById('set-pw')?.addEventListener('click',()=>modal(`<h3>Changer de mot de passe</h3><p class="muted">On envoie un lien à ton adresse e-mail. Ouvre-le pour choisir un nouveau mot de passe.</p>
+    <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Annuler</button><button class="btn btn-ac" type="button" id="pw-go">Envoyer le lien</button></div>`,
+    d=>d.querySelector('#pw-go').onclick=async ev=>{ const b=ev.currentTarget; if(b.disabled) return; b.disabled=true;
+      if(AUTH_LIVE){ try{ if(!(await authReady())) throw new Error('offline'); await firebase.auth().sendPasswordResetEmail(S.auth.email); }catch(e){ console.error(e); b.disabled=false; toast("Le lien n'a pas pu être envoyé. Réessaie dans quelques minutes."); return; } }
+      d.close(); toast(AUTH_LIVE?'Lien envoyé. Regarde aussi dans tes spams.':'Mode démo : aucun e-mail n\'est envoyé.',4000); }));
+  app.querySelectorAll('[data-set-edit]').forEach(b=>b.onclick=()=>b.dataset.setEdit==='photo'?setPhoto(again):setEdit(b.dataset.setEdit,again));
+  app.querySelector('[data-set-photo-off]')?.addEventListener('click',()=>setPhotoOff(again));
+}
+// Mon profil : changer une seule chose. Mêmes règles et même enregistrement que le formulaire complet (submitProfile) ;
+// si l'enregistrement échoue, rien ne change (on revient à l'ancien profil). Renvoie la liste des erreurs, ou null.
+async function saveMePatch(patch){
+  const prev=S.me, d=JSON.parse(JSON.stringify(S.me)), errs=[];
+  if('name' in patch) d.name=String(patch.name||'').trim();
+  if('status' in patch) d.status=String(patch.status||'').replace(/\s+/g,' ').trim().slice(0,60);
+  if('bio' in patch) d.bio=String(patch.bio||'').replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim().slice(0,190);
+  if('avatar' in patch) d.avatar=patch.avatar;
+  const renamed=d.name.toLowerCase()!==String(prev.name||'').toLowerCase();
+  if('name' in patch){
+    if(!new RegExp(`^[A-Za-z0-9_.-]{${CONFIG.minUsername},${CONFIG.maxUsername}}$`).test(d.name)) errs.push("Choisis un nom d'utilisateur de 3 à 20 caractères (lettres, chiffres, _ . -).");
+    else if(renamed&&PLAYERS.some(p=>p.name.toLowerCase()===d.name.toLowerCase())) errs.push("Ce nom d'utilisateur est déjà pris.");
+    else if(renamed&&prev.nameAt&&Date.now()-prev.nameAt<NAME_WAIT_DAYS*864e5) errs.push(nameWaitMsg(prev.nameAt+NAME_WAIT_DAYS*864e5));
+    else if(renamed&&await DB.nameTaken(d.name)) errs.push("Ce nom d'utilisateur est déjà pris.");
+  }
+  if(['status','bio'].some(k=>k in patch&&d[k]&&hasPhone(d[k]))) errs.push('Pas de numéro de téléphone : ton profil est vu par tous les joueurs.');
+  if(['status','bio'].some(k=>k in patch&&d[k]&&hasLink(d[k]))) errs.push('Pas de lien dans ton statut ni dans ta bio.');
+  if(errs.length) return errs;
+  if(JSON.stringify(d)===JSON.stringify(prev)) return null;   // rien n'a changé
+  S.me={...d,id:'me'}; if(renamed) S.me.nameAt=Date.now();
+  if(S.auth) S.profiles[S.auth.uid]=S.me; save();
+  if(!(await DB.saveProfile(S.me))){
+    S.me=prev; if(S.auth) S.profiles[S.auth.uid]=prev; save();
+    if(DB._saveErr==='nameWait'){ prev.nameAt=DB._nameAt; save(); return [nameWaitMsg(DB._nameAt+NAME_WAIT_DAYS*864e5)]; }
+    return [DB._saveErr==='name'?"Ce nom d'utilisateur vient d'être pris. Choisis-en un autre.":"Tes modifications n'ont pas pu être enregistrées. Vérifie ta connexion et réessaie."]; }
+  return null;
+}
+// la petite fenêtre « Modifier » du pseudo, du statut ou de la bio
+function setEdit(kind,after){
+  const me=S.me, F={
+    name:['Changer de pseudo',`<input id="q-in" type="text" maxlength="${CONFIG.maxUsername}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(me.name)}">`,`De ${CONFIG.minUsername} à ${CONFIG.maxUsername} caractères : lettres, chiffres, _ . -. Tu peux changer de pseudo une fois tous les ${NAME_WAIT_DAYS} jours.`],
+    status:['Ton statut',`<input id="q-in" type="text" maxlength="60" value="${esc(me.status||'')}" placeholder="Ranked ce soir, qui vient ?">`,'Vu par tous les joueurs, 60 caractères au plus. Pas de numéro de téléphone ni de lien.'],
+    bio:['Ta bio',`<textarea id="q-in" rows="4" maxlength="190" placeholder="Tes jeux, ton style, tes horaires…">${esc(me.bio||'')}</textarea>`,'Vue par tous les joueurs, 190 caractères au plus. Pas de numéro de téléphone ni de lien.'] }[kind];
+  if(!F) return;
+  modal(`<h3>${F[0]}</h3><div class="field"><label class="sr-only" for="q-in">${F[0]}</label>${F[1]}<span class="hint">${F[2]}</span></div><p class="err" id="q-err" role="alert"></p>
+    <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Annuler</button><button class="btn btn-ac" type="button" id="q-ok">Enregistrer</button></div>`,
+    d=>{ const i=d.querySelector('#q-in'), b=d.querySelector('#q-ok'), er=d.querySelector('#q-err');
+      const go=async()=>{ if(b.disabled) return; b.disabled=true; er.textContent=''; const errs=await saveMePatch({[kind]:i.value});
+        if(errs){ er.innerHTML=errs.map(esc).join('<br>'); b.disabled=false; return; }
+        d.close(); toast('Modifications enregistrées'); after&&after(); };
+      b.onclick=go; if(kind!=='bio') i.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+      setTimeout(()=>{ try{ i.focus(); i.setSelectionRange(i.value.length,i.value.length); }catch(e){} },60); });
+}
+// la photo de profil : une couleur (avec les initiales) ou une image
+function setPhoto(after){
+  const hues=[265,330,10,45,150,200], nm=S.me.name; let av=JSON.parse(JSON.stringify(S.me.avatar||{hue:hues[0]}));
+  modal(`<h3>Ta photo de profil</h3><div class="q-photo"><span id="q-prev"></span>
+      <div class="avatar-pick">${hues.map(h=>`<button type="button" data-q-hue="${h}" aria-label="Avatar couleur ${h}">${avatar({name:nm,avatar:{hue:h}},44)}</button>`).join('')}
+        <span class="btn btn-ghost btn-sm upload">Importer une image<input type="file" accept="image/*" id="q-file" aria-label="Importer une image de profil"></span></div></div>
+    ${ageGroup(S.me)==='minor'?'<p class="hint">Ta photo est vue par tous les joueurs. Choisis-en une qui ne montre ni ton adresse, ni ton école.</p>':''}<p class="err" id="q-err" role="alert"></p>
+    <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Annuler</button><button class="btn btn-ac" type="button" id="q-ok">Enregistrer</button></div>`,
+    d=>{ const draw=()=>{ d.querySelector('#q-prev').innerHTML=avatar({name:nm,avatar:av},88); d.querySelectorAll('[data-q-hue]').forEach(b=>b.setAttribute('aria-pressed',String(!av.src&&av.hue===+b.dataset.qHue))); };
+      draw(); d.querySelectorAll('[data-q-hue]').forEach(b=>b.onclick=()=>{ av={hue:+b.dataset.qHue}; draw(); });
+      d.querySelector('#q-file').onchange=async e=>{ const src=await avatarSrc(e.target.files[0]); if(src){ av={src}; draw(); } };
+      const b=d.querySelector('#q-ok'), er=d.querySelector('#q-err');
+      b.onclick=async()=>{ if(b.disabled) return; b.disabled=true; const errs=await saveMePatch({avatar:av}); if(errs){ er.innerHTML=errs.map(esc).join('<br>'); b.disabled=false; return; }
+        d.close(); toast('Photo enregistrée'); after&&after(); }; });
+}
+function setPhotoOff(after){
+  modal(`<h3>Retirer ta photo ?</h3><p class="muted">Ton avatar redevient une couleur, avec tes initiales.</p><p class="err" id="q-err" role="alert"></p>
+    <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Annuler</button><button class="btn btn-danger" type="button" id="q-ok">Retirer</button></div>`,
+    d=>{ const b=d.querySelector('#q-ok'); b.onclick=async()=>{ if(b.disabled) return; b.disabled=true; let h=0; for(const c of String(S.me.name||'')) h=(h*33+c.charCodeAt(0))%6;
+      const errs=await saveMePatch({avatar:{hue:[265,330,10,45,150,200][h]}}); if(errs){ d.querySelector('#q-err').innerHTML=errs.map(esc).join('<br>'); b.disabled=false; return; }
+      d.close(); toast('Photo retirée'); after&&after(); }; });
 }
