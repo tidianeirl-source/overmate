@@ -18,10 +18,17 @@ const canAsk = p => !crossAge(p) || myGroupNow()==='minor';   // un adulte n'env
 const publicTags = me => S.privacy.tags && ageGroup(me)==='adult' ? (me.tags||{}) : {};
 const myId = () => DB.live ? DB.uid() : 'me';
 const fmtDay = ts => new Date(ts).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' · '+new Date(ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const BOARD_ICO={
+  communautes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
+  annonces:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>',
+  sessions:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',
+  tournois:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg>' };
 function boardHead(tab,sub,action){
   const nA=annoncesAll().length, nT=tournoisAll().filter(t=>t.status==='open'&&t.date>Date.now()).length;
   const T=[['communautes','Communautés',0],['annonces','Annonces',nA],['sessions','Sessions',0],['tournois','Tournois',nT]];   // v27 — « Communautés » en premier : découvrir les groupes publics, à la façon de Root
-  return `<div class="page-head"><div><h2>Communauté</h2><p>${sub}</p></div>${action||''}</div>
+  // v30 — ordinateur : les quatre onglets deviennent une colonne à gauche, comme la colonne « Découverte » de Root (téléphone : les pastilles, comme avant)
+  const nav=`<nav class="board-nav" aria-label="Communauté"><div class="board-nav-in"><b class="board-nav-h">Communauté</b>${T.map(([k,l,n])=>`<a class="board-nav-it" href="#/groupes/${k}"${tab===k?' aria-current="page"':''}><i aria-hidden="true">${BOARD_ICO[k]}</i><span>${l}</span>${n?`<em>${n}</em>`:''}</a>`).join('')}</div></nav>`;
+  return `${nav}<div class="page-head"><div><h2>Communauté</h2><p>${sub}</p></div>${action||''}</div>
     <div class="chips board-tabs" role="tablist">${T.map(([k,l,n])=>`<a class="chip" role="tab" href="#/groupes/${k}" aria-selected="${tab===k}" aria-pressed="${tab===k}">${l}${n?` <span class="cnt">${n}</span>`:''}</a>`).join('')}</div>
     ${discordOK()?`<div class="discord-row"><span>Envie de parler en vocal ? Le serveur Discord COOPO est ouvert.</span>${discordBtn('btn btn-sm')}</div>`:''}`;
 }

@@ -54,10 +54,10 @@ const mk = () => { const sd = mkSeed(), db = sd.db, now = Date.now();
     await page.screenshot({ path: `${OUT}/${dev}-2-membres.png` }); await ev(() => document.getElementById('dlg').close());
     // ---- 4 : communautés
     await nav(page, 'groupes', 1200);
-    let c = await ev(() => ({ tab: (document.querySelector('.board-tabs [aria-selected="true"]') || {}).textContent, cards: [...document.querySelectorAll('.cm-card h3')].map(x => x.textContent), cats: [...document.querySelectorAll('[data-cm-cat]')].map(x => x.textContent.trim()), mine: [...document.querySelectorAll('.cm-mine-it b')].map(x => x.textContent), hero: (document.querySelector('.cm-title') || {}).textContent }));
+    let c = await ev(() => ({ tab: (document.querySelector('.board-tabs [aria-selected="true"]') || {}).textContent, cards: [...document.querySelectorAll('.cm-card h3')].map(x => x.textContent), cats: [...document.querySelectorAll('[data-cm-cat]')].map(x => x.textContent.trim()), mine: [...document.querySelectorAll('.cm-card .cm-in')].length, hero: (document.querySelector('.cm-title') || {}).textContent }));
     ok(`${dev} : l'onglet Communauté s'ouvre sur « Communautés », avec le grand titre`, /Communautés/.test(c.tab) && /Trouve ta communauté/.test(c.hero), c);
     ok(`${dev} : les groupes publics en cartes, triés par nombre de membres ; le groupe privé n'y est pas`, c.cards.join('|') === 'COD Mobile 225|Chill & discute|Les lions de Free Fire|eFootball CI|Free Fire débutants', c.cards);
-    ok(`${dev} : catégories = les jeux des groupes (Free Fire en premier), plus « Autres » ; mes groupes dans « Tes communautés »`, c.cats[0] === 'Toutes' && c.cats[1] === 'Free Fire' && c.cats.includes('Autres') && c.mine.join() === 'MODO', c);
+    ok(`${dev} : catégories = les jeux des groupes (Free Fire en premier), plus « Autres » ; MODO (privé) n'est pas dans la grille (v30 : plus de bande « Tes communautés »)`, c.cats[0] === 'Toutes' && c.cats[1] === 'Free Fire' && c.cats.includes('Autres') && c.mine === 0, c);
     await page.screenshot({ path: `${OUT}/${dev}-3-communautes.png` });
     await ev(() => [...document.querySelectorAll('[data-cm-cat]')].find(x => x.textContent.trim() === 'Free Fire').click()); await page.waitForTimeout(200);
     ok(`${dev} : catégorie Free Fire → 2 communautés`, (await ev(() => [...document.querySelectorAll('.cm-card h3')].map(x => x.textContent))).join('|') === 'Les lions de Free Fire|Free Fire débutants');
