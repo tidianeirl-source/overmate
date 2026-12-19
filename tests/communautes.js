@@ -6,6 +6,8 @@
 //    sur les quatre onglets ; « Créer une communauté » est à côté de la recherche. Téléphone : les onglets restent en haut.
 // 4. Le nom écrit sur la bannière ne passe pas sous l'avatar, même sur deux lignes ; rien n'est enregistré dans la base ;
 //    rien ne déborde ; aucune erreur.
+// 5. (version 66) Un vieux navigateur qui ne connaît pas « :has » (Firefox 115, Safari 15.3…) ignore toutes les règles qui en contiennent :
+//    la colonne ne doit pas alors se dessiner par-dessus la page ; elle reste cachée et les onglets restent en haut, comme en version 63.
 const { launch, seed, open, nav, mkSeed, overflow } = require('./lib');
 const OUT = process.env.OUT || 'shots-communautes'; const fs = require('fs'); fs.mkdirSync(OUT, { recursive: true });
 const out = []; const ok = (n, c, x) => out.push((c ? 'OK   ' : 'ÉCHEC') + ' ' + n + (x !== undefined && !c ? ' → ' + JSON.stringify(x).slice(0, 500) : ''));
@@ -73,6 +75,19 @@ const groupsJSON = () => JSON.stringify(Object.keys(window.__mock.db).filter(k =
     const ov = await overflow(page); ok(`${dev} : rien ne déborde`, ov.scrollW <= ov.w && !ov.bad.length, ov);
     ok(`${dev} : rien n'est enregistré dans la base (les groupes sont exactement les mêmes)`, (await ev(groupsJSON)) === avant);
     ok(`${dev} : aucune erreur`, !log.errors.length, log.errors);
+    // ---- 5 : on retire de la page toutes les règles qui contiennent « :has( », comme le ferait un vieux navigateur (en dernier : la page ne les retrouve pas)
+    if (!tel) {
+      await ev(() => { const drop = l => { for (let i = l.length - 1; i >= 0; i--) { const r = l[i]; if (r.selectorText && r.selectorText.includes(':has(')) (r.parentRule || r.parentStyleSheet).deleteRule(i); else if (r.cssRules) drop(r.cssRules); } };
+        for (const s of document.styleSheets) { try { drop(s.cssRules); } catch (e) {} } });
+      for (const k of ['communautes', 'annonces']) {
+        await nav(page, 'groupes/' + k, 900);
+        const v = await ev(() => { const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
+          const nv = document.querySelector('.board-nav'), tb = document.querySelector('.board-tabs'), n = nv.getBoundingClientRect(), t = tb.getBoundingClientRect();
+          return { nav: vis(nv), tabs: vis(tb), dessus: vis(nv) && n.right > t.left && n.left < t.right && n.bottom > t.top && n.top < t.bottom }; });
+        ok(`${dev} : vieux navigateur sans « :has » (onglet ${k}) → pas de colonne par-dessus la page, les onglets restent en haut`, !v.nav && v.tabs && !v.dessus, v);
+      }
+      await page.screenshot({ path: `${OUT}/${dev}-3-vieux-navigateur.png` });
+    }
     await browser.close();
   }
   console.log(out.join('\n')); const bad = out.filter(l => l.startsWith('ÉCHEC')).length; console.log(bad ? `${bad} échec(s)` : 'Tout est bon.');

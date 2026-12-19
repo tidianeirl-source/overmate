@@ -3112,7 +3112,9 @@ html[data-skin="defaut"] .cm-hero .cm-title b{ color:var(--tx); background:linea
 .board-nav{ display:none; }
 @media (min-width:1000px){
   .wrap.page:has(> .board-nav){ position:relative; width:min(1380px,100% - 32px); padding-left:236px; box-sizing:border-box; }
-  .wrap.page > .board-nav{ display:block; position:absolute; left:0; top:16px; bottom:48px; width:212px; }
+  /* v32 (version 66) : « :has » ici aussi. Un navigateur trop ancien pour le comprendre (Firefox 115, Safari 15.3…) ignore alors la règle :
+     la colonne reste cachée et les onglets restent en haut, comme avant. Sans ça, la colonne se dessinait par-dessus la page. */
+  .wrap.page:has(> .board-nav) > .board-nav{ display:block; position:absolute; left:0; top:16px; bottom:48px; width:212px; }
   .board-nav-in{ position:sticky; top:16px; display:grid; gap:2px; padding:10px; border-radius:var(--rc); background:var(--s1); border:1px solid var(--hair); color:var(--tx); }
   .board-nav-h{ display:block; margin:4px 8px 10px; font:var(--fdw,800) 22px/1.2 var(--fd); text-transform:var(--case,none); letter-spacing:-.01em; color:var(--tx); }
   .board-nav-it{ display:flex; align-items:center; gap:10px; min-height:44px; padding:0 10px; border-radius:8px; color:var(--tx); text-decoration:none; font-weight:600; font-size:15px; }
@@ -3306,24 +3308,24 @@ setTimeout(function(){try{if(SPLASH.armed)return;}catch(e){}if(!s)return;s.class
 <div id="wipe" aria-hidden="true"></div>
 
 <!-- v22 — Le code du site est dans js/ : ces fichiers sont chargés dans cet ordre et se partagent tout ce qu'ils déclarent.
-     ?v=65 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
-<script src="js/base.js?v=65"></script>
-<script src="js/navigation.js?v=65"></script>
-<script src="js/pages.js?v=65"></script>
-<script src="js/themes.js?v=65"></script>
-<script src="js/boutique.js?v=65"></script>
-<script src="js/appareil.js?v=65"></script>
-<script src="js/apparence.js?v=65"></script>
-<script src="js/connexion.js?v=65"></script>
-<script src="js/mates.js?v=65"></script>
-<script src="js/messages.js?v=65"></script>
-<script src="js/appels.js?v=65"></script>
-<script src="js/medias.js?v=65"></script>
-<script src="js/sessions-flammes.js?v=65"></script>
-<script src="js/groupes.js?v=65"></script>
-<script src="js/communaute.js?v=65"></script>
-<script src="js/pages-infos.js?v=65"></script>
-<script src="js/firebase.js?v=65"></script>
-<script src="js/demarrage.js?v=65"></script>
+     ?v=66 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
+<script src="js/base.js?v=66"></script>
+<script src="js/navigation.js?v=66"></script>
+<script src="js/pages.js?v=66"></script>
+<script src="js/themes.js?v=66"></script>
+<script src="js/boutique.js?v=66"></script>
+<script src="js/appareil.js?v=66"></script>
+<script src="js/apparence.js?v=66"></script>
+<script src="js/connexion.js?v=66"></script>
+<script src="js/mates.js?v=66"></script>
+<script src="js/messages.js?v=66"></script>
+<script src="js/appels.js?v=66"></script>
+<script src="js/medias.js?v=66"></script>
+<script src="js/sessions-flammes.js?v=66"></script>
+<script src="js/groupes.js?v=66"></script>
+<script src="js/communaute.js?v=66"></script>
+<script src="js/pages-infos.js?v=66"></script>
+<script src="js/firebase.js?v=66"></script>
+<script src="js/demarrage.js?v=66"></script>
 </body>
 </html>
