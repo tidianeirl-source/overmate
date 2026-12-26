@@ -229,16 +229,17 @@ def onyx():
     return gemme('onyx', 'Onyx', '#0D0E13', '#3A3D50')
 
 
-# ================================================================ OFFERTE : la planète de Coopô
+# ================================================================ OFFERTE : l’étincelle de Coopô
 @plaque
 def base():
     r = rnd(8)
-    d = lin('p', [(0, '#A3ABD0'), (1, '#5A6186')]) + ECLAT
-    body = ell(200, 31, 26, 7.6, fill='none', stroke='#C9D0EE', stroke_width='2.4', opacity='.55', transform='rotate(-19 200 31)')
-    body += circ(200, 31, 13.5, fill='url(#p)')
-    body += rect(194.6, 25.5, 3.4, 8.6, rx='1.6', fill='#1D2030') + rect(201.6, 25.5, 3.4, 8.6, rx='1.6', fill='#1D2030')
-    body += path('M174 31A26 7.6 0 0 0 226 31', fill='none', stroke='#E3E8FA', stroke_width='2.4', stroke_linecap='round', transform='rotate(-19 200 31)')
-    body += circ(223.6, 20.6, 3, fill='#F2F4FF')
+    d = lin('p', [(0, '#FFFFFF'), (1, '#BFC9F1')]) + ECLAT
+    # Même silhouette que le logo de l’application, avec le dégradé de la plaque Classique.
+    from pathlib import Path
+    from xml.etree import ElementTree
+    logo = Path(__file__).resolve().parents[2] / 'icons' / 'v3' / 'logo.svg'
+    contour = ElementTree.parse(logo).getroot().find('{http://www.w3.org/2000/svg}path').attrib['d']
+    body = path(contour, fill='url(#p)', fill_rule='evenodd', transform='translate(200 30) scale(.123) translate(-156.5 -153)')
     for i in range(14):
         body += circ(96 + r.random() * 140, 4 + r.random() * 52, .5 + r.random() * .5, fill='#fff', opacity=n2(.3 + r.random() * .4))
     art = svg(body, defs=d)
