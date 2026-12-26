@@ -17,7 +17,7 @@ const ICONS = {
   boutique:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
   parametres:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
 };
-// LOGO_MASK (la planète Coopô) est défini dans l'en-tête de la page, avant le premier affichage
+// LOGO_MASK (l’étincelle Coopô) est défini dans l'en-tête de la page, avant le premier affichage
 const LOGO='<i class="logo-mark" aria-hidden="true"></i>';
 // Badge de certification des modérateurs
 const MOD_SVG='<svg class="mod-badge" viewBox="0 0 24 24" role="img" aria-label="Modérateur certifié Coopô"><title>Modérateur certifié Coopô</title><path class="mb-seal" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="mb-check" d="m9 12 2 2 4-4"/></svg>';
@@ -27,7 +27,7 @@ const modBadge = p => isMod(p) ? MOD_SVG : '';
 const _favImg=new Image(); _favImg.src=LOGO_MASK;
 function updateFavicon(){ const draw=()=>{ try{ const cs=getComputedStyle(document.documentElement), bg=cs.getPropertyValue('--pk').trim()||'#7C5CFF', fg=cs.getPropertyValue('--on-pk').trim()||'#fff';
   const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
-  const t=document.createElement('canvas'); t.width=t.height=64; const y=t.getContext('2d'); y.drawImage(_favImg,4,4,56,56); y.globalCompositeOperation='source-in'; y.fillStyle=fg; y.fillRect(0,0,64,64);
+  const t=document.createElement('canvas'); t.width=t.height=64; const y=t.getContext('2d'); y.drawImage(_favImg,7,7,50,50); y.globalCompositeOperation='source-in'; y.fillStyle=fg; y.fillRect(0,0,64,64);
   x.fillStyle=bg; x.beginPath(); x.arc(32,32,32,0,Math.PI*2); x.fill(); x.drawImage(t,0,0);
   let l=document.querySelector('link[rel="icon"]'); if(!l){ l=document.createElement('link'); l.rel='icon'; document.head.appendChild(l); } l.type='image/png'; l.href=c.toDataURL('image/png'); }catch(e){} };
   _favImg.complete ? draw() : _favImg.onload=draw; }
