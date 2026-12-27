@@ -87,7 +87,7 @@ const ppackItems = k => PPACKS[k].cat ? platesIn(PPACKS[k].cat) : ['couleur','de
 const platePrice = (id,cur=curCode()) => { const c=PLATE_CATS.find(x=>x[0]===PLATES[id].cat); return c?price(c[2],cur):0; };
 const plateOf = p => { const id=p&&p.plate; return id&&PLATES[id]?id:''; };
 // plq(p)    le bandeau de la plaque d'un joueur : à glisser EN PREMIER dans sa ligne (rien si le joueur n'a pas de plaque)
-// plqOn(p)  les classes à ajouter à cette ligne ; live = la plaque s'anime sans attendre le survol (profil, en-tête d'une conversation, aperçu)
+// plqOn(p)  les classes à ajouter à cette ligne ; live = la plaque s'anime sans attendre le survol (profil, conversation ouverte, mon profil du bas sur téléphone, aperçu)
 // np(p)     le pseudo seul dans un petit bandeau, là où il n'y a pas de ligne (message d'un groupe, phrase)
 const plq = p => { const id=plateOf(p); if(!id) return ''; const pl=PLATES[id], net=u=>String(u).replace(/[^\w./#-]/g,''), st=[];
   if(pl.col) st.push('--pa:'+net(pl.col[0]),'--pb:'+net(pl.col[1]||pl.col[0]));                                             // plaque faite d'une image : ses deux couleurs de fond
@@ -116,9 +116,9 @@ function platePreview(id){ const pl=PLATES[id]; if(!pl) return; const me={...pub
     : pl.cat==='recompense' ? '' : (pl.cat==='rare'&&!rareOpen()) ? '' : `<button class="btn btn-ac" data-shop-buy="plate:${id}">${money(platePrice(id))}</button>`;
   modal(`<h3>Plaque ${esc(pl.label)}</h3><p class="muted">Voilà ce que les autres joueurs verront.</p>
     <div class="np-prev"><div class="np-prev-head${plqOn(me,1)}">${plq(me)}${avatar(me,64)}<div><b class="np-prev-name">${esc(me.name)}</b><span class="muted">Sur ton profil</span></div></div>
-      <div class="np-prev-row${plqOn(me,1)}">${plq(me)}${avatar(me,40)}<div><b>${esc(me.name)}</b><span class="muted">Dans les messages et la liste des mates</span></div></div>
+      <div class="np-prev-row${plqOn(me,1)}">${plq(me)}${avatar(me,40)}<div><b>${esc(me.name)}</b><span class="muted">En haut de vos conversations</span></div></div>
       <div class="np-prev-msg"><small>${np(me)}</small><div class="bubble"><span>On lance une partie ce soir ?</span></div><span class="muted">Dans un groupe</span></div></div>
-    <p class="muted" style="margin-top:10px;font-size:13px">Le décor s'anime quand on passe sur ta ligne, et en continu sur ton profil.</p>
+    <p class="muted" style="margin-top:10px;font-size:13px">Dans leur liste de messages, elle ne se montre que sur la conversation ouverte.</p>
     ${pl.soon?'<p class="hint">Cette plaque est en préparation : elle n\'est pas encore en vente.</p>':''}${pl.how&&!own?`<p class="hint">Cette plaque ne s'achète pas : ${esc(pl.how)}.</p>`:''}
     <div class="dlg-actions"><button class="btn btn-ghost" data-close>Fermer</button>${act}</div>`); }
 
@@ -195,7 +195,7 @@ function viewShop(tab){
   const many=AUTH_LIVE&&(SHOP.currencies||Object.keys(CURRENCIES)).length>1;
   let body='';
   if(tab==='themes') body=`<div class="shop-grid">${Object.keys(SKINS).map(themeCard).join('')}</div>`;
-  else if(tab==='plaques') body=`<section class="shop-sec"><h3>Offerte</h3><p class="muted">Une plaque, c'est un bandeau décoré derrière ton pseudo : dans les messages, les groupes et sur ton profil.</p><div class="shop-grid shop-grid-np">${plateCard('base')}</div></section>`
+  else if(tab==='plaques') body=`<section class="shop-sec"><h3>Offerte</h3><p class="muted">Une plaque, c'est un bandeau décoré derrière ton pseudo : sur ton profil, dans les groupes et en haut de tes conversations.</p><div class="shop-grid shop-grid-np">${plateCard('base')}</div></section>`
     + PLATE_CATS.filter(([c])=>platesIn(c).some(x=>!PLATES[x].soon)).map(([c,l,,sub])=>`<section class="shop-sec${c==='rare'?' shop-sec-rare':''}"><h3>${l}</h3><p class="muted">${sub}</p><div class="shop-grid shop-grid-np">${platesIn(c).filter(x=>!PLATES[x].soon).map(plateCard).join('')}</div></section>`).join('')
     + `<section class="shop-sec"><h3>À gagner</h3><p class="muted">Ces plaques ne s'achètent pas : elles se méritent.</p><div class="shop-grid shop-grid-np">${platesIn('recompense').map(plateCard).join('')}</div></section>`
     + (platesSoon().length?`<section class="shop-sec"><h3>Bientôt</h3><p class="muted">Des plaques en préparation. Tu peux déjà regarder l'aperçu.</p><div class="shop-grid shop-grid-np">${platesSoon().map(plateCard).join('')}</div></section>`:'');

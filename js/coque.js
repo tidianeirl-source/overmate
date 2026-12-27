@@ -42,9 +42,16 @@ function renderNav(active){
     <div class="cq-bas"><button class="cq-rond" type="button" data-cq-fusee aria-haspopup="menu" aria-expanded="false" aria-label="Explorer Coopô">${NI.fusee}</button><button class="cq-rond" type="button" data-cq-plus aria-label="Groupes : rejoindre ou créer">${NI.plus}</button></div>
     <div class="cq-tray"><a class="cq-tb" href="#/recherche" aria-label="Chercher un joueur" title="Chercher un joueur"${active==='recherche'?' aria-current="page"':''}>${NI.cherche}</a><button class="cq-tb" type="button" data-cq-fusee aria-haspopup="menu" aria-expanded="false" aria-label="Explorer Coopô" title="Explorer"${on==='explorer'?' aria-current="page"':''}>${NI.fusee}</button><a class="cq-tb" href="#/boutique" aria-label="Boutique" title="Boutique"${cur('boutique')}>${NI.boutique}</a><button class="cq-tb notif-btn" type="button" aria-label="Notifications" title="Notifications"></button><a class="cq-tb" href="#/profil" aria-label="Mon profil" title="Mon profil"${cur('profil')}>${me?`<span class="cq-ph">${avatar(me,32)}<i aria-hidden="true"></i></span>`:nIco(ICONS.profil)}</a></div>`;
   { const g=document.getElementById('sr-groups'); if(g){ g.scrollTop=oy; g.scrollLeft=ox; const c=g.querySelector('[aria-current]'); if(c&&!old) c.scrollIntoView({block:'nearest',inline:'nearest'}); } }
-  const mo=document.getElementById('cq-moi'); if(mo) mo.innerHTML=me?`<a class="cq-pf" href="#/profil" aria-label="Mon profil"><span class="cq-ph">${avatar(me,40)}<i aria-hidden="true"></i></span><div><b><span>${esc(me.name)}</span>${NI.droite}</b><small>${esc(cqEtat())}</small></div></a><button class="cq-rond notif-btn" type="button" aria-label="Notifications"></button>`:'';
+  // Mon profil et la cloche, en bas (téléphone). v74 — ma plaque est le fond de mon profil ; réécrit seulement s'il a changé, sinon elle repartirait de zéro à chaque page
+  const mo=document.getElementById('cq-moi'), moi=me?`<a class="cq-pf${plqOn(me,1)}" href="#/profil" aria-label="Mon profil">${plq(me)}<span class="cq-ph">${avatar(me,40)}<i aria-hidden="true"></i></span><div><b><span>${esc(me.name)}</span>${NI.droite}</b><small>${esc(cqEtat())}</small></div></a><button class="cq-rond notif-btn" type="button" aria-label="Notifications"></button>`:'';
+  if(mo&&(mo._html!==moi||mo._page!==location.hash)){ if(mo._html!==moi) mo.innerHTML=moi; mo._html=moi; mo._page=location.hash; cqPlaque(mo); }
   renderNotifBadge();
 }
+/* v74 — Ma plaque, en bas, se voit sur toutes les pages de la colonne. Celles qui bougent image par image (flammes, pixels, damier, reflets…) font travailler le téléphone
+   sans arrêt : elles jouent 8 s quand on arrive sur une page, puis restent sur leur image. Les autres mouvements (glisser, briller) ne coûtent presque rien et continuent. */
+let CQ_REPOS=0;
+function cqPlaque(mo){ const L=()=>{ try{ return mo.getAnimations({subtree:true}).filter(a=>/^plq(F\d|Holo)/.test(a.animationName||'')); }catch(e){ return []; } };
+  clearTimeout(CQ_REPOS); L().forEach(a=>a.play()); CQ_REPOS=setTimeout(()=>L().forEach(a=>a.pause()),8000); }
 const cqEtat = () => { const d=S.me&&dispoActive(S.me)?S.me.dispo:null; return d?`Dispo · ${d.game||'tous les jeux'}`:pStatus(S.me)||(S.privacy.online?'En ligne':'Invisible'); };   // sous mon pseudo : dispo, sinon mon statut, sinon « En ligne »
 /* ---- Le menu de la fusée ---- */
 let CQM=null;
