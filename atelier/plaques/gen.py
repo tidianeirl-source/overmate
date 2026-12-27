@@ -13,7 +13,7 @@ BASE = r'''
 /* ==== Plaques nominatives, façon Discord ====
    Une plaque = un bandeau décoré DERRIÈRE toute la ligne d'un joueur (photo, pseudo, statut) : une couleur de fond, un dessin à droite
    qui s'efface vers la gauche, et une animation qui ne joue que quand on passe la souris sur la ligne (ou là où la plaque est mise en avant, avec la
-   classe .plq-live : profil, en-tête d'une conversation, boutique). Le reste du temps la plaque est une image fixe : elle ne coûte rien au téléphone.
+   classe .plq-live : profil, conversation ouverte, mon profil du bas sur téléphone, boutique). Le reste du temps la plaque est une image fixe : elle ne coûte rien au téléphone.
    Chaque plaque apporte son fond ET sa couleur de texte : le pseudo reste lisible dans tous les thèmes.
      .plq-on.pq-<nom>  la ligne qui porte la plaque (c'est elle qui fixe les couleurs --pa, --pb et --ptx)
      .plq              le bandeau, glissé en premier dans la ligne          .plq > i   la « fenêtre » du dessin, collée à droite
@@ -126,13 +126,19 @@ html.lite .plq, html.lite .plq::after, html.lite .plq > i, html.lite .plq > i::b
 '''
 
 
+# Depuis la version 75, ces plaques sont de vraies images (dossier plaques/, styles dans images.css, scènes dans atelier/plaques-images).
+# Leur ancien dessin est toujours dans dessins.py : pour y revenir, retirer le nom d'ici, sa ligne d'images.css et « im:true » dans js/boutique.js.
+EN_IMAGES = {'base', 'rubis', 'saphir', 'emeraude', 'onyx', 'aurore', 'lagune', 'holo', 'koi', 'nuages', 'galaxie', 'foudre'}
+
+
 def build(only=None):
-    plates = dessins.toutes()
+    plates = [p for p in dessins.toutes() if p['id'] not in EN_IMAGES]
     if only:
         plates = [p for p in plates if p['id'] in only]
     parts = [css_for(p) for p in plates]
     communs = '.plq-on{ ' + ' '.join(f'--c-{k}:{uri(v)};' for k, v in dessins.COMMUNS.items()) + ' }'
     css = BASE.strip('\n').replace('@@TEXTE@@', TEXTE) + '\n' + '\n'.join(KEYS.values()) + '\n' + communs + '\n' + '\n'.join(parts) + '\n' + END.strip('\n') + '\n'
+    css += open(os.path.join(ICI, 'images.css'), encoding='utf-8').read().strip('\n') + '\n'
     return css, plates
 
 
@@ -164,8 +170,8 @@ h4{{ margin:14px 0 6px; font-size:14px; }} h4 small{{ font-weight:400; opacity:.
 if __name__ == '__main__':
     only = [a for a in sys.argv[1:] if not a.startswith('-')] or None
     css, plates = build(only)
-    open(os.path.join(ICI, 'plaques.css'), 'w', encoding='utf-8').write(css)
-    open(os.path.join(ICI, 'galerie.html'), 'w', encoding='utf-8').write(galerie(css, plates))
+    open(os.path.join(ICI, 'plaques.css'), 'w', encoding='utf-8', newline='\n').write(css)
+    open(os.path.join(ICI, 'galerie.html'), 'w', encoding='utf-8', newline='\n').write(galerie(css, plates))
     print(f'{len(plates)} plaques · feuille de style : {len(css) / 1024:.1f} Ko')
     for p in plates:
         print(f"  {p['id']:<12} {len(css_for(p)) / 1024:5.1f} Ko")

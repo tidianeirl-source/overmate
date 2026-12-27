@@ -5,7 +5,7 @@ const MOCK = fs.readFileSync(path.join(__dirname, 'fbmock.js'), 'utf8');
 const GSI = fs.readFileSync(path.join(__dirname, 'gsimock.js'), 'utf8');
 const ORIGIN = 'https://coopo.test';
 const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.css': 'text/css' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.css': 'text/css' };
 
 async function launch(opts = {}) {
   const browser = await chromium.launch({ args: opts.args || [] });

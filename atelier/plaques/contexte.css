@@ -1,7 +1,5 @@
 /* ---- où les plaques s'affichent ---- */
 .chat-row b{ min-width:0; }
-.plq-on:hover > .plq > i, .plq-live > .plq > i{ background-image:var(--art-live,var(--art,none)); }
-.plq-img > i{ aspect-ratio:auto; width:64%; background-size:cover; background-position:center; }   /* plaque faite d'une image ou d'un GIF (voir PLATES : img, gif) */
 /* conversations : colonne de gauche sur ordinateur, liste sur téléphone, en-tête d'une conversation */
 .dm-row.plq-on{ margin-block:2px; }
 .dm-row.plq-on.on{ box-shadow:0 0 0 2px var(--pk); }
@@ -18,9 +16,6 @@
 .mc-head.mc-plq{ grid-template-columns:minmax(0,1fr) auto; } .top-match .mc-head.mc-plq{ min-width:min(380px,100%); }
 .mc-id{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px; align-items:center; min-width:0; margin:-8px 0 -8px -10px; padding:8px 10px; border-radius:calc(var(--rc) - 8px); }
 .me-id.plq-on{ margin:-10px -12px; padding:10px 12px; border-radius:var(--ri); }
-/* Classique : réserver la place du logo, même si la liste des jeux occupe plusieurs lignes. */
-.pq-base:is(.me-id,.pp-id,.mc-id){ padding-right:76px; }
-.pq-base:is(.me-id,.pp-id,.mc-id) > .plq > i{ top:50%; transform:translateY(-50%); max-height:72px; }
 /* profil d'un joueur : la photo, le pseudo et la ligne d'infos tiennent sur une seule ligne, posée sur la plaque */
 .pp-id{ flex:1 1 auto; display:flex; gap:18px; align-items:center; min-width:0; padding:14px 18px; border-radius:var(--rc); }
 .pp-id > div{ flex:1 1 0; min-width:0; }
@@ -35,4 +30,4 @@
 .np-prev > div{ display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:var(--ri); background:var(--s2); min-width:0; }
 .np-prev > div > div{ display:grid; gap:2px; min-width:0; } .np-prev .muted{ font-size:12px; }
 .np-prev-name{ font:var(--fdw) 22px/1.2 var(--fd); }
-.np-prev-msg{ flex-direction:column; align-items:flex-start !important; gap:4px !important; } .np-prev-msg small{ font-size:13px; } .np-prev-msg .bubble{ animation:none; max-width:100%; }
+.np-prev > .np-prev-pf{ display:block; padding:0; overflow:hidden; } .np-prev-pf .p-ban{ height:128px !important; border-radius:0 !important; } .np-prev-id{ position:relative; z-index:1; display:flex; align-items:flex-end; gap:12px; margin-top:-24px; padding:0 14px 12px; } .np-prev-id > div{ display:grid; gap:2px; min-width:0; }

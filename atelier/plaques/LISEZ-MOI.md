@@ -1,39 +1,50 @@
 # L'atelier des plaques nominatives
 
-Une **plaque nominative**, c'est le bandeau décoré qui s'affiche derrière toute la ligne d'un joueur
-(sa photo, son pseudo, son statut) : une couleur de fond, un dessin à droite, et une animation quand on passe dessus.
+Une **plaque nominative**, c'est le bandeau décoré qui s'affiche derrière la ligne d'un joueur
+(sa photo, son pseudo, son statut) et en bannière sur son profil : une couleur de fond, un dessin à droite, et une animation.
 
-Ce dossier ne sert pas au site lui-même : il sert à **fabriquer les dessins**, qui sont ensuite rangés dans `index.html`.
+Depuis la version 75, il y a deux sortes de plaques :
+
+- **les plaques en images** (douze) : Classique, Rubis, Saphir, Émeraude, Onyx, Sunset, Lagune, Holo, Koï, Nuages, Galaxie, Foudre.
+  Leur dessin est dans `plaques/` à la racine du dépôt ; il se refait dans `atelier/plaques-images/` (lire son mode d'emploi) ;
+- **les plaques dessinées par le navigateur** : Pixel, et les dix-sept plaques retirées de la vente, que leurs propriétaires gardent.
+  **Ne supprime jamais leur dessin** : des joueurs les ont achetées ou gagnées.
+
+Ce dossier ne sert pas au site lui-même : il **fabrique la feuille de style** des plaques, qui est ensuite rangée dans `index.html`
+(bloc `coopo-plaques` : ne le modifie jamais à la main).
 
 | Fichier | À quoi il sert |
 | --- | --- |
-| `dessins.py` | Les dessins, plaque par plaque. Chaque plaque est décrite forme par forme (un cercle ici, une flamme là…). |
+| `images.css` | Les plaques en images : une ligne par plaque (ses couleurs et ses deux fichiers), et les règles qu'elles partagent. |
+| `dessins.py` | Les dessins des autres plaques, forme par forme (un cercle ici, une flamme là…). |
 | `outils.py` | Les petits outils de dessin réutilisés partout (étoile, éclat, dégradé, courbe…). |
-| `gen.py` | Transforme les dessins en feuille de style (`plaques.css`) et fabrique `galerie.html`, une page pour tout voir d'un coup. |
+| `gen.py` | Transforme le tout en feuille de style (`plaques.css`) et fabrique `galerie.html`, une page pour voir les plaques dessinées. |
 | `contexte.css` | Les règles écrites à la main : où la plaque s'affiche (messages, groupes, profil, boutique). |
 | `poser.py` | Remet la feuille de style dans `index.html`. |
 
 ## Changer une plaque
 
-1. Modifier son dessin dans `dessins.py` (les couleurs du fond sont `pa` à gauche et `pb` à droite).
-2. Lancer `python3 atelier/plaques/gen.py`, puis ouvrir `atelier/plaques/galerie.html` dans le navigateur pour vérifier.
-3. Lancer `python3 atelier/plaques/poser.py` : la page `index.html` est mise à jour.
+1. Modifier sa ligne dans `images.css`, ou son dessin dans `dessins.py` (les couleurs du fond sont `pa` à gauche et `pb` à droite).
+2. Lancer `python3 atelier/plaques/gen.py`, puis `python3 atelier/plaques/poser.py` : la page `index.html` est mise à jour.
+   (Sur Windows : `PYTHONUTF8=1 python …`.)
+3. Lancer `tests/coherence.js`, `tests/boutique.js` et `tests/plaques.js`, puis regarder la plaque dans la boutique, sur un profil et dans une conversation.
 
 ## Ajouter une plaque
 
-1. Dans `dessins.py`, écrire une nouvelle fonction précédée de `@plaque` (copier une plaque existante est le plus simple).
-2. Dans `index.html`, l'ajouter à la liste `PLATES` avec le même nom : `monid:{label:'Mon nom',cat:'…'}`.
-3. Pour la **vendre**, il faut aussi l'ajouter au catalogue du serveur de paiement (`lib/catalogue.js`) : c'est lui qui décide des prix et des achats.
-   Tant que ce n'est pas fait, on met `soon:true` : la plaque apparaît dans la boutique sous « Bientôt », avec un aperçu, mais personne ne peut l'acheter.
+1. Dessiner ses deux images dans `atelier/plaques-images/` et les ranger dans `plaques/`.
+2. Ajouter sa ligne dans `images.css`, et son nom dans `EN_IMAGES` (`gen.py`). Lancer `gen.py` puis `poser.py`.
+3. Dans `js/boutique.js`, l'ajouter à la liste `PLATES` avec le même nom : `monid:{label:'Mon nom',cat:'…',im:true,soon:true}`.
+   Sa famille (`cat`) décide de son prix et de son rayon (`PLATE_PRIX`, `PLATE_RAYONS`).
+   `soon:true` : on la voit dans la boutique sous « Bientôt », avec un aperçu, mais personne ne peut l'acheter.
+4. L'ajouter au catalogue du serveur de paiement (`lib/catalogue.js` dans `coopo-paiement`) : c'est lui qui décide des prix et des achats.
+   Dès qu'il la vend, elle passe en vente toute seule sur le site.
 
-## Une plaque faite avec une image ou un GIF
+## Retirer une plaque de la vente
 
-C'est possible sans rien dessiner ici : dans `PLATES`, on écrit
-`monid:{label:'Mon nom',cat:'…',img:'plaques/monimage.webp',gif:'plaques/monanimation.gif'}`
-(`img` = l'image fixe, `gif` = facultatif, joué au survol), et on range les fichiers dans un dossier `plaques/` du dépôt.
+L'ajouter à `RETIRED_PLATES` (`js/boutique.js`) et l'enlever du catalogue du serveur. Ne rien effacer d'autre : ceux qui l'ont la gardent, et la voient toujours.
 
-Deux règles :
+## Deux règles
 
-- **N'utiliser que des images dont on a les droits** : faites par toi, commandées à un artiste, ou sous une licence qui autorise la vente.
+- **N'utiliser que des images dont on a les droits** : faites ici, commandées à un artiste, ou sous une licence qui autorise la vente.
   Une image trouvée sur Internet appartient à son auteur ; la vendre dans la boutique peut faire retirer le site.
-- **Des fichiers légers** (moins de 300 Ko, environ 480 × 120 points) : beaucoup de joueurs sont sur téléphone avec un forfait limité.
+- **Des fichiers légers** (moins de 60 Ko pour l'image fixe, moins de 160 Ko pour l'animation) : beaucoup de joueurs sont sur téléphone avec un forfait limité.

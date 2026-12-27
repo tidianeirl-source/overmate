@@ -403,10 +403,6 @@ const DB = {
   // Plaque équipée : visible par les autres joueurs (les règles Firestore vérifient qu'elle est bien à ce joueur)
   savePlate(id){ if(!this.live&&AUTH_LIVE){ this.ready().then(ok=>{ if(ok) this.savePlate(id); }); return; } if(!this.live||!this.uid()||!S.me) return;
     this.db.collection('profiles').doc(this.uid()).update({plate:id||''}).catch(e=>{ console.error(e); toast("La plaque n'a pas pu être enregistrée en ligne."); }); },
-  // Plaque gagnée (flammes, souvenir) : ajoutée à rewards/{uid}.plates ; les règles vérifient que la récompense est méritée (proof = conversation qui a la flamme)
-  async grantPlate(id,proof){ if(!this.live||!this.uid()) return false; if((((S.rewards||{}).plates)||[]).includes(id)) return true;
-    try{ const data={plates:firebase.firestore.FieldValue.arrayUnion(id)}; if(proof) data.proof=proof; await this.db.collection('rewards').doc(this.uid()).set(data,{merge:true});
-      S.rewards={...(S.rewards||{}),plates:[...(((S.rewards||{}).plates)||[]),id]}; save(); return true; }catch(e){ console.error(e); return false; } },
   async setDispo(d){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live||!this.uid()) return; try{ await this.db.collection('profiles').doc(this.uid()).update({dispo:d||null}); }catch(e){ console.error(e); toast('Statut non enregistré en ligne'); } },
   async refreshPlayers(){ if(!this.live||!this.uid()||!S.me||!S.me.dob) return false; if(this._refreshing||(this._lastPlayers&&Date.now()-this._lastPlayers<180000)) return false; this._lastPlayers=Date.now(); this._refreshing=true;
     try{ const uid=this.uid(); const ps=await this.db.collection('profiles').where('hidden','==',false).limit(300).get();   // v7 — tous les âges

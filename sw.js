@@ -6,8 +6,9 @@
    - Firebase, Google, CinetPay et les polices ne sont jamais mis en cache ici. */
 // v22 — Le code du site est dans js/ : à chaque mise en ligne, changer V ici ET le ?v= des balises <script> d'index.html (même nombre).
 // Ainsi une page est toujours servie avec le code de sa version (jamais une page neuve avec un vieux fichier gardé en cache).
-const V = 74;
+const V = 75;
 const CACHE = 'coopo-v' + V;
+const PLAQUES = 'coopo-plaques-1';   // v75 — les images des plaques : gardées d'une version à l'autre, pour ne pas les retélécharger à chaque mise en ligne
 const WAIT_MS = 3000;
 const JS = ['ouverture', 'base', 'navigation', 'coque', 'pages', 'themes', 'boutique', 'appareil', 'apparence', 'connexion', 'mates', 'cherche', 'messages', 'appels', 'medias', 'sessions-flammes', 'groupes', 'communaute', 'pages-infos', 'firebase', 'demarrage'];   // dans l'ordre d'index.html
 const ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'badge-96.png', 'favicon-32.png', 'coopo.svg'].map(n => './icons/v3/' + n);
@@ -22,7 +23,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== PLAQUES).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -47,6 +48,14 @@ self.addEventListener('fetch', e => {
       return cached;                                        // réseau lent, en erreur ou coupé : dernière version enregistrée
     })());
     e.waitUntil(net.then(() => saved, () => {}));           // la mise à jour du cache se termine même si la page est déjà affichée
+    return;
+  }
+  if (url.pathname.includes('/plaques/')) {                 // les plaques : chargées quand on en voit une, puis gardées (un dessin qui change change aussi son « ?v= »)
+    e.respondWith((async () => {
+      let c = null; try { c = await caches.open(PLAQUES); const hit = await c.match(req); if (hit) return hit; } catch (err) {}
+      const res = await fetch(req); if (c && res.ok) e.waitUntil(c.put(req, res.clone()).catch(() => {}));
+      return res;
+    })());
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req)));   // icônes, manifeste et code (js/…?v=) : cache d'abord
