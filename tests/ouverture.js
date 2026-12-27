@@ -4,7 +4,7 @@ const { launch, seed, mkSeed, ORIGIN } = require('./lib.js');
 let bad = 0; const ok = (c, t, d = '') => { if (!c) bad++; console.log((c ? '  ✓ ' : '  ✗ ÉCHEC ') + t + (c ? '' : ' → ' + JSON.stringify(d))); };
 const TEL = { width: 360, height: 740, touch: true, mobile: true }, ORDI = { width: 1280, height: 800 };
 const HUIT = ['escouade', 'accent', 'portail', 'console', 'mondes', 'tunnel', 'largage', 'circuit'];
-const fini = page => page.waitForFunction(() => document.getElementById('splash').classList.contains('gone') && !document.documentElement.classList.contains('splash-on'), null, { timeout: 16000 });
+const fini = page => page.waitForFunction(() => (document.getElementById('splash') || document.head).classList.contains('gone') && !document.documentElement.classList.contains('splash-on'), null, { timeout: 16000 });
 // Un visiteur, ou un joueur déjà connecté sur cet appareil
 async function arrive(o, connecte = true) {
   const r = await launch(o), { db, users } = mkSeed(12, 2); await seed(r.page, db, users); if (o.avant) await o.avant(r);

@@ -86,7 +86,7 @@ const PETIT = async W => { const { browser, page, log } = await setup({ width: W
     ok(`${W} px · Messages : pas de débordement, titre sur une ligne`, !of.bad.length && of.scrollW <= of.w && h.full && h.h < 40, { of, h }); ok(`${W} px · erreurs JS`, !log.errors.length, log.errors); await browser.close(); };
 const SEUL = async () => { const { browser, page, log } = await setup({ width: 360, height: 740, mobile: true, touch: true }, 'defaut', 'a30');
     await nav(page, 'messages', 1000); const e = await ev(page, () => ({ t: (document.querySelector('.dm-list-page .n-vide h3') || {}).textContent, btns: [...document.querySelectorAll('.dm-list-page .n-vide .btn')].map(b => b.textContent.trim()).join() }));
-    ok('aucun mate : « Trouver un mate » et « Explorer les communautés »', e.t === 'Aucun mate trouvé' && e.btns === 'Trouver un mate,Explorer les communautés', e); ok('erreurs JS (sans mate)', !log.errors.length, log.errors); await browser.close(); };
+    ok('aucun mate : « Chercher un mate » et « Explorer les communautés »', e.t === 'Aucun mate trouvé' && e.btns === 'Chercher un mate,Explorer les communautés', e); ok('erreurs JS (sans mate)', !log.errors.length, log.errors); await browser.close(); };
 const PC = async () => { const { browser, page, log } = await setup({ width: 1280, height: 800 });
     await nav(page, 'messages', 1000);
     const d = await ev(page, () => { const vis = sel => [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length).length; return { mates: vis('#dm-side .n-m'), filtres: vis('[data-snf]'), gr: vis('#sr-groups .cq-g'), nav: [...document.querySelectorAll('#coque .cq-main a')].map(a => a.dataset.nav).join() }; });

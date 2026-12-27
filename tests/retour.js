@@ -99,7 +99,7 @@ const ESSAIS = [
   }],
 ];
 // 9. toutes les pages en plein écran, ouvertes directement (lien reçu, notification) : une sortie, et on ne tourne jamais en rond
-const PAGES = ['profil', 'profil/modifier', 'boutique', 'boutique/plaques', 'inventaire', 'parametres', 'parametres/profil', 'parametres/notifications', 'recherche', 'joueur/a02', 'joueur/me', 'joueur/inconnu', 'messages/a02', 'messages/inconnu', 'groupes/communautes', 'groupes/annonces', 'groupes/sessions', 'groupes/tournois', 'groupe', 'groupe/g1', 'groupe/inconnu', 'notifications', 'aide', 'cgu', 'confidentialite', 'cookies', 'remboursement', 'contact', 'app', 'paiement', 'moderation', '@koffinight'];
+const PAGES = ['profil', 'profil/modifier', 'boutique', 'boutique/plaques', 'inventaire', 'parametres', 'parametres/profil', 'parametres/notifications', 'recherche', 'chercher', 'joueur/a02', 'joueur/me', 'joueur/inconnu', 'messages/a02', 'messages/inconnu', 'groupes/communautes', 'groupes/annonces', 'groupes/sessions', 'groupes/tournois', 'groupe', 'groupe/g1', 'groupe/inconnu', 'notifications', 'aide', 'cgu', 'confidentialite', 'cookies', 'remboursement', 'contact', 'app', 'paiement', 'moderation', '@koffinight'];
 
 (async () => {
   let i = 0, j = 0; const directes = [];

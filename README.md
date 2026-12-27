@@ -7,7 +7,8 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 
 | Fichier | Ce qu'il y a dedans |
 | --- | --- |
-| `index.html` | La page : le HTML, tout le CSS (thèmes compris) et trois petits scripts qui doivent tourner avant le premier affichage (thème, logo, écran d'ouverture). |
+| `index.html` | La page : le HTML, tout le CSS (thèmes compris) et les petits scripts qui doivent tourner avant le premier affichage (thème, logo). |
+| `js/ouverture.js` | L'écran d'ouverture : huit écrans dessinés, un tiré au hasard à chaque ouverture (`OUVERTURE`). Chargé avant tout le reste, il ne dépend d'aucun autre fichier. |
 | `js/base.js` | Configuration, données de démo, moteur de compatibilité, état local (`S`, `save`), composants d'affichage (`avatar`, `toast`, fenêtres). |
 | `js/navigation.js` | `route()` qui affiche chaque page, glissement du doigt pour revenir en arrière, animations après affichage. |
 | `js/coque.js` | Ce qui entoure les pages : la colonne de gauche (téléphone) ou les onglets du haut (ordinateur), le profil et la cloche en bas, les menus de la fusée et du « + », le haut des pages, la page des notifications. |
@@ -16,8 +17,9 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/boutique.js` | Boutique, paiement, inventaire, retour de paiement. |
 | `js/appareil.js` | Notifications du téléphone et « push », parrainage, appli installable, enregistrement du service worker. |
 | `js/apparence.js` | Polices des thèmes, changement de thème (`applySkin`), fond des conversations. |
-| `js/connexion.js` | Connexion Google et e-mail (Firebase Authentication), écran d'ouverture, inscription. |
+| `js/connexion.js` | Connexion Google et e-mail (Firebase Authentication), inscription ; dit à l'écran d'ouverture quand le site est prêt (`splashSync`). |
 | `js/mates.js` | Langues, rangs des jeux, demandes de mate, mates épinglés, notifications. |
+| `js/cherche.js` | « Chercher un mate » (`#/chercher`) : les cartes des joueurs se retournent, la dernière est celle du meilleur mate. |
 | `js/messages.js` | Messages privés, « Vu » et « écrit… », historique des appels. |
 | `js/appels.js` | Appels vocaux et vidéo, sonnerie, haut-parleur. |
 | `js/medias.js` | Photos, stickers, messages vocaux, modifier ou supprimer un message, réactions. |
@@ -39,7 +41,7 @@ Les fichiers de `js/` sont des scripts classiques, pas des modules : `index.html
 
 Changer le numéro de version au même endroit dans les deux fichiers :
 
-- `sw.js` : `const V = 72;`
-- `index.html` : le `?v=72` de chaque balise `<script src="js/…">`
+- `sw.js` : `const V = 73;`
+- `index.html` : le `?v=73` de chaque balise `<script src="js/…">`
 
 Ainsi, la page et son code vont toujours ensemble : jamais une page neuve avec un vieux fichier gardé en cache.

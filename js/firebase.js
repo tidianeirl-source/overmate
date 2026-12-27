@@ -167,16 +167,17 @@ const DB = {
   async joinTournoi(t,on){ if(!this.live){ if(!AUTH_LIVE) return true; if(!(await this.ready())) return false; } try{ const F=firebase.firestore.FieldValue, uid=this.uid();
       const upd={players:on?F.arrayUnion(uid):F.arrayRemove(uid)}; upd['entries.'+uid]=on?{name:S.me.name,ig:myGroupNow()==='minor'?'':String((S.me.tags||{})[t.game]||'').slice(0,40)}:F.delete();   // v7 — pas le pseudo en jeu d'un 13-17 ans
       await this.db.collection('boards').doc(t.ageGroup).collection('tournois').doc(t.id).update(upd); return true; }catch(e){ console.error(e); toast(on?"L'inscription n'a pas pu être enregistrée":"La désinscription n'a pas pu être enregistrée"); return false; } },
-  async saveRequest(r){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return; const from=this.toUid(r.from), to=this.toUid(r.to); const db=this.db;
+  async saveRequest(r){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; const from=this.toUid(r.from), to=this.toUid(r.to); const db=this.db;
     try{ const ref=db.collection('requests').doc(`${from}_${to}`), data={from,to,participants:[from,to],status:r.status,at:r.at};
       if(r.status==='pending'){ // nouvelle demande : compteur journalier (20 max), vérifié par les règles Firestore
         const L=db.collection('limits').doc(this.uid()), cur=(await L.get()).data()||{}, today=Math.floor(Date.now()/86400000);
         const n=(cur.day===today?(cur.reqCount||0):0)+1;
-        if(n>20){ toast('Tu as atteint la limite de 20 demandes pour aujourd\'hui. Réessaie demain.'); return; }
+        if(n>20){ toast('Tu as atteint la limite de 20 demandes pour aujourd\'hui. Réessaie demain.'); return false; }
         const b=db.batch(); b.set(ref,data); b.set(L,{day:today,reqCount:n},{merge:true}); await b.commit();
         await this.saveNotif(r.to,{type:'request',from:'me',text:`${S.me.name} veut devenir ton mate`});
       } else await ref.set(data);
-    }catch(e){ console.error(e); if(String(e&&e.code).includes('permission')) toast("Demande refusée : limite atteinte ou joueur indisponible."); } },
+      return true;   // v73 — rend vrai si c'est enregistré
+    }catch(e){ console.error(e); toast(String(e&&e.code).includes('permission')?"Demande refusée : limite atteinte ou joueur indisponible.":"Ça n'a pas pu être envoyé. Vérifie ta connexion et réessaie."); return false; } },
   async deleteRequest(r){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return; try{ await this.db.collection('requests').doc(`${this.toUid(r.from)}_${this.toUid(r.to)}`).delete(); }catch(e){ console.error(e); } },
   async saveBlock(id,on){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return; try{ const ref=this.db.collection('blocks').doc(this.uid()).collection('list').doc(id); on?await ref.set({at:Date.now()}):await ref.delete(); }catch(e){ console.error(e); } },
   async saveReport(rep){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return; const db=this.db;
