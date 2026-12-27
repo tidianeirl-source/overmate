@@ -524,7 +524,7 @@ function msgMenu(kind,owner,mid,src){ mmClose(); const m=msgFind(kind,owner,mid)
   { const rb=ov.querySelector('.mm-rxbar'), bw=rb.offsetWidth, bh=rb.offsetHeight, lt=lift?parseFloat(lift.style.top):r?r.top:top, lh=r?r.height:0;
     const boxes=[[top,top+mh]].concat(r?[[lt,lt+lh]]:[]), free=y=>y>=pad&&y+bh<=vh-pad&&boxes.every(([a,b])=>y+bh<=a-4||y>=b+4);
     const tries=r?[lt-8-bh,lt+lh+8,top-8-bh,top+mh+8]:[top-8-bh,top+mh+8];
-    const by=tries.find(free); const bx=Math.max(pad,Math.min(vw-pad-bw,r?r.left:(vw-bw)/2));
+    const by=tries.find(free); let bx=Math.max(pad,Math.min(vw-pad-bw,r?r.left:(vw-bw)/2)); if(by==null&&left+mw+8+bw<=vw-pad) bx=left+mw+8;   // téléphone couché : pas de place en hauteur, elle va à côté du menu
     rb.style.left=bx+'px'; rb.style.top=(by==null?pad:by)+'px'; rb.style.setProperty('--mm-ox','left'); }
   MM={ov,back:src&&src.classList&&src.classList.contains('msg-more')?src:(bub&&bub.querySelector('.msg-more'))||null};
   ov.addEventListener('click',e=>{ if(e.target.closest('[data-mm-close]')){ mmClose(); return; }

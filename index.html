@@ -797,7 +797,7 @@ input.invalid{ border-color:var(--lo) !important; animation:shake .35s; }
 .photo-msg:focus-visible{ outline:2px solid currentColor; outline-offset:3px; }
 #photo-view{ position:fixed; inset:0; z-index:3900; display:grid; place-items:center; padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom)); background:rgba(8,6,20,.94); }
 #photo-view img{ max-width:100%; max-height:calc(100dvh - 90px); border-radius:6px; object-fit:contain; }
-#photo-view button{ position:absolute; right:14px; top:max(14px,env(safe-area-inset-top)); width:46px; height:46px; border-radius:50%; border:0; background:rgba(255,255,255,.16); color:#fff; font-size:24px; line-height:1; cursor:pointer; }
+#photo-view button{ position:absolute; right:calc(14px + env(safe-area-inset-right,0px)); top:max(14px,env(safe-area-inset-top)); width:46px; height:46px; border-radius:50%; border:0; background:rgba(255,255,255,.16); color:#fff; font-size:24px; line-height:1; cursor:pointer; }
 /* Messages vocaux : bouton micro, barre d'enregistrement, lecteur dans la bulle */
 .mic-btn{ flex:none; width:46px; min-width:46px; padding:0; display:grid; place-items:center; } .mic-btn svg{ width:20px; height:20px; }
 .chat-form.rec > :not(.rec-bar){ display:none; }
@@ -3270,7 +3270,7 @@ html[data-skin] body .pp-head .pp-status{ text-shadow:none; }
 html.nv{
   --n-fond:color-mix(in srgb,var(--s2) 55%,var(--bg)); --n-pan:var(--bg); --n-b1:var(--s1); --n-b2:var(--s2); --n-champ:var(--field); --n-trait:var(--line);
   --n-tx:var(--tx); --n-mu:var(--mu); --n-ac:var(--pk); --n-on-ac:var(--on-pk); --n-cta:var(--pk); --n-on-cta:var(--on-pk); --n-ligne:#39B54A; --n-rouge:#E5484D;
-  --n-pil:999px; --n-rd:50%; --n-car:16px; --n-ch:12px; --n-col:72px; --n-haut:max(8px,env(safe-area-inset-top,0px)); --n-bas:env(safe-area-inset-bottom,0px);
+  --n-pil:999px; --n-rd:50%; --n-car:16px; --n-ch:12px; --n-g:env(safe-area-inset-left,0px); --n-d:env(safe-area-inset-right,0px); --n-col:calc(72px + var(--n-g)); --n-haut:max(8px,env(safe-area-inset-top,0px)); --n-bas:env(safe-area-inset-bottom,0px);   /* --n-g et --n-d : l'encoche d'un iPhone couché, zéro partout ailleurs */
   --n-ombre:0 18px 48px -12px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.18); --n-doux:cubic-bezier(.32,.72,0,1);
   background:var(--n-fond); height:100%; overflow:hidden; padding:0;
 }
@@ -3312,7 +3312,7 @@ html.nv :focus-visible{ outline:2px solid var(--n-tx); outline-offset:2px; }
 @media (prefers-reduced-motion:reduce){ html.nv *{ transition-duration:.01ms !important; } }
 /* ---- Le grand panneau : c'est lui qui défile, le reste ne bouge jamais ---- */
 html.nv .siderail, html.nv .frame > .top, html.nv .tabbar{ display:none !important; }
-html.nv.nv.nv body .frame{ position:fixed; z-index:5; left:0; top:0; right:0; bottom:0; width:auto !important; max-width:none; min-height:0; margin:0 !important; padding:0 !important; background:var(--n-pan); border:0; border-radius:0; box-shadow:none; overflow:hidden auto; overscroll-behavior-y:auto; -webkit-overflow-scrolling:touch; scrollbar-width:thin; scrollbar-color:var(--n-trait) transparent; display:flex; flex-direction:column; }
+html.nv.nv.nv body .frame{ position:fixed; z-index:5; left:0; top:0; right:0; bottom:0; width:auto !important; max-width:none; min-height:0; margin:0 !important; padding:0 var(--n-d) 0 var(--n-g) !important; background:var(--n-pan); border:0; border-radius:0; box-shadow:none; overflow:hidden auto; overscroll-behavior-y:auto; -webkit-overflow-scrolling:touch; scrollbar-width:thin; scrollbar-color:var(--n-trait) transparent; display:flex; flex-direction:column; }
 html.nv .frame > main{ flex:1 0 auto; min-width:0; outline:none; }
 html.nv .frame::-webkit-scrollbar{ width:8px; } html.nv .frame::-webkit-scrollbar-thumb{ background:var(--n-trait); border-radius:4px; }
 html.nv .cq, html.nv .cq-moi{ display:none; }
@@ -3332,9 +3332,9 @@ html.nv body.has-profile .cq{ display:flex; position:fixed; z-index:4; backgroun
 
 /* ---- Téléphone et petite tablette : la colonne de gauche ---- */
 @media (max-width:999px){
-  html.nv.nv.nv body.has-profile:not(.cq-plein) .frame{ left:var(--n-col); top:var(--n-haut); border:solid var(--n-trait); border-width:1px 0 0 1px; border-radius:18px 0 0 0; padding-bottom:calc(84px + var(--n-bas)) !important; }
+  html.nv.nv.nv body.has-profile:not(.cq-plein) .frame{ left:var(--n-col); top:var(--n-haut); border:solid var(--n-trait); border-width:1px 0 0 1px; border-radius:18px 0 0 0; padding-left:0 !important; padding-bottom:calc(84px + var(--n-bas)) !important; }
   html.nv.nv.nv body.has-profile.cq-plein .frame{ z-index:20; padding-bottom:calc(24px + var(--n-bas)) !important; }
-  html.nv body.has-profile .cq{ left:0; top:0; bottom:0; width:var(--n-col); flex-direction:column; align-items:center; padding:calc(var(--n-haut) + 10px) 0 calc(10px + var(--n-bas)); }
+  html.nv body.has-profile .cq{ left:0; top:0; bottom:0; width:var(--n-col); flex-direction:column; align-items:center; padding:calc(var(--n-haut) + 10px) 0 calc(10px + var(--n-bas)) var(--n-g); }
   .cq-main{ display:flex; flex-direction:column; align-items:center; gap:8px; flex:none; }
   .cq-t > span:not(.tb-badge):not(.cq-lu){ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .cq-t .tb-badge{ right:-5px; bottom:-4px; }
@@ -3346,7 +3346,7 @@ html.nv body.has-profile .cq{ display:flex; position:fixed; z-index:4; backgroun
   .cq-bas{ flex:none; display:flex; flex-direction:column; align-items:center; gap:12px; padding-top:8px; }
   .cq-tray, .cq-plus-pc{ display:none !important; }
   /* le profil et la cloche, posés en bas du panneau */
-  html.nv body.has-profile:not(.cq-plein) .cq-moi{ display:flex; align-items:center; gap:10px; position:fixed; z-index:8; left:calc(var(--n-col) + 9px); right:12px; bottom:calc(10px + var(--n-bas)); pointer-events:none; }
+  html.nv body.has-profile:not(.cq-plein) .cq-moi{ display:flex; align-items:center; gap:10px; position:fixed; z-index:8; left:calc(var(--n-col) + 9px); right:calc(12px + var(--n-d)); bottom:calc(10px + var(--n-bas)); pointer-events:none; }
   html.nv body.has-profile:not(.cq-plein)::after{ content:""; position:fixed; z-index:7; left:calc(var(--n-col) + 1px); right:0; bottom:0; height:calc(92px + var(--n-bas)); pointer-events:none; background:linear-gradient(transparent,var(--n-pan) 58%); }
   .cq-pf{ flex:1 1 0; min-width:0; height:56px; display:flex; align-items:center; gap:11px; padding:0 14px 0 8px; border:1px solid var(--n-trait); border-radius:28px; background:var(--n-b1); color:var(--n-tx); text-decoration:none; pointer-events:auto; transition:transform .16s var(--n-doux),background .16s ease; -webkit-tap-highlight-color:transparent; }
   .cq-pf:active{ transform:scale(.98); background:var(--n-b2); }
@@ -3355,6 +3355,11 @@ html.nv body.has-profile .cq{ display:flex; position:fixed; z-index:4; backgroun
   .cq-ph > i{ position:absolute; right:-3px; bottom:-2px; width:14px; height:14px; border-radius:50%; background:var(--n-ligne); box-shadow:0 0 0 3px var(--n-b1); }
   .cq-pf b{ display:flex; align-items:center; gap:4px; font:600 16px/1.25 var(--fb); min-width:0; } .cq-pf b > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cq-pf b svg{ flex:none; width:15px; height:15px; opacity:.6; }
   .cq-pf small{ display:block; font:500 13px/1.3 var(--fb); color:var(--n-mu); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cq-pf > div:last-child{ min-width:0; }
+}
+/* Téléphone couché : l'écran est trop bas pour tout montrer, la colonne entière défile (sinon les groupes et le « + » sont hors de l'écran) */
+@media (max-width:999px) and (max-height:440px){
+  html.nv body.has-profile .cq{ overflow:hidden auto; overscroll-behavior:contain; scrollbar-width:none; } html.nv body.has-profile .cq::-webkit-scrollbar{ display:none; }
+  .cq-gr{ flex:none; overflow:visible; -webkit-mask-image:none; mask-image:none; }
 }
 
 /* ---- Ordinateur : les onglets en haut, le panneau dessous ---- */
@@ -3379,7 +3384,7 @@ html.nv body.has-profile .cq{ display:flex; position:fixed; z-index:4; backgroun
 }
 
 /* ---- Le petit menu de la fusée ---- */
-.cq-menu{ position:fixed; z-index:60; min-width:216px; max-width:calc(100vw - 24px); padding:8px; border:1px solid var(--n-trait); border-radius:16px; background:var(--n-b1); box-shadow:var(--n-ombre); transform-origin:var(--ox,30px) var(--oy,100%); animation:cqMenu .2s var(--n-doux); }
+.cq-menu{ position:fixed; z-index:60; min-width:216px; max-width:calc(100vw - 24px); max-height:calc(100vh - 16px); max-height:calc(100dvh - 16px); overflow:hidden auto; overscroll-behavior:contain; padding:8px; border:1px solid var(--n-trait); border-radius:16px; background:var(--n-b1); box-shadow:var(--n-ombre); transform-origin:var(--ox,30px) var(--oy,100%); animation:cqMenu .2s var(--n-doux); }
 .cq-menu :is(a,button){ width:100%; min-height:48px; padding:0 14px; border:0; border-radius:10px; display:flex; align-items:center; gap:12px; background:none; color:var(--n-tx); font:500 16px/1.25 var(--fb); text-align:left; text-decoration:none; cursor:pointer; }
 .cq-menu :is(a,button) svg{ flex:none; width:21px; height:21px; color:var(--n-mu); } .cq-menu .n-pt{ margin-left:auto; background:var(--n-b2); color:var(--n-tx); }
 .cq-menu :is(a,button):active{ background:var(--n-b2); } @media (hover:hover){ .cq-menu :is(a,button):hover{ background:var(--n-b2); } }
@@ -3513,7 +3518,7 @@ html.nv .n-sal-l.neuf{ color:var(--n-tx); font-weight:700; } html.nv .n-sal-l:ac
 @media (min-width:1000px){ html.nv .n-sal-l{ min-height:38px; font-size:15px; } html.nv .n-sal-l[aria-current]{ background:var(--n-b2); color:var(--n-tx); } }
 html.nv .n-mb{ display:flex; align-items:center; gap:12px; min-height:50px; margin:0 -8px; padding:5px 8px; border-radius:12px; color:var(--n-tx); text-decoration:none; transition:background .16s ease; -webkit-tap-highlight-color:transparent; }
 html.nv .n-mb > div{ min-width:0; } html.nv .n-mb b{ display:flex; align-items:center; gap:5px; font:600 15px/1.3 var(--fb); } html.nv .n-mb b > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } html.nv .n-mb small{ display:block; font:500 13px/1.3 var(--fb); color:var(--n-mu); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-html.nv .n-mb.off > *{ opacity:.55; } html.nv .n-mb .n-ph > i{ width:12px; height:12px; right:-3px; bottom:-2px; } html.nv .n-mb:active{ background:var(--n-b2); } @media (hover:hover){ html.nv .n-mb:hover{ background:color-mix(in srgb,var(--n-tx) 6%,transparent); } }
+html.nv .n-mb.off > *{ opacity:.72; } html.nv .n-mb .n-ph > i{ width:12px; height:12px; right:-3px; bottom:-2px; } html.nv .n-mb:active{ background:var(--n-b2); } @media (hover:hover){ html.nv .n-mb:hover{ background:color-mix(in srgb,var(--n-tx) 6%,transparent); } }
 html.nv :is(.n-mb b,.nm-n).r-admin{ color:var(--role-admin); } html.nv :is(.n-mb b,.nm-n).r-mod{ color:var(--role-mod); }
 /* ---- Une discussion : les messages à plat, le champ en bas ---- */
 html.nv .nm{ position:relative; display:grid; grid-template-columns:40px minmax(0,1fr); column-gap:12px; padding:3px 16px; margin-top:13px; }
@@ -3544,7 +3549,7 @@ html.nv .nm-deb .chip{ min-height:42px; }
 /* la copie du message, posée sur le voile pendant l'appui long */
 html.nv .mm-lift{ padding:10px 14px !important; margin:0 !important; border-radius:14px !important; background:var(--n-pan) !important; color:var(--n-tx) !important; font:400 15.5px/1.45 var(--fb); }
 html.nv .mm-lift .msg-more, html.nv .mm-lift .nm-mod{ display:none; }
-html.nv :is(.mm-menu,.mm-rxbar){ background:var(--n-b1); border-color:var(--n-trait); box-shadow:var(--n-ombre); } html.nv .mm-menu{ border-radius:16px; } html.nv .mm-rxbar{ border-radius:var(--n-pil); }
+html.nv :is(.mm-menu,.mm-rxbar){ background:var(--n-b1); border-color:var(--n-trait); box-shadow:var(--n-ombre); } html.nv .mm-menu{ border-radius:16px; max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow:hidden auto; overscroll-behavior:contain; } html.nv .mm-rxbar{ border-radius:var(--n-pil); }
 
 /* la page d'une discussion */
 html.nv.nv.nv body.a-conv .frame{ overflow:hidden; padding:0 !important; }
@@ -3575,8 +3580,8 @@ html.nv.nv.nv body .chat-page .cpanel{ margin:0; border:0; border-radius:18px 18
 
 @media (max-width:999px){
   html.nv.nv.nv body.cq-plein.a-conv .frame{ padding:0 !important; background:none; }
-  html.nv.nv.nv body.a-conv:not(.cq-plein) .frame{ overflow:hidden auto; }   /* la liste des messages : aucune discussion ouverte, la page défile au doigt (elle était bloquée dans la version 68) */
-  html.nv.nv.nv body .chat-page{ position:fixed; left:0; right:0; top:0; bottom:auto; width:auto; height:var(--vvh,100dvh) !important; z-index:2; padding-top:env(safe-area-inset-top,0px) !important; }
+  html.nv.nv.nv body.a-conv:not(.cq-plein) .frame{ overflow:hidden auto; padding-right:var(--n-d) !important; }   /* la liste des messages : aucune discussion ouverte, la page défile au doigt (elle était bloquée dans la version 68) */
+  html.nv.nv.nv body .chat-page{ position:fixed; left:0; right:0; top:var(--vvt,0px); bottom:auto; width:auto; height:var(--vvh,100dvh) !important; z-index:2; padding:env(safe-area-inset-top,0px) var(--n-d) 0 var(--n-g) !important; }
   html.nv .g-cote, html.nv .mp-side{ display:none; }
 }
 @media (min-width:1000px){
@@ -3852,7 +3857,7 @@ html.nv.nv body:is(.a-ob,.a-form) #toast{ bottom:auto !important; top:calc(var(-
 /* modération */
 html.nv.nv body .admin-head{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; } html.nv.nv body .admin-head > div:not(.nact){ flex:1 1 220px; min-width:0; } html.nv.nv body .admin-head > .btn, html.nv.nv body .admin-head > .nact{ flex:0 0 auto; width:auto; }
 /* ---- L'écran d'appel : une grande tuile par personne, les boutons dans une barre ---- */
-html.nv #call-ov{ background:#0B0B0D; padding:calc(var(--n-haut) + 6px) 12px calc(14px + var(--n-bas)); gap:12px; font-family:var(--fb); }
+html.nv #call-ov{ background:#0B0B0D; padding:calc(var(--n-haut) + 6px) calc(12px + var(--n-d)) calc(14px + var(--n-bas)) calc(12px + var(--n-g)); gap:12px; font-family:var(--fb); }
 html.nv #call-ov .co-who{ flex:1 1 0; min-height:0; width:100%; max-width:760px; margin:0; justify-content:center; gap:16px; border-radius:24px; background:#17171A; }
 html.nv #call-ov .co-who b{ font:700 24px/1.2 var(--fd); } html.nv #call-ov .co-state{ font-size:15px; color:#B9B9C0; opacity:1; margin-top:4px; }
 html.nv #call-ov .co-who > .av{ width:112px !important; height:112px !important; font-size:40px !important; }
@@ -3977,25 +3982,25 @@ setTimeout(function(){try{if(SPLASH.armed)return;}catch(e){}if(!s)return;s.class
 <div id="wipe" aria-hidden="true"></div>
 
 <!-- v22 — Le code du site est dans js/ : ces fichiers sont chargés dans cet ordre et se partagent tout ce qu'ils déclarent.
-     ?v=70 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
-<script src="js/base.js?v=70"></script>
-<script src="js/navigation.js?v=70"></script>
-<script src="js/coque.js?v=70"></script>
-<script src="js/pages.js?v=70"></script>
-<script src="js/themes.js?v=70"></script>
-<script src="js/boutique.js?v=70"></script>
-<script src="js/appareil.js?v=70"></script>
-<script src="js/apparence.js?v=70"></script>
-<script src="js/connexion.js?v=70"></script>
-<script src="js/mates.js?v=70"></script>
-<script src="js/messages.js?v=70"></script>
-<script src="js/appels.js?v=70"></script>
-<script src="js/medias.js?v=70"></script>
-<script src="js/sessions-flammes.js?v=70"></script>
-<script src="js/groupes.js?v=70"></script>
-<script src="js/communaute.js?v=70"></script>
-<script src="js/pages-infos.js?v=70"></script>
-<script src="js/firebase.js?v=70"></script>
-<script src="js/demarrage.js?v=70"></script>
+     ?v=71 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
+<script src="js/base.js?v=71"></script>
+<script src="js/navigation.js?v=71"></script>
+<script src="js/coque.js?v=71"></script>
+<script src="js/pages.js?v=71"></script>
+<script src="js/themes.js?v=71"></script>
+<script src="js/boutique.js?v=71"></script>
+<script src="js/appareil.js?v=71"></script>
+<script src="js/apparence.js?v=71"></script>
+<script src="js/connexion.js?v=71"></script>
+<script src="js/mates.js?v=71"></script>
+<script src="js/messages.js?v=71"></script>
+<script src="js/appels.js?v=71"></script>
+<script src="js/medias.js?v=71"></script>
+<script src="js/sessions-flammes.js?v=71"></script>
+<script src="js/groupes.js?v=71"></script>
+<script src="js/communaute.js?v=71"></script>
+<script src="js/pages-infos.js?v=71"></script>
+<script src="js/firebase.js?v=71"></script>
+<script src="js/demarrage.js?v=71"></script>
 </body>
 </html>
