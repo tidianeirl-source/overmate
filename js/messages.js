@@ -18,8 +18,10 @@ const dmRefresh = () => { railGroupsRefresh(); const sd=document.getElementById(
 // Place la colonne à la bonne hauteur : juste sous l'en-tête du site, jusqu'en bas de la fenêtre
 function dmFit(){ const on=document.querySelector('.dm-side [aria-current]'); if(on&&on.scrollIntoView&&on.offsetParent) on.scrollIntoView({block:'nearest'}); }
 { let large=innerWidth>=1000; window.addEventListener('resize',()=>{ const on=innerWidth>=1000; if(on!==large){ large=on; if(on) dmRefresh(); } dmFit(); }); }   // la tablette tourne : la liste, cachée jusque-là, revient à jour
-// Téléphone : la conversation prend exactement la hauteur visible, même quand le clavier est ouvert
-(function(){ const vv=window.visualViewport; if(!vv) return; const fit=()=>{ document.documentElement.style.setProperty('--vvh',Math.round(vv.height)+'px'); const b=document.getElementById('chatbox'); if(b&&document.activeElement&&document.activeElement.id==='chatin') b.scrollTop=b.scrollHeight; }; vv.addEventListener('resize',fit); fit(); })();
+// Téléphone : la conversation prend exactement la hauteur visible, même quand le clavier est ouvert.
+// iPhone : en ouvrant le clavier, Safari pousse la page vers le haut (offsetTop). La conversation suit (--vvt), sinon son en-tête sort de l'écran.
+// Seulement clavier ouvert (la partie visible perd plus de 100 px) : zoomer avec deux doigts, ou le petit décalage qu'iOS 26 oublie parfois après la fermeture du clavier, ne doit pas la déplacer.
+(function(){ const vv=window.visualViewport; if(!vv) return; const pousse=()=>{ const cache=document.documentElement.clientHeight-vv.height; document.documentElement.style.setProperty('--vvt',(vv.scale<1.02&&cache>100?Math.max(0,Math.round(Math.min(vv.offsetTop,cache))):0)+'px'); }; const fit=()=>{ document.documentElement.style.setProperty('--vvh',Math.round(vv.height)+'px'); pousse(); const b=document.getElementById('chatbox'); if(b&&document.activeElement&&document.activeElement.id==='chatin') b.scrollTop=b.scrollHeight; }; vv.addEventListener('resize',fit); vv.addEventListener('scroll',pousse); fit(); })();
 /* Liste des messages sur téléphone : les mates, le message le plus récent en haut (les mates épinglés d'abord).
    v68 — comme dans Root, les groupes ne sont plus dans cette liste : chacun a sa photo dans la colonne de gauche, et les invitations sont sur le « + ».
    (Sur ordinateur, les mêmes lignes sont à gauche de la discussion : dmSide.) */

@@ -53,7 +53,7 @@ function cqMenuClose(){ if(!CQM) return; const {m,v,b,key}=CQM; CQM=null; docume
 function cqMenu(btn,items,label){ if(CQM){ const same=CQM.b===btn; cqMenuClose(); if(same) return; }
   const v=document.createElement('div'); v.className='cq-voile'; v.onclick=cqMenuClose; const m=document.createElement('div'); m.className='cq-menu'; m.setAttribute('role','menu'); if(label) m.setAttribute('aria-label',label);
   m.innerHTML=items.map(([ic,t,to,n,rg],i)=>typeof to==='string'?`<a role="menuitem" href="${esc(to)}"${rg?' class="rouge"':''}>${ic}<span>${t}</span>${n?`<span class="n-pt">${n}</span>`:''}</a>`:`<button role="menuitem" type="button" data-i="${i}"${rg?' class="rouge"':''}>${ic}<span>${t}</span></button>`).join('');
-  (btn.closest('dialog')||document.body).append(v,m); const r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight, up=r.top-h-8>=8&&r.bottom+h+8>innerHeight, x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2>innerWidth/2?r.right-w:r.left)), y=up?r.top-h-8:Math.min(r.bottom+8,innerHeight-h-8);
+  (btn.closest('dialog')||document.body).append(v,m); const r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight, up=r.top-h-8>=8&&r.bottom+h+8>innerHeight, x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2>innerWidth/2?r.right-w:r.left)), y=Math.max(8,Math.min(up?r.top-h-8:r.bottom+8,innerHeight-h-8));
   m.style.cssText=`left:${x}px;top:${y}px;--ox:${r.left+r.width/2-x}px;--oy:${up?'100%':'0%'}`; btn.setAttribute('aria-expanded','true');
   m.addEventListener('click',e=>{ const t=e.target.closest('[role="menuitem"]'); if(!t) return; const f=t.dataset.i!=null&&items[+t.dataset.i][2]; cqMenuClose(); if(f) f(); });
   const key=e=>{ const its=[...m.children], k=its.indexOf(document.activeElement); if(e.key==='Escape'){ e.preventDefault(); cqMenuClose(); btn.focus(); } else if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Tab'){ e.preventDefault(); const d=e.key==='ArrowUp'||(e.key==='Tab'&&e.shiftKey)?-1:1; its[k<0?(d>0?0:its.length-1):(k+d+its.length)%its.length].focus(); } };
@@ -82,7 +82,12 @@ const nRet = (href,attr) => `<a class="n-ret${attr?' '+attr:''}" href="${href||'
 const nHaut = (titre,o={}) => `<header class="n-h${o.cls?' '+o.cls:''}">${o.ret===false?'':nRet(typeof o.ret==='string'?o.ret:'',o.pc?'':'n-tel')}<h1>${titre}</h1>${o.act||''}</header>`;
 // Ce que la page contient, écrit sur <body> : les styles s'en servent (les vieux navigateurs ne connaissent pas « :has »)
 function cqPose(){ const c=document.body.classList, a=(k,s)=>c.toggle(k,!!app.querySelector(s)); a('a-conv','.chat-page,.dm-shell'); a('a-form','.form-actions'); a('a-ob','.ob-actions'); const u=document.getElementById('nav-under'); c.toggle('a-dessous',!!u); c.toggle('a-dessous-plein',!!u&&u.classList.contains('plein')); }
-function cqPage(name,arg){ document.body.classList.toggle('cq-plein',!(CQ_RAIL.includes(name)&&!(name==='messages'&&arg))); cqTete(); POND.sync(); }
+function cqPage(name,arg){ document.body.classList.toggle('cq-plein',!(CQ_RAIL.includes(name)&&!(name==='messages'&&arg))); cqInerte(); cqTete(); POND.sync(); }
+// Téléphone, page en plein écran : la colonne est cachée dessous. Le clavier et les lecteurs d'écran ne doivent pas tomber sur ses boutons.
+const CQ_TEL=matchMedia('(max-width:999px)');
+function cqInerte(){ const c=document.getElementById('coque'); if(c) c.inert=CQ_TEL.matches&&document.body.classList.contains('cq-plein'); }
+if(CQ_TEL.addEventListener) CQ_TEL.addEventListener('change',cqInerte);
+document.addEventListener('touchstart',()=>{},{passive:true});   // iPhone : sans écouteur tactile, Safari ne montre pas qu'un bouton est enfoncé (:active)
 function cqTete(){ cqPose(); const rail=!document.body.classList.contains('cq-plein');
   const o=app.querySelector('.n-ong [aria-current="page"],.n-ong [aria-selected="true"]'); if(o&&!o.dataset.vu){ const n=o.parentElement; o.dataset.vu='1'; n.scrollLeft=o.offsetLeft-(n.clientWidth-o.offsetWidth)/2; }   // l'onglet choisi est toujours visible
   const pg=app.querySelector(':scope > .wrap.page'), ph=pg&&pg.querySelector(':scope > .page-head'); if(!ph||pg.querySelector('.n-h')) return;
