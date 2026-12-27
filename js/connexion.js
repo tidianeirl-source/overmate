@@ -65,13 +65,16 @@ async function onGoogleCredential({ credential }){
   try{ if(!(await authReady())) throw new Error('hors ligne'); await firebase.auth().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(credential)); }
   catch(e){ console.error(e); toast('La connexion Google a échoué. Vérifie ta connexion et réessaie.',4000); }
 }
+// La place du bouton Google : la largeur de la page de connexion sans ses marges, entre 200 et 400 px (les limites de Google). Plus large, il serait coupé sur les bords.
+const gsiPlace = el => { const p=el.parentElement||el, c=getComputedStyle(p), w=Math.floor(p.clientWidth-(parseFloat(c.paddingLeft)||0)-(parseFloat(c.paddingRight)||0)); return Math.max(200,Math.min(400,w>0?w:300)); };
+let _gsiT=0; addEventListener('resize',()=>{ clearTimeout(_gsiT); _gsiT=setTimeout(()=>{ if([...document.querySelectorAll('.gbtn[data-w]')].some(el=>+el.dataset.w!==gsiPlace(el))) renderGoogleButtons(); },250); });   // téléphone tourné : le bouton reprend la bonne largeur
 // Affiche le bouton officiel Google (en production) ou le bouton de démo
 function renderGoogleButtons(root=document){
   const inApp = typeof envInfo==='function' && envInfo().inApp;
   root.querySelectorAll('.gbtn').forEach(el=>{
     if(inApp){ el.innerHTML=`<div class="inapp-note"><b>Connexion Google indisponible ici</b><span>Tu es dans le navigateur d'une appli (TikTok, WhatsApp…). Inscris-toi avec ton e-mail juste en dessous, ou <button class="linklike" type="button" data-install-go>ouvre Coopô dans Chrome ou Safari</button>.</span></div>`; el.classList.add('is-inapp'); return; }
     if(AUTH_LIVE){
-      if(_gsiReady){ el.innerHTML=''; const w=Math.max(200,Math.min(360,Math.floor((el.parentElement||el).clientWidth||300))); google.accounts.id.renderButton(el,{ theme:'outline', size:'large', shape:'pill', text:'continue_with', locale:'fr', width:w }); }
+      if(_gsiReady){ el.innerHTML=''; const w=gsiPlace(el); el.dataset.w=w; google.accounts.id.renderButton(el,{ theme:'outline', size:'large', shape:'pill', text:'continue_with', locale:'fr', width:w }); }
       else if(!el.firstChild) el.innerHTML=`<button type="button" class="btn btn-ghost" disabled>Connexion Google…</button>`;   // en attendant le bouton officiel (jamais le bouton de démo sur le site en ligne)
     } else if(!el.firstChild){
       el.innerHTML=`<button type="button" class="btn btn-ghost demo-g">Continuer avec Google <small>(démo)</small></button>`;

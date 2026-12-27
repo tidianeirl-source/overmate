@@ -38,7 +38,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 1. Pars de `main` à jour (`git pull`), puis crée une branche.
 2. **Avant de changer quoi que ce soit**, lance les vérifications sur `main` : `node tests/tout.js avant`.
 3. Fais le changement, et seulement lui.
-4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` dans `index.html`. Il est à **68** : la prochaine mise en ligne sera 69. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
+4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` dans `index.html`. Il est à **69** : la prochaine mise en ligne sera 70. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
 5. Relance `node tests/tout.js apres`, puis `node tests/comparer.js avant apres`. Tout doit être « même », sauf ce que tu as voulu changer. Si une ancienne vérification n'a plus de sens, adapte-la et dis pourquoi dans la PR.
 6. Regarde le résultat pour de vrai, avec des captures : téléphone (360 px de large) et ordinateur (1280 px), dans les thèmes Coopô et Sombre.
 7. Ouvre la PR en français (ce qui change, comment c'est vérifié), fusionne-la, puis vérifie que GitHub Pages a bien publié et que le site en ligne sert la nouvelle version.
@@ -46,7 +46,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 
 ## Les vérifications (dossier `tests/`)
 
-- 50 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
+- 51 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
 - Il faut Node.js et Playwright : `npm install playwright` puis `npx playwright install chromium` (une seule fois).
 - Le mode d'emploi est dans `tests/README.md`.
 
@@ -58,6 +58,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 
 ## Où on en est (27 décembre 2026)
 
+- **Version 69 (27 décembre) : bouton « Continuer avec Google » entier.** Il était coupé sur les bords (déjà avant la version 68) : `gsiPlace` dans `js/connexion.js` demande à Google la vraie largeur de la page, entre 200 et 400 px. Vérification : `tests/google.js`. Le faux Google des tests ne montre pas ce genre de défaut : après une mise en ligne, regarder aussi la page de connexion du vrai site.
 - **Version 68 (27 décembre) : nouvelle interface façon Root** (deux vidéos de l'appli Root envoyées par Aki : « Je veux qu'on repense presque entièrement les interfaces de coopô. On va prendre celui de root et l'adapter a coopô »). Montrée d'abord sur une page privée, installée après son oui (« oui installe la nouvelle interface sur coopô »). On a pris la disposition et les gestes de Root, **jamais** son logo, ses couleurs, son nom ni ses images.
   - Téléphone (< 1 000 px) : une colonne à gauche remplace la barre du bas (`#coque`, fabriquée par `js/coque.js`) : accueil, messages, matchs, groupes, la fusée (communautés, annonces, sessions, tournois, boutique) et le « + » (feuille des groupes) ; en bas, le profil et la cloche (`#cq-moi`). Elle reste sur les pages de `CQ_RAIL` ; les autres prennent tout l'écran (`cq-plein`). Ordinateur : la même chose, en onglets en haut.
   - `.frame` est le panneau qui défile (`PAN`) : utiliser `pgY()` et `pgTo(y)`, pas `window.scrollY`.
