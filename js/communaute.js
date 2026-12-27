@@ -32,7 +32,7 @@ function boardHead(tab,sub,action){
     ${discordOK()?`<div class="discord-row"><span>Envie de parler en vocal ? Le serveur Discord COOPO est ouvert.</span>${discordBtn('btn btn-sm')}</div>`:''}`;
 }
 function viewSquads(tab){
-  if(tab==='groupes'){ location.replace('#/groupe'); return; }   // ancienne adresse de la liste des groupes : ils ont maintenant leur propre onglet
+  if(tab==='groupes'){ navRemplace('#/groupe'); return; }   // ancienne adresse de la liste des groupes : ils ont maintenant leur propre onglet
   if(dataPending()) return loadingView('Communauté');
   DB.refreshBoards().then(ch=>{ if(ch&&location.hash.startsWith('#/groupes')) refreshAfterData(); });
   if(tab==='sessions') return viewGroupsTab();

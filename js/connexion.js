@@ -146,7 +146,7 @@ function onSignedIn(u){
     let back=''; try{ back=sessionStorage.getItem('coopo_after_login')||''; sessionStorage.removeItem('coopo_after_login'); }catch(e){}
     // En ligne, on ne sait pas encore si le profil existe : on va à l'accueil (écran de chargement), et route() envoie vers la création du profil s'il n'y en a pas
     const target = (S.me || DB.live) ? (back||'#/accueil') : '#/profil';
-    if(location.hash===target) route(); else location.hash=target;
+    navRemplace(target);   // v72 — la page de connexion ne reste pas derrière
   } else route();
 }
 // Fin de session : rien de l'ancien compte ne reste sur l'appareil (messages, notifications, demandes, profil, date de naissance)
@@ -159,12 +159,12 @@ function clearSession(){
     S.requests=[]; S.notifs=[]; S.chats={}; S.unread={}; S.ratings={}; S.rated={}; S.blocked=[]; S.hidden=[]; S.banned=[]; S.reports=[]; S.squads=[]; S.joined=[]; S.profiles={}; S.dobs={}; S.streaks={}; S.gseen={}; S.flameSeen={}; S.flameNudged={}; S.pins=[]; S.seenBy={}; S.callLog=[]; }
   save(); splashSync();   // plus de compte à attendre : l'écran d'ouverture se retire
 }
-function onSignedOut(){ clearSession(); applySkin('defaut'); splashSync(); if(location.hash!=='#/connexion') location.hash='#/connexion'; else route(); }
+function onSignedOut(){ clearSession(); applySkin('defaut'); splashSync(); navRemplace('#/connexion'); }
 async function signOut(){
   await DB.setPresence(false);
   if(AUTH_LIVE){ try{ google.accounts.id.disableAutoSelect(); }catch(e){} try{ await firebase.auth().signOut(); }catch(e){} }
   clearSession(); applySkin(S.skinWanted||'defaut'); toast('Tu es déconnecté');
-  if(location.hash==='#/accueil') route(); else location.hash='#/accueil';
+  navRemplace('#/accueil');
 }
 async function deleteGoogleAccount(){
   if(AUTH_LIVE && firebase.auth().currentUser){
@@ -197,7 +197,7 @@ const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 
 function viewAuth(mode){
-  if(S.auth){ location.hash = S.me ? '#/matchs' : '#/profil'; return; }
+  if(S.auth){ navRemplace(S.me ? '#/matchs' : '#/profil'); return; }
   const su = mode==='signup';
   draft = { dob:'' };
   app.innerHTML=`<div class="wrap page n-page auth">${nHaut(su?'Créer un compte':'Se connecter',{ret:'#/bienvenue',pc:1})}

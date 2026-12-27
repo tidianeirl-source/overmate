@@ -132,12 +132,12 @@ function viewOnboard(){
     if(typeof demoScheduleIncoming==='function') demoScheduleIncoming();
     OB=null; toast(DB._refWait?'Profil créé ! Vérifie ton e-mail pour valider l\'invitation de ton ami.':'Profil créé, bienvenue !');
     let next='#/matchs'; try{ next=sessionStorage.getItem('coopo_after_profile')||sessionStorage.getItem('coopo_after_login')||'#/matchs'; sessionStorage.removeItem('coopo_after_profile'); sessionStorage.removeItem('coopo_after_login'); }catch(x){}
-    location.hash=next; };
+    navRemplace(next); };
 }
 
 /* ---- Page d'arrivée (visiteur jamais connecté) ---- */
 function viewWelcome(){
-  if(S.auth){ location.hash='#/accueil'; return; }
+  if(S.auth){ navRemplace('#/accueil'); return; }
   const ex=[['KO','KoffiNight','Free Fire · Soir','91',330],['AW','AwaBuild','eFootball · Week-end','84',150],['DJ','DjeliSniper','COD Mobile · Nuit','77',45]];
   app.innerHTML=`<div class="wrap page n-page welcome">
     <section class="wl-hero">

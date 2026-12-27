@@ -38,7 +38,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 1. Pars de `main` à jour (`git pull`), puis crée une branche.
 2. **Avant de changer quoi que ce soit**, lance les vérifications sur `main` : `node tests/tout.js avant`.
 3. Fais le changement, et seulement lui.
-4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` dans `index.html`. Il est à **71** : la prochaine mise en ligne sera 72. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
+4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` dans `index.html`. Il est à **72** : la prochaine mise en ligne sera 73. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
 5. Relance `node tests/tout.js apres`, puis `node tests/comparer.js avant apres`. Tout doit être « même », sauf ce que tu as voulu changer. Si une ancienne vérification n'a plus de sens, adapte-la et dis pourquoi dans la PR.
 6. Regarde le résultat pour de vrai, avec des captures : téléphone (360 px de large) et ordinateur (1280 px), dans les thèmes Coopô et Sombre.
 7. Ouvre la PR en français (ce qui change, comment c'est vérifié), fusionne-la, puis vérifie que GitHub Pages a bien publié et que le site en ligne sert la nouvelle version.
@@ -46,7 +46,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 
 ## Les vérifications (dossier `tests/`)
 
-- 53 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
+- 54 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
 - Il faut Node.js et Playwright : `npm install playwright` puis `npx playwright install chromium` (une seule fois).
 - Le mode d'emploi est dans `tests/README.md`.
 
@@ -58,6 +58,10 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 
 ## Où on en est (27 décembre 2026)
 
+- **Version 72 (27 décembre) : la flèche ‹ ramène à la page d'avant** (vidéo d'Aki : « Quand j'essaie d'appuyer le bouton en haut à gauche pour dans la page précédente, ça n'arrive pas. Je suis obligé de quitter complètement l'application »). Depuis la version 68, la flèche de la boutique, de l'inventaire, des réglages et de « Modifier mon profil » **ouvrait** la page Profil, et celle du profil **reculait** : on tournait en rond sans fin. Et la page de paiement, un profil ou un groupe introuvable n'avaient aucune sortie sur téléphone.
+  - **Le fil des pages** (`FIL`, en haut de `route()` dans `js/navigation.js`) : chaque page de l'historique garde la liste des pages vues avant elle (`history.state.fil`). Une flèche est un lien avec `data-back` : elle recule jusqu'à la vraie page d'avant (`navRetour`), saute les pages de passage (`FIL_PASSAGE` : paiement, connexion, bienvenue…) et ne sort jamais de Coopô ; son `href` ne sert que s'il n'y a pas de page d'avant (lien reçu, notification).
+  - **Pour changer de page depuis le code** : `location.hash=…` pour avancer ; `navRemplace('#/…')` pour une redirection, ou quand la page qu'on quitte ne doit pas revenir (formulaire enregistré, connexion, paiement fini) ; `navRetour('#/…')` pour reculer. Jamais `history.back()`, ni `location.replace` ou `history.replaceState` directement : le fil serait perdu (`filAdresse` change l'adresse sans changer de page).
+  - Une page en plein écran sur téléphone reçoit toujours une flèche (`cqTete` dans `js/coque.js`). Vérification : `tests/retour.js`, avec de vrais appuis répétés ; elle échoue sur la version 71.
 - **Version 71 (27 décembre) : téléphone couché, et essais dans les moteurs de Safari et de Firefox** (« Télécharge les deux »). Téléphone couché (moins de 440 px de haut) : toute la colonne de gauche défile, car les groupes et le « + » étaient hors de l'écran depuis la version 68 ; les menus trop hauts défilent, et les emojis d'un message se mettent à côté du menu. iPhone : `--n-g` et `--n-d` (en haut du bloc `coopo-coque`) gardent la page hors de l'encoche ; `--vvt` (`js/messages.js`) fait suivre la conversation quand le clavier pousse la page. Page en plein écran : la colonne cachée dessous est `inert` (`cqInerte`). Vérification : `tests/couche.js`.
   - **Moteurs de Safari et Firefox** : `node tests/node_modules/playwright/cli.js install webkit firefox`, puis remplacer `chromium` par `webkit` ou `firefox`. Les pages, fenêtres et menus y ont été regardés, téléphone et ordinateur, sans défaut propre à ces moteurs. Le Safari de Playwright pour Windows n'a ni micro, ni appels, ni son, ni notifications : ça ne se vérifie que sur un vrai iPhone, comme le clavier (imité dans `tests/couche.js`).
 - **Version 70 (27 décembre) : la liste des messages défile de nouveau au doigt sur téléphone.** Elle était bloquée depuis la version 68 : cette page contient `.dm-shell`, donc `body.a-conv` y est posé, et cette classe coupait le défilement. Sur téléphone, seule une discussion ouverte (`cq-plein`) le coupe maintenant. Vérification : `tests/defile.js`, avec un vrai geste du doigt ; un défilement fait par programme (`scrollTop`) ne voit pas ce genre de défaut. Et le bouton « Activer » des notifications (Réglages) se lit : il était en blanc sur gris clair (`tests/reglages.js`).

@@ -78,7 +78,7 @@ function feuille(titre,html,onOpen,cls){ modal(`<header class="n-f-h"><h3 tabind
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-cq-fusee],[data-cq-plus]'); if(!t) return; if(t.matches('[data-cq-plus]')){ cqMenuClose(); cqPlus(); } else cqFusee(t); });
 /* ---- Le haut des pages : retour, grand titre, boutons ronds ----
    nHaut() l'écrit ; cqPage() l'ajoute aux pages plus anciennes (elles ont un .page-head et parfois un lien .back). */
-const nRet = (href,attr) => `<a class="n-ret${attr?' '+attr:''}" href="${href||'#/accueil'}"${href?'':' data-back'} aria-label="Retour">${NI.retour}</a>`;
+const nRet = (href,attr) => `<a class="n-ret${attr?' '+attr:''}" href="${href||'#/accueil'}" data-back aria-label="Retour">${NI.retour}</a>`;   // v72 — le lien ne sert que s'il n'y a pas de page d'avant (navRetour)
 const nHaut = (titre,o={}) => `<header class="n-h${o.cls?' '+o.cls:''}">${o.ret===false?'':nRet(typeof o.ret==='string'?o.ret:'',o.pc?'':'n-tel')}<h1>${titre}</h1>${o.act||''}</header>`;
 // Ce que la page contient, écrit sur <body> : les styles s'en servent (les vieux navigateurs ne connaissent pas « :has »)
 function cqPose(){ const c=document.body.classList, a=(k,s)=>c.toggle(k,!!app.querySelector(s)); a('a-conv','.chat-page,.dm-shell'); a('a-form','.form-actions'); a('a-ob','.ob-actions'); const u=document.getElementById('nav-under'); c.toggle('a-dessous',!!u); c.toggle('a-dessous-plein',!!u&&u.classList.contains('plein')); }
@@ -90,11 +90,14 @@ if(CQ_TEL.addEventListener) CQ_TEL.addEventListener('change',cqInerte);
 document.addEventListener('touchstart',()=>{},{passive:true});   // iPhone : sans écouteur tactile, Safari ne montre pas qu'un bouton est enfoncé (:active)
 function cqTete(){ cqPose(); const rail=!document.body.classList.contains('cq-plein');
   const o=app.querySelector('.n-ong [aria-current="page"],.n-ong [aria-selected="true"]'); if(o&&!o.dataset.vu){ const n=o.parentElement; o.dataset.vu='1'; n.scrollLeft=o.offsetLeft-(n.clientWidth-o.offsetWidth)/2; }   // l'onglet choisi est toujours visible
-  const pg=app.querySelector(':scope > .wrap.page'), ph=pg&&pg.querySelector(':scope > .page-head'); if(!ph||pg.querySelector('.n-h')) return;
+  const pg=app.querySelector(':scope > .wrap.page'), ph=pg&&pg.querySelector(':scope > .page-head');
+  if(!ph&&!rail&&pg&&CQ_TEL.matches&&document.body.classList.contains('has-profile')&&!app.querySelector('.n-ret,[data-back]')){ const t=document.createElement('header'); t.className='n-h'; t.innerHTML=nRet(); cqCorps(pg,t); }   // v72 — téléphone : une page en plein écran a toujours une sortie (profil ou groupe introuvable, accès réservé…)
+  if(!ph||pg.querySelector('.n-h')) return;
   const bk=pg.querySelector(':scope > .back, :scope > .g-back > .back'), h=ph.querySelector('h1,h2'), p=ph.querySelector('p'), act=[...ph.children].filter(x=>!x.contains(h)&&x!==p);
-  const top=document.createElement('header'); top.className='n-h'; if(!rail||bk) top.innerHTML=nRet(bk?bk.getAttribute('href'):'',''); if(bk&&bk.hasAttribute('data-back')) top.firstElementChild.setAttribute('data-back','');
+  const top=document.createElement('header'); top.className='n-h'; if(!rail||bk) top.innerHTML=nRet(bk?bk.getAttribute('href'):'','');
   if(h) top.appendChild(h); act.forEach(x=>top.appendChild(x)); pg.prepend(top);
-  if(p){ p.classList.add('n-sous'); ph.replaceWith(p); } else ph.remove(); if(bk){ const w=bk.closest('.g-back'); (w||bk).remove(); } pg.classList.add('n-page');
-  const c=document.createElement('div'); c.className='n-corps'; [...pg.children].forEach(x=>{ if(x!==top) c.appendChild(x); }); pg.appendChild(c); }
+  if(p){ p.classList.add('n-sous'); ph.replaceWith(p); } else ph.remove(); if(bk){ const w=bk.closest('.g-back'); (w||bk).remove(); } cqCorps(pg,top); }
+// le haut de la page (flèche et titre), puis tout le reste dessous
+function cqCorps(pg,top){ pg.prepend(top); pg.classList.add('n-page'); const c=document.createElement('div'); c.className='n-corps'; [...pg.children].forEach(x=>{ if(x!==top) c.appendChild(x); }); pg.appendChild(c); }
 new MutationObserver(cqPose).observe(PAN,{childList:true});
 new MutationObserver(cqTete).observe(app,{childList:true});   // une page qui se redessine toute seule (Modération, écran d'attente…) reprend le même haut
