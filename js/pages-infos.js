@@ -9,18 +9,20 @@ function viewHelp(){
   const faq=[['Comment est calculé le pourcentage de compatibilité ?','Chaque critère vaut un nombre de points (jeux en commun, horaires, style, jours, plateforme, rang, langue, pays). Le total est ramené sur 100. Sur le profil d\'un joueur, tu vois le détail critère par critère.'],
     ['Pourquoi je ne vois pas certains joueurs ?','Tu ne vois pas les joueurs que tu as bloqués, ni ceux masqués par la modération.'],
     ['Comment contacter un joueur ?','Envoie-lui une demande de mate. S\'il accepte, vous pouvez vous écrire dans Messages et vous retrouver dans des groupes. Tout se passe dans Coopô : aucun numéro ni pseudo d\'un autre réseau n\'est demandé.'],
-    ['Comment créer un groupe avec mes mates ?','Dans Messages, touche le bouton + (sur ordinateur : le « + » sous tes groupes, dans la colonne de gauche). Donne-lui un nom, puis coche les mates à ajouter : ils reçoivent une invitation et rejoignent le groupe en un clic. Plus tard, le bouton « Ajouter des mates » en haut du groupe permet d\'en inviter d\'autres.'],
-    ['Comment épingler un mate ou un groupe ?','Dans Messages, garde le doigt sur un mate ou un groupe (ou fais un clic droit sur ordinateur), puis choisis « Épingler ». Il reste en haut de ta liste. Tu peux épingler 5 mates et 5 groupes au plus, et toi seul le vois.'],
-    ['Comment couper les notifications d\'une conversation ?','Dans Messages, garde le doigt sur un mate ou un groupe (ou clic droit sur ordinateur). Le menu propose aussi « Mettre en sourdine » (plus de notification ni de pastille pour ses messages ; les appels sonnent toujours), « Marquer comme lu », « Bloquer », « Signaler » et « Supprimer ». Supprimer une conversation privée la vide de ton côté seulement, sur cet appareil : ton mate garde les messages et vous restez mates.'],
+    ['Comment créer un groupe avec mes mates ?','Touche le bouton « + » en bas de la colonne de gauche (sur ordinateur : le « + » après tes groupes, en haut), puis « Créer un groupe ». Donne-lui un nom, puis coche les mates à ajouter : ils reçoivent une invitation et rejoignent le groupe en un clic. Plus tard, le bouton « Inviter » du groupe permet d\'en ajouter d\'autres.'],
+    ['Où sont mes groupes ?','Sur téléphone, dans la colonne de gauche : touche l\'image d\'un groupe pour voir ses salons et ses membres. Sur ordinateur, dans les onglets du haut. Un point à côté d\'un groupe veut dire : nouveaux messages. La fusée ouvre les communautés, les annonces, les sessions, les tournois et la boutique.'],
+    ['Comment épingler un mate ou un groupe ?','Garde le doigt sur un mate dans Messages, ou sur un groupe dans la colonne (ou fais un clic droit sur ordinateur), puis choisis « Épingler ». Il reste en haut. Tu peux épingler 5 mates et 5 groupes au plus, et toi seul le vois.'],
+    ['Comment couper les notifications d\'une conversation ?','Garde le doigt sur un mate dans Messages, ou sur un groupe dans la colonne (ou clic droit sur ordinateur). Le menu propose aussi « Mettre en sourdine » (plus de notification ni de pastille pour ses messages ; les appels sonnent toujours), « Marquer comme lu », « Bloquer », « Signaler » et « Supprimer ». Supprimer une conversation privée la vide de ton côté seulement, sur cet appareil : ton mate garde les messages et vous restez mates.'],
+    ['Comment répondre à un message, réagir ou le supprimer ?','Garde le doigt sur le message (sur ordinateur : passe la souris dessus, puis « ⋯ »). Le menu propose de répondre, de réagir avec un emoji, de copier, et, pour tes messages, de modifier ou de supprimer.'],
     ['Que veulent dire « Vu » et « écrit… » ?','« Vu » s\'affiche sous ton dernier message quand ton mate l\'a lu (dans un groupe : « Vu par 3 »). « écrit… » ou « enregistre un vocal… » apparaît en bas de la conversation pendant que ton mate prépare un message.'],
     ['Où voir mes appels ?','Chaque appel laisse une ligne dans la conversation : sa durée, ou « Manqué ». Dans Messages, le bouton téléphone en haut ouvre la liste de tes derniers appels passés, reçus et manqués sur cet appareil. Pendant un appel, le bouton « Haut-parleur » apparaît quand ton téléphone permet à Coopô de choisir la sortie du son.'],
     ['Comment appeler à plusieurs ?','Pendant un appel vocal, appuie sur « Ajouter » et choisis un mate : il reçoit ton appel et rejoint la discussion. Vous pouvez être 4 au plus. Si la personne qui a ajouté un mate raccroche, ce mate quitte l\'appel avec elle. Un message vocal peut durer jusqu\'à 2 minutes.'],
     ['Adultes et 13-17 ans peuvent-ils jouer ensemble ?','Oui. Mais avec un joueur de moins de 18 ans, c\'est lui qui envoie la demande de mate : un adulte ne peut pas commencer une conversation avec lui. Entre un adulte et un 13-17 ans, les messages écrits, les vocaux et les appels vocaux sont possibles, mais pas les appels vidéo ni les photos. Les pseudos en jeu d\'un 13-17 ans ne sont montrés qu\'aux 13-17 ans et à ses mates.'],
     ['Mon e-mail ou ma date de naissance sont-ils visibles ?','Non, jamais. Les autres joueurs ne voient que ton pseudo, ton avatar, tes jeux et tes habitudes de jeu.'],
     ['À quoi servent les annonces ?','À trouver vite des joueurs pour une partie précise : « Je cherche 2 joueurs Free Fire ce soir ». Clique sur « Je suis partant » : l\'auteur est prévenu et reçoit une demande de mate (si l\'auteur a moins de 18 ans et toi plus, tu es seulement noté partant : c\'est lui qui choisit de t\'ajouter). Les annonces disparaissent toutes seules après la partie.'],
-    ['Comment participer à un tournoi ?','Dans Communauté › Tournois, clique sur « S\'inscrire ». Ton pseudo en jeu est transmis à l\'organisateur pour qu\'il puisse t\'inviter.'],
+    ['Comment participer à un tournoi ?','Touche la fusée, puis « Tournois », et clique sur « S\'inscrire ». Ton pseudo en jeu est transmis à l\'organisateur pour qu\'il puisse t\'inviter.'],
     ['Que faire face à un comportement toxique ?','Utilise Signaler sur son profil : l\'équipe de modération examine chaque signalement. Tu peux aussi le bloquer immédiatement.'],
-    ['Comment supprimer mon compte ?','Dans Profil, puis Réglages, tout en bas. Tes données sont effacées définitivement.']];
+    ['Comment supprimer mon compte ?','Touche ta photo en bas (en haut à droite sur ordinateur), puis Réglages › Compte. Tes données sont effacées définitivement.']];
   app.innerHTML=`<div class="wrap page" style="max-width:800px">${backAuto()}<div class="page-head"><div><h2>Aide</h2><p>Comment ça marche, et les questions fréquentes.</p></div></div>
     <section class="panel"><h3>Comment ça marche</h3><ol class="steps">
       <li><b>Crée ton compte</b><span>Avec Google ou un e-mail. Il faut avoir au moins ${CONFIG.minAge} ans.</span></li>
@@ -84,14 +86,14 @@ function viewOnboard(){
         <label class="ob-check"><input type="checkbox" id="ob-we" ${OB.weekend?'checked':''}> Surtout le week-end</label></div>
       <div class="field"><span class="lbl">Ton style ?</span>
         <div class="ob-grid ob-3">${[['casual','Chill','pour le plaisir'],['comp','Compétitif','pour gagner'],['both','Les deux','selon le jour']].map(([v,l,sub])=>tile(OB.style===v,`data-ob-style="${v}"`,l,sub)).join('')}</div></div>`;
-  app.innerHTML=`<div class="wrap page onboard">
-    <div class="ob-head"><div class="ob-progress" aria-label="Étape ${step} sur 2"><i style="width:${step*50}%"></i></div>
-      <h2>${step===1?'Bienvenue sur Coopô 👋':'Dernière question'}</h2>
+  app.innerHTML=`<div class="wrap page n-page onboard">
+    <div class="ob-head"><span class="wl-logo">${LOGO}</span>
+      <h2>${step===1?'Bienvenue sur Coopô':'Dernière question'}</h2>
       <p>${step===1?'Deux questions et tu vois tes matchs.':'On s\'en sert pour te proposer les bons joueurs.'}</p>
       ${S.auth?`<p class="muted" style="font-size:13px">Connecté : ${esc(S.auth.email||S.auth.name||'')} · <button class="linklike" type="button" data-signout>Se déconnecter</button></p>`:''}</div>
-    <form class="panel ob-form" id="ob" novalidate>${body}
+    <form class="ob-form" id="ob" novalidate>${body}
       <p class="ferr" id="ob-err" role="alert"></p>
-      <div class="ob-actions">${step===2?'<button type="button" class="btn btn-ghost" id="ob-back">Retour</button>':''}<button type="submit" class="btn btn-ac btn-lg">${step===1?'Continuer':'Voir mes matchs'}</button></div>
+      <div class="ob-actions"><div class="ob-progress" role="img" aria-label="Étape ${step} sur 2"><i class="${step===1?'on':''}"></i><i class="${step===2?'on':''}"></i></div>${step===2?'<button type="button" class="btn btn-ghost btn-lg" id="ob-back">Retour</button>':''}<button type="submit" class="btn btn-ac btn-lg">${step===1?'Continuer':'Voir mes matchs'}</button></div>
     </form>
     <p class="muted ob-later">Tu pourras ajouter plus tard tes pseudos en jeu, tes jours et ton avatar.</p></div>`;
   initDob();
@@ -111,7 +113,7 @@ function viewOnboard(){
       if(!OB.games.length) errs.push('Choisis au moins un jeu.');
       if(!errs.length){ btn.disabled=true; const taken=await DB.nameTaken(OB.name); btn.disabled=false; if(taken) errs.push("Ce pseudo est déjà pris."); }   // vérifié auprès de tous les comptes, pas seulement des joueurs affichés
       if(errs.length){ err.innerHTML=errs.map(esc).join('<br>'); return; }
-      OB.step=2; viewOnboard(); window.scrollTo(0,0); return; }
+      OB.step=2; viewOnboard(); pgTo(0); return; }
     if(!OB.hours.length) errs.push('Choisis au moins un moment.');
     if(!OB.style) errs.push('Choisis ton style.');
     if(errs.length){ err.innerHTML=errs.map(esc).join('<br>'); return; }
@@ -137,21 +139,22 @@ function viewOnboard(){
 function viewWelcome(){
   if(S.auth){ location.hash='#/accueil'; return; }
   const ex=[['KO','KoffiNight','Free Fire · Soir','91',330],['AW','AwaBuild','eFootball · Week-end','84',150],['DJ','DjeliSniper','COD Mobile · Nuit','77',45]];
-  app.innerHTML=`<div class="wrap page welcome">
+  app.innerHTML=`<div class="wrap page n-page welcome">
     <section class="wl-hero">
-      <span class="wl-kicker">Gratuit · dès 13 ans · profils modérés</span>
-      <h1>Trouve des joueurs avec qui <span class="hl">jouer ce soir</span>.</h1>
-      <p>Coopô te met en relation avec des gamers d'Afrique francophone qui jouent aux mêmes jeux, aux mêmes heures et avec le même style que toi.</p>
-      <div class="wl-cta"><a class="btn btn-ac btn-lg" href="#/inscription">Créer mon compte gratuit</a><a class="linkbtn" href="#/connexion">J'ai déjà un compte</a></div>
+      <span class="wl-logo">${LOGO}</span>
+      <h1>Trouve des joueurs avec qui <span>jouer ce soir</span></h1>
+      <p>Des gamers d'Afrique francophone qui jouent aux mêmes jeux, aux mêmes heures et avec le même style que toi.</p>
+      <div class="wl-cta"><a class="n-pil ac" href="#/inscription">Créer mon compte gratuit</a><a class="n-pil fil" href="#/connexion">J'ai déjà un compte</a></div>
+      <small class="wl-kicker">Gratuit · dès 13 ans · profils modérés</small>
     </section>
     <section class="wl-demo" aria-label="Exemple de matchs">
       ${ex.map(([i,n,g,c,h])=>`<div class="wl-card">${avatar({name:i,avatar:{hue:h}},46)}<div><b>${n}</b><span>${g}</span></div>${ring(+c,'ring-sm')}</div>`).join('')}
       <p class="wl-cap">Exemple : tes meilleurs matchs, classés par compatibilité.</p>
     </section>
     <section class="wl-feats">
-      <div><b>🎮 Mêmes jeux, mêmes heures</b><span>Free Fire, eFootball, COD Mobile, FC, Fortnite… et tes horaires.</span></div>
-      <div><b>⚡ Dispo maintenant</b><span>Dis que tu es libre, lance un duo en un clic.</span></div>
-      <div><b>🛡️ Les 13-17 ans protégés</b><span>Avec un adulte, c'est le jeune qui envoie la demande. Pas d'appel vidéo ni de photo entre eux.</span></div>
+      <div><i>${NI.mate}</i><b>Mêmes jeux, mêmes heures</b><span>Free Fire, eFootball, COD Mobile, FC, Fortnite… et tes horaires.</span></div>
+      <div><i>${NI.eclair}</i><b>Dispo maintenant</b><span>Dis que tu es libre, lance un duo en un clic.</span></div>
+      <div><i>${NI.bouclier}</i><b>Les 13-17 ans protégés</b><span>Avec un adulte, c'est le jeune qui envoie la demande. Pas d'appel vidéo ni de photo entre eux.</span></div>
     </section>
     <p class="wl-legal">En t'inscrivant, tu acceptes les <a href="#/cgu">CGU</a> et la <a href="#/confidentialite">politique de confidentialité</a>.</p>
   </div>`;
@@ -205,7 +208,7 @@ function viewContact(kind){
       <div class="field"><label for="ct-mail">Ton e-mail pour la réponse (facultatif)</label><input id="ct-mail" type="email" maxlength="120" autocomplete="email" value="${esc(S.auth?.email||'')}"></div>
       <div><button class="btn btn-ac" type="submit" id="ct-send">Envoyer le message</button></div>
     </form></div>`;
-  const sel=document.getElementById('ct-topic'); if(sel) sel.onchange=()=>{ const b=sel.value==='bug'; document.getElementById('ct-bughint').hidden=!b; document.querySelector('.page-head h2').textContent=b?'Signaler un bug':'Nous écrire'; };
+  const sel=document.getElementById('ct-topic'); if(sel) sel.onchange=()=>{ const b=sel.value==='bug'; document.getElementById('ct-bughint').hidden=!b; app.querySelector('.n-h :is(h1,h2),.page-head h2').textContent=b?'Signaler un bug':'Nous écrire'; };
   document.getElementById('ct-form').addEventListener('submit',async e=>{ e.preventDefault();
     const msg=document.getElementById('ct-msg').value.trim(), mail=document.getElementById('ct-mail').value.trim(), err=document.getElementById('ct-err'), btn=document.getElementById('ct-send'), tp=sel?sel.value:'connexion';
     if(!msg){ err.textContent='Écris ton message avant d\'envoyer.'; return; }
@@ -242,7 +245,7 @@ function viewAdmin(){
   // messages « Nous écrire » et comptes sanctionnés : chargés à l'ouverture de la page (au plus toutes les 20 secondes)
   if(!ADM.loading && Date.now()-ADM.at>20000){ ADM.loading=true;
     Promise.all([DB.loadContactMsgs(), DB.loadSanctions()]).then(([msgs])=>{ ADM.loading=false; ADM.at=Date.now(); if(msgs) ADM.msgs=msgs; ADM.err=!msgs;
-      if(location.hash==='#/moderation'&&!(dlg&&dlg.open)){ const y=scrollY; viewAdmin(); scrollTo(0,y); } }); }
+      if(location.hash==='#/moderation'&&!(dlg&&dlg.open)){ const y=pgY(); viewAdmin(); pgTo(y); } }); }
   const msgs=ADM.msgs||[], mOpen=msgs.filter(m=>m.status!=='done'), mDone=msgs.filter(m=>m.status==='done');
   const sanc=PLAYERS.filter(p=>S.banned.includes(p.id)||p.banned||p.hidden||suspendedP(p)), nSusp=sanc.filter(p=>suspendedP(p)&&!modState(p).ban).length, nHid=sanc.filter(p=>p.hidden&&!modState(p).ban).length;
   app.innerHTML=`<div class="wrap page"><div class="page-head"><div><h2>Modération</h2><p>${S.reports.filter(r=>r.status==='open').length} signalement(s) à traiter · ${mOpen.length} message(s) à lire · ${nSusp} suspendu(s) · ${S.banned.length} banni(s) · ${nHid} masqué(s)</p></div></div>
@@ -285,7 +288,7 @@ function viewAdmin(){
       || (t.length<2?'':'<p class="muted">Aucun joueur à ce nom.</p>'); };
   app.querySelectorAll('[data-sanc]').forEach(b=>b.onclick=()=>{ const p=PLAYERS.find(x=>x.id===b.dataset.id); if(p) modAction(p,b.dataset.sanc,0,()=>{ if(location.hash==='#/moderation') viewAdmin(); }); });
   app.querySelectorAll('[data-cdone]').forEach(b=>b.onclick=async()=>{ b.disabled=true; const v=b.dataset.v==='1';
-    if(await DB.setContactDone(b.dataset.cdone,v)){ const m=(ADM.msgs||[]).find(x=>x.id===b.dataset.cdone); if(m) m.status=v?'done':'open'; const y=scrollY; viewAdmin(); scrollTo(0,y); }
+    if(await DB.setContactDone(b.dataset.cdone,v)){ const m=(ADM.msgs||[]).find(x=>x.id===b.dataset.cdone); if(m) m.status=v?'done':'open'; const y=pgY(); viewAdmin(); pgTo(y); }
     else { b.disabled=false; toast("Ça n'a pas marché. Réessaie."); } });
 }
 function submitReport(id,reason,details){
@@ -301,6 +304,6 @@ function onboarding(){
   if(!S.onboard||!S.me) return; S.onboard=false; save();
   const top=ranked().slice(0,3);
   modal(`<h3>Bienvenue, ${esc(S.me.name)} 🎮</h3><p class="muted">${top.length?`Voici tes ${top.length} meilleurs matchs. Envoie-leur une demande de mate, ou rejoins un groupe.`:'Ton profil est prêt. Coopô vient d\'ouvrir : dès qu\'un joueur compatible s\'inscrit, il apparaîtra dans « Mes matchs ».'}</p>
-    <div class="rows" style="margin-top:8px">${top.map(({p,c})=>`<a class="row" href="#/joueur/${p.id}" data-close>${avatar(p,56)}<div><b>${esc(p.name)}${modBadge(p)}</b><p>${esc(p.games.slice(0,3).join(', '))}</p></div>${ring(c.pct,'ring-sm')}</a>`).join('')}</div>
+    <div class="n-lignes n-ob3">${top.map(({p,c})=>`<div class="n-l${plqOn(p)}">${plq(p)}<a class="n-lk" href="#/joueur/${p.id}" data-close><span class="n-ph">${avatar(p,48)}${isOnline(p)?'<i></i>':''}</span><div><b><span>${esc(p.name)}</span>${modBadge(p)}</b><small>${esc(p.games.slice(0,3).join(', '))}</small></div></a>${ring(c.pct,'ring-sm')}</div>`).join('')}</div>
     <div class="dlg-actions"><a class="btn btn-ghost" href="#/groupes" data-close>Voir les groupes</a><button class="btn btn-ac" data-close>C'est parti</button></div>`);
 }

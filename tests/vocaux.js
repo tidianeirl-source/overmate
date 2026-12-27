@@ -36,12 +36,12 @@ const { launch, seed, open, nav, overflow, mkSeed } = require('./lib');
   out.push(['groupe', await ev(() => { const d = window.__mock.db; return { voices: Object.keys(d).filter(k => k.startsWith('groups/g3/voices/')).length, msgs: Object.entries(d).filter(([k, x]) => k.startsWith('groups/g3/messages/') && x.voice).length, btn: document.querySelectorAll('.voice-play').length }; }), await overflow(page)]);
   await page.screenshot({ path: `shots_voc/3-groupe-${W}.png` });
   // v10 — mon vocal : ⋯ → Supprimer → « Message supprimé » (le son reste pour la modération) ; pas d'effacement définitif sur mes messages
-  out.push(['effacement définitif sur le mien', await ev(() => (document.querySelector('.bubble.me .msg-more').click(), document.querySelectorAll('#mm-ov [data-gdel]').length + (mmClose(), 0)))]);
-  await page.click('.bubble.me .msg-more'); await page.waitForTimeout(300); await page.click('[data-mm-del]'); await page.waitForTimeout(300); await page.click('#mm-del-ok'); await page.waitForTimeout(700);
+  out.push(['effacement définitif sur le mien', await ev(() => (document.querySelector('.nm.moi .msg-more').click(), document.querySelectorAll('#mm-ov [data-gdel]').length + (mmClose(), 0)))]);
+  await ev(() => document.querySelector('.nm.moi .msg-more').click()); await page.waitForTimeout(300); await page.click('[data-mm-del]'); await page.waitForTimeout(300); await page.click('#mm-del-ok'); await page.waitForTimeout(700);
   out.push(['supprimé par moi', await ev(() => { const d = window.__mock.db, m = Object.entries(d).filter(([k, x]) => k.startsWith('groups/g3/messages/') && x.voice)[0]; return { del: m && m[1].del, voices: Object.keys(d).filter(k => k.startsWith('groups/g3/voices/')).length, bulle: (document.querySelector('.bubble.me.del') || {}).textContent || '', lecteur: document.querySelectorAll('.voice-play').length }; })]);
   // la modération du groupe (je suis le créateur) efface pour de bon le vocal d'un autre membre, avec son son
   await ev(() => { window.__mock.set('groups/g3/voices/vx', { data: 'data:audio/webm;base64,AAAA', dur: 2, from: 'a02', at: Date.now() }); window.__mock.set('groups/g3/messages/mx', { from: 'a02', text: '🎤 Message vocal', voice: { id: 'vx', dur: 2 }, at: Date.now() }); }); await page.waitForTimeout(700);
-  out.push(['effacement définitif sur celui des autres', await ev(() => (document.querySelector('.bubble:not(.me) .msg-more').click(), document.querySelectorAll('#mm-ov [data-gdel]').length))]);
+  out.push(['effacement définitif sur celui des autres', await ev(() => (document.querySelector('.nm:not(.moi) .msg-more').click(), document.querySelectorAll('#mm-ov [data-gdel]').length))]);
   await page.click('#mm-ov [data-gdel]'); await page.waitForTimeout(300); await page.click('#gdel-ok'); await page.waitForTimeout(700);
   out.push(['effacé par la modération', await ev(() => { const d = window.__mock.db; return { message: 'groups/g3/messages/mx' in d, son: 'groups/g3/voices/vx' in d }; })]);
   out.forEach(o => console.log(JSON.stringify(o))); console.log('erreurs', JSON.stringify(log.errors).slice(0, 600), JSON.stringify(log.console).slice(0, 500));

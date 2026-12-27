@@ -17,18 +17,16 @@ async function setup(o) {
   {
     const { browser, page, log, context } = await setup({ width: 360, height: 740, mobile: true, touch: true, motion: true });
     await nav(page, 'accueil', 800);
-    const tabs = await page.evaluate(() => [...document.querySelectorAll('#tabbar a')].map(a => a.dataset.nav + (a.classList.contains('tb-home') ? '*' : '') + (a.getAttribute('aria-current') ? '!' : '')));
-    ok('barre du bas : 5 onglets, Accueil au milieu et allumé, Profil à la place de Groupes', tabs.join(',') === 'matchs,groupes,accueil*!,messages,profil', tabs);
-    const me = await page.evaluate(() => { const a = document.querySelector('#tabbar [data-nav="profil"]'); return { meBtn: document.querySelectorAll('.me-btn').length, av: !!a.querySelector('.tb-ico > .av'), cls: a.className, label: a.querySelector(':scope > span').textContent.trim(), hid: a.querySelector('.tb-ico > .av').getAttribute('aria-hidden') === 'true' || a.querySelector('.tb-ico > .av').getAttribute('alt') === '', w: Math.round(a.querySelector('.av').getBoundingClientRect().width) }; });
-    ok('onglet Profil avec ta photo (ignorée par les lecteurs d\'écran), plus de photo en haut à droite', !me.meBtn && me.av && me.cls === 'tb-me' && me.label === 'Profil' && me.hid && me.w === 26, me);
-    const home = await page.evaluate(() => { const i = document.querySelector('.tb-home .tb-ico').getBoundingClientRect(), o = document.querySelector('#tabbar a:not(.tb-home) .tb-ico').getBoundingClientRect(); return { home: Math.round(i.width), other: Math.round(o.width), raised: Math.round(o.top - i.top) }; });
-    ok('Accueil plus grand et surélevé', home.home > home.other && home.raised > 15, home);
+    const tabs = await page.evaluate(() => [...document.querySelectorAll('#coque .cq-main a')].map(a => a.dataset.nav + (a.getAttribute('aria-current') ? '!' : '')));
+    ok('v68 — colonne : Accueil (allumé), Messages, Matchs', tabs.join(',') === 'accueil!,messages,matchs', tabs);
+    const me = await page.evaluate(() => { const a = document.querySelector('#cq-moi .cq-pf'); return { av: !!a.querySelector('.av'), href: a.getAttribute('href'), label: a.getAttribute('aria-label'), bell: !!document.querySelector('#cq-moi .notif-btn') }; });
+    ok('v68 — en bas : ma photo et mon pseudo (vers mon profil), et la cloche', me.av && me.href === '#/profil' && me.label === 'Mon profil' && me.bell, me);
     // la carte : grande, bord à bord
-    const card = await page.evaluate(() => { const a = document.querySelector('#aff-track .aff').getBoundingClientRect(), t = document.getElementById('aff-track').getBoundingClientRect(), tb = document.getElementById('tabbar').getBoundingClientRect(); return { w: Math.round(a.width), h: Math.round(a.height), left: Math.round(a.left), bottom: Math.round(a.bottom), track: [Math.round(t.left), Math.round(t.right)], tabTop: Math.round(tb.top) }; });
-    ok('affiche en grand, la suivante dépasse à droite, au-dessus de la barre', card.w >= 300 && card.h >= 420 && card.track[0] === 0 && card.track[1] === 360 && card.bottom < card.tabTop, card);
+    const card = await page.evaluate(() => { const a = document.querySelector('#aff-track .aff').getBoundingClientRect(), t = document.getElementById('aff-track').getBoundingClientRect(); return { w: Math.round(a.width), h: Math.round(a.height), left: Math.round(a.left), bottom: Math.round(a.bottom), track: [Math.round(t.left), Math.round(t.right)] }; });
+    ok('affiche en grand dans le panneau, la suivante dépasse à droite', card.w >= 200 && card.h >= 280 && card.left > 72 && card.left + card.w < 360 && card.track[1] === 360, card);
     // glisser du doigt vers la gauche
     const cdp = await context.newCDPSession(page);
-    const y = card.bottom - 300;
+    const y = card.bottom - 200;
     const swipe = async (dx, steps = 12, pause = 16) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 300, y }] }); for (let k = 1; k <= steps; k++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 300 + dx * k / steps, y }] }); await page.waitForTimeout(pause); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
     await swipe(-240); await page.waitForTimeout(1200);
     let st = await page.evaluate(() => { const t = document.getElementById('aff-track'); return { i: AFF.i, sl: Math.round(t.scrollLeft), step: affStep(t), y: scrollY }; });
@@ -72,23 +70,23 @@ async function setup(o) {
     await nav(page, 'matchs', 600); await nav(page, 'accueil', 800);
     ok('retour sur l\'accueil : première affiche', await page.evaluate(() => AFF.i === 0 && document.getElementById('aff-track').scrollLeft === 0));
     // l'onglet Profil ouvre le profil et s'allume
-    await page.evaluate(() => document.querySelector('#tabbar [data-nav="profil"]').click()); await page.waitForTimeout(800);
-    const pr = await page.evaluate(() => ({ hash: location.hash, tab: [...document.querySelectorAll('#tabbar [aria-current]')].map(a => a.dataset.nav), ring: getComputedStyle(document.querySelector('#tabbar [data-nav="profil"] .av')).boxShadow }));
-    ok('onglet Profil → profil, onglet allumé', pr.hash === '#/profil' && pr.tab.join() === 'profil' && /2px/.test(pr.ring), pr);
+    await page.evaluate(() => document.querySelector('#cq-moi .cq-pf').click()); await page.waitForTimeout(800);
+    const pr = await page.evaluate(() => ({ hash: location.hash, plein: document.body.classList.contains('cq-plein'), col: getComputedStyle(document.querySelector('.frame')).left }));
+    ok('ma photo → mon profil, en plein écran', pr.hash === '#/profil' && pr.plein && pr.col === '0px', pr);
     // Messages : le titre sur une ligne, sans photo
     await nav(page, 'messages', 800);
-    const ms = await page.evaluate(() => { const h = document.querySelector('.sn-top h2'), bs = [...document.querySelectorAll('.sn-top .sn-round')].filter(b => getComputedStyle(b).display !== 'none'); return { me: document.querySelectorAll('.me-btn').length, h2h: h && Math.round(h.getBoundingClientRect().height), h2full: h && h.scrollWidth <= h.clientWidth + 1, right: Math.round(innerWidth - bs[bs.length - 1].getBoundingClientRect().right) }; });
+    const ms = await page.evaluate(() => { const h = document.querySelector('.dm-list-page .n-h h1'), bs = [...document.querySelectorAll('.dm-list-page .n-h .n-rond')].filter(b => getComputedStyle(b).display !== 'none'); return { me: document.querySelectorAll('.me-btn').length, h2h: h && Math.round(h.getBoundingClientRect().height), h2full: h && h.scrollWidth <= h.clientWidth + 1, right: Math.round(innerWidth - bs[bs.length - 1].getBoundingClientRect().right) }; });
     ok('Messages : le titre entier sur une ligne, les boutons dans l\'écran', !ms.me && ms.h2full && ms.h2h < 40 && ms.right >= 8, ms);
     // pages des onglets et pages secondaires : la première ligne de la page n'est plus décalée par la photo
     for (const pg of ['matchs', 'groupes', 'groupe', 'recherche', 'aide', 'joueur/a03']) {
       await nav(page, pg, 600);
-      const t = await page.evaluate(() => { const first = document.querySelector('#app .page-head, #app .back, #app h2'); const rf = first.getBoundingClientRect(); return { me: document.querySelectorAll('.me-btn').length, firstTop: Math.round(rf.top), right: Math.round(rf.right) }; });
+      const t = await page.evaluate(() => { const first = document.querySelector('#app .n-h, #app .p-haut'); const rf = first.getBoundingClientRect(); return { me: document.querySelectorAll('.me-btn').length, firstTop: Math.round(rf.top), right: Math.round(rf.right) }; });
       ok(pg + ' : plus de photo en haut, la page commence en haut', !t.me && t.firstTop < 140 && t.right <= 360, t);
     }
     // profil : la barre garde inventaire et boutique à gauche
     await nav(page, 'profil', 600);
-    const pf = await page.evaluate(() => { const top = document.querySelector('.top'), inv = top.querySelector('.inv-btn'); return { bar: Math.round(top.getBoundingClientRect().height), invLeft: Math.round(inv.getBoundingClientRect().left) }; });
-    ok('profil : inventaire à gauche', pf.invLeft < 40, pf);
+    const pf = await page.evaluate(() => [...document.querySelectorAll('.p-act > *')].map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(r.left), Math.round(r.right)]; }));
+    ok('profil : « Modifier » et « Je suis dispo » côte à côte, dans l\'écran', pf.length === 2 && /Modifier/.test(pf[0][0]) && pf.every(b => b[1] >= 0 && b[2] <= 360), pf);
     for (const pg of ['accueil', 'profil', 'messages', 'matchs', 'groupe', 'groupes', 'inventaire']) { await nav(page, pg, 600); const of = await overflow(page); if (of.bad.length || of.scrollW > of.w) ok('débordement ' + pg, false, of); }
     ok('erreurs JS (téléphone)', !log.errors.length, log.errors);
     await browser.close();
@@ -97,7 +95,7 @@ async function setup(o) {
   for (const W of [320, 360, 375, 393]) {
     const { browser, page, log } = await setup({ width: W, height: 740, mobile: true, touch: true });
     await nav(page, 'messages', 800);
-    const ms = await page.evaluate(() => { const h = document.querySelector('.sn-top h2'), bs = [...document.querySelectorAll('.sn-top .sn-round')].filter(b => getComputedStyle(b).display !== 'none'); return { h2h: Math.round(h.getBoundingClientRect().height), full: h.scrollWidth <= h.clientWidth + 1, n: bs.length, right: Math.round(innerWidth - bs[bs.length - 1].getBoundingClientRect().right) }; });
+    const ms = await page.evaluate(() => { const h = document.querySelector('.dm-list-page .n-h h1'), bs = [...document.querySelectorAll('.dm-list-page .n-h .n-rond')].filter(b => getComputedStyle(b).display !== 'none'); return { h2h: Math.round(h.getBoundingClientRect().height), full: h.scrollWidth <= h.clientWidth + 1, n: bs.length, right: Math.round(innerWidth - bs[bs.length - 1].getBoundingClientRect().right) }; });
     ok(`Messages ${W} px : titre sur une ligne, boutons dans l'écran`, ms.h2h < 40 && ms.full && ms.right >= 8, ms);
     await browser.close();
   }
@@ -105,8 +103,8 @@ async function setup(o) {
   {
     const { browser, page, log } = await setup({ width: 1280, height: 800, motion: true });
     await nav(page, 'accueil', 800);
-    const d = await page.evaluate(() => ({ prev: getComputedStyle(document.querySelector('.aff-prev')).opacity, prevDis: document.querySelector('.aff-prev').disabled, next: getComputedStyle(document.querySelector('.aff-next')).display, me: document.querySelectorAll('.me-btn').length ? 'là' : 'none', tab: getComputedStyle(document.getElementById('tabbar')).display, rail: [...document.querySelectorAll('.sr-nav a')].map(a => a.dataset.nav).join(',') }));
-    ok('ordinateur : flèches, pas de photo en haut, barre du bas cachée, colonne sans l\'onglet Groupes (v23)', d.prevDis && d.next !== 'none' && d.me === 'none' && d.tab === 'none' && d.rail === 'accueil,matchs,groupes,messages,profil', d);
+    const d = await page.evaluate(() => ({ prev: getComputedStyle(document.querySelector('.aff-prev')).opacity, prevDis: document.querySelector('.aff-prev').disabled, next: getComputedStyle(document.querySelector('.aff-next')).display, me: document.querySelectorAll('.me-btn').length ? 'là' : 'none', tab: getComputedStyle(document.getElementById('cq-moi')).display, rail: [...document.querySelectorAll('#coque .cq-main a')].map(a => a.dataset.nav).join(',') }));
+    ok('ordinateur : flèches, pas de photo en haut, barre du bas cachée, onglets en haut (v68)', d.prevDis && d.next !== 'none' && d.me === 'none' && d.tab === 'none' && d.rail === 'accueil,messages,matchs', d);
     await page.click('.aff-next'); await page.waitForTimeout(900);
     ok('flèche suivante : affiche 2', await page.evaluate(() => AFF.i) === 1);
     await page.click('.aff-prev'); await page.waitForTimeout(900);
@@ -119,8 +117,8 @@ async function setup(o) {
   {
     const { browser, page, log } = await setup({ width: 900, height: 800 });
     await nav(page, 'accueil', 800);
-    const d = await page.evaluate(() => ({ me: document.querySelectorAll('.me-btn').length ? 'là' : 'none', nav: [...document.querySelectorAll('.top .navpill a')].map(a => a.dataset.nav).join(',') }));
-    ok('900 px : menu du haut avec Profil, pas de photo', d.me === 'none' && /profil/.test(d.nav), d);
+    const d = await page.evaluate(() => ({ me: document.querySelectorAll('.me-btn').length ? 'là' : 'none', nav: [...document.querySelectorAll('#coque .cq-main a')].map(a => a.dataset.nav).join(',') + (getComputedStyle(document.getElementById('cq-moi')).display !== 'none' ? ',profil' : '') }));
+    ok('900 px : la colonne, et mon profil en bas (v68)', d.me === 'none' && /profil/.test(d.nav), d);
     await browser.close();
   }
   console.log(out.join('\n'));

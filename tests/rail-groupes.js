@@ -1,8 +1,8 @@
-// v23 — Colonne de gauche (ordinateur) sans l'onglet Groupes : les ronds des groupes et le « + » suffisent.
-// Le « + » crée un groupe ; avec des invitations, il porte une pastille et mène à la page des groupes (invitations en haut).
+// v68 — Mes groupes dans la colonne (téléphone) ou les onglets du haut (ordinateur), comme dans Root : une photo par groupe, puis le « + ».
+// Le « + » ouvre une feuille : mes invitations, mes groupes, « Explorer » et « Créer un groupe ». Il porte le nombre d'invitations.
 const { launch, seed, open, nav, mkSeed } = require('./lib');
-const OUT = process.env.OUT || 'shots-railg', SKIN = process.env.SKIN || ''; const fs = require('fs'); fs.mkdirSync(OUT, { recursive: true });
-const out = []; const ok = (n, c, x) => out.push((c ? 'OK   ' : 'ÉCHEC') + ' ' + n + (x !== undefined ? ' → ' + JSON.stringify(x).slice(0, 420) : ''));
+const OUT = process.env.OUT || 'shots-railg'; const fs = require('fs'); fs.mkdirSync(OUT, { recursive: true });
+const out = []; const ok = (n, c, x) => out.push((c ? 'OK   ' : 'ÉCHEC') + ' ' + n + (x !== undefined && !c ? ' → ' + JSON.stringify(x).slice(0, 420) : ''));
 function seedGroups() {
   const sd = mkSeed(), db = sd.db, now = Date.now();
   ['a02', 'a03', 'a04', 'a05', 'a09'].forEach(u => { db[`requests/${u}_a01`] = { from: u, to: 'a01', participants: [u, 'a01'], status: 'accepted', at: now - 9e6 }; });
@@ -13,70 +13,45 @@ function seedGroups() {
   db['groups/g3/messages/x1'] = { from: 'a03', text: 'Salut la team', at: now - 60e3 };
   return sd;
 }
-const rail = page => page.evaluate(() => { const pl = document.querySelector('#sr-groups .dm-ico.plus');
-  return { nav: [...document.querySelectorAll('.sr-nav a')].map(a => a.dataset.nav), groupes: [...document.querySelectorAll('#sr-groups .dm-ico:not(.plus)')].map(a => a.getAttribute('href')),
-    plus: pl ? { href: pl.getAttribute('href'), titre: pl.title, aria: pl.getAttribute('aria-label'), pastille: (pl.querySelector('.dm-dot') || {}).textContent || '', on: pl.classList.contains('on'), cur: pl.getAttribute('aria-current') } : null,
-    msgBadge: (document.querySelector('.sr-nav [data-nav="messages"] .tb-badge') || {}).textContent || '', hash: location.hash, railVisible: getComputedStyle(document.getElementById('siderail')).display }; });
-(async () => {
-  // ---------- ordinateur ----------
-  if (process.env.PART !== 'petits') {
-    const { browser, page, log } = await launch({ width: 1440, height: 900 });
-    const sd = seedGroups(); await seed(page, sd.db, sd.users);
-    await open(page, '', 600); await page.evaluate(() => window.__mock.signIn('a01@test.ci')); await page.waitForTimeout(2600);
-    await page.evaluate(() => { const d = document.getElementById('dlg'); if (d && d.open) d.close(); });
-    if (SKIN) { await page.evaluate(s => { S.owned = { pack: true }; applySkin(s, false, { preview: true }); const b = document.getElementById('pv-bar'); if (b) b.hidden = true; route(); }, SKIN); await page.waitForTimeout(400); }
-    await nav(page, 'messages', 1400);
-    let r = await rail(page);
-    ok('ordinateur : plus d\'onglet Groupes dans la colonne', r.railVisible === 'flex' && !r.nav.includes('groupe') && r.nav.join() === 'accueil,matchs,groupes,messages,profil', r);
-    ok('ordinateur : mes groupes en ronds (le plus récent en haut), puis le « + »', r.groupes.join() === '#/groupe/g3,#/groupe/g4' && !!r.plus, r);
-    ok('« + » avec une invitation : pastille 1, il mène à la page des groupes', r.plus && r.plus.pastille === '1' && r.plus.href === '#/groupe' && /1 invitation/.test(r.plus.aria), r);
-    await page.screenshot({ path: `${OUT}/${SKIN || 'defaut'}-1-messages.png` });
-    await page.click('#sr-groups .dm-ico.plus'); await page.waitForTimeout(1200);
-    r = await rail(page);
-    const inv = await page.evaluate(() => ({ titre: [...document.querySelectorAll('#app h3')].map(h => h.textContent).filter(t => /Invitations/.test(t)), rows: [...document.querySelectorAll('#app .g-inv b')].map(b => b.textContent), dlg: document.getElementById('dlg').open }));
-    ok('clic sur « + » : la page des groupes, l\'invitation en haut (Rejoindre, Refuser), pas de fenêtre ouverte', r.hash === '#/groupe' && inv.titre.length === 1 && inv.rows.join() === 'Team privée eFootball' && !inv.dlg, { r, inv });
-    ok('sur la page des groupes, le « + » est marqué comme la page ouverte', r.plus && r.plus.on && r.plus.cur === 'page', r.plus);
-    await page.screenshot({ path: `${OUT}/${SKIN || 'defaut'}-2-page-groupes.png` });
-    await page.click('[data-gdecline="g2"]'); await page.waitForTimeout(1200);
-    r = await rail(page);
-    ok('invitation refusée : la pastille disparaît, le « + » crée un groupe', r.plus && !r.plus.pastille && r.plus.href === '#/groupe/nouveau' && r.plus.aria === 'Créer un groupe', r.plus);
-    // une invitation qui arrive pendant qu'on est ailleurs : la pastille apparaît sans changer de page
-    await nav(page, 'accueil', 900);
-    await page.evaluate(() => { const g = GROUPS.find(x => x.id === 'g1'); g.invited = [...(g.invited || []), DB.uid()]; renderNotifBadge(); });
-    r = await rail(page);
-    ok('une invitation arrive : pastille 1 sur le « + », sans recharger la page', r.plus && r.plus.pastille === '1' && r.plus.href === '#/groupe' && r.hash === '#/accueil', r.plus);
-    await page.evaluate(() => { const g = GROUPS.find(x => x.id === 'g1'); g.invited = g.invited.filter(u => u !== DB.uid()); renderNotifBadge(); });
-    r = await rail(page);
-    ok('…et elle part quand l\'invitation n\'est plus là', r.plus && !r.plus.pastille && r.plus.href === '#/groupe/nouveau', r.plus);
-    // le « + » sans invitation : la création d'un groupe s'ouvre
-    await page.click('#sr-groups .dm-ico.plus'); await page.waitForTimeout(1200);
-    let d = await page.evaluate(() => ({ open: document.getElementById('dlg').open, txt: (document.querySelector('#dlg h3') || {}).textContent || '', hash: location.hash }));
-    r = await rail(page);
-    ok('clic sur « + » sans invitation : la création d\'un groupe s\'ouvre, le « + » est marqué', d.open && /groupe/i.test(d.txt) && d.hash === '#/groupe' && r.plus.on, { d, plus: r.plus });
-    await page.screenshot({ path: `${OUT}/${SKIN || 'defaut'}-3-creer.png` });
-    await page.evaluate(() => document.getElementById('dlg').close()); await page.waitForTimeout(300);
-    // ouvrir un groupe depuis son rond
-    await page.click('#sr-groups a[href="#/groupe/g3"]'); await page.waitForTimeout(1500);
-    r = await rail(page);
-    const g3 = await page.evaluate(() => ({ on: document.querySelector('#sr-groups a[href="#/groupe/g3"]').classList.contains('on'), nom: (document.querySelector('.chat-head b, .chat-who b') || {}).textContent || '' }));
-    ok('clic sur un rond : le groupe s\'ouvre, son rond est marqué, le « + » ne l\'est plus', r.hash === '#/groupe/g3' && g3.on && !r.plus.on && /campus/.test(g3.nom), { r: r.plus, g3 });
-    await page.screenshot({ path: `${OUT}/${SKIN || 'defaut'}-4-groupe.png` });
-    ok('ordinateur : aucune erreur', !log.errors.length, log.errors);
-    await browser.close();
-  }
-  // ---------- petite tablette (999 px) et téléphone : rien ne change ----------
-  for (const [W, H, dev] of [[999, 760, 'tablette'], [390, 844, 'téléphone']]) {
-    const { browser, page, log } = await launch({ width: W, height: H, mobile: W < 800, touch: W < 800 });
-    const sd = seedGroups(); await seed(page, sd.db, sd.users);
-    await open(page, '', 600); await page.evaluate(() => window.__mock.signIn('a01@test.ci')); await page.waitForTimeout(2600);
-    await page.evaluate(() => { const d = document.getElementById('dlg'); if (d && d.open) d.close(); });
-    await nav(page, 'accueil', 1000);
-    const t = await page.evaluate(() => ({ rail: getComputedStyle(document.getElementById('siderail')).display, menu: [...document.querySelectorAll('.top .navpill a')].filter(a => a.offsetParent).map(a => a.dataset.nav), tabs: [...document.querySelectorAll('#tabbar a')].filter(a => a.offsetParent).map(a => a.dataset.nav),
-      badgeG: (document.querySelector('.top .navpill [data-nav="groupe"] .tb-badge') || {}).textContent || '', badgeM: (document.querySelector('#tabbar [data-nav="messages"] .tb-badge') || {}).textContent || '' }));
-    if (W >= 800) ok(`${dev} : pas de colonne ; le menu du haut garde Groupes, avec sa pastille`, t.rail === 'none' && t.menu.includes('groupe') && t.badgeG === '3', t);
-    else ok(`${dev} : pas de colonne ; barre du bas inchangée, Messages compte les groupes et l'invitation`, t.rail === 'none' && t.tabs.join() === 'matchs,groupes,accueil,messages,profil' && t.badgeM === '3', t);
-    ok(`${dev} : aucune erreur`, !log.errors.length, log.errors);
-    await browser.close();
-  }
-  console.log(out.join('\n')); const ko = out.filter(l => l.startsWith('ÉCHEC')).length; console.log(ko ? ko + ' échec(s)' : 'tout est bon');
+(async () => { await Promise.all([[1440, 900, 'ordinateur'], [999, 760, 'tablette'], [390, 844, 'téléphone']].map(async ([W, H, dev]) => {
+  const pc = W >= 1000, base = pc ? '#/groupe/' : '#/salons/', plusSel = pc ? '#coque .cq-plus-pc' : '#coque .cq-bas [data-cq-plus]';
+  const { browser, page, log } = await launch({ width: W, height: H, mobile: W < 800, touch: W < 800 }); const ev = (f, a) => page.evaluate(f, a);
+  const rail = () => ev(s => { const v = e => !!e && e.getClientRects().length > 0, pl = document.querySelector(s); return { nav: [...document.querySelectorAll('#coque .cq-main a')].map(a => a.dataset.nav).join(), groupes: [...document.querySelectorAll('#sr-groups .cq-g')].map(a => a.getAttribute('href')).join(), neufs: [...document.querySelectorAll('#sr-groups .cq-g.neuf')].map(a => a.getAttribute('href')).join(),
+    plus: v(pl), pastille: (pl && pl.querySelector('.cq-inv') || {}).textContent || '', hash: location.hash, vis: v(document.getElementById('coque')), msg: (document.querySelector('#coque [data-nav="messages"] .tb-badge') || {}).textContent || '' }; }, plusSel);
+  const sd = seedGroups(); await seed(page, sd.db, sd.users);
+  await open(page, '', 600); await ev(() => window.__mock.signIn('a01@test.ci')); await page.waitForTimeout(2600);
+  await ev(() => { const d = document.getElementById('dlg'); if (d && d.open) d.close(); });
+  await nav(page, 'messages', 1200);
+  let r = await rail();
+  ok(`${dev} : la colonne a Accueil, Messages et Matchs, puis mes groupes (le plus récent d'abord) et le « + »`, r.vis && r.nav === 'accueil,messages,matchs' && r.groupes === `${base}g3,${base}g4` && r.plus, r);
+  ok(`${dev} : un groupe avec du nouveau a sa marque ; Messages ne compte que les messages privés`, r.neufs.includes('g3') && r.msg === '', r);
+  ok(`${dev} : une invitation → pastille 1 sur le « + »`, r.pastille === '1', r);
+  await page.click(plusSel); await page.waitForTimeout(500);
+  let d = await ev(() => { const g = document.getElementById('dlg'); return { open: g.open, t: (g.querySelector('h3') || {}).textContent, inv: [...g.querySelectorAll('.g-inv b')].map(b => b.textContent).join(), mine: [...g.querySelectorAll('#cq-gl b > span')].map(b => b.textContent).join(), act: [...g.querySelectorAll('.n-carte-l b')].map(b => b.textContent).join() }; });
+  ok(`${dev} : le « + » ouvre la feuille : l'invitation en haut, mes groupes, « Explorer » et « Créer un groupe »`, d.open && d.t === 'Tes groupes' && d.inv === 'Team privée eFootball' && d.mine === 'Mes potes du campus,Valorant du dimanche' && /Explorer/.test(d.act) && /Créer un groupe/.test(d.act), d);
+  await page.screenshot({ path: `${OUT}/${W}-1-feuille.png` });
+  await page.fill('#cq-q', 'valo'); await page.waitForTimeout(150);
+  ok(`${dev} : filtrer « valo » → un seul groupe`, (await ev(() => [...document.querySelectorAll('#cq-gl > a')].filter(a => !a.hidden).length)) === 1);
+  await page.click('#dlg [data-gdecline="g2"]'); await page.waitForTimeout(1200); r = await rail();
+  ok(`${dev} : invitation refusée → la pastille disparaît, je ne suis plus invité`, !r.pastille && !(await ev(() => (window.__mock.db['groups/g2'].invited || []).includes('a01'))), r);
+  await ev(() => { const g = document.getElementById('dlg'); if (g.open) g.close(); });
+  // une invitation qui arrive pendant qu'on est ailleurs
+  await nav(page, 'accueil', 800);
+  await ev(() => { const g = GROUPS.find(x => x.id === 'g1'); g.invited = [...(g.invited || []), DB.uid()]; renderNotifBadge(); }); r = await rail();
+  ok(`${dev} : une invitation arrive → pastille 1 sur le « + », sans changer de page`, r.pastille === '1' && r.hash === '#/accueil', r);
+  await ev(() => { const g = GROUPS.find(x => x.id === 'g1'); g.invited = g.invited.filter(u => u !== DB.uid()); renderNotifBadge(); }); r = await rail();
+  ok(`${dev} : … et elle part quand l'invitation n'est plus là`, !r.pastille, r);
+  await page.click(plusSel); await page.waitForTimeout(400); await page.click('#dlg [data-cq-creer]'); await page.waitForTimeout(500);
+  ok(`${dev} : « Créer un groupe » ouvre la création (étape 1)`, await ev(() => document.getElementById('dlg').open && /Étape 1 sur 2/.test(document.getElementById('dlg').textContent)));
+  await ev(() => document.getElementById('dlg').close()); await page.waitForTimeout(200);
+  // ouvrir un groupe depuis sa photo
+  await page.click(`#sr-groups a[href="${base}g3"]`); await page.waitForTimeout(1300);
+  const g3 = await ev(() => ({ hash: location.hash, on: (document.querySelector('#sr-groups [aria-current="page"]') || {}).title || '', nom: (document.querySelector('.n-gc h2') || {}).textContent || '', salons: document.querySelectorAll('#g-sal [data-chan]').length, membres: document.querySelectorAll('#g-mem .n-mb').length }));
+  ok(`${dev} : toucher la photo d'un groupe l'ouvre (${pc ? 'la discussion, avec ses salons et ses membres à côté' : 'sa page : ses salons et ses membres'}), et sa photo est marquée`, g3.hash === base + 'g3' && /campus/.test(g3.on) && /campus/.test(g3.nom) && g3.salons === 1 && g3.membres === 2, g3);
+  if (!pc) { await page.click('#g-sal [data-chan]'); await page.waitForTimeout(1000); }
+  r = await rail(); ok(`${dev} : groupe lu → plus de marque de nouveauté`, !r.neufs.includes('g3'), r);
+  await page.screenshot({ path: `${OUT}/${W}-2-groupe.png` });
+  ok(`${dev} : aucune erreur`, !log.errors.length, log.errors);
+  await browser.close(); }));
+  console.log(out.join('\n')); const ko = out.filter(l => l.startsWith('ÉCHEC')).length; console.log(ko ? ko + ' échec(s)' : 'Tout est bon.');
 })().catch(e => { console.error('TEST FAIL', e); process.exit(1); });

@@ -23,7 +23,7 @@ const mk = () => { const sd = mkSeed(), db = sd.db, now = Date.now();
   return sd; };
 const groupsJSON = () => JSON.stringify(Object.keys(window.__mock.db).filter(k => /^groups\/[^/]+$/.test(k)).sort().map(k => [k, window.__mock.db[k]]));
 (async () => {
-  for (const [W, H, dev] of [[360, 760, 'tel'], [1280, 860, 'pc'], [1440, 900, 'pc1440']]) {
+  await Promise.all([[360, 760, 'tel'], [1280, 860, 'pc'], [1440, 900, 'pc1440']].map(async ([W, H, dev]) => {
     const tel = W < 800; const { browser, page, log } = await launch({ width: W, height: H, mobile: tel, touch: tel }); const ev = (f, a) => page.evaluate(f, a);
     const sd = mk(); await seed(page, sd.db, sd.users); await open(page, '', 600); await ev(() => window.__mock.signIn('a01@test.ci')); await page.waitForTimeout(2600);
     await ev(() => { const d = document.getElementById('dlg'); if (d && d.open) d.close(); });
@@ -41,33 +41,25 @@ const groupsJSON = () => JSON.stringify(Object.keys(window.__mock.db).filter(k =
     ok(`${dev} : chaque carte a sa grande bannière (5 pour 2) avec le nom du groupe écrit dessus`, c.every(x => x.bt === x.n && Math.abs(x.ratio - 2.5) < 0.05), c.map(x => [x.n, x.bt, x.ratio]));
     ok(`${dev} : le nom écrit sur la bannière ne passe jamais sous l'avatar (même « Fortnite Zéro Construction », sur deux lignes)`, c.every(x => x.gap >= 0), c.map(x => [x.n, x.gap]));
     ok(`${dev} : sous le nom : le jeu et le nombre de membres`, c.find(x => x.n === 'COD Mobile 225').meta.startsWith('Call of Duty Mobile · ') && c.find(x => x.n === 'Chill & discute').meta.startsWith('Tous les jeux · '), c.map(x => x.meta));
-    // ---- 3 : la colonne de gauche (ordinateur) ou les onglets du haut (téléphone)
-    const lay = await ev(() => { const nv = document.querySelector('.board-nav'), tb = document.querySelector('.board-tabs'), nw = document.querySelector('.cm-new'), hd = document.querySelector('.cm-page > .page-head');
-      const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
-      const g = document.getElementById('cm-grid').getBoundingClientRect();
-      return { nav: vis(nv), navW: nv ? Math.round(nv.getBoundingClientRect().width) : 0, navLeft: nv ? Math.round(nv.getBoundingClientRect().right) : 0, gridLeft: Math.round(g.left),
-        links: [...document.querySelectorAll('.board-nav-it')].map(a => a.textContent.trim() + (a.getAttribute('aria-current') ? '*' : '')), tabs: vis(tb), newBtn: vis(nw), head: vis(hd),
+    // ---- 3 : v68 — le titre « Explorer », les quatre onglets soulignés, et le bouton pour créer
+    const lay = await ev(() => { const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0, nw = document.querySelector('.cm-page [data-g-new]');
+      return { titre: (document.querySelector('.cm-page .n-h h1') || {}).textContent, tabs: vis(document.querySelector('.board-tabs')), links: [...document.querySelectorAll('.board-tabs a')].map(a => a.textContent.replace(/\d+/g, '').trim() + (a.getAttribute('aria-current') ? '*' : '')).join('|'), neuf: vis(nw), rond: nw ? nw.getBoundingClientRect().width < 60 : null, nom: nw && nw.getAttribute('aria-label'),
         cols: getComputedStyle(document.getElementById('cm-grid')).gridTemplateColumns.split(' ').length }; });
-    if (tel) {
-      ok(`${dev} : téléphone → les onglets en haut, pas de colonne à gauche, « Créer une communauté » en haut de la page, une carte par ligne`, !lay.nav && lay.tabs && lay.head && !lay.newBtn && lay.cols === 1, lay);
-    } else {
-      ok(`${dev} : ordinateur → colonne « Communauté » à gauche avec les quatre onglets, « Communautés » en cours`, lay.nav && lay.navW >= 200 && lay.links.join('|').replace(/\d/g, '') === 'Communautés*|Annonces|Sessions|Tournois' && lay.navLeft < lay.gridLeft, lay);
-      ok(`${dev} : ordinateur → plus d'onglets en haut ; « Créer une communauté » à côté de la recherche ; ${W >= 1400 ? 4 : 3} cartes par ligne`, !lay.tabs && !lay.head && lay.newBtn && lay.cols === (W >= 1400 ? 4 : 3), lay);
-      for (const [k, sel] of [['annonces', '.annonce'], ['sessions', '.squad'], ['tournois', '.tournoi']]) {
-        await nav(page, 'groupes/' + k, 900);
-        const t = await ev(s => { const nv = document.querySelector('.board-nav'); return { nav: !!nv && getComputedStyle(nv).display !== 'none', cur: (document.querySelector('.board-nav-it[aria-current="page"]') || {}).textContent || '', tabs: getComputedStyle(document.querySelector('.board-tabs')).display, has: !!document.querySelector(s) }; }, sel);
-        ok(`${dev} : onglet ${k} → la même colonne à gauche, « ${k} » en cours, et le contenu de l'onglet est là`, t.nav && t.cur.toLowerCase().startsWith(k) && t.tabs === 'none' && t.has, t);
-      }
-      await ev(() => [...document.querySelectorAll('.board-nav-it')].find(a => /Communautés/.test(a.textContent)).click()); await page.waitForTimeout(900);
-      ok(`${dev} : un clic dans la colonne → retour aux communautés`, await ev(() => location.hash === '#/groupes/communautes' && !!document.querySelector('.cm-card')), await ev(() => location.hash));
-      await ev(() => document.querySelector('.cm-new').click()); await page.waitForTimeout(500);
-      ok(`${dev} : « Créer une communauté » ouvre la création d'un groupe`, await ev(() => { const d = document.getElementById('dlg'); return d.open && /groupe/i.test(d.textContent); }));
-      await ev(() => document.getElementById('dlg').close()); await page.waitForTimeout(200);
+    ok(`${dev} : « Explorer », les quatre onglets (« Communautés » en cours) et « Créer une communauté » (${tel ? 'un + rond' : 'avec son texte'}) ; ${tel ? 1 : 4} carte(s) par ligne`, lay.titre === 'Explorer' && lay.tabs && lay.links === 'Communautés*|Annonces|Sessions|Tournois' && lay.neuf && lay.rond === tel && lay.nom === 'Créer une communauté' && lay.cols === (tel ? 1 : 4), lay);
+    for (const [k, sel] of [['annonces', '.annonce'], ['sessions', '.squad'], ['tournois', '.tournoi']]) {
+      await ev(k => document.querySelector(`.board-tabs a[href="#/groupes/${k}"]`).click(), k); await page.waitForTimeout(800);
+      const t = await ev(s => ({ hash: location.hash, cur: (document.querySelector('.board-tabs [aria-current="page"]') || {}).textContent || '', has: !!document.querySelector(s) }), sel);
+      ok(`${dev} : onglet ${k} → « ${k} » en cours, et le contenu de l'onglet est là`, t.hash === '#/groupes/' + k && t.cur.toLowerCase().startsWith(k) && t.has, t);
     }
+    await ev(() => document.querySelector('.board-tabs a').click()); await page.waitForTimeout(800);
+    ok(`${dev} : un clic sur « Communautés » → retour aux cartes`, await ev(() => location.hash === '#/groupes/communautes' && !!document.querySelector('.cm-card')), await ev(() => location.hash));
+    await ev(() => document.querySelector('.cm-page [data-g-new]').click()); await page.waitForTimeout(500);
+    ok(`${dev} : « Créer une communauté » ouvre la création d'un groupe`, await ev(() => { const d = document.getElementById('dlg'); return d.open && /groupe/i.test(d.textContent); }));
+    await ev(() => document.getElementById('dlg').close()); await page.waitForTimeout(200);
     await page.screenshot({ path: `${OUT}/${dev}-1-grille.png` });
     // ---- aperçu de ma communauté : « Ouvrir », pas « Rejoindre »
     await ev(() => [...document.querySelectorAll('.cm-card')].find(x => /eFootball CI/.test(x.textContent)).click()); await page.waitForTimeout(500);
-    const pv = await ev(() => { const d = document.getElementById('dlg'); return { open: d.open, join: !!d.querySelector('#cm-join'), ouvrir: [...d.querySelectorAll('a.btn')].some(a => /Ouvrir/.test(a.textContent) && a.getAttribute('href') === '#/groupe/c1') }; });
+    const pv = await ev(() => { const d = document.getElementById('dlg'); return { open: d.open, join: !!d.querySelector('#cm-join'), ouvrir: [...d.querySelectorAll('a.btn')].some(a => /Ouvrir/.test(a.textContent) && /^#\/(groupe|salons)\/c1$/.test(a.getAttribute('href'))) }; });
     ok(`${dev} : aperçu de ma communauté → « Ouvrir » (pas « Rejoindre »)`, pv.open && pv.ouvrir && !pv.join, pv);
     await page.screenshot({ path: `${OUT}/${dev}-2-apercu.png` });
     await ev(() => document.getElementById('dlg').close()); await page.waitForTimeout(200);
@@ -82,13 +74,13 @@ const groupsJSON = () => JSON.stringify(Object.keys(window.__mock.db).filter(k =
       for (const k of ['communautes', 'annonces']) {
         await nav(page, 'groupes/' + k, 900);
         const v = await ev(() => { const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
-          const nv = document.querySelector('.board-nav'), tb = document.querySelector('.board-tabs'), n = nv.getBoundingClientRect(), t = tb.getBoundingClientRect();
-          return { nav: vis(nv), tabs: vis(tb), dessus: vis(nv) && n.right > t.left && n.left < t.right && n.bottom > t.top && n.top < t.bottom }; });
-        ok(`${dev} : vieux navigateur sans « :has » (onglet ${k}) → pas de colonne par-dessus la page, les onglets restent en haut`, !v.nav && v.tabs && !v.dessus, v);
+          const g = document.querySelector('#cm-grid, .n-corps'), tb = document.querySelector('.board-tabs'), n = g.getBoundingClientRect(), t = tb.getBoundingClientRect();
+          return { tabs: vis(tb), dessus: n.top < t.bottom - 1, debord: document.documentElement.scrollWidth > innerWidth }; });
+        ok(`${dev} : vieux navigateur sans « :has » (onglet ${k}) → les onglets restent en haut, rien ne passe par-dessus, rien ne déborde`, v.tabs && !v.dessus && !v.debord, v);
       }
       await page.screenshot({ path: `${OUT}/${dev}-3-vieux-navigateur.png` });
     }
     await browser.close();
-  }
+  }));
   console.log(out.join('\n')); const bad = out.filter(l => l.startsWith('ÉCHEC')).length; console.log(bad ? `${bad} échec(s)` : 'Tout est bon.');
 })();

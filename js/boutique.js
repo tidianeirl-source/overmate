@@ -129,7 +129,7 @@ async function payInit(){ if(PAY.loaded||PAY._busy||!SHOP.api||!AUTH_LIVE) retur
       if(j&&(j.mode==='test'||j.mode==='live')){ PAY.mode=j.mode; PAY.label=String(j.label||'').slice(0,60);
         if(Array.isArray(j.currencies)){ const cs=j.currencies.filter(c=>CURRENCIES[c]); if(cs.length) SHOP.currencies=cs; } } } }catch(e){}
   PAY.loaded=true; PAY._busy=false;
-  if(/^#\/(boutique|inventaire)/.test(location.hash)){ const y=scrollY; route(); scrollTo(0,y); } }
+  if(/^#\/(boutique|inventaire)/.test(location.hash)){ const y=pgY(); route(); pgTo(y); } }
 const canPay = () => PAY.mode==='live' || (PAY.mode==='test' && isAdmin());
 const TEST_NOTE='<div class="test-note" role="note"><b>Mode test</b><span>Faux paiement : aucun argent n\'est débité. Réservé à la modération, pour vérifier que tout marche.</span></div>';
 // Description d'un article : 'theme:<id>', 'pack' (tous les thèmes), 'plate:<id>', 'ppack:<id>'
@@ -163,6 +163,8 @@ function buy(item){ const inf=itemInfo(item); if(!inf) return;
 
 /* ---- La page Boutique ---- */
 const SHOP_TABS=[['themes','Thèmes'],['plaques','Plaques'],['packs','Packs']];
+// les onglets soulignés de la boutique ; l'inventaire est le dernier
+const shopOng = tab => `<nav class="n-ong" aria-label="Boutique">${[...SHOP_TABS.map(([k,l])=>['#/boutique/'+k,l,k]),['#/inventaire','Inventaire','inventaire']].map(([h,l,k])=>`<a href="${h}"${tab===k?' aria-current="page"':''}>${l}</a>`).join('')}</nav>`;
 const shopTag = t => t?`<span class="shop-tag${t==='Édition limitée'?' rare':''}">${t}</span>`:'';
 const SKIN_TAGS={ ocean:'Nouveau', samurai:'Populaire' };
 function themeCard(id){ const t=SKINS[id], paid=PAID_SKINS.includes(id), own=canUseSkin(id), on=(S.skinWanted||S.skin)===id&&!_preview;
@@ -198,10 +200,9 @@ function viewShop(tab){
     + `<section class="shop-sec"><h3>À gagner</h3><p class="muted">Ces plaques ne s'achètent pas : elles se méritent.</p><div class="shop-grid shop-grid-np">${platesIn('recompense').map(plateCard).join('')}</div></section>`
     + (platesSoon().length?`<section class="shop-sec"><h3>Bientôt</h3><p class="muted">Des plaques en préparation. Tu peux déjà regarder l'aperçu.</p><div class="shop-grid shop-grid-np">${platesSoon().map(plateCard).join('')}</div></section>`:'');
   else if(tab==='packs') body=`<div class="shop-grid shop-grid-wide">${['pack',...Object.keys(PPACKS).map(k=>'ppack:'+k)].map(packCard).join('')}</div>`;
-  app.innerHTML=`<div class="wrap page shop"><div class="page-head"><div><h2>Boutique</h2><p>Thèmes et plaques nominatives pour personnaliser ton Coopô.</p></div>
-      ${many?`<div class="field shop-cur"><label for="shop-cur">Devise</label><select id="shop-cur">${Object.entries(CURRENCIES).filter(([k])=>curOK(k)).map(([k,v])=>`<option value="${k}" ${k===curCode()?'selected':''}>${v.label}</option>`).join('')}</select></div>`:''}</div>
-    <div class="chips board-tabs" role="tablist">${SHOP_TABS.map(([k,l])=>`<a class="chip" role="tab" href="#/boutique/${k}" aria-selected="${tab===k}" aria-pressed="${tab===k}">${l}</a>`).join('')}<a class="chip" href="#/inventaire">Inventaire</a></div>
-    ${PAY.mode==='test'&&isAdmin()?TEST_NOTE.replace('</div>','<button class="btn btn-sm" data-shop-buy="plate:rubis">Essayer un faux achat</button></div>'):''}${body}</div>`;
+  app.innerHTML=`<div class="wrap page n-page n-large shop">${nHaut('Boutique',{ret:'#/profil'})}${shopOng(tab)}<div class="n-corps">
+      ${many?`<div class="field shop-cur"><label for="shop-cur">Devise</label><select id="shop-cur">${Object.entries(CURRENCIES).filter(([k])=>curOK(k)).map(([k,v])=>`<option value="${k}" ${k===curCode()?'selected':''}>${v.label}</option>`).join('')}</select></div>`:''}
+    ${PAY.mode==='test'&&isAdmin()?TEST_NOTE.replace('</div>','<button class="btn btn-sm" data-shop-buy="plate:rubis">Essayer un faux achat</button></div>'):''}${body}</div></div>`;
   plqWatch();
 }
 /* ---- Inventaire : tout ce que le joueur possède, à équiper en un clic (idée de Neko) ---- */
@@ -209,20 +210,20 @@ function viewInventory(){
   if(dataPending()) return loadingView('Inventaire');
   if(!S.me) return needProfile('Inventaire');
   const th=Object.keys(SKINS).filter(canUseSkin), pls=Object.keys(PLATES).filter(ownsPlate), cur=(SKINS[S.skinWanted||S.skin]||SKINS.defaut).label, pl=plateOf(S.me);
-  app.innerHTML=`<div class="wrap page shop inv"><div class="page-head"><div><h2>Inventaire</h2><p>Tes thèmes et tes plaques. Touche « Utiliser » ou « Équiper » : c'est appliqué tout de suite.</p></div></div>
+  app.innerHTML=`<div class="wrap page n-page n-large shop inv">${nHaut('Inventaire',{ret:'#/profil'})}${shopOng('inventaire')}<div class="n-corps"><p class="n-sous">Touche « Utiliser » ou « Équiper » : c'est appliqué tout de suite.</p>
     <section class="panel inv-now"><div class="me-id inv-look${plqOn(publicMe(),1)}">${plq(publicMe())}${avatar(publicMe(),56)}<div class="me-who"><b class="me-name">${esc(S.me.name)}</b><span class="muted">Ton look actuel</span></div></div><p class="muted">Thème : <b>${esc(cur)}</b> · Plaque : <b>${pl?esc(PLATES[pl].label):'aucune'}</b></p>
       <div class="inv-acts">${pl?'<button class="btn btn-ghost btn-sm" data-use-plate="">Retirer la plaque</button>':''}<a class="btn btn-sm" href="#/boutique">Aller à la boutique</a></div></section>
     <section class="shop-sec"><h3>Mes thèmes <small>${th.length}</small></h3><div class="shop-grid">${th.map(themeCard).join('')}</div></section>
-    <section class="shop-sec"><h3>Mes plaques <small>${pls.length}</small></h3><div class="shop-grid shop-grid-np">${pls.map(plateCard).join('')}</div></section></div>`;
+    <section class="shop-sec"><h3>Mes plaques <small>${pls.length}</small></h3><div class="shop-grid shop-grid-np">${pls.map(plateCard).join('')}</div></section></div></div>`;
   plqWatch();
 }
-document.addEventListener('change',e=>{ if(e.target&&(e.target.id==='shop-cur'||e.target.id==='set-cur')){ S.currency=e.target.value; save(); const y=scrollY; route(); scrollTo(0,y); } });
+document.addEventListener('change',e=>{ if(e.target&&(e.target.id==='shop-cur'||e.target.id==='set-cur')){ S.currency=e.target.value; save(); const y=pgY(); route(); pgTo(y); } });
 document.addEventListener('click',e=>{ const t=e.target;
   const bb=t.closest('[data-shop-buy]'); if(bb){ buy(bb.dataset.shopBuy); return; }
   const pv=t.closest('[data-shop-prev]'); if(pv){ const [k,id]=pv.dataset.shopPrev.split(':'); if(k==='theme'){ try{ if(dlg.open) dlg.close(); }catch(err){} previewSkin(id); } else platePreview(id); return; }
-  const up=t.closest('[data-use-plate]'); if(up){ setPlate(up.dataset.usePlate); if(/^#\/(boutique|inventaire)/.test(location.hash)){ const y=scrollY; route(); scrollTo(0,y); } return; }
-  const us=t.closest('[data-use-skin]'); if(us){ const id=us.dataset.useSkin; if(!SKINS[id]||!canUseSkin(id)) return; const y=scrollY;
-    applySkin(id,true,{then:()=>{ route(); scrollTo(0,y); }}); DB.saveSkin(id); toast(`Thème ${SKINS[id].label} activé`); return; }
+  const up=t.closest('[data-use-plate]'); if(up){ setPlate(up.dataset.usePlate); if(/^#\/(boutique|inventaire)/.test(location.hash)){ const y=pgY(); route(); pgTo(y); } return; }
+  const us=t.closest('[data-use-skin]'); if(us){ const id=us.dataset.useSkin; if(!SKINS[id]||!canUseSkin(id)) return; const y=pgY();
+    applySkin(id,true,{then:()=>{ route(); pgTo(y); }}); DB.saveSkin(id); toast(`Thème ${SKINS[id].label} activé`); return; }
   if(t.closest('[data-inv-go]')){ location.hash='#/inventaire'; return; }
   if(t.closest('.skin-btn')){ location.hash='#/boutique'; } });
 
@@ -288,18 +289,15 @@ function dispoModal(){
 async function dispoStop(){ if(!S.me) return; S.me.dispo=null; save(); toast("Tu n'es plus affiché comme dispo"); await DB.setDispo(null); route(); }
 function dispoCard(p){
   const q=reqWith(p.id), mate=!!q&&q.status==='accepted', same=S.me&&S.me.games.includes(p.dispo.game);
-  const act = mate?`<a class="btn btn-sm" href="#/messages/${p.id}">Écrire</a>` : q?`<span class="muted dc-sent">Demande envoyée</span>` : !canAsk(p) ? '' : `<button class="btn btn-sm btn-ac" data-dispo-mate="${p.id}">Duo ?</button>`;   // un adulte ne propose pas de duo à un 13-17 ans
-  return `<div class="dz${same?' same':''}"><a href="#/joueur/${p.id}" class="dz-who">${avatar(p,52)}<b>${esc(p.name)}${modBadge(p)}</b><span>${esc(p.dispo.game)}</span><small>jusqu'à ${fmtUntil(p.dispo.until)}</small></a>${act}</div>`;
+  const act = mate?`<a class="n-rond" href="#/messages/${p.id}" aria-label="Écrire à ${esc(p.name)}" title="Écrire">${NI.msg}</a>` : q?`<small class="dc-sent">Demande envoyée</small>` : !canAsk(p) ? '' : `<button class="btn btn-sm btn-ac" type="button" data-dispo-mate="${p.id}">Duo ?</button>`;   // un adulte ne propose pas de duo à un 13-17 ans
+  return `<div class="n-l n-d dz${same?' same':''}"><a class="n-lk" href="#/joueur/${p.id}"><span class="n-ph">${avatar(p,44)}<i></i></span><div><b><span>${esc(p.name)}</span>${modBadge(p)}</b><small>${esc(p.dispo.game)} · jusqu'à ${fmtUntil(p.dispo.until)}</small></div></a>${act}</div>`;
 }
-// Accueil : qui est dispo tout de suite. Une seule ligne de petites cartes qui défile sur le côté (le détail est sur la fiche du joueur).
-function dispoSection(){
-  const list=dispoList(), mine=dispoActive(S.me);
-  const head = mine ? `<div class="dispo-me"><span class="dot-live"></span><b>Tu es dispo pour ${esc(S.me.dispo.game)}</b><span class="muted">jusqu'à ${fmtUntil(S.me.dispo.until)}</span><button class="btn btn-sm btn-ghost" id="dispo-stop">Je ne suis plus dispo</button></div>`
-    : S.me ? `<button class="btn btn-ac dispo-cta" id="dispo-go"><span class="dot-live"></span>Je suis dispo maintenant</button>`
-    : `<p class="muted">Connecte-toi pour dire que tu es dispo et voir qui joue en ce moment.</p>`;
-  const body = !S.me ? '' : list.length ? `<div class="dz-row">${list.slice(0,15).map(dispoCard).join('')}</div>`
-    : `<p class="muted dispo-empty">Personne n'est dispo pour l'instant. ${mine?'Tu es en tête de liste : les prochains joueurs te verront en premier.':'Sois le premier : les joueurs compatibles te verront tout de suite.'}</p>`;
-  return `<section class="home-sec dispo-sec reveal" id="dispo"><div class="dispo-head"><h3>Dispo maintenant</h3>${S.me&&list.length?`<span class="pill-live">${list.length} joueur${list.length>1?'s':''}</span>`:''}</div>${head}${body}</section>`;
+// v68 — le grand bouton de l'accueil : « Je suis dispo », ou ma dispo en cours
+const dispoTete = () => !S.me?'':dispoActive(S.me)?`<div class="n-dispo dispo-me"><span class="dot-live"></span><div><b>Tu es dispo · ${esc(S.me.dispo.game)}</b><small>jusqu'à ${fmtUntil(S.me.dispo.until)}</small></div><button class="btn btn-sm" type="button" id="dispo-stop">Arrêter</button></div>`:`<button class="n-pil vif dispo-go" type="button" id="dispo-go">${NI.eclair}Je suis dispo</button>`;
+// Accueil : qui est dispo tout de suite
+function dispoSection(){ if(!S.me) return ''; const list=dispoList();
+  return `<section class="home-sec dispo-sec" id="dispo"><div class="n-t"><span>Dispo maintenant${list.length?` – ${list.length}`:''}</span></div>${list.length?`<div class="n-lignes dz-row">${list.slice(0,6).map(dispoCard).join('')}</div>`
+    :`<div class="n-bloc dispo-empty"><p>Personne n'est dispo pour l'instant. ${dispoActive(S.me)?'Tu es en tête de liste : les prochains joueurs te verront en premier.':'Sois le premier : les joueurs compatibles te verront tout de suite.'}</p></div>`}</section>`;
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('#dispo-go,[data-dispo-go]')) dispoModal();

@@ -1,4 +1,5 @@
-// v20 — Sur téléphone : les groupes dans Messages (une seule liste, comme sur Snapchat), le Profil à la place de Groupes
+// v68 — Téléphone : la page Messages (les mates), et la page d'un groupe (ses salons, ses membres), ouverte depuis la colonne.
+//       (v20 mettait les mates et les groupes dans une seule liste ; comme dans Root, chaque groupe a maintenant sa photo dans la colonne.)
 const { launch, seed, open, nav, mkSeed, overflow } = require('./lib');
 const out = []; const ok = (name, cond, extra) => out.push((cond ? 'OK   ' : 'ÉCHEC') + ' ' + name + (extra !== undefined ? ' → ' + JSON.stringify(extra).slice(0, 700) : ''));
 function mkDb() {
@@ -25,122 +26,77 @@ async function setup(o, skin = 'defaut', user = 'a01') {
 }
 const ev = (page, f, a) => page.evaluate(f, a);
 const listState = page => ev(page, () => { const vis = e => !!e && !e.hidden && e.getClientRects().length > 0;
-  return { rows: [...document.querySelectorAll('#sn-list .sn-row')].filter(vis).map(a => a.getAttribute('href')), inv: vis(document.getElementById('sn-inv')) ? [...document.querySelectorAll('#sn-inv [data-gjoin]')].map(b => b.dataset.gjoin) : [],
-    none: vis(document.getElementById('sn-none')) ? document.getElementById('sn-none').textContent : '', chip: (document.querySelector('[data-snf][aria-pressed="true"]') || {}).dataset?.snf,
-    badge: (document.querySelector('#tabbar [data-nav="messages"] .tb-badge') || {}).textContent || '', hash: location.hash }; });
-(async () => {
-  for (const skin of (process.env.SKINS || 'defaut,sombre').split(',')) {
+  return { rows: [...document.querySelectorAll('#sn-list .n-m')].filter(vis).map(a => a.getAttribute('href')), none: vis(document.getElementById('sn-none')) ? document.getElementById('sn-none').textContent : '', chip: (document.querySelector('[data-snf][aria-pressed="true"]') || {}).dataset?.snf,
+    badge: (document.querySelector('#coque [data-nav="messages"] .tb-badge') || {}).textContent || '', gr: [...document.querySelectorAll('#sr-groups .cq-g')].map(a => a.getAttribute('href') + (a.classList.contains('neuf') ? '!' : '')).join(), inv: (document.querySelector('.cq-bas .cq-inv') || {}).textContent || '', hash: location.hash }; });
+const TEL = async skin => {
     const { browser, page, log } = await setup({ width: 360, height: 740, mobile: true, touch: true }, skin);
-    // la barre du bas
-    const tb = await ev(page, () => [...document.querySelectorAll('#tabbar a')].map(a => a.dataset.nav + (a.querySelector('.tb-ico > .av') ? '(photo)' : '')));
-    ok(`${skin} · barre du bas : Matchs, Commu, Accueil, Messages, Profil (avec ta photo), plus de Groupes`, tb.join() === 'matchs,groupes,accueil,messages,profil(photo)', tb);
     await nav(page, 'messages', 1000);
-    // la pastille de l'onglet Messages compte les messages, les groupes avec du nouveau et les invitations
-    const bd = await ev(page, () => { const um = Object.values(S.unread || {}).reduce((a, b) => a + (+b || 0), 0), gk = GROUPS.filter(gUnread).length + gInvites().length; const b = document.querySelector('#tabbar [data-nav="messages"] .tb-badge'); return { um, gk, txt: b && b.textContent, label: b && b.getAttribute('aria-label'), side: (document.querySelector('.sr-nav [data-nav="messages"] .tb-badge') || {}).textContent || '' }; });
-    ok(`${skin} · pastille Messages = 1 message + 2 groupes avec du nouveau + 1 invitation`, bd.um === 1 && bd.gk === 3 && bd.txt === '4' && /4 nouveautés/.test(bd.label) && bd.side === '1', bd);
-    // la liste : un mate épinglé, puis le plus récent en haut, mates et groupes mêlés
     let s = await listState(page);
-    ok(`${skin} · une seule liste : le mate épinglé, puis groupe / mate / groupe du plus récent au plus ancien, « Trouver un groupe » en bas`, s.rows.slice(0, 4).join() === '#/messages/a05,#/groupe/g3,#/messages/a02,#/groupe/g4' && s.rows[s.rows.length - 1] === '#/groupe' && s.rows.length === 9, s);
-    ok(`${skin} · l'invitation au groupe privé est juste au-dessus de la liste`, s.inv.join() === 'g2', s.inv);
-    const chips = await ev(page, () => [...document.querySelectorAll('[data-snf]')].map(c => c.dataset.snf + (c.querySelector('.cnt') ? ':' + c.querySelector('.cnt').textContent : '')));
-    ok(`${skin} · filtres : Tous, Non lus (3), Groupes, En ligne, Flammes`, chips.join() === 'all,unread:3,group,online,flame', chips);
-    const fab = await ev(page, () => { const f = document.querySelector('.dm-list-page .sn-fab'); const r = f.getBoundingClientRect(), t = document.getElementById('tabbar').getBoundingClientRect(); return { lbl: f.getAttribute('aria-label'), right: Math.round(innerWidth - r.right), above: Math.round(t.top - r.bottom) }; });
-    ok(`${skin} · le bouton + (Créer un groupe) flotte au-dessus de la barre`, fab.lbl === 'Créer un groupe' && fab.right >= 10 && fab.right <= 24 && fab.above > 0, fab);
-    // filtres
-    await page.click('[data-snf="group"]'); await page.waitForTimeout(150); s = await listState(page);
-    ok(`${skin} · filtre Groupes : mes groupes, l'invitation et « Trouver un groupe »`, s.rows.join() === '#/groupe/g3,#/groupe/g4,#/groupe' && s.inv.join() === 'g2' && !s.none, s);
-    await page.click('[data-snf="online"]'); await page.waitForTimeout(150); s = await listState(page);
-    ok(`${skin} · filtre En ligne : aucun groupe, pas d'invitation, pas de « Trouver »`, s.rows.length >= 1 && s.rows.every(h => h.startsWith('#/messages/')) && !s.inv.length, s);
+    ok(`${skin} · la liste : le mate épinglé, puis le message le plus récent ; seulement des mates`, s.rows.length === 6 && s.rows.slice(0, 2).join() === '#/messages/a05,#/messages/a02' && s.rows.every(h => h.startsWith('#/messages/')), s);
+    ok(`${skin} · pastille Messages = 1 message ; mes deux groupes dans la colonne, avec leur marque de nouveauté ; 1 invitation sur le « + »`, s.badge === '1' && s.gr === '#/salons/g3!,#/salons/g4!' && s.inv === '1', s);
+    const chips = await ev(page, () => [...document.querySelectorAll('[data-snf]')].map(c => c.dataset.snf + (c.querySelector('b') ? ':' + c.querySelector('b').textContent : '')));
+    ok(`${skin} · filtres : Tous, Non lus (1), En ligne, Flammes`, chips.join() === 'all,unread:1,online,flame', chips);
     await page.click('[data-snf="unread"]'); await page.waitForTimeout(150); s = await listState(page);
-    ok(`${skin} · filtre Non lus : le mate et les 2 groupes avec du nouveau, l'invitation`, s.rows.join() === '#/groupe/g3,#/messages/a02,#/groupe/g4' && s.inv.join() === 'g2', s);
-    await page.click('[data-snf="all"]'); await page.click('#sn-find'); await page.fill('#sn-q', 'potes'); await page.waitForTimeout(150); s = await listState(page);
-    ok(`${skin} · recherche « potes » : le groupe seul`, s.rows.join() === '#/groupe/g3' && !s.inv.length, s);
-    await page.click('#sn-find'); await page.waitForTimeout(100);
-    // le filtre reste quand la page se redessine (nouvelles données) et quand on revient d'un groupe
-    await page.click('[data-snf="group"]'); await ev(page, () => route()); await page.waitForTimeout(250); s = await listState(page);
-    ok(`${skin} · le filtre Groupes reste quand la liste se redessine`, s.chip === 'group' && s.rows.join() === '#/groupe/g3,#/groupe/g4,#/groupe', s);
-    await ev(page, () => document.querySelector('a.sn-row[href="#/groupe/g3"]').click()); await page.waitForTimeout(800);
-    const gch = await ev(page, () => { const b = document.querySelector('.chat-page .chat-head .back'); return { hash: location.hash, back: b && b.getAttribute('href'), txt: b && b.textContent.trim(), msgs: document.querySelectorAll('#chatbox .bubble').length }; });
-    ok(`${skin} · un groupe s'ouvre depuis Messages ; son bouton ‹ ramène à Messages`, gch.hash === '#/groupe/g3' && gch.back === '#/messages' && gch.txt === 'Messages' && gch.msgs === 1, gch);
-    await ev(page, () => history.back()); await page.waitForTimeout(800); s = await listState(page);
-    ok(`${skin} · retour : toujours le filtre Groupes, le groupe lu n'a plus de pastille`, s.hash === '#/messages' && s.chip === 'group' && s.badge === '3', s);
-    const g3u = await ev(page, () => document.querySelector('a.sn-row[href="#/groupe/g3"]').classList.contains('unread'));
-    ok(`${skin} · le groupe lu n'est plus en gras`, !g3u);
+    ok(`${skin} · filtre Non lus : le mate qui m'a écrit`, s.rows.join() === '#/messages/a02' && !s.none, s);
+    await page.click('[data-snf="all"]'); await page.click('#sn-find'); await page.fill('#sn-q', 'djeli'); await page.waitForTimeout(150); s = await listState(page);
+    ok(`${skin} · recherche « djeli » : un seul mate`, s.rows.join() === '#/messages/a03', s);
+    await page.fill('#sn-q', 'zzzz'); await page.waitForTimeout(150); s = await listState(page); ok(`${skin} · recherche sans résultat : une phrase le dit`, !s.rows.length && /Aucune conversation/.test(s.none), s);
+    await page.click('#sn-find'); await page.waitForTimeout(150);
+    // le filtre reste quand la page se redessine et quand on revient d'une conversation
+    await page.click('[data-snf="online"]'); await page.waitForTimeout(100); const n0 = (await listState(page)).rows.length; await ev(page, () => route()); await page.waitForTimeout(250); s = await listState(page);
+    ok(`${skin} · le filtre « En ligne » reste quand la liste se redessine`, s.chip === 'online' && s.rows.length === n0 && n0 >= 1, s);
+    await ev(page, () => document.querySelector('#sn-list .n-m[href="#/messages/a02"], #sn-list .n-m:not([hidden])').click()); await page.waitForTimeout(800); await ev(page, () => history.back()); await page.waitForTimeout(800); s = await listState(page);
+    ok(`${skin} · retour d'une conversation : toujours le même filtre`, s.hash === '#/messages' && s.chip === 'online', s);
     await nav(page, 'accueil', 600); await nav(page, 'messages', 800); s = await listState(page);
-    ok(`${skin} · en revenant d'une autre page : tous les messages`, s.chip === 'all' && s.rows.length === 9, s);
-    // la page des groupes (Trouver un groupe) : l'onglet Messages allumé, un retour vers Messages
-    await ev(page, () => document.getElementById('sn-more').click()); await page.waitForTimeout(800);
-    const gp = await ev(page, () => { const b = document.querySelector('.g-back .back'); return { hash: location.hash, tab: [...document.querySelectorAll('#tabbar [aria-current]')].map(a => a.dataset.nav).join(), back: b && b.getClientRects().length > 0 && b.getAttribute('href'), pub: document.querySelectorAll('.g-card').length }; });
-    ok(`${skin} · « Trouver un groupe » : la page des groupes, onglet Messages allumé, retour vers Messages`, gp.hash === '#/groupe' && gp.tab === 'messages' && gp.back === '#/messages' && gp.pub === 1, gp);
-    for (const [pg, w] of [['groupe', 'page des groupes'], ['messages', 'Messages']]) { await nav(page, pg, 700); const of = await overflow(page); ok(`${skin} · pas de débordement (${w})`, !of.bad.length && of.scrollW <= of.w, of); }
-    // refuser l'invitation depuis Messages
-    await page.click('#sn-inv [data-gdecline="g2"]'); await page.waitForTimeout(900); s = await listState(page);
+    ok(`${skin} · en revenant d'une autre page : tous les messages`, s.chip === 'all' && s.rows.length === 6, s);
+    // un groupe : sa page, puis un salon
+    await page.click('#sr-groups [href="#/salons/g3"]'); await page.waitForTimeout(800);
+    const gp = await ev(page, () => ({ hash: location.hash, nom: (document.querySelector('.n-gc h2') || {}).textContent, sal: [...document.querySelectorAll('#g-sal [data-chan]')].map(b => b.textContent.trim()).join(), mem: [...document.querySelectorAll('#g-mem .n-t')].map(b => b.textContent.trim()).join(), marque: (document.querySelector('#sr-groups [aria-current="page"]') || {}).title }));
+    ok(`${skin} · la photo d'un groupe ouvre sa page : son nom, ses salons, ses membres rangés par rôle`, gp.hash === '#/salons/g3' && gp.nom === 'Mes potes du campus' && gp.sal === 'général' && /Admin – 1/.test(gp.mem) && gp.marque === 'Mes potes du campus', gp);
+    await page.click('#g-sal [data-chan]'); await page.waitForTimeout(1000);
+    const gch = await ev(page, () => { const b = document.querySelector('.chat-page .chat-head .back'); return { hash: location.hash, back: b && b.getAttribute('href'), msgs: document.querySelectorAll('#chatbox .bubble').length }; });
+    ok(`${skin} · un salon ouvre la discussion ; son bouton retour ramène à la page du groupe`, gch.hash === '#/groupe/g3' && gch.back === '#/salons/g3' && gch.msgs === 1, gch);
+    await ev(page, () => document.querySelector('.chat-page .chat-head .back').click()); await page.waitForTimeout(900); s = await listState(page);
+    ok(`${skin} · retour : la page du groupe, qui n'a plus de marque de nouveauté`, s.hash === '#/salons/g3' && s.gr === '#/salons/g3,#/salons/g4!', s);
+    for (const [pg, w] of [['groupe', 'page des groupes'], ['salons/g4', 'page d\'un groupe'], ['messages', 'Messages']]) { await nav(page, pg, 700); const of = await overflow(page); ok(`${skin} · pas de débordement (${w})`, !of.bad.length && of.scrollW <= of.w, of); }
+    // refuser l'invitation, en recevoir une autre pendant qu'on regarde Messages, la rejoindre
+    await page.click('.cq-bas [data-cq-plus]'); await page.waitForTimeout(400); await page.click('#dlg [data-gdecline="g2"]'); await page.waitForTimeout(900); await ev(page, () => { const d = document.getElementById('dlg'); if (d.open) d.close(); }); s = await listState(page);
     const g2 = await ev(page, () => (window.__mock.db['groups/g2'] || {}).invited || []);
-    ok(`${skin} · refuser l'invitation : elle disparaît, la pastille baisse`, !s.inv.length && !g2.includes('a01') && s.badge === '2', { s, g2 });
-    // une nouvelle invitation arrive pendant qu'on regarde Messages
+    ok(`${skin} · refuser l'invitation : la pastille du « + » part`, !s.inv && !g2.includes('a01'), { s, g2 });
     await ev(page, () => { const t = Date.now(); window.__mock.set('groups/g7', { name: 'Les nouveaux du soir', desc: '', game: '', image: '', private: true, owner: 'a09', mods: [], members: ['a09'], invited: ['a01'], kicked: [], ageGroup: 'adult', at: t });
       window.__mock.set('notifications/a01/items/ng7', { type: 'group', from: 'a09', gid: 'g7', text: 'Mini1 t\'invite dans le groupe « Les nouveaux du soir »', at: t, read: false }); });
     await page.waitForTimeout(1600); s = await listState(page);
-    ok(`${skin} · nouvelle invitation en direct : elle apparaît dans Messages, la pastille monte`, s.inv.join() === 'g7' && s.badge === '3', s);
-    // la rejoindre : on entre dans le groupe ; il est ensuite dans la liste
-    await page.click('#sn-inv [data-gjoin="g7"]'); await page.waitForTimeout(1000);
-    const j = await ev(page, () => ({ hash: location.hash, members: window.__mock.db['groups/g7'].members }));
-    await nav(page, 'messages', 800); s = await listState(page);
-    ok(`${skin} · rejoindre depuis Messages : on entre dans le groupe, puis il est dans la liste`, j.hash === '#/groupe/g7' && j.members.includes('a01') && s.rows.includes('#/groupe/g7') && !s.inv.length, { j, s });
-    // un message arrive dans un groupe : en revenant sur la liste, il remonte en haut avec sa pastille
+    ok(`${skin} · nouvelle invitation en direct : la pastille du « + » apparaît`, s.inv === '1' && s.hash === '#/messages', s);
+    await page.click('.cq-bas [data-cq-plus]'); await page.waitForTimeout(400); await page.click('#dlg [data-gjoin="g7"]'); await page.waitForTimeout(1200); s = await listState(page);
+    const j = await ev(page, () => ({ members: window.__mock.db['groups/g7'].members, open: document.getElementById('dlg').open }));
+    ok(`${skin} · la rejoindre : on entre dans le groupe, il est dans la colonne, la feuille est fermée`, /^#\/(salons|groupe)\/g7$/.test(s.hash) && j.members.includes('a01') && !j.open && s.gr.includes('#/salons/g7') && !s.inv, { j, s });
+    // un message arrive dans un groupe : sa marque revient
+    await nav(page, 'salons/g4', 700); await page.click('#g-sal [data-chan]'); await page.waitForTimeout(900); await nav(page, 'messages', 800); const lu = (await listState(page)).gr;
     await ev(page, () => { const g = window.__mock.db['groups/g4']; window.__mock.set('groups/g4', { ...g, lastAt: Date.now() + 2000 }); DB._lastMine = 0; });
     await nav(page, 'accueil', 500); await nav(page, 'messages', 1200); s = await listState(page);
-    const g4u = await ev(page, () => { const r = document.querySelector('a.sn-row[href="#/groupe/g4"]'); return r && r.classList.contains('unread'); });
-    ok(`${skin} · nouveau message dans un groupe : il remonte (après le mate épinglé), en gras`, s.rows[1] === '#/groupe/g4' && g4u, { rows: s.rows.slice(0, 4), g4u });
-    // le + ouvre la création d'un groupe
-    await page.click('.dm-list-page .sn-fab'); await page.waitForTimeout(500);
-    const cr = await ev(page, () => ({ open: document.getElementById('dlg').open, step: (document.querySelector('#dlg .g-step') || {}).textContent || '' }));
-    ok(`${skin} · le + ouvre « Créer un groupe » (étape 1)`, cr.open && /Étape 1 sur 2/.test(cr.step), cr);
-    await ev(page, () => document.getElementById('dlg').close());
-    // quitter un groupe sur téléphone : retour à Messages, le groupe n'y est plus
-    await nav(page, 'groupe/g3', 900); await page.click('#ginfo'); await page.waitForTimeout(500);
-    await page.click('#g-leave'); await page.waitForTimeout(150); await page.click('#g-leave'); await page.waitForTimeout(1200); s = await listState(page);
-    ok(`${skin} · quitter un groupe : retour à Messages, il n'y est plus`, s.hash === '#/messages' && !s.rows.includes('#/groupe/g3'), s);
-    // l'onglet Profil
-    await page.click('#tabbar [data-nav="profil"]'); await page.waitForTimeout(800);
-    const pf = await ev(page, () => ({ hash: location.hash, cur: [...document.querySelectorAll('#tabbar [aria-current]')].map(a => a.dataset.nav).join() }));
-    ok(`${skin} · l'onglet Profil ouvre ton profil et s'allume`, pf.hash === '#/profil' && pf.cur === 'profil', pf);
+    ok(`${skin} · nouveau message dans un groupe : sa marque de nouveauté revient dans la colonne`, /g4(,|$)/.test(lu) && s.gr.includes('g4!'), { lu, gr: s.gr });
+    // quitter un groupe sur téléphone : retour à Messages, il n'est plus dans la colonne
+    await nav(page, 'groupe/g3', 900); await page.click('#ginfo'); await page.waitForTimeout(500); await page.click('#g-leave'); await page.waitForTimeout(150); await page.click('#g-leave'); await page.waitForTimeout(1200); s = await listState(page);
+    ok(`${skin} · quitter un groupe : retour à Messages, il n'est plus dans la colonne`, s.hash === '#/messages' && !s.gr.includes('g3'), s);
+    await page.click('#cq-moi .cq-pf'); await page.waitForTimeout(700); ok(`${skin} · ma photo en bas ouvre mon profil`, (await ev(page, () => location.hash)) === '#/profil');
     ok(`${skin} · erreurs JS`, !log.errors.length, log.errors);
-    await browser.close();
-  }
-  // petits téléphones : la liste et l'en-tête tiennent
-  for (const W of [320, 375]) {
-    const { browser, page, log } = await setup({ width: W, height: 700, mobile: true, touch: true });
+    await browser.close(); };
+const PETIT = async W => { const { browser, page, log } = await setup({ width: W, height: 700, mobile: true, touch: true });
+    await nav(page, 'messages', 1000); const of = await overflow(page); const h = await ev(page, () => { const t = document.querySelector('.dm-list-page .n-h h1'); return { full: t.scrollWidth <= t.clientWidth + 1, h: Math.round(t.getBoundingClientRect().height) }; });
+    ok(`${W} px · Messages : pas de débordement, titre sur une ligne`, !of.bad.length && of.scrollW <= of.w && h.full && h.h < 40, { of, h }); ok(`${W} px · erreurs JS`, !log.errors.length, log.errors); await browser.close(); };
+const SEUL = async () => { const { browser, page, log } = await setup({ width: 360, height: 740, mobile: true, touch: true }, 'defaut', 'a30');
+    await nav(page, 'messages', 1000); const e = await ev(page, () => ({ t: (document.querySelector('.dm-list-page .n-vide h3') || {}).textContent, btns: [...document.querySelectorAll('.dm-list-page .n-vide .btn')].map(b => b.textContent.trim()).join() }));
+    ok('aucun mate : « Trouver un mate » et « Explorer les communautés »', e.t === 'Aucun mate trouvé' && e.btns === 'Trouver un mate,Explorer les communautés', e); ok('erreurs JS (sans mate)', !log.errors.length, log.errors); await browser.close(); };
+const PC = async () => { const { browser, page, log } = await setup({ width: 1280, height: 800 });
     await nav(page, 'messages', 1000);
-    const of = await overflow(page); const h = await ev(page, () => { const t = document.querySelector('.sn-top h2'); return { full: t.scrollWidth <= t.clientWidth + 1, h: Math.round(t.getBoundingClientRect().height) }; });
-    ok(`${W} px · Messages : pas de débordement, titre sur une ligne`, !of.bad.length && of.scrollW <= of.w && h.full && h.h < 40, { of, h });
-    ok(`${W} px · erreurs JS`, !log.errors.length, log.errors);
-    await browser.close();
-  }
-  // un joueur sans mate ni groupe : des choses à faire, et le +
-  {
-    const { browser, page, log } = await setup({ width: 360, height: 740, mobile: true, touch: true }, 'defaut', 'a30');
-    await nav(page, 'messages', 1000);
-    const e = await ev(page, () => ({ empty: !!document.querySelector('.dm-list-page .empty'), btns: [...document.querySelectorAll('.dm-list-page .empty .btn')].map(b => b.textContent.trim()), fab: !!document.querySelector('.dm-list-page .sn-fab'), inv: !!document.getElementById('sn-inv') }));
-    ok('aucun mate ni groupe : « Voir mes matchs », « Trouver un groupe » et le +', e.empty && e.btns.join() === 'Voir mes matchs,Trouver un groupe' && e.fab && !e.inv, e);
-    ok('erreurs JS (sans mate)', !log.errors.length, log.errors);
-    await browser.close();
-  }
-  // ordinateur : rien ne change
-  {
-    const { browser, page, log } = await setup({ width: 1280, height: 800 });
-    await nav(page, 'messages', 1000);
-    const d = await ev(page, () => { const vis = sel => [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length).length;
-      return { grpRows: vis('.sn-row.grp'), fab: vis('.sn-fab'), chips: vis('[data-snf]'), rail: vis('#sr-groups .dm-ico'), tab: getComputedStyle(document.getElementById('tabbar')).display, nav: [...document.querySelectorAll('.sr-nav a')].map(a => a.dataset.nav).join(), empty: (document.querySelector('.dm-empty p') || {}).textContent }; });
-    ok('ordinateur : Messages inchangé (pas de groupes dans la liste, groupes dans la colonne) ; v23 — plus d\'onglet Groupes, le texte parle des ronds et du « + »', !d.grpRows && !d.fab && !d.chips && d.rail >= 3 && d.tab === 'none' && d.nav === 'accueil,matchs,groupes,messages,profil' && /ronds tout à gauche/.test(d.empty) && /« \+ »/.test(d.empty), d);
-    await nav(page, 'groupe/g3', 900);
-    const g = await ev(page, () => ({ back: getComputedStyle(document.querySelector('.chat-head .back')).display, side: !!document.querySelector('#g-side .dm-row.on') }));
-    await nav(page, 'groupe', 900);
-    const gb = await ev(page, () => getComputedStyle(document.querySelector('.g-back')).display);
-    ok('ordinateur : groupe ouvert à droite, pas de bouton retour, pas de retour vers Messages sur la page des groupes', g.back === 'none' && g.side && gb === 'none', { g, gb });
-    ok('erreurs JS (ordinateur)', !log.errors.length, log.errors);
-    await browser.close();
-  }
-  console.log(out.join('\n'));
-  const ko = out.filter(l => l.startsWith('ÉCHEC')).length; console.log(ko ? ko + ' échec(s)' : 'tout est bon');
+    const d = await ev(page, () => { const vis = sel => [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length).length; return { mates: vis('#dm-side .n-m'), filtres: vis('[data-snf]'), gr: vis('#sr-groups .cq-g'), nav: [...document.querySelectorAll('#coque .cq-main a')].map(a => a.dataset.nav).join() }; });
+    ok('ordinateur : les mates à gauche, mes groupes dans les onglets du haut', d.mates === 6 && !d.filtres && d.gr === 2 && d.nav === 'accueil,messages,matchs', d);
+    await nav(page, 'groupe/g3', 1000);
+    const g = await ev(page, () => { const x = e => Math.round(document.querySelector(e).getBoundingClientRect().left); return { back: getComputedStyle(document.querySelector('.chat-head .back')).display, sal: x('#g-sal'), chat: x('#chatbox'), mem: document.querySelectorAll('#g-mem .n-mb').length }; });
+    ok('ordinateur : groupe ouvert avec ses salons à gauche de la discussion, sans bouton retour', g.back === 'none' && g.sal < g.chat && g.mem === 2, g);
+    ok('erreurs JS (ordinateur)', !log.errors.length, log.errors); await browser.close(); };
+(async () => {
+  await Promise.all([...(process.env.SKINS || 'defaut,sombre').split(',').map(TEL), PC(), SEUL()]);
+  await Promise.all([320, 375].map(PETIT));
+  console.log(out.join('\n')); const ko = out.filter(l => l.startsWith('ÉCHEC')).length; console.log(ko ? ko + ' échec(s)' : 'tout est bon');
 })().catch(e => { console.error('TEST FAIL', e); process.exit(1); });

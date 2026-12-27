@@ -7,114 +7,68 @@
 function lastMsg(id){ const ca=clearedAt(id), m=(S.chats[id]||[]).filter(x=>!ca||(x.at||0)>ca).slice(-1)[0]||null, n=S.notifs.filter(x=>x.type==='message'&&x.from===id&&(!ca||(x.at||0)>ca)).sort((a,b)=>(b.at||0)-(a.at||0))[0];
   if(n&&(!m||(n.at||0)>(m.at||0))){ const t=String(n.text||''), i=t.indexOf(' : '); return {from:id,text:i>=0?t.slice(i+3):t,at:n.at||0}; }
   return m&&m.del ? {...m,text:MSG_DEL_TEXT} : m; }
-/* Colonne des conversations (ordinateur seulement) : les mates puis les groupes, le plus récent en haut. key = 'c:<joueur>' ou 'g:<groupe>'. */
-function dmSideInner(key){
-  const mates=pinSort(matesList().sort((a,b)=>{ const la=lastMsg(a.id), lb=lastMsg(b.id); return (lb?lb.at:0)-(la?la.at:0); }));   // v15 — les mates épinglés en haut
-  return `<h3><span>Messages privés</span>${canCall()&&AUTH_LIVE?`<button class="dm-calls" type="button" data-calls aria-label="Voir mes appels" title="Mes appels">${CALLS_SVG}</button>`:''}</h3>${mates.length?mates.map((p,i)=>{ const last=lastMsg(p.id), u=S.unread[p.id]||0;   // les plaques des 12 premières lignes sont animées (au-delà : au survol)
-      return `<a class="dm-row${key==='c:'+p.id?' on':''}${u?' unread':''}${plqOn(p,i<12)}" href="#/messages/${p.id}"${key==='c:'+p.id?' aria-current="page"':''}>${plq(p)}${avatar(p,36)}<div><b><span>${esc(p.name)}</span>${isOnline(p)?'<span class="online"></span>':''}${last?playMark(p):''}${rowMarks('c',p.id)}</b><span class="muted">${last?esc((last.from==='me'?'Toi : ':'')+last.text):esc(helloLine(p))}</span></div>${u?`<span class="badge static">${u}</span>`:''}</a>`; }).join(''):'<p class="muted dm-none">Pas encore de mates.</p>'}`; }
-// Les groupes dans la colonne de gauche du site (ordinateur) : un rond par groupe, puis « + »
-function railGroups(){ if(!S.auth||!S.me) return ''; const m=location.hash.match(/^#\/groupe\/([^/?]+)/), cur=m?decodeURIComponent(m[1]):'';
-  const groups=GROUPS.filter(gIn).sort((a,b)=>tsMs(b.lastAt||b.at)-tsMs(a.lastAt||a.at));
-  return groups.map(g=>`<a class="dm-ico${cur===g.id?' on':''}${gLoud(g)?' unread':''}" href="#/groupe/${esc(g.id)}" title="${esc(g.name)}" aria-label="Groupe ${esc(g.name)}${gLoud(g)?' (nouveaux messages)':''}"${cur===g.id?' aria-current="page"':''}>${gAvatar(g,48)}${gLoud(g)?'<span class="dm-dot" aria-hidden="true">•</span>':''}</a>`).join('')
-    +railPlus(); }
-// v23 — Le « + » sous les groupes (colonne de gauche, ordinateur), qui remplace l'onglet Groupes : il crée un groupe.
-// S'il y a des invitations, il porte une pastille et mène à la page des groupes, où elles sont en haut (avec les groupes publics et « Créer un groupe »).
-// Sur la page des groupes, c'est lui qui est marqué comme la page ouverte.
-function railPlusInfo(){ let inv=0; try{ inv=gInvites().length; }catch(e){}
-  const on=location.hash==='#/groupe'||location.hash==='#/groupe/nouveau';
-  return { inv, on, href:inv?'#/groupe':'#/groupe/nouveau', label:inv?`Groupes : ${inv} invitation${inv>1?'s':''}`:'Créer un groupe' }; }
-function railPlus(){ const i=railPlusInfo();
-  return `<a class="dm-ico plus${i.on?' on':''}" href="${i.href}" title="${i.label}" aria-label="${i.label}"${i.on?' aria-current="page"':''}>+${i.inv?`<span class="dm-dot" aria-hidden="true">${i.inv>9?'9+':i.inv}</span>`:''}</a>`; }
-// Met le « + » à jour sans le redessiner (une invitation arrive, est acceptée ou refusée)
-function railPlusSync(){ document.querySelectorAll('#sr-groups .dm-ico.plus').forEach(a=>{ const i=railPlusInfo();
-  a.setAttribute('href',i.href); a.title=i.label; a.setAttribute('aria-label',i.label); a.classList.toggle('on',i.on); if(i.on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
-  let d=a.querySelector('.dm-dot'); if(!i.inv){ if(d) d.remove(); return; } if(!d){ d=document.createElement('span'); d.className='dm-dot'; d.setAttribute('aria-hidden','true'); a.appendChild(d); } d.textContent=i.inv>9?'9+':String(i.inv); }); }
-const railGroupsRefresh = () => { const el=document.getElementById('sr-groups'); if(el) el.innerHTML=railGroups(); gSideRefresh(); };
-// Barre des groupes (ordinateur) : le bouton des messages privés, puis un rond par groupe, puis « + »
-function dmRailInner(key){ const groups=GROUPS.filter(gIn).sort((a,b)=>tsMs(b.lastAt||b.at)-tsMs(a.lastAt||a.at)); const dmU=Object.entries(S.unread||{}).reduce((n,[k,x])=>n+(rowMuted('c',k)?0:(+x||0)),0);
-  return `<a class="dm-ico${key.startsWith('g:')?'':' on'}${dmU?' unread':''}" href="#/messages" title="Messages privés" aria-label="Messages privés${dmU?' ('+dmU+' non lus)':''}"${key.startsWith('g:')?'':' aria-current="page"'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>${dmU?`<span class="dm-dot">${dmU>99?'99+':dmU}</span>`:''}</a><span class="dm-sep" aria-hidden="true"></span>
-    ${groups.map(g=>`<a class="dm-ico${key==='g:'+g.id?' on':''}${gLoud(g)?' unread':''}" href="#/groupe/${esc(g.id)}" title="${esc(g.name)}" aria-label="Groupe ${esc(g.name)}${gLoud(g)?' (nouveaux messages)':''}"${key==='g:'+g.id?' aria-current="page"':''}>${gAvatar(g,48)}${gLoud(g)?'<span class="dm-dot" aria-hidden="true">•</span>':''}</a>`).join('')}
-    <a class="dm-ico plus" href="#/groupe/nouveau" title="Créer un groupe" aria-label="Créer un groupe">+</a>`; }
-const dmSide = key => `<nav class="dm-rail" id="dm-rail" aria-label="Groupes" data-key="${esc(key||'')}">${dmRailInner(key||'')}</nav><nav class="dm-side" id="dm-side" aria-label="Messages privés" data-key="${esc(key||'')}">${dmSideInner(key)}</nav>`;
-const dmRefresh = () => { railGroupsRefresh(); const sd=document.getElementById('dm-side'); if(sd&&sd.offsetParent!==null){ const y=sd.scrollTop; sd.innerHTML=dmSideInner(sd.dataset.key); sd.scrollTop=y; const rl=document.getElementById('dm-rail'); if(rl){ const ry=rl.scrollTop; rl.innerHTML=dmRailInner(rl.dataset.key||''); rl.scrollTop=ry; } } };
+/* v68 — Une conversation dans la liste (téléphone) ou la colonne (ordinateur) : photo, pseudo, dernier message, heure. key = 'c:<joueur>' */
+const mTri = () => { const at=p=>(lastMsg(p.id)||{}).at||0; return pinSort(matesList().sort((a,b)=>at(b)-at(a))); };   // le plus récent en haut, les mates épinglés d'abord
+function mLigne(p,i,key){ const l=lastMsg(p.id), u=S.unread[p.id]||0, on=isOnline(p), f=flameState(p.id), fl=f&&f.count>=FLAME_FROM, cur=key==='c:'+p.id, mu=rowMuted('c',p.id), vu=l&&l.from==='me'&&seenOf(p.id)>=l.at;
+  return `<a class="n-l n-m${u&&!mu?' neuf':''}${plqOn(p,i<8)}" href="#/messages/${p.id}"${cur?' aria-current="page"':''} data-f="${u?'unread ':''}${on?'online ':''}${fl?'flame':''}" data-n="${esc(String(p.name||'').toLowerCase())}">${plq(p)}<span class="n-ph">${avatar(p,44)}${on?'<i title="En ligne"></i>':''}</span><div><b><span>${esc(p.name)}</span>${modBadge(p)}${rowMarks('c',p.id)}${fl?`<em class="n-fl">${f.count}${f.warn?'⏳':'🔥'}</em>`:''}</b><small>${l?`${l.from==='me'?`<span class="n-toi">${vu?NI.vu:NI.envoye}<span class="sr-only">${vu?'Vu':'Envoyé'} : </span></span>`:''}${esc(l.text)}`:esc(helloLine(p))}</small></div><span class="n-fin">${l?`<time>${shortAgo(l.at)}</time>`:''}${u?`<span class="n-pt">${u>99?'99+':u}</span>`:''}</span></a>`; }
+function dmSideInner(key){ const m=mTri();
+  return `<header class="n-h">${'<h2>Messages</h2>'}${canCall()&&AUTH_LIVE?`<button class="n-rond" type="button" data-calls aria-label="Voir mes appels" title="Mes appels">${NI.tel}</button>`:''}</header><a class="n-pil" href="#/matchs">${NI.mateplus}Trouver un mate</a><i class="n-sep"></i><div class="n-lignes">${m.length?m.map((p,i)=>mLigne(p,i,key)).join(''):'<p class="n-mu n-rien">Pas encore de mates.</p>'}</div>`; }
+const dmSide = key => `<nav class="dm-side" id="dm-side" aria-label="Messages privés" data-key="${esc(key||'')}">${dmSideInner(key)}</nav>`;
+const dmRefresh = () => { railGroupsRefresh(); const sd=document.getElementById('dm-side'); if(sd&&sd.offsetParent!==null){ const l=sd.querySelector('.n-lignes'), y=l?l.scrollTop:0; sd.innerHTML=dmSideInner(sd.dataset.key); const l2=sd.querySelector('.n-lignes'); if(l2) l2.scrollTop=y; } };
 // Place la colonne à la bonne hauteur : juste sous l'en-tête du site, jusqu'en bas de la fenêtre
-function dmFit(){ const sh=document.querySelector('.dm-shell'); if(!sh) return; const top=sh.getBoundingClientRect().top+window.scrollY; sh.style.setProperty('--dm-top',Math.round(top+24)+'px'); const on=sh.querySelector('.dm-row.on'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest'}); }
-window.addEventListener('resize',dmFit);
+function dmFit(){ const on=document.querySelector('.dm-side [aria-current]'); if(on&&on.scrollIntoView&&on.offsetParent) on.scrollIntoView({block:'nearest'}); }
+{ let large=innerWidth>=1000; window.addEventListener('resize',()=>{ const on=innerWidth>=1000; if(on!==large){ large=on; if(on) dmRefresh(); } dmFit(); }); }   // la tablette tourne : la liste, cachée jusque-là, revient à jour
 // Téléphone : la conversation prend exactement la hauteur visible, même quand le clavier est ouvert
 (function(){ const vv=window.visualViewport; if(!vv) return; const fit=()=>{ document.documentElement.style.setProperty('--vvh',Math.round(vv.height)+'px'); const b=document.getElementById('chatbox'); if(b&&document.activeElement&&document.activeElement.id==='chatin') b.scrollTop=b.scrollHeight; }; vv.addEventListener('resize',fit); fit(); })();
-/* Liste des messages sur téléphone, avec l'état du dernier message.
-   v20 — comme sur Snapchat : les mates et les groupes dans une seule liste, le plus récent en haut (les mates épinglés d'abord).
-   Juste au-dessus : les invitations aux groupes. Tout en bas : « Trouver un groupe ». Le bouton + crée un groupe.
-   (Sur ordinateur, cette liste est cachée : les mates et les groupes sont dans les colonnes de gauche.) */
+/* Liste des messages sur téléphone : les mates, le message le plus récent en haut (les mates épinglés d'abord).
+   v68 — comme dans Root, les groupes ne sont plus dans cette liste : chacun a sa photo dans la colonne de gauche, et les invitations sont sur le « + ».
+   (Sur ordinateur, les mêmes lignes sont à gauche de la discussion : dmSide.) */
 const CHAT_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
 // v25 — petites marques après le nom dans les listes : épinglé, en sourdine
 const rowMarks = (kind,id) => ((kind==='c'?isPinned(id):gPinned(id))?PIN_SVG+'<span class="sr-only">épinglé</span>':'')+(rowMuted(kind,id)?MUTE_IC+'<span class="sr-only">en sourdine</span>':'');
 // v26 — une conversation sans message montre le jeu en commun (une raison d'écrire), sinon « Dis bonjour »
 function helloLine(p){ const pg=playGame(p); if(pg) return `🎮 Joue à ${pg}`; const mine=(S.me&&S.me.games)||[], both=(p.games||[]).filter(g=>mine.includes(g)); return both.length?`🎮 ${both[0]}${both.length>1?` +${both.length-1}`:''} en commun`:'Dis bonjour 👋'; }
 const shortAgo = t => ago(t).replace('il y a ','');
-// Une ligne de groupe façon liste de messages (téléphone : dans Messages, et sur la page des groupes)
-const gRowSn = g => { const u=gUnread(g);
-  return `<a class="sn-row grp${u?' unread':''}" href="#/groupe/${esc(g.id)}" data-f="group${u?' unread':''}" data-n="${esc(g.name.toLowerCase())}"><span class="sn-av">${gAvatar(g,56)}</span><div class="sn-mid"><b><span>${esc(g.name)}</span>${g.private?'<span class="g-lock" title="Groupe privé">'+LOCK_SVG+'</span>':''}${rowMarks('g',g.id)}</b>
-    <span class="sn-st${u?' new':''}"><i></i><span class="t">${u?'Nouveaux messages':esc(g.game||'Tous les jeux')}</span><span class="x">${u&&g.lastAt?'· '+shortAgo(tsMs(g.lastAt)):`· ${g.members.length} membre${g.members.length>1?'s':''}${g.lastAt?' · '+shortAgo(tsMs(g.lastAt)):''}`}</span></span></div><span class="sn-end">${u?'<span class="badge static" aria-label="Nouveaux messages">•</span>':CHAT_SVG}</span></a>`; };
 let SN_F='all';   // v20 — le filtre choisi (Tous, Non lus, Groupes…) : gardé quand la liste se redessine et quand on revient d'une conversation
 // v24 — bandeau de prudence entre un adulte et un 13-17 ans (conversations privées)
 const SHIELD_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>';
 const CHEV_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-function snList(mates){
-  const groups=gMine(), inv=gInvites();
-  const all=mates.map(p=>({p,at:(lastMsg(p.id)||{}).at||0})).concat(groups.map(g=>({g,at:tsMs(g.lastAt||g.at)}))).sort((x,y)=>y.at-x.at), up=x=>x.p?isPinned(x.p.id):gPinned(x.g.id);
-  const items=all.filter(up).concat(all.filter(x=>!up(x)));   // v15 — les mates épinglés en haut ; v25 — les groupes épinglés aussi
-  const nU=mates.filter(p=>S.unread[p.id]).length+groups.filter(gUnread).length;
-  const rows=items.map(it=>{ if(it.g) return gRowSn(it.g);
-    const p=it.p, last=lastMsg(p.id), u=S.unread[p.id]||0, f=flameState(p.id), on=isOnline(p), fl=f&&f.count>=FLAME_FROM;
-    const st=u?['new',u>1?`${u} nouveaux messages`:'Nouveau message']:!last?['hello',esc(helloLine(p))]:last.from==='me'?(seenOf(p.id)>=last.at?['seen','Vu']:['sent','Envoyé']):['','Reçu'];   // v15 — « Vu » quand le mate a lu
-    return `<a class="sn-row${u?' unread':''}${plqOn(p)}" href="#/messages/${p.id}" data-f="${u?'unread ':''}${on?'online ':''}${fl?'flame':''}" data-n="${esc(String(p.name||'').toLowerCase())}">${plq(p)}<span class="sn-av">${avatar(p,56)}${on?'<span class="online" title="En ligne"></span>':''}</span><div class="sn-mid"><b><span>${esc(p.name)}</span>${modBadge(p)}${last?playMark(p):''}${rowMarks('c',p.id)}</b>
-      <span class="sn-st ${st[0]}">${last||u?'<i></i>':''}<span class="t">${st[1]}</span><span class="x">${last?'· '+shortAgo(last.at):''}${fl?` · ${f.count} ${f.warn?'⏳':'🔥'}`:''}</span></span></div><span class="sn-end">${u?`<span class="badge static">${u}</span>`:CHAT_SVG}</span></a>`; }).join('');
-  const chip=(k,l,n)=>`<button type="button" class="chip" data-snf="${k}" aria-pressed="${k===SN_F}">${l}${n?` <span class="cnt">${n}</span>`:''}</button>`;
-  const more=`<a class="sn-row sn-more" id="sn-more" href="#/groupe"><span class="sn-av"><span class="sn-more-ico">${FIND_SVG}</span></span><div class="sn-mid"><b><span>Trouver un groupe</span></b><span class="sn-st"><span class="t">Rejoins un groupe public</span></span></div><span class="sn-end">${CHEV_SVG}</span></a>`;
-  return `${notifBanHTML()}<div class="page-head sn-top"><div><h2>Messages</h2></div>${canCall()&&AUTH_LIVE?`<button class="btn sn-round" type="button" data-calls aria-label="Voir mes appels" title="Mes appels">${CALLS_SVG}</button>`:''}<button class="btn sn-round" type="button" id="sn-find" aria-label="Chercher une conversation" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><a class="btn sn-round" href="#/matchs" aria-label="Trouver de nouveaux mates" title="Trouver de nouveaux mates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M19 7v6M16 10h6"/></svg></a></div>
-    <input class="sn-search" id="sn-q" type="search" placeholder="Chercher un mate ou un groupe" autocomplete="off" aria-label="Chercher un mate ou un groupe" hidden>
-    <div class="sn-chips" role="group" aria-label="Filtrer les conversations">${chip('all','Tous')}${chip('unread','Non lus',nU)}${chip('group','Groupes')}${chip('online','En ligne')}${chip('flame','Flammes 🔥')}</div>
-    ${inv.length?`<section class="sn-inv" id="sn-inv" aria-label="Invitations aux groupes"><h3 class="on-world g-h">${inv.length>1?'Invitations à des groupes':'Invitation à un groupe'}</h3><div class="chat-list">${inv.map(gInvRow).join('')}</div></section>`:''}
-    ${items.length?`<div class="sn-list" id="sn-list">${rows}<p class="muted sn-none" id="sn-none" hidden>Aucune conversation ici.</p>${more}</div>${mates.length>=3&&!pins().length?`<p class="muted sn-tip">Astuce : garde le doigt sur un mate (ou clic droit) pour l'épingler en haut.</p>`:''}`
-      :`<div class="empty"><h3>Pas encore de mates</h3><p class="muted">Envoie une demande à un joueur compatible. Dès qu'il accepte, vous pouvez discuter ici. Tu peux aussi rejoindre un groupe.</p><a class="btn btn-ac" href="#/matchs">Voir mes matchs</a><a class="btn btn-ghost" href="#/groupe">Trouver un groupe</a></div>`}
-    <button class="btn btn-ac sn-fab" type="button" data-g-new aria-label="Créer un groupe" title="Créer un groupe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`; }
-function snWire(){ const list=document.getElementById('sn-list'), q=document.getElementById('sn-q'), find=document.getElementById('sn-find'), inv=document.getElementById('sn-inv'), more=document.getElementById('sn-more');
-  const apply=()=>{ const f=SN_F, t=(q&&!q.hidden?q.value:'').trim().toLowerCase();
-    if(inv) inv.hidden=!!t||!['all','unread','group'].includes(f);   // les invitations : avec Tous, Non lus et Groupes
-    if(!list) return; let n=0;
-    list.querySelectorAll('.sn-row:not(.sn-more)').forEach(r=>{ const ok=(f==='all'||(' '+r.dataset.f+' ').includes(' '+f+' '))&&(!t||r.dataset.n.includes(t)); r.hidden=!ok; if(ok) n++; });
-    if(more) more.hidden=!!t||!['all','group'].includes(f);   // « Trouver un groupe » : avec Tous et Groupes
-    const none=document.getElementById('sn-none'); if(none){ none.hidden=n>0; none.textContent=f==='group'&&!t?'Tu n\'es dans aucun groupe pour l\'instant. Crée le tien avec le bouton +, ou rejoins-en un juste en dessous.':'Aucune conversation ici.'; } };
+function snList(mates){ const nU=mates.filter(p=>S.unread[p.id]&&!rowMuted('c',p.id)).length;
+  const chip=(k,l,n)=>`<button type="button" class="n-f" data-snf="${k}" aria-pressed="${k===SN_F}">${l}${n?` <b>${n}</b>`:''}</button>`;
+  return `${nHaut('Messages',{ret:false,act:`${canCall()&&AUTH_LIVE?`<button class="n-rond" type="button" data-calls aria-label="Voir mes appels" title="Mes appels">${NI.tel}</button>`:''}<button class="n-rond" type="button" id="sn-find" aria-label="Chercher une conversation" aria-expanded="false">${NI.cherche}</button>`})}
+    <div class="n-corps">${notifBanHTML()}<label class="n-filtre" id="sn-qw" hidden><span class="sr-only">Chercher un mate</span><input id="sn-q" type="search" placeholder="Chercher un mate" autocomplete="off">${NI.cherche}</label>
+    <a class="n-pil" href="#/matchs">${NI.mateplus}Trouver un mate</a><i class="n-sep"></i>
+    ${mates.length?`<div class="n-filtres" role="group" aria-label="Filtrer les conversations">${chip('all','Tous')}${chip('unread','Non lus',nU)}${chip('online','En ligne')}${chip('flame','🔥')}</div><div class="n-lignes" id="sn-list">${mates.map((p,i)=>mLigne(p,i,'')).join('')}</div><p class="n-mu n-rien" id="sn-none" hidden>Aucune conversation ici.</p>${mates.length>=3&&!pins().length?`<p class="n-mu n-astuce">Garde le doigt sur un mate pour l'épingler, le mettre en sourdine ou le bloquer.</p>`:''}`
+      :`<div class="n-vide"><h3>Aucun mate trouvé</h3><p>Envoie une demande à un joueur compatible. Dès qu'il accepte, vous discutez ici.</p><a class="btn btn-ac" href="#/matchs">Trouver un mate</a><span class="n-mu">ou</span><a class="btn btn-ghost" href="#/groupes/communautes">Explorer les communautés</a></div>`}</div>`; }
+function snWire(){ const list=document.getElementById('sn-list'), q=document.getElementById('sn-q'), qw=document.getElementById('sn-qw'), find=document.getElementById('sn-find');
+  const apply=()=>{ if(!list) return; const f=SN_F, t=(qw&&!qw.hidden?q.value:'').trim().toLowerCase(); let n=0;
+    list.querySelectorAll('.n-m').forEach(r=>{ const ok=(f==='all'||(' '+r.dataset.f+' ').includes(' '+f+' '))&&(!t||r.dataset.n.includes(t)); r.hidden=!ok; if(ok) n++; }); const none=document.getElementById('sn-none'); if(none) none.hidden=n>0; };
   document.querySelectorAll('[data-snf]').forEach(c=>c.onclick=()=>{ SN_F=c.dataset.snf; document.querySelectorAll('[data-snf]').forEach(x=>x.setAttribute('aria-pressed',x===c)); apply(); });
-  if(find&&q){ find.onclick=()=>{ q.hidden=!q.hidden; find.setAttribute('aria-expanded',!q.hidden); if(q.hidden){ q.value=''; apply(); } else q.focus(); }; q.oninput=apply; }
+  if(find&&q){ find.onclick=()=>{ qw.hidden=!qw.hidden; find.setAttribute('aria-expanded',!qw.hidden); if(qw.hidden){ q.value=''; apply(); } else q.focus(); }; q.oninput=apply; }
   apply(); }
 // v20 — redessine la liste des messages quand les groupes ont changé (sauf pendant une recherche, un glissement ou une fenêtre ouverte)
-function snRefresh(){ const q=document.getElementById('sn-q'); if(location.hash!=='#/messages'||(dlg&&dlg.open)||navBusy()||(q&&!q.hidden&&q.value)) return; const y=scrollY; viewMessages(); scrollTo(0,y); }
+function snRefresh(){ const q=document.getElementById('sn-q'); if(location.hash!=='#/messages'||(dlg&&dlg.open)||navBusy()||(q&&q.value)) return; const y=pgY(); viewMessages(); pgTo(y); }
 function viewMessages(id){
   if(dataPending()) return loadingView('Messages');
   if(!S.me) return needProfile('Messages');
   if(id) return viewChat(id);
   if(!MSG_AREA.test(NAVX.prev||'')) SN_F='all';   // v20 — on arrive d'une autre page : tous les messages
-  const mates=matesList().sort((a,b)=>{ const la=lastMsg(a.id), lb=lastMsg(b.id); return (lb?lb.at:0)-(la?la.at:0); });
-  app.innerHTML=`<div class="dm-shell">${dmSide('')}<div class="dm-empty"><div><h3>Choisis une conversation</h3><p class="muted">Tes mates sont dans la liste à gauche. Tes groupes sont les ronds tout à gauche, et le « + » sert à en créer un.</p></div></div><div class="wrap page dm-list-page" style="max-width:720px">${snList(mates)}</div></div>`;
+  const mates=mTri();
+  app.innerHTML=`<div class="dm-shell">${dmSide('')}<div class="dm-empty"><div class="n-vide"><h3>Choisis une conversation</h3><p>Tes mates sont dans la liste à gauche, tes groupes dans les onglets du haut.</p></div></div><div class="wrap page n-page dm-list-page">${snList(mates)}</div></div>`;
   snWire();
-  { const lp=app.querySelector('.dm-list-page');   // v20 — le + crée un groupe ; les invitations se règlent ici
-    lp.querySelectorAll('[data-g-new]').forEach(b=>b.onclick=()=>groupForm());
-    gInvWire(lp,()=>viewMessages()); }
   dmFit();
   // v20 — en arrivant sur la liste, mes groupes et mes invitations sont relus (quelques lectures, au plus toutes les 30 s) : la liste se redessine s'ils ont changé
   if(NAVX.prev!==location.hash){ const sig=gSig(); DB.loadMyGroups().then(ch=>{ if(!ch||gSig()===sig) return; renderNotifBadge(); railGroupsRefresh(); snRefresh(); }).catch(()=>{}); }
   // v15 — « Vu » dans la liste : pour les conversations où mon message est le dernier, on regarde si le mate l'a lu (12 au plus, une fois par minute)
   { const need=mates.filter(p=>{ const lm=lastMsg(p.id); return lm&&lm.from==='me'&&!(seenOf(p.id)>=lm.at); }).slice(0,12).map(p=>p.id);
-    if(need.length) DB.peekSeen(need).then(ids=>{ if(location.hash!=='#/messages') return; (ids||[]).forEach(i=>{ const lm=lastMsg(i), st=document.querySelector(`.sn-row[href="#/messages/${CSS.escape(i)}"] .sn-st.sent`);
-      if(st&&lm&&seenOf(i)>=lm.at){ st.classList.replace('sent','seen'); const t=st.querySelector('.t'); if(t) t.textContent='Vu'; } }); }); }
+    if(need.length) DB.peekSeen(need).then(ids=>{ if(location.hash!=='#/messages') return; (ids||[]).forEach(i=>{ const lm=lastMsg(i), st=document.querySelector(`#sn-list .n-m[href="#/messages/${CSS.escape(i)}"] .n-toi`);
+      if(st&&lm&&seenOf(i)>=lm.at) st.innerHTML=NI.vu+'<span class="sr-only">Vu : </span>'; }); }); }
 }
 function viewChat(id){ EDIT=null; chatMotif();
   const p=visible().find(x=>x.id===id);
   if(!p||!isMate(id)){ app.innerHTML=`<div class="wrap page"><div class="empty"><h3>Vous n'êtes pas encore mates</h3><p class="muted">Les messages s'ouvrent une fois la demande de mate acceptée.</p><a class="btn" href="#/messages">Retour aux messages</a></div></div>`; return; }
   S.unread[id]=0; { const seen=S.notifs.filter(n=>!n.read&&n.type==='message'&&n.from===id); seen.forEach(n=>n.read=true); DB.markRead(seen.map(n=>n.id)); } save(); renderNotifBadge();
-  app.innerHTML=`<div class="dm-shell">${dmSide('c:'+id)}<div class="wrap page chat-page"><div class="chat-head">${backLink('#/messages','Messages')}<a class="chat-who${plqOn(p,1)}" href="#/joueur/${p.id}">${plq(p)}${avatar(p,44)}<div><b>${esc(p.name)}${modBadge(p)}</b>${playLine(p)||(pStatus(p)?`<span class="muted mp-hst" style="font-size:12px">${esc(pStatus(p))}</span>`:'')||(isOnline(p)?'<span class="online">En ligne</span>':'<span class="muted" style="font-size:12px">Hors ligne</span>')}</div></a>${callBtns(p)}</div>
+  app.innerHTML=`<div class="dm-shell">${dmSide('c:'+id)}<div class="wrap page chat-page"><div class="chat-head">${nRet('#/messages','back')}<a class="chat-who${plqOn(p,1)}" href="#/joueur/${p.id}">${plq(p)}<span class="n-ph">${avatar(p,38)}${isOnline(p)?'<i></i>':''}</span><div><b>${esc(p.name)}${modBadge(p)}</b><span class="muted">${dispoActive(p)?`Dispo · ${esc(p.dispo.game||'tous les jeux')}`:pStatus(p)?esc(pStatus(p)):isOnline(p)?'En ligne':esc(seenTxt(p)||'Hors ligne')}</span></div></a>${callBtns(p)}</div>
     <p class="flame-hint" id="flame-hint"></p>
     ${crossAge(p)?`<p class="age-safe" role="note">${SHIELD_SVG}<span>Ne partage jamais ton adresse, ton école ni ton numéro. Quelque chose te gêne&nbsp;? <button class="linkbtn" type="button" data-age-report>Signaler</button></span></p>`:''}
     <div class="chat-box" id="chatbox"></div>${typingHTML()}${qrHTML()}
@@ -212,12 +166,12 @@ const mpTxt = (v,n) => String(v||'').replace(/\s+/g,' ').trim().slice(0,n);
 const pSafe = t => t&&!hasPhone(t)&&!hasLink(t) ? t : '';
 const pStatus = p => pSafe(mpTxt(p&&p.status,60));
 const pBio = p => pSafe(String((p&&p.bio)||'').trim().slice(0,190));
-function mateSide(p){ if(!p||!S.me) return ''; let h=0; for(const c of String(p.name||p.id)) h=(h*33+c.charCodeAt(0))%360; if(p.avatar&&p.avatar.hue!=null) h=+p.avatar.hue||h;
+function mateSide(p){ if(!p||!S.me) return '';
   const c=compat(S.me,p), f=flameState(p.id), st=pStatus(p), bio=pBio(p), pg=playGame(p), on=isOnline(p);
   const groups=GROUPS.filter(g=>gIn(g)&&g.members.includes(p.id)).slice(0,6);
   const sec=(t,b)=>`<section class="mp-sec"><h4>${t}</h4>${b}</section>`;
   return `<aside class="mp-side" aria-label="Profil de ${esc(p.name)}">
-    <div class="mp-banner" style="--h:${h}"></div>
+    ${pBanniere(p)}
     <div class="mp-head"><span class="mp-av">${avatar(p,80)}${on?'<i class="mp-on" title="En ligne"></i>':''}</span>
       ${st?`<div class="mp-bubble" title="Statut de ${esc(p.name)}">${esc(st)}</div>`:''}</div>
     <div class="mp-body">
@@ -225,9 +179,9 @@ function mateSide(p){ if(!p||!S.me) return ''; let h=0; for(const c of String(p.
       <div class="mp-sub">${on?'En ligne':esc(seenTxt(p))}${p.country?` · ${esc(L(COUNTRIES,p.country))}`:''}</div>
       ${bio?sec('À propos',`<p class="mp-bio">${esc(bio)}</p>`):''}
       ${pg?`<section class="mp-sec mp-play"><h4>Joue à</h4><div class="mp-play-in">${PLAY_SVG}<span><b>${esc(pg)}</b><small>dispo jusqu'à ${fmtUntil(p.dispo.until)}</small></span></div></section>`:''}
-      ${sec('Compatibilité',`<div class="mp-compat"><b style="color:${tierTx(c.pct)}">${c.pct}<small>%</small></b><span>${c.common.games.length?`${c.common.games.length} jeu${c.common.games.length>1?'x':''} en commun`:'Aucun jeu en commun'}${c.common.hours.length?` · mêmes horaires`:''}</span></div>${c.common.games.length?`<div class="mp-chips">${c.common.games.map(g=>`<span>${esc(g)}</span>`).join('')}</div>`:''}`)}
+      ${sec('Compatibilité',`<div class="mp-compat"><b>${c.pct}<small>%</small></b><span>${c.common.games.length?`${c.common.games.length} jeu${c.common.games.length>1?'x':''} en commun`:'Aucun jeu en commun'}${c.common.hours.length?` · mêmes horaires`:''}</span></div>${c.common.games.length?`<div class="mp-chips">${c.common.games.map(g=>`<span>${esc(g)}</span>`).join('')}</div>`:''}`)}
       ${f&&f.count>=FLAME_FROM?sec('Votre flamme',`<p class="mp-flame">${f.warn?'⏳':'🔥'} <b>${f.count} jours</b> d'affilée</p>`):''}
-      ${groups.length?sec(`Groupes en commun · ${groups.length}`,`<div class="mp-groups">${groups.map(g=>`<a href="#/groupe/${esc(g.id)}" title="${esc(g.name)}">${gAvatar(g,32)}<span>${esc(g.name)}</span></a>`).join('')}</div>`):''}
+      ${groups.length?sec(`Groupes en commun · ${groups.length}`,`<div class="mp-groups">${groups.map(g=>`<a href="${gHref(g.id)}" title="${esc(g.name)}">${gAvatar(g,32)}<span>${esc(g.name)}</span></a>`).join('')}</div>`):''}
       ${(+p.rejoue||0)>0?`<p class="mp-rejoue">👍 ${+p.rejoue} ${(+p.rejoue)>1?'rejoueraient':'rejouerait'} avec ${esc(p.name)}</p>`:''}
     </div>
     <a class="btn mp-full" href="#/joueur/${esc(p.id)}">Voir le profil complet</a></aside>`; }

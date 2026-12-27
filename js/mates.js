@@ -109,7 +109,7 @@ const rowMuted = (kind,id) => { try{ return rowPrefs().mute.includes(kind+':'+id
 const gPinned = id => { try{ return rowPrefs().gpins.includes(id); }catch(e){ return false; } };
 const clearedAt = id => { try{ return +rowPrefs().cleared[id]||0; }catch(e){ return 0; } };   // conversation « supprimée » de mon côté : les messages d'avant cette heure sont cachés ici
 const gPinSort = list => list.filter(g=>gPinned(g.id)).concat(list.filter(g=>!gPinned(g.id)));
-function rowRefresh(){ renderNotifBadge(); if(location.hash==='#/messages'||location.hash==='#/groupe'){ const y=scrollY; route(); scrollTo(0,y); } else dmRefresh(); }
+function rowRefresh(){ renderNotifBadge(); if(/^#\/(messages|groupe|salons(\/.*)?)$/.test(location.hash)){ const y=pgY(); route(); pgTo(y); } else dmRefresh(); }
 function toggleMute(kind,id){ const r=rowPrefs(), k=kind+':'+id, on=r.mute.includes(k); r.mute=on?r.mute.filter(x=>x!==k):[...r.mute,k].slice(-200); save();
   toast(kind==='g'?(on?'Notifications du groupe réactivées':'Notifications du groupe coupées'):(on?'Son réactivé pour cette conversation':'Conversation en sourdine')); }
 function toggleGPin(id){ const r=rowPrefs(), mine=r.gpins.filter(x=>{ const g=gById(x); return g&&gIn(g); }), on=mine.includes(id);   // un groupe quitté perd son épingle
@@ -134,8 +134,8 @@ function groupOutDialog(g){ const admin=g.owner===myId();
       <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Annuler</button><button class="btn btn-danger" type="button" id="go-ok">Supprimer le groupe</button></div>`
     :`<h3>Quitter le groupe ${esc(g.name)} ?</h3><p class="muted">Il disparaît de tes messages. Les autres membres restent dans le groupe et gardent ses messages.</p>
       <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Annuler</button><button class="btn btn-danger" type="button" id="go-ok">Quitter le groupe</button></div>`,
-    d=>d.querySelector('#go-ok').onclick=async ev=>{ const b=ev.currentTarget, here=location.hash==='#/groupe/'+g.id; b.disabled=true;
-      if(await (admin?DB.deleteGroup(g.id):DB.leaveGroup(g.id))){ d.close(); toast(admin?'Groupe supprimé':'Tu as quitté le groupe'); if(here) location.hash=navPhone()?'#/messages':'#/groupe'; else rowRefresh(); } else b.disabled=false; }); }
+    d=>d.querySelector('#go-ok').onclick=async ev=>{ const b=ev.currentTarget, here=cqGid()===g.id; b.disabled=true;
+      if(await (admin?DB.deleteGroup(g.id):DB.leaveGroup(g.id))){ d.close(); toast(admin?'Groupe supprimé':'Tu as quitté le groupe'); if(here) location.hash='#/messages'; else rowRefresh(); } else b.disabled=false; }); }
 let RM=null;
 function rmClose(){ if(!RM) return; const {ov,back,key}=RM; RM=null; document.removeEventListener('keydown',key,true); ov.remove(); try{ if(back&&document.body.contains(back)) back.focus({preventScroll:true}); }catch(e){} }
 function rowMenu(kind,id,src){ rmClose(); try{ mmClose(); }catch(e){}
@@ -151,7 +151,7 @@ function rowMenu(kind,id,src){ rmClose(); try{ mmClose(); }catch(e){}
   document.body.appendChild(ov);
   const menu=ov.querySelector('.mm-menu'), hole=ov.querySelector('.rm-hole'), vw=innerWidth, vh=(window.visualViewport&&visualViewport.height)||innerHeight, pad=12, mw=menu.offsetWidth, mh=menu.offsetHeight;
   const r=src&&document.body.contains(src)?src.getBoundingClientRect():null; let top, left, oy='top';
-  if(r&&r.width){ const round=src.classList.contains('dm-ico'); Object.assign(hole.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:round?'18px':'14px'});
+  if(r&&r.width){ const round=src.classList.contains('cq-g')&&navPhone(); Object.assign(hole.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:round?'18px':'14px'});
     left=r.left+(round?0:8);
     if(r.bottom+8+mh<=vh-pad) top=r.bottom+8; else if(r.top-8-mh>=pad){ top=r.top-8-mh; oy='bottom'; } else top=vh-pad-mh; }
   else { hole.style.cssText='left:50%;top:50%;width:0;height:0'; left=(vw-mw)/2; top=(vh-mh)/2; }
@@ -176,8 +176,8 @@ function rowMenu(kind,id,src){ rmClose(); try{ mmClose(); }catch(e){}
   try{ menu.focus({preventScroll:true}); }catch(e){} }   // le focus va au menu (pas de cadre sur le premier bouton) : les flèches et Tab parcourent ensuite les boutons
 window.addEventListener('hashchange',rmClose); window.addEventListener('resize',rmClose);
 { let t=0, x=0, y=0, row=null, eat=false, at=0;
-  const sel='a.sn-row[href^="#/messages/"],a.sn-row.grp[href^="#/groupe/"],a.dm-row[href^="#/messages/"],a.dm-row.g-row[href^="#/groupe/"],a.dm-ico[href^="#/groupe/"]:not(.plus)';
-  const refOf=r=>{ const h=r.getAttribute('href'), g=h.startsWith('#/groupe/'); return [g?'g':'c',decodeURIComponent(h.slice((g?'#/groupe/':'#/messages/').length))]; };
+  const sel='a.n-l[href^="#/messages/"],a.cq-g,.g-mine-sec a.n-l';   // un mate dans la liste ; un groupe dans la colonne ou sur la page des groupes
+  const refOf=r=>{ const h=r.getAttribute('href').split('/'); return [h[1]==='messages'?'c':'g',decodeURIComponent(h[2])]; };
   const openRow=r=>{ const [k,i]=refOf(r); rowMenu(k,i,r); };
   const stop=()=>{ clearTimeout(t); if(row){ row.classList.remove('pressing'); row=null; } };
   document.addEventListener('pointerdown',e=>{ stop(); eat=false; const r=e.target.closest&&e.target.closest(sel); if(!r||e.button>0||e.pointerType==='mouse') return;
@@ -221,30 +221,40 @@ const pendFrom = () => new Set(pendingReceived().map(r=>r.from));
 const dupReq = (n,pf) => n.type==='request' && pf.has(n.from);   // notification qui répète une demande encore en attente
 const unreadCount = () => { const pf=pendFrom(); return S.notifs.filter(n=>!n.read&&!dupReq(n,pf)&&!(n.type==='message'&&rowMuted('c',n.from))).length + pf.size; };   // v25 — une conversation en sourdine ne compte pas sur la cloche
 const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
-function renderNotifBadge(){ const n=unreadCount(); try{ if('setAppBadge' in navigator){ n?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(e){} document.querySelectorAll('.notif-btn').forEach(b=>{ b.innerHTML=BELL+(n?`<span class="badge">${n>9?'9+':n}</span>`:''); b.classList.toggle('has',n>0); });
+function renderNotifBadge(){ const n=unreadCount(); try{ if('setAppBadge' in navigator){ n?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(e){} document.querySelectorAll('.notif-btn').forEach(b=>{ b.innerHTML=NI.cloche+(n?`<span class="badge">${n>9?'9+':n}</span>`:''); b.classList.toggle('has',n>0); });
   const um=Object.entries(S.unread||{}).reduce((a,[k,b])=>a+(rowMuted('c',k)?0:(+b||0)),0);   // messages non lus : pastille sur l'onglet Messages
-  let gk=0; try{ gk=GROUPS.filter(gLoud).length+gInvites().length; }catch(e){}   // groupes avec du nouveau + invitations : pastille sur l'onglet Groupes (menu du haut, petite tablette) ; v23 — ordinateur : les invitations sont sur le « + » de la colonne
   const badge=(a,k,label)=>{ let b=a.querySelector('.tb-badge'); if(!k){ if(b) b.remove(); return; } if(!b){ b=document.createElement('span'); b.className='tb-badge'; a.appendChild(b); } b.textContent=k>9?'9+':k; b.setAttribute('aria-label',label); };
-  // v20 — sur téléphone, les groupes sont dans Messages : la pastille de l'onglet Messages compte aussi les groupes avec du nouveau et les invitations
-  document.querySelectorAll('[data-nav="messages"]').forEach(a=>{ const k=a.closest('#tabbar')?um+gk:um; badge(a,k,k===um?um+(um>1?' messages non lus':' message non lu'):k+(k>1?' nouveautés':' nouveauté')); });
-  document.querySelectorAll('[data-nav="groupe"]').forEach(a=>badge(a,gk,gk+(gk>1?' groupes avec du nouveau':' groupe avec du nouveau')));
-  try{ railPlusSync(); }catch(e){} }   // v23 — ordinateur : les invitations aux groupes sur le « + » de la colonne de gauche
+  document.querySelectorAll('[data-nav="messages"]').forEach(a=>badge(a,um,um+(um>1?' messages non lus':' message non lu')));   // v68 — chaque groupe a son onglet, avec sa marque de nouveauté
+  try{ railPlusSync(); }catch(e){} }   // les invitations aux groupes : sur le « + »
 const ago = t => { const m=Math.round((Date.now()-t)/60000); return m<1?'à l\'instant':m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`; };
 function notifLink(n){ return n.type==='message'?'#/messages/'+n.from : n.type==='squad'?'#/groupes/sessions' : n.type==='group'&&n.gid?'#/groupe/'+n.gid : n.type==='flame'?'#/messages/'+n.from : n.type==='annonce'?'#/groupes/annonces' : n.from?'#/joueur/'+n.from : '#/matchs'; }
-function notifCenter(){
-  const pend=pendingReceived(), pf=pendFrom(), rows=S.notifs.filter(n=>!dupReq(n,pf));
+/* v68 — Les notifications ont leur page (#/notifications), avec des onglets : tout, demandes de mate, messages, groupes, parties.
+   Sur ordinateur, la cloche ouvre la même page dans le panneau. Un second appui sur la cloche revient en arrière. */
+const NF_T=[['','Toutes'],['demandes','Demandes'],['messages','Messages'],['groupes','Groupes'],['parties','Parties']];
+const nfKind = n => n.type==='message'||n.type==='flame'?'messages':n.type==='group'?'groupes':n.type==='squad'||n.type==='annonce'?'parties':'demandes';
+const nfText = (n,p) => { const t=String(n.text||'').replace(/ ([?!:;»])/g,'\u00a0$1'), nm=p&&p.name;   // l'espace avant « ? » ne se coupe pas en fin de ligne
+  return nm&&t.startsWith(nm)?`<b>${esc(nm)}</b>${esc(t.slice(nm.length))}`:esc(t); };
+function viewNotifs(tab){ if(dataPending()) return loadingView('Notifications'); if(!S.me) return needProfile('Notifications');
+  tab=NF_T.some(t=>t[0]===tab)?tab||'':''; const pend=pendingReceived(), pf=pendFrom(), rows=S.notifs.filter(n=>!dupReq(n,pf)), inv=gInvites();
   const sent=S.requests.filter(r=>r.from==='me'&&r.status==='pending').map(r=>visible().find(p=>p.id===r.to)).filter(Boolean);
-  modal(`<h3>Notifications</h3>
-    ${pend.length?`<div class="notif-group"><b>Demandes de mate</b>${pend.map(r=>{ const p=PLAYERS.find(x=>x.id===r.from); if(!p) return ''; return `<div class="nrow">${avatar(p,40)}<div><b>${esc(p.name)}${modBadge(p)}</b><span class="muted">veut devenir ton mate · ${ago(r.at)}</span></div><div class="nact"><button class="btn btn-sm btn-ac" data-acc="${p.id}">Accepter</button><button class="btn btn-sm btn-ghost" data-dec="${p.id}">Refuser</button></div></div>`; }).join('')}</div>`:''}
-    <div class="notif-list">${rows.length?rows.slice(0,25).map(n=>{ const p=n.from&&n.from!=='me'?PLAYERS.find(x=>x.id===n.from):null;
-      return `<a class="nrow${n.read?'':' unread'}" href="${esc(notifLink(n))}" data-nid="${esc(n.id)}">${p?avatar(p,40):'<span class="av" style="width:40px;height:40px;--h:265">✦</span>'}<div><span>${esc(n.text)}</span><span class="muted">${ago(n.at)}</span></div></a>`; }).join('')
-      :pend.length?'':'<p class="muted" style="padding:14px 0">Rien de nouveau pour le moment.</p>'}</div>
-    ${sent.length?`<details class="more-fold sent-reqs"><summary>Mes demandes en attente (${sent.length})</summary>${sent.map(p=>`<div class="nrow">${avatar(p,40)}<div><b>${esc(p.name)}${modBadge(p)}</b><span class="muted">n'a pas encore répondu</span></div><div class="nact"><button class="btn btn-sm btn-ghost" data-cancel-req="${p.id}">Annuler</button></div></div>`).join('')}</details>`:''}
-    <div class="dlg-actions"><button class="linkbtn" id="nread">Tout marquer comme lu</button><button class="btn" data-close>Fermer</button></div>`,
-    d=>{ d.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{ answerRequest(b.dataset.acc,true); d.close(); route(); });
-      d.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{ answerRequest(b.dataset.dec,false); d.close(); renderNotifBadge(); });
-      d.querySelectorAll('[data-cancel-req]').forEach(b=>b.onclick=()=>{ removeRequest(b.dataset.cancelReq); toast('Demande annulée'); const row=b.closest('.nrow'), box=row.parentElement; row.remove(); const n=box.querySelectorAll('.nrow').length; if(n) box.querySelector('summary').textContent=`Mes demandes en attente (${n})`; else box.remove(); if(/^#\/(joueur|accueil|matchs)/.test(location.hash||'#/accueil')) route(); });
-      d.querySelectorAll('[data-nid]').forEach(a=>a.addEventListener('click',()=>{ const n=S.notifs.find(x=>x.id===a.dataset.nid); if(n&&!n.read){ n.read=true; DB.markRead([n.id]); } save(); d.close(); renderNotifBadge(); }));
-      d.querySelector('#nread').onclick=()=>{ DB.markRead(S.notifs.filter(n=>!n.read).map(n=>n.id)); S.notifs.forEach(n=>n.read=true); save(); renderNotifBadge(); d.close(); }; });
-}
+  const list=rows.filter(n=>!tab||nfKind(n)===tab).slice(0,40), nb={demandes:pend.length,groupes:inv.length}; rows.forEach(n=>{ if(!n.read){ const k=nfKind(n); nb[k]=(nb[k]||0)+1; } });
+  const day=t=>{ const d=new Date(t), a=new Date(); a.setHours(0,0,0,0); return d>=a?"Aujourd'hui":d>=a-864e5?'Hier':'Plus tôt'; }; let cur='';
+  const vide={'':['Tout est calme','Les demandes de mate, les messages et les invitations arrivent ici.'],demandes:['Aucune demande','Quand un joueur veut devenir ton mate, tu le vois ici.'],messages:['Aucun nouveau message','Les messages de tes mates arrivent ici.'],groupes:['Aucune invitation','Les invitations aux groupes arrivent ici.'],parties:['Rien de prévu','Les réponses à tes annonces et tes sessions arrivent ici.']}[tab];
+  const showP=(!tab||tab==='demandes')&&pend.length, showI=(!tab||tab==='groupes')&&inv.length, showS=(!tab||tab==='demandes')&&sent.length;
+  app.innerHTML=`<div class="wrap page n-page nf">${nHaut('Notifications',{act:`<button class="n-rond" type="button" id="nf-plus" aria-haspopup="menu" aria-expanded="false" aria-label="Plus d'actions">${NI.points}</button>`})}
+    <nav class="n-ong" aria-label="Trier les notifications">${NF_T.map(([k,l])=>`<a href="#/notifications${k?'/'+k:''}"${k===tab?' aria-current="page"':''}>${l}${k&&nb[k]?`<span class="n-pt">${nb[k]>9?'9+':nb[k]}</span>`:''}</a>`).join('')}</nav>
+    <div class="n-corps">${showP?`<div class="n-t"><span>Demandes de mate</span></div>${pend.map(r=>{ const p=PLAYERS.find(x=>x.id===r.from); if(!p) return ''; const c=compat(S.me,p); return `<div class="nf-dem">${avatar(p,48)}<div><a href="#/joueur/${p.id}"><b>${esc(p.name)}${modBadge(p)}</b></a><small>${c?c.pct+' % compatible · ':''}${ago(r.at)}</small></div><div class="nf-act"><button class="btn btn-sm btn-ac" type="button" data-acc="${p.id}">Accepter</button><button class="btn btn-sm" type="button" data-dec="${p.id}">Refuser</button></div></div>`; }).join('')}`:''}
+    ${showI?`<div class="n-t"><span>Invitations aux groupes</span></div>${inv.map(gInvRow).join('')}`:''}
+    ${list.map(n=>{ const p=n.from&&n.from!=='me'?PLAYERS.find(x=>x.id===n.from):null, g=n.gid?gById(n.gid):null, d=day(n.at), h=d!==cur?`<div class="n-t"><span>${cur=d}</span></div>`:'';
+      return h+`<a class="n-l nf-l${n.read?'':' neuf'}" href="${esc(notifLink(n))}" data-nid="${esc(n.id)}">${p?avatar(p,44):g?gAvatar(g,44):`<span class="nf-logo">${LOGO}</span>`}<div><p>${nfText(n,p)}</p><small>${ago(n.at)}</small></div>${n.read?'':'<i class="n-neuf" aria-label="Non lue"></i>'}</a>`; }).join('')}
+    ${!showP&&!showI&&!list.length&&!showS?`<div class="n-vide"><h3>${vide[0]}</h3><p>${vide[1]}</p></div>`:''}
+    ${showS?`<div class="n-t"><span>Mes demandes en attente</span></div>${sent.map(p=>`<div class="nf-dem">${avatar(p,48)}<div><a href="#/joueur/${p.id}"><b>${esc(p.name)}${modBadge(p)}</b></a><small>N'a pas encore répondu</small></div><div class="nf-act"><button class="btn btn-sm" type="button" data-cancel-req="${p.id}">Annuler</button></div></div>`).join('')}`:''}</div></div>`;
+  const re=()=>{ const y=pgY(); route(); pgTo(y); };
+  app.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{ answerRequest(b.dataset.acc,true); re(); });
+  app.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{ answerRequest(b.dataset.dec,false); re(); });
+  app.querySelectorAll('[data-cancel-req]').forEach(b=>b.onclick=()=>{ removeRequest(b.dataset.cancelReq); toast('Demande annulée'); re(); });
+  app.querySelectorAll('[data-nid]').forEach(a=>a.addEventListener('click',()=>{ const n=S.notifs.find(x=>x.id===a.dataset.nid); if(n&&!n.read){ n.read=true; DB.markRead([n.id]); } save(); renderNotifBadge(); }));
+  gInvWire(app,re);
+  document.getElementById('nf-plus').onclick=e=>cqMenu(e.currentTarget,[[nIco('<path d="M3 12.5l4.500 4.500L17 7.500M12.500 17 21.500 7.500"/>'),'Tout marquer comme lu',()=>{ DB.markRead(S.notifs.filter(n=>!n.read).map(n=>n.id)); S.notifs.forEach(n=>n.read=true); save(); re(); }],[NI.engrenage,'Réglages des notifications','#/parametres/notifications']],'Actions'); }
+function notifCenter(){ if(location.hash.startsWith('#/notifications')){ if(NAV_COUNT>1) history.back(); else location.hash='#/accueil'; } else location.hash='#/notifications'; }
 document.addEventListener('click',e=>{ if(e.target.closest('.notif-btn,[data-notif-open]')) notifCenter(); });

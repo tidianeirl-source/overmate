@@ -7,8 +7,8 @@ const allSquads = () => [...DEMO_SQUADS,...S.squads].filter(s=>!S.hidden.include
 const squadMembers = s => [...s.members,...(S.joined.includes(s.id)&&!s.members.includes('me')?['me']:[])];
 function viewGroupsTab(){
   const sq=allSquads(), me=S.me;
-  app.innerHTML=`<div class="wrap page">${boardHead('sessions','Monte une équipe pour un jour et un créneau précis.',me?'<button class="btn btn-ac" id="newsq">Créer une session</button>':'<a class="btn btn-ac" href="#/inscription">Créer mon compte</a>')}
-    <div class="grid">${sq.length?sq.map(s=>{ const mem=squadMembers(s), full=mem.length>=s.slots, inn=mem.includes('me'), mine=s.owner==='me';
+  app.innerHTML=`<div class="wrap page n-page n-large">${boardHead('sessions','Monte une équipe pour un jour et un créneau précis.',me?'<button class="btn btn-ac" id="newsq">Créer une session</button>':'<a class="btn btn-ac" href="#/inscription">Créer mon compte</a>')}
+    <div class="n-corps grid">${sq.length?sq.map(s=>{ const mem=squadMembers(s), full=mem.length>=s.slots, inn=mem.includes('me'), mine=s.owner==='me';
       return `<article class="mcard squad" style="--c:var(--pk)"><div class="sq-top"><span class="sq-game">${esc(s.game)}</span><span class="sq-slots ${full?'full':''}">${mem.length}/${+s.slots||0} ${full?'· Complet':'places'}</span></div>
         <h3>${esc(s.title)}</h3>${s.desc?`<p class="muted">${esc(s.desc)}</p>`:''}
         <dl class="facts"><div><dt>Quand</dt><dd>${L(DAYS,s.day)} · ${L(HOURS,s.hour)}</dd></div><div><dt>Vocal</dt><dd>${s.voice?'Oui':'Non'}</dd></div></dl>

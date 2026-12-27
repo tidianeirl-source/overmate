@@ -332,7 +332,7 @@ const MIC_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const micBtn = () => canVoice() ? `<button class="btn mic-btn" type="button" id="micbtn" aria-label="Enregistrer un message vocal" title="Message vocal">${MIC_SVG}</button>` : '';
 // v11 — zone d'écriture façon TikTok : l'appareil photo à gauche ; dans la barre, le champ puis le micro, la galerie et le bouton stickers/emojis.
 // Quand on écrit, le micro et la galerie laissent la place au bouton d'envoi.
-const composerHTML = (ph,ok) => `<form class="chat-form tk" id="chatform">${camBtn(ok)}<div class="cf-pill"><input type="text" id="chatin" placeholder="${ph}" maxlength="500" autocomplete="off" enterkeyhint="send" aria-label="${ph}">${micBtn()}${photoBtn(ok)}${cpBtn()}<button class="btn btn-ac send-btn" type="submit" aria-label="Envoyer"><span class="send-txt">Envoyer</span>${SEND_SVG}</button></div></form>`;
+const composerHTML = (ph,ok) => `<form class="chat-form tk" id="chatform">${camBtn(ok)}<div class="cf-pill"><input type="text" id="chatin" placeholder="${navPhone()?'Message…':ph}" maxlength="500" autocomplete="off" enterkeyhint="send" aria-label="${ph}">${micBtn()}${photoBtn(ok)}${cpBtn()}<button class="btn btn-ac send-btn" type="submit" aria-label="Envoyer"><span class="send-txt">Envoyer</span>${SEND_SVG}</button></div></form>`;
 const vTime = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 /* Ondes des vocaux (comme sur Snapchat)
    À l'enregistrement, le son est découpé en VW_N tranches ; la force de chaque tranche (0 à 31) tient en un caractère (0 à 9, puis a à v).
@@ -447,8 +447,17 @@ function msgBody(m,kind,owner,mine){
   return `<span>${esc(m.text)}</span>${mine?'':msgWarn({from:m.from,text:m.text})}`; }
 // v27 — bulle de texte simple (ou message supprimé) : l'heure passe sur la même ligne que le texte (classe b-txt). Photos, vocaux, stickers, appels et gros emojis gardent l'heure dessous.
 const bubTxt = m => m.del||!(m.call||m.voice||m.photo||m.sticker||jumboN(m.text)) ? ' b-txt' : '';
-// le bas d'une bulle : l'heure, « modifié », et le bouton d'options (tous les messages : répondre, copier ; les miens : modifier, supprimer)
-const msgMeta = (m,mine,kind,owner,tag='') => `${ago(m.at)}${m.edited&&!m.del?' · modifié':''}${tag}${m.id&&!m.del?`<button type="button" class="msg-more" data-mm="${esc(m.id)}" data-mk="${kind}" data-mo="${esc(owner)}" aria-label="Actions sur ce message" aria-haspopup="menu" title="Options du message">${MORE_SVG}</button>`:''}`;
+/* v68 — Les messages à plat, comme dans Root : la photo, le pseudo et l'heure, puis le texte. Les messages d'une même personne qui se suivent
+   (moins de 5 minutes) sont groupés sous le premier. Les miens sont rangés comme les autres. Une ligne sépare les jours.
+   o : { mine(m), who(m) → joueur, role(m), vu: { rang: texte } } */
+const nH = t => new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const nJour = t => { const d=new Date(t), a=new Date(); a.setHours(0,0,0,0); return +d>=+a?"Aujourd'hui":+d>=+a-864e5?'Hier':d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',...(d.getFullYear()!==a.getFullYear()?{year:'numeric'}:{})}); };
+function nmHTML(msgs,kind,owner,o){ let jour='';
+  return msgs.map((m,k)=>{ const pv=msgs[k-1], mine=o.mine(m), p=o.who(m), j=nJour(m.at), nj=j!==jour, same=!nj&&!!pv&&pv.from===m.from&&m.at-pv.at<5*60e3&&!m.reply&&!m.call&&!pv.call, role=o.role?o.role(m):'', d=`${kind}|${esc(owner)}|${esc(m.id||'')}`; jour=j;
+    const nom=p?esc(p.name):'Ancien membre', to=p?(mine?'#/profil':'#/joueur/'+esc(p.id)):'', av=p?avatar(p,40):'<span class="av" style="width:40px;height:40px;--h:220">?</span>';
+    return `${nj?`<div class="nm-j"><span>${j}</span></div>`:''}<div class="nm${same?' suite':''}${mine?' moi':''}">${same?`<time class="nm-g" aria-hidden="true">${nH(m.at)}</time>`:to?`<a class="nm-g" href="${to}" tabindex="-1" aria-hidden="true">${av}</a>`:`<span class="nm-g">${av}</span>`}
+      <div class="nm-c">${same?'':`<div class="nm-h">${to?`<a class="nm-n${role?' r-'+role:''}" href="${to}">${nom}</a>`:`<b class="nm-n">${nom}</b>`}${p?modBadge(p):''}${role?ROLE_TAG[role]||'':''}<time>${nH(m.at)}</time></div>`}
+        <div class="bubble${mine?' me':''}${m.del?' del':''}"${m.id?` data-mid="${esc(m.id)}"`:''}${m.id&&!m.del?` data-msg="${d}"`:''}${mine&&m.id&&!m.del?` data-own="${d}"`:''}>${replyQuote(m,kind,owner)}${msgBody(m,kind,owner,mine)}${m.edited&&!m.del?'<em class="nm-mod">modifié</em>':''}${reactsHTML(m,kind,owner)}</div>${o.vu&&o.vu.k===k?`<small class="seen-tag">${o.vu.t}</small>`:''}</div>${m.id&&!m.del?`<button type="button" class="msg-more" data-mm="${esc(m.id)}" data-mk="${kind}" data-mo="${esc(owner)}" aria-label="Actions sur ce message" aria-haspopup="menu" title="Options du message">${MORE_SVG}</button>`:''}</div>`; }).join(''); }
 /* ---- v13 — Appui long sur un message, façon TikTok ----
    On garde le doigt sur un message (ou clic droit, ou le bouton ⋯) : le reste de l'écran s'assombrit, le message reste en avant
    et un menu s'ouvre juste à côté : Répondre et Copier sur tous les messages, Modifier et Supprimer sur les miens.
@@ -494,17 +503,17 @@ function msgMenu(kind,owner,mid,src){ mmClose(); const m=msgFind(kind,owner,mid)
   ov.innerHTML=`<div class="mm-dim" data-mm-close></div><div class="mm-rxbar" role="group" aria-label="Réagir à ce message">${RX_QUICK.map(e=>`<button type="button" class="mm-rx" data-mm-rx="${e}" aria-label="Réagir avec ${e}" aria-pressed="${cur===e}">${e}</button>`).join('')}<button type="button" class="mm-rx more" data-mm-rxmore aria-label="${other?`Ta réaction : ${esc(cur)}. Autres emojis`:'Autres emojis'}"${other?' aria-pressed="true"':''}>${other?esc(cur):RX_PLUS_SVG}</button></div><div class="mm-menu" role="menu" aria-label="Actions sur le message">${items.map(([k,l,ic])=>`<button type="button" role="menuitem" class="mm-it${k==='del'||k==='gdel'?' danger':''}" ${k==='gdel'?`data-gdel="${esc(m.id)}"`:`data-mm-${k}`}>${ic}<span>${l}</span></button>`).join('')}</div>`;
   // le message reste en avant : une copie posée exactement à sa place, au-dessus du voile
   let r=null, lift=null;
-  if(bub){ const b0=bub.getBoundingClientRect(), w=bub.offsetWidth, h=bub.offsetHeight; r={left:b0.left+b0.width/2-w/2, top:b0.top+b0.height/2-h/2, width:w, height:h};
+  if(bub){ const b0=bub.getBoundingClientRect(), w=bub.offsetWidth, h=bub.offsetHeight; r={left:b0.left+b0.width/2-w/2-14, top:b0.top+b0.height/2-h/2-10, width:w+28, height:h+20};   // v68 : la copie a un petit cadre autour du texte, qui reste exactement à sa place
     lift=bub.cloneNode(true); lift.classList.remove('pressing','flash'); lift.classList.add('mm-lift'); ['data-msg','data-own','data-mid'].forEach(x=>lift.removeAttribute(x)); lift.setAttribute('aria-hidden','true');
     lift.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
-    const cs=getComputedStyle(bub); ['paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','borderStyle','borderColor','backgroundColor','color','fontSize','lineHeight','gap'].forEach(k=>{ lift.style[k]=cs[k]; });
+    const cs=getComputedStyle(bub); ['paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','borderStyle','borderColor','backgroundColor','color','fontSize','lineHeight','gap'].forEach(k=>{ lift.style[k]=cs[k]; }); lift.style.backgroundColor='';
     Object.assign(lift.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',margin:'0',maxWidth:'none',boxSizing:'border-box'});
     ov.insertBefore(lift,ov.querySelector('.mm-menu')); }
   document.body.appendChild(ov);
   // le menu : sous le message, sinon au-dessus, sinon en bas de l'écran (le message remonte alors juste au-dessus)
   const menu=ov.querySelector('.mm-menu'), vw=innerWidth, vh=(window.visualViewport&&visualViewport.height)||innerHeight, pad=12, mw=menu.offsetWidth, mh=menu.offsetHeight;
   let top, left, oy='top';
-  if(r){ left=mine?r.left+r.width-mw:r.left; menu.style.setProperty('--mm-ox',mine?'right':'left');
+  if(r){ left=r.left; menu.style.setProperty('--mm-ox','left');
     if(r.top+r.height+8+mh<=vh-pad) top=r.top+r.height+8;
     else if(r.top-8-mh>=pad){ top=r.top-8-mh; oy='bottom'; }
     else { top=vh-pad-mh; if(lift) lift.style.top=Math.max(pad,top-8-r.height)+'px'; } }
@@ -515,8 +524,8 @@ function msgMenu(kind,owner,mid,src){ mmClose(); const m=msgFind(kind,owner,mid)
   { const rb=ov.querySelector('.mm-rxbar'), bw=rb.offsetWidth, bh=rb.offsetHeight, lt=lift?parseFloat(lift.style.top):r?r.top:top, lh=r?r.height:0;
     const boxes=[[top,top+mh]].concat(r?[[lt,lt+lh]]:[]), free=y=>y>=pad&&y+bh<=vh-pad&&boxes.every(([a,b])=>y+bh<=a-4||y>=b+4);
     const tries=r?[lt-8-bh,lt+lh+8,top-8-bh,top+mh+8]:[top-8-bh,top+mh+8];
-    const by=tries.find(free); const bx=Math.max(pad,Math.min(vw-pad-bw,r?(mine?r.left+r.width-bw:r.left):(vw-bw)/2));
-    rb.style.left=bx+'px'; rb.style.top=(by==null?pad:by)+'px'; rb.style.setProperty('--mm-ox',mine?'right':'left'); }
+    const by=tries.find(free); const bx=Math.max(pad,Math.min(vw-pad-bw,r?r.left:(vw-bw)/2));
+    rb.style.left=bx+'px'; rb.style.top=(by==null?pad:by)+'px'; rb.style.setProperty('--mm-ox','left'); }
   MM={ov,back:src&&src.classList&&src.classList.contains('msg-more')?src:(bub&&bub.querySelector('.msg-more'))||null};
   ov.addEventListener('click',e=>{ if(e.target.closest('[data-mm-close]')){ mmClose(); return; }
     const rx=e.target.closest('[data-mm-rx]'); if(rx){ mmClose(); DB.react(kind,owner,m.id,cur===rx.dataset.mmRx?null:rx.dataset.mmRx); return; }   // v14
@@ -599,14 +608,17 @@ function submitEdit(t){ if(!EDIT) return false; const e=EDIT; endEdit(true); if(
 const bubbleSeen = box => ({ n:box.querySelectorAll('.bubble').length, ids:new Set([...box.querySelectorAll('.bubble[data-mid]')].map(b=>b.dataset.mid)), drawn:!!box.dataset.drawn });
 function bubbleNew(box,was){ box.dataset.drawn='1'; if(!was.drawn) return;
   const bs=[...box.querySelectorAll('.bubble')], add=bs.length-was.n; if(add>0&&add<=3) bs.slice(-add).forEach(b=>{ if(!b.dataset.mid||!was.ids.has(b.dataset.mid)) b.classList.add('pop-in'); }); }   // beaucoup d'un coup : la conversation qui finit de se charger, pas des messages qui arrivent
+// le tout début d'une conversation : sa photo, ce qu'on a en commun, et des phrases prêtes quand rien n'a encore été dit
+function nmDebut(p,vide){ const c=S.me?compat(S.me,p):null, mine=(S.me&&S.me.games)||[], both=(p.games||[]).filter(g=>mine.includes(g));
+  return `<div class="nm-deb">${avatar(p,72)}<h2>${esc(p.name)}${modBadge(p)}</h2><p>${both.length?`Vous jouez tous les deux à ${esc(list2(both.slice(0,3)))}.`:'Vous êtes mates sur Coopô.'}${c?` ${c.pct} % compatibles.`:''}</p>${vide?`<div class="n-chips">${QUICK_MSGS.map(t=>`<button type="button" class="chip" data-quick="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:'<p class="nm-astuce">Garde le doigt sur un message pour répondre, réagir ou le supprimer.</p>'}</div>`; }
+const list2 = l => l.length>1 ? l.slice(0,-1).join(', ')+' et '+l[l.length-1] : l[0]||'';
 function renderChat(id){
   const box=document.getElementById('chatbox'); if(!box) return; const msgs=S.chats[id]||[]; dmRefresh(); setTimeout(photoWatch,0); setTimeout(stickerWatch,0); const was=bubbleSeen(box);
   const keep=chatKeep(box,msgs);   // v14 — un message modifié (réaction…) : on reste au même endroit ; un nouveau message : on descend
   // v15 — « Vu » : sous mon dernier message que le mate a lu
   let seenK=-1; { const os=seenOf(id); if(os) for(let k=msgs.length-1;k>=0;k--){ if(msgs[k].from==='me'&&msgs[k].at<=os){ seenK=k; break; } } }
-  box.innerHTML = msgs.length ? msgs.map((m,k)=>{ const mine=m.from==='me';
-      return `<div class="bubble${mine?' me':''}${m.del?' del':''}${bubTxt(m)}"${m.id?` data-mid="${esc(m.id)}"`:''}${m.id&&!m.del?` data-msg="c|${esc(id)}|${esc(m.id)}"`:''}${mine&&m.id&&!m.del?` data-own="c|${esc(id)}|${esc(m.id)}"`:''}>${replyQuote(m,'c',id)}${msgBody(m,'c',id,mine)}<small>${msgMeta(m,mine,'c',id,k===seenK?' · <span class="seen-tag">Vu</span>':'')}</small>${reactsHTML(m,'c',id)}</div>`; }).join('')
-    : `<div class="chat-empty"><p class="muted">Première partie ensemble ? Propose un créneau 🎮</p><div class="chips">${QUICK_MSGS.map(t=>`<button type="button" class="chip" data-quick="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
+  const pm=PLAYERS.find(x=>x.id===id), moi=publicMe();
+  box.innerHTML = (msgs.length<30&&pm?nmDebut(pm,!msgs.length):'')+nmHTML(msgs,'c',id,{mine:m=>m.from==='me',who:m=>m.from==='me'?moi:pm,vu:seenK<0?null:{k:seenK,t:'Vu'}});
   bubbleNew(box,was);
   box.scrollTop=keep==null?box.scrollHeight:keep;
   { const lm=msgs[msgs.length-1]; QR.key='c:'+id; QR.last=lm&&!lm.call?{id:lm.id,at:lm.at,mine:lm.from==='me',del:!!lm.del}:null; qrUpdate(); }   // v16 — pas de « réponds avec un sticker » après une ligne d'appel

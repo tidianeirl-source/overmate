@@ -67,7 +67,7 @@ const doc = (page, p) => page.evaluate(p => window.__mock.db[p], p);
     // --- message supprimé : pas de menu, donc pas de réaction ; écriture bloquée côté base aussi (règles v12)
     ok(!(await page.$('.bubble[data-mid="m3aaaaaaaa"][data-msg]')), 'un message supprimé ne propose pas de réaction', 0);
     // --- clavier : Tab va des réactions au menu, les flèches se déplacent, Échap ferme
-    await page.focus('.bubble[data-mid="m1aaaaaaaa"] .msg-more'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+    await page.focus('.msg-more[data-mm="m1aaaaaaaa"]'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
     let k = await page.evaluate(() => document.activeElement.className);
     await page.keyboard.press('Shift+Tab'); const k1 = await page.evaluate(() => document.activeElement.getAttribute('aria-label'));
     await page.keyboard.press('ArrowLeft'); const k2 = await page.evaluate(() => document.activeElement.getAttribute('aria-label'));

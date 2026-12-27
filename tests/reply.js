@@ -27,7 +27,7 @@ const menuItems = page => page.evaluate(() => [...document.querySelectorAll('#mm
     // --- appui long sur le message de l'autre
     const pressing = await hold(page, '.bubble[data-mid="m1aaaaaaaa"]');
     const ov = await page.evaluate(() => { const o = document.getElementById('mm-ov'); if (!o) return null; const m = o.querySelector('.mm-menu').getBoundingClientRect(), l = o.querySelector('.mm-lift'), lr = l && l.getBoundingClientRect(), orig = document.querySelector('.bubble[data-mid="m1aaaaaaaa"]').getBoundingClientRect();
-      return { dim: !!o.querySelector('.mm-dim'), lift: !!l, same: lr && Math.abs(lr.left - orig.left) < 2 && Math.abs(lr.width - orig.width) < 2, inView: m.left >= 0 && m.right <= innerWidth && m.top >= 0 && m.bottom <= innerHeight, below: lr && m.top >= lr.bottom, focus: document.activeElement && document.activeElement.classList.contains('mm-it') }; });
+      return { dim: !!o.querySelector('.mm-dim'), lift: !!l, same: lr && Math.abs(lr.left + 14 - orig.left) < 2 && Math.abs(lr.width - 28 - orig.width) < 2 && Math.abs(lr.top + 10 - orig.top) < 2, inView: m.left >= 0 && m.right <= innerWidth && m.top >= 0 && m.bottom <= innerHeight, below: lr && m.top >= lr.bottom, focus: document.activeElement && document.activeElement.classList.contains('mm-it') }; });
     ok(pressing && ov && ov.dim && ov.lift && ov.same && ov.inView && ov.focus, 'appui long : le message s\'enfonce, l\'écran s\'assombrit, le message reste en avant, le menu s\'ouvre à côté', { pressing, ov });
     ok((await menuItems(page)).join('|') === 'Répondre|Copier', 'message de l\'autre : Répondre, Copier', await menuItems(page));
     if (tel) await page.screenshot({ path: `shots/reply-${W}-menu.png` });
@@ -44,19 +44,19 @@ const menuItems = page => page.evaluate(() => [...document.querySelectorAll('#mm
     await page.evaluate(() => [...document.querySelectorAll('#chatbox .msg-reply')].pop().click()); await page.waitForTimeout(250);
     ok(await page.evaluate(() => document.querySelector('.bubble[data-mid="m1aaaaaaaa"]').classList.contains('flash')), 'un appui sur la citation montre le message d\'origine', 0);
     // --- répondre à mon message (bouton ⋯), annuler avec Échap, puis répondre avec un sticker
-    await page.click('.bubble[data-mid="m2aaaaaaaa"] .msg-more'); await page.waitForTimeout(250);
+    await page.evaluate(() => document.querySelector('.msg-more[data-mm="m2aaaaaaaa"]').click()); await page.waitForTimeout(250);
     ok((await menuItems(page)).join('|') === 'Répondre|Copier|Modifier|Supprimer', 'mon message : Répondre, Copier, Modifier, Supprimer', await menuItems(page));
     await page.click('#mm-ov [data-mm-reply]'); await page.waitForTimeout(150);
     ok(await page.evaluate(() => /^Réponse à Toi/.test(document.getElementById('reply-bar').innerText)), 'répondre à soi-même : « Réponse à Toi »', 0);
     await page.keyboard.press('Escape'); await page.waitForTimeout(150);
     ok(await page.evaluate(() => !document.getElementById('reply-bar') && !REPLY), 'Échap annule la réponse', 0);
-    await page.click('.bubble[data-mid="m2aaaaaaaa"] .msg-more'); await page.waitForTimeout(250); await page.click('#mm-ov [data-mm-reply]'); await page.waitForTimeout(150);
+    await page.evaluate(() => document.querySelector('.msg-more[data-mm="m2aaaaaaaa"]').click()); await page.waitForTimeout(250); await page.click('#mm-ov [data-mm-reply]'); await page.waitForTimeout(150);
     await page.click('#cpbtn'); await page.waitForTimeout(600); await page.click('#cpanel .cp-grid [data-stk-send="StkMine0001abc"]'); await page.waitForTimeout(1500);
     sent = await page.evaluate(() => Object.values(window.__mock.db).find(v => v && v.sticker && v.reply));
     ok(sent && sent.reply.id === 'm2aaaaaaaa' && sent.reply.from === 'a01', 'répondre avec un sticker : le sticker cite le message', sent);
     await page.click('#cpbtn'); await page.waitForTimeout(200);
     // --- le message d'origine est supprimé : la citation dit « Message supprimé »
-    await page.click('.bubble[data-mid="m2aaaaaaaa"] .msg-more'); await page.waitForTimeout(250); await page.click('#mm-ov [data-mm-del]'); await page.waitForTimeout(250); await page.click('#mm-del-ok'); await page.waitForTimeout(800);
+    await page.evaluate(() => document.querySelector('.msg-more[data-mm="m2aaaaaaaa"]').click()); await page.waitForTimeout(250); await page.click('#mm-ov [data-mm-del]'); await page.waitForTimeout(250); await page.click('#mm-del-ok'); await page.waitForTimeout(800);
     q = await page.evaluate(() => [...document.querySelectorAll('#chatbox .msg-reply')].map(r => r.innerText.replace(/\s+/g, ' ').trim()));
     ok(q.includes('Toi Message supprimé'), 'message d\'origine supprimé : la citation dit « Message supprimé »', q);
     // --- appui long sur une photo : le menu, pas la photo en grand
@@ -68,7 +68,7 @@ const menuItems = page => page.evaluate(() => [...document.querySelectorAll('#mm
     await page.click('.bubble[data-mid="m3aaaaaaaa"] .photo-msg'); await page.waitForTimeout(300);
     ok(await page.evaluate(() => !!document.getElementById('photo-view')), 'un appui simple ouvre toujours la photo en grand', 0); await page.keyboard.press('Escape');
     // --- clavier (ordinateur) : ⋯, flèches, Échap, le focus revient
-    if (!tel) { await page.focus('.bubble[data-mid="m1aaaaaaaa"] .msg-more'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+    if (!tel) { await page.focus('.msg-more[data-mm="m1aaaaaaaa"]'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
       const k1 = await page.evaluate(() => document.activeElement.textContent); await page.keyboard.press('ArrowDown'); const k2 = await page.evaluate(() => document.activeElement.textContent);
       await page.keyboard.press('Escape'); await page.waitForTimeout(150); const k3 = await page.evaluate(() => ({ menu: !!document.getElementById('mm-ov'), back: document.activeElement.classList.contains('msg-more') }));
       ok(k1 === 'Répondre' && k2 === 'Copier' && !k3.menu && k3.back, 'au clavier : Entrée ouvre, les flèches circulent, Échap ferme et rend le focus', { k1, k2, k3 }); }
@@ -82,7 +82,7 @@ const menuItems = page => page.evaluate(() => [...document.querySelectorAll('#mm
     ok(sent && sent[1].reply && sent[1].reply.id === 'q1aaaaaaaa' && sent[1].reply.from === 'a03', 'groupe : la réponse part avec la citation', sent && sent[1]);
     q = await page.evaluate(() => [...document.querySelectorAll('#chatbox .msg-reply')].map(r => r.innerText.replace(/\s+/g, ' ').trim()));
     ok(q.some(t => /Qui est chaud \?/.test(t)), 'groupe : la citation s\'affiche', q);
-    await page.click('.bubble[data-mid="q2aaaaaaaa"] .msg-more'); await page.waitForTimeout(250); await page.click('#mm-ov [data-gdel]'); await page.waitForTimeout(250);
+    await page.evaluate(() => document.querySelector('.msg-more[data-mm="q2aaaaaaaa"]').click()); await page.waitForTimeout(250); await page.click('#mm-ov [data-gdel]'); await page.waitForTimeout(250);
     ok(await page.evaluate(() => /pour tout le monde/.test(document.querySelector('dialog[open] h3').textContent)), 'Supprimer pour tous : on demande confirmation', 0);
     await page.click('#gdel-ok'); await page.waitForTimeout(800);
     ok(await page.evaluate(() => !('groups/g1/messages/q2aaaaaaaa' in window.__mock.db) && !document.querySelector('.bubble[data-mid="q2aaaaaaaa"]')), 'effacé pour tout le monde', 0);

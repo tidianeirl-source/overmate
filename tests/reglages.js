@@ -12,7 +12,7 @@ const OUT = process.env.OUT || 'shots-reglages'; const fs = require('fs'); fs.mk
 const out = []; const ok = (n, c, x) => out.push((c ? 'OK   ' : 'ÉCHEC') + ' ' + n + (x !== undefined && !c ? ' → ' + JSON.stringify(x).slice(0, 500) : ''));
 const RUB = ['profil', 'confidentialite', 'bloques', 'compte', 'apparence', 'notifications', 'appli', 'parrainage', 'aide'];
 (async () => {
-  for (const [W, H, dev] of [[1280, 860, 'pc'], [360, 760, 'tel']]) {
+  await Promise.all([[1280, 860, 'pc'], [360, 760, 'tel']].map(async ([W, H, dev]) => {
     const tel = W < 800; const { browser, page, log } = await launch({ width: W, height: H, mobile: tel, touch: tel }); const ev = (f, a) => page.evaluate(f, a);
     const sd = mkSeed(), now = Date.now(); sd.db['blocks/a01/list/a06'] = { at: now - 9e6 };
     await seed(page, sd.db, sd.users); await open(page, '', 600); await ev(() => window.__mock.signIn('a01@test.ci')); await page.waitForTimeout(2600);
@@ -27,14 +27,14 @@ const RUB = ['profil', 'confidentialite', 'bloques', 'compte', 'apparence', 'not
       ver: (document.querySelector('.set-ver') || {}).textContent || '' }));
     ok(`${dev} : neuf rubriques en trois groupes (Mon compte, L'appli, Plus), avec mon pseudo en haut et la version de Coopô en bas`, L.items.map(x => x.replace('*', '')).join() === RUB.join() && L.heads.join('|') === "Mon compte|L'appli|Plus" && L.me === 'KoffiNight' && /^Version de Coopô : \d+$/.test(L.ver), L);
     if (!tel) {
-      ok(`${dev} : la liste à gauche et « Mon profil » à droite, avec la croix pour fermer`, await vis('.set-nav') && await vis('.set-main') && L.h2 === 'Mon profil' && L.items[0] === 'profil*' && await vis('.set-x') && !(await vis('.set-main > .back')), L);
+      ok(`${dev} : la liste à gauche et « Mon profil » à droite, avec la croix pour fermer`, await vis('.set-nav') && await vis('.set-main') && L.h2 === 'Mon profil' && L.items[0] === 'profil*' && await vis('.set-x') && !(await vis('.set-main .n-ret')), L);
       const pos = await ev(() => { const a = document.querySelector('.set-nav').getBoundingClientRect(), b = document.querySelector('.set-main').getBoundingClientRect(); return { navR: Math.round(a.right), mainL: Math.round(b.left), navW: Math.round(a.width) }; });
-      ok(`${dev} : la colonne des rubriques (240 px) est bien à gauche de la rubrique`, pos.navR < pos.mainL && pos.navW === 240, pos);
+      ok(`${dev} : la colonne des rubriques est bien à gauche de la rubrique`, pos.navR <= pos.mainL && pos.navW >= 220 && pos.navW <= 340, pos);
     } else {
-      ok(`${dev} : #/parametres montre seulement la liste des rubriques, avec « Profil » pour revenir`, await vis('.set-nav') && !(await vis('.set-main')) && await vis('.set-nav > .back') && !(await vis('.set-x')), L);
+      ok(`${dev} : #/parametres montre seulement la liste des rubriques, avec « Profil » pour revenir`, await vis('.set-nav') && !(await vis('.set-main')) && await vis('.set-nav .n-ret') && !(await vis('.set-x')), L);
       await ev(() => document.querySelector('.set-nav-it[href="#/parametres/confidentialite"]').click()); await page.waitForTimeout(800);
-      ok(`${dev} : toucher « Confidentialité » ouvre sa page ; la liste n'est plus affichée ; « Réglages » ramène à la liste`, (await ev(() => location.hash)) === '#/parametres/confidentialite' && !(await vis('.set-nav')) && await vis('.set-main') && await vis('.set-main > .back') && !!(await page.$('#pv-tags')));
-      await ev(() => document.querySelector('.set-main > .back').click()); await page.waitForTimeout(800);
+      ok(`${dev} : toucher « Confidentialité » ouvre sa page ; la liste n'est plus affichée ; « Réglages » ramène à la liste`, (await ev(() => location.hash)) === '#/parametres/confidentialite' && !(await vis('.set-nav')) && await vis('.set-main') && await vis('.set-main .n-ret') && !!(await page.$('#pv-tags')));
+      await ev(() => document.querySelector('.set-main .n-ret').click()); await page.waitForTimeout(800);
       ok(`${dev} : retour à la liste`, (await ev(() => location.hash)) === '#/parametres' && await vis('.set-nav'));
     }
     // ---- 3 : Mon profil
@@ -79,7 +79,7 @@ const RUB = ['profil', 'confidentialite', 'bloques', 'compte', 'apparence', 'not
       R[k] = await ev(() => ({ h2: document.getElementById('set-h2').textContent, cur: (document.querySelector('.set-nav-it[aria-current]') || {}).getAttribute?.('href') || '',
         has: ['#pv-tags', '#pv-online', '[data-unblock]', '#del', '#set-lite', '#notif-toggle', '[data-install-box]', '.ref-panel', '#set-pw'].filter(s => document.querySelector(s)),
         links: document.querySelectorAll('.set-main .set-link').length, mail: /a01@test\.ci/.test(document.querySelector('.set-main').textContent),
-        body: [...document.querySelector('.set-main').children].filter(e => !e.matches('.page-head,.back')).map(e => e.textContent).join(' ').replace(/\s+/g, ' ').slice(0, 300) }));
+        body: [...document.querySelector('.set-main').children].filter(e => !e.matches('.n-h')).map(e => e.textContent).join(' ').replace(/\s+/g, ' ').slice(0, 300) }));
       const ov = await overflow(page); if (ov.scrollW > ov.w || ov.bad.length) R[k].ov = ov;
       await page.screenshot({ path: `${OUT}/${dev}-2-${k}.png` }); }
     const want = { confidentialite: ['#pv-tags', '#pv-online'], bloques: ['[data-unblock]'], compte: ['#del', '#set-pw'], apparence: ['#set-lite'], appli: ['[data-install-box]'], parrainage: ['.ref-panel'] };
@@ -104,6 +104,6 @@ const RUB = ['profil', 'confidentialite', 'bloques', 'compte', 'apparence', 'not
     await nav(page, 'parametres/themes', 600); ok(`${dev} : l'ancien lien « Mes thèmes » mène toujours à la boutique`, (await ev(() => location.hash)) === '#/boutique');
     ok(`${dev} : aucune erreur`, !log.errors.length, log.errors);
     await browser.close();
-  }
+  }));
   console.log(out.join('\n')); const bad = out.filter(l => l.startsWith('ÉCHEC')).length; console.log(bad ? `${bad} échec(s)` : 'Tout est bon.');
 })();

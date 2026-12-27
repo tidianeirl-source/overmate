@@ -43,7 +43,7 @@ const GOALS = [['serieux','Jouer sérieusement'],['fun',"S'amuser"],['both','Les
 const VOICE = [['oui','Vocal activé'],['parfois','Vocal parfois'],['non','Sans vocal']];
 const PLATFORMS = [['mobile','Mobile'],['ps','PlayStation'],['pc','PC'],['xbox','Xbox'],['switch','Switch']];
 const CRITERIA = {
-  games:{label:'Jeux en commun', color:'#D9478A'}, hours:{label:'Horaires', color:'#9A6BE0'},
+  games:{label:'Jeux en commun', color:'#D9478A'}, hours:{label:'Horaires', color:'#2F6FED'},
   style:{label:'Style de jeu', color:'#22B58A'}, days:{label:'Jours', color:'#F0A21E'},
   platform:{label:'Plateforme', color:'#3EA6E0'}, rank:{label:'Niveau proche', color:'#E05A92'}, language:{label:'Langue', color:'#5BC8A0'}, country:{label:'Pays', color:'#B8A36A'}, voice:{label:'Vocal', color:'#FF8A3D'}, goal:{label:'Objectif', color:'#C7F25B'},
 };
@@ -163,6 +163,9 @@ function avatar(u,size=48){
 }
 const list = (arr,map) => arr.length ? arr.map(map).join(' • ') : '—';
 
+// v68 — un joueur dans une liste : photo, pseudo, jeux, horaires et compatibilité. Une ligne sur téléphone, une carte sur ordinateur (dans .n-grille)
+function mJoueur({p,c},i=0){ const g=c&&c.common.games.length?c.common.games:(p.games||[]), on=isOnline(p);
+  return `<a class="n-l n-j${plqOn(p,i<8)}" href="#/joueur/${p.id}" style="--i:${Math.min(i,10)}">${plq(p)}<span class="n-ph">${avatar(p,48)}${on?'<i title="En ligne"></i>':''}</span><div><b><span>${esc(p.name)}</span>${modBadge(p)}</b><small>${dispoActive(p)?`Dispo · ${esc(p.dispo.game)}`:`${esc(g.slice(0,2).join(', '))}${g.length>2?` +${g.length-2}`:''}`}</small><small class="n-j2">${(p.hours||[]).map(h=>L(HOURS,h)).slice(0,2).join(', ')}${p.style?` · ${L(STYLES,p.style)}`:''}</small></div>${c?ring(c.pct,'ring-sm'):''}</a>`; }
 function matchCard({p,c}, top=false, i=0){
   return `<a class="mcard${top?' top-match':''}" href="#/joueur/${p.id}" style="--i:${i};--c:${c?tier(c.pct):'var(--line)'}">
     <div class="mc-head${plateOf(p)?' mc-plq':''}">${plateOf(p)?`<div class="mc-id${plqOn(p)}">${plq(p)}`:''}${avatar(p,top?64:52)}<div><span class="mc-name">${esc(p.name)}${modBadge(p)}${dispoActive(p)?`<span class="tag-live">Dispo · ${esc(p.dispo.game)}</span>`:''}</span>${isOnline(p)?'<span class="online">En ligne</span>':''}</div>${plateOf(p)?'</div>':''}${c?ring(c.pct, top?'ring-lg':''):''}</div>
@@ -176,9 +179,11 @@ function chips(group,options,selected,single=false){
   return `<div class="chips" role="group">${options.map(([v,l])=>
     `<button type="button" class="chip" data-chip="${group}" data-val="${esc(v)}" ${single?'data-single="1"':''} aria-pressed="${[].concat(selected).includes(v)}">${esc(l)}</button>`).join('')}</div>`;
 }
+// v68 — c'est le grand panneau (.frame) qui défile, plus la fenêtre : la colonne, les onglets et le profil en bas ne bougent jamais
+const PAN=document.querySelector('.frame'), pgY=()=>PAN.scrollTop, pgTo=y=>{ PAN.scrollTop=y||0; };
 const toastEl=document.getElementById('toast'); let tt;
 function toast(msg,ms=2400){ toastEl.textContent=msg; toastEl.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>toastEl.classList.remove('show'),ms); }
 const dlg=document.getElementById('dlg');
 function modal(html, onOpen, cls){ try{ if(dlg.open) dlg.close(); }catch(e){}   // une fenêtre déjà ouverte est remplacée proprement (anciens navigateurs : sinon erreur)
-  dlg.className=cls||''; dlg.style.transform=''; dlg.innerHTML=html; try{ dlg.showModal(); }catch(e){ dlg.setAttribute('open',''); } dlg.scrollTop=0; onOpen&&onOpen(dlg); }
+  dlg.className=cls||''; dlg.style.transform=''; dlg.innerHTML=(/\bsheet\b/.test(cls||'')?'':'<div class="n-poi" aria-hidden="true"><i></i></div>')+html; { const h=dlg.querySelector(':scope > .n-poi'); if(h&&typeof sheetDrag==='function') sheetDrag(h,dlg,()=>dlg.close()); } dlg.classList.toggle('a-barre',!!dlg.lastElementChild&&dlg.lastElementChild.classList.contains('dlg-actions')); try{ dlg.showModal(); }catch(e){ dlg.setAttribute('open',''); } dlg.scrollTop=0; onOpen&&onOpen(dlg); }   // v68 : a-barre, la fenêtre finit par ses boutons (ils restent collés en bas)
 dlg.addEventListener('click',e=>{ if(e.target===dlg || e.target.closest('[data-close]')) dlg.close(); });

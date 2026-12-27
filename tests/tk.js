@@ -70,7 +70,7 @@ function mk() { const sd = mkSeed(); const now = Date.now();
     await page.click('#cpbtn'); await page.waitForTimeout(300); ok(!(await vis(page, '#qr-stk')), 'panneau ouvert : pas de bandeau en plus', 0); await page.click('#cpbtn');
     // --- modifier un message : panneau fermé, boutons cachés
     await page.click('#cpbtn'); await page.waitForTimeout(200);
-    await page.evaluate(() => { const b = [...document.querySelectorAll('#chatbox .bubble[data-own]')].find(x => /Salut/.test(x.innerText)); b.querySelector('.msg-more').click(); }); await page.waitForTimeout(300);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('#chatbox .bubble[data-own]')].find(x => /Salut/.test(x.innerText)); b.closest('.nm').querySelector('.msg-more').click(); }); await page.waitForTimeout(300);
     await page.click('[data-mm-edit]'); await page.waitForTimeout(200);
     ok(await page.evaluate(() => document.getElementById('cpanel').hidden) && !(await vis(page, '#cpbtn')) && !(await vis(page, '#micbtn')) && await vis(page, '#chatform .send-btn .save-ico'), 'modifier un message : panneau fermé, seul « Enregistrer » reste', 0);
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -96,7 +96,7 @@ function mk() { const sd = mkSeed(); const now = Date.now();
     // --- groupe : même zone d'écriture, photos et bandeau
     await nav(page, 'groupe/g1', 1200);
     z = await page.evaluate(() => ({ pill: !!document.querySelector('#chatform.tk .cf-pill'), ph: document.getElementById('chatin').placeholder, qr: !document.getElementById('qr-stk').hidden }));
-    ok(z.pill && z.ph === 'Message au groupe…' && z.qr, 'groupe : même zone d\'écriture, bandeau de réponse (dernier message d\'un autre membre)', z);
+    ok(z.pill && /^Message(…| dans #général)$/.test(z.ph) && z.qr, 'groupe : même zone d\'écriture, bandeau de réponse (dernier message d\'un autre membre)', z);
     await page.setInputFiles('#photoin', files.slice(0, 2)); await page.waitForTimeout(600); await page.click('#ps-send'); await page.waitForTimeout(4000);
     ok(await page.evaluate(() => Object.keys(window.__mock.db).filter(k => k.startsWith('groups/g1/photos/')).length === 2), 'groupe : 2 photos envoyées', 0);
     ok(!log.errors.length, 'aucune erreur JavaScript', log.errors); await browser.close();

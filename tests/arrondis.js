@@ -1,9 +1,10 @@
-// v30 (version 64) — moins d'arrondis (Aki, 11 décembre 2026 : « il y a trop d'arrondi dans l'application »).
-// 1. Dans les sept thèmes : les boutons, les puces et les champs ne sont plus des pilules (8 px au plus),
-//    les cartes et les fenêtres ont des coins légers (14 px au plus).
-// 2. Sur plusieurs pages (Coopô et Sombre, téléphone et ordinateur) : aucun bloc n'a un coin de plus de 16 px,
-//    et aucun bouton ou champ n'est une pilule.
-// 3. Ce qui reste rond : les avatars des joueurs, les pastilles de nombre, les interrupteurs.
+// v68 — Les arrondis de la nouvelle interface (disposition de Root, choisie par Aki le 27 décembre 2026).
+//   (v30, « moins d'arrondis » : 8 px partout. Root a des boutons en pilule et des boutons ronds : Coopô les reprend, et deux réglages les commandent,
+//   --n-pil pour les boutons longs et --n-car pour les cartes, en haut du bloc de styles « coopo-68 ».)
+// 1. Les sept thèmes ont les mêmes coins : cartes, fenêtres et panneau.
+// 2. Sur plusieurs pages (Coopô et Sombre, téléphone et ordinateur) : aucun bloc n'a un coin de plus de 20 px,
+//    et seuls les boutons, les filtres et la barre du profil sont en pilule (jamais un champ).
+// 3. Un seul réglage change tous les boutons longs. Les photos sont des carrés arrondis. Les interrupteurs et les nombres restent ronds.
 const { launch, seed, open, nav, mkSeed } = require('./lib');
 const out = []; const ok = (n, c, x) => out.push((c ? 'OK   ' : 'ÉCHEC') + ' ' + n + (x !== undefined && !c ? ' → ' + JSON.stringify(x).slice(0, 700) : ''));
 const SKINS = ['defaut', 'sombre', 'samurai', 'soft', 'lofi', 'esth', 'ocean'];
@@ -18,11 +19,12 @@ const SWEEP = () => {
     const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
     if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
     const v = px(e); if (v.pct !== undefined || !v.px) continue;
-    if (e.closest('.plq, .plq-chip, svg, canvas, #world, #koi, #world-top, .art, .fx, #fx, .orbs')) continue;   // plaques (dessins), décors
+    if (e.closest('.plq, .plq-chip, svg, canvas, #world, #koi, #world-top, .art, .fx, #fx, .orbs, .p-av, .mp-av, .n-gc-av, .cf-pill, .set-pc-msg')) continue;   // plaques (dessins), décors
+    if (v.px && e.matches('.btn,.n-pil,.n-f,.chip,.af-cta,.cq-pf,.n-carte-l,.dispo-go,.n-suite')) continue;   // les pilules voulues
     const name = (e.tagName.toLowerCase() + '.' + [...e.classList].join('.')).slice(0, 60);
     const pill = v.px >= Math.min(r.width, r.height) / 2 - 0.5;
     if (pill) { if (r.width > r.height * 1.6 && r.height >= 26 && !e.matches(ROND)) pills.push(name + ' ' + Math.round(r.width) + '×' + Math.round(r.height)); }
-    else if (v.px > 16) big.push(name + ' ' + v.px + 'px');
+    else if (v.px > 20) big.push(name + ' ' + v.px + 'px');
   }
   return { big: [...new Set(big)], pills: [...new Set(pills)] };
 };
@@ -33,7 +35,7 @@ const mk = () => { const sd = mkSeed(), db = sd.db, now = Date.now();
   [['a03', 'Salut, tu joues ce soir ?'], ['a01', 'Oui vers 21 h']].forEach(([f, t], i) => { db['chats/a01_a03/messages/x' + i] = { from: f, text: t, at: now - (10 - i) * 600e3 }; });
   return sd; };
 (async () => {
-  for (const [W, H, dev] of [[360, 760, 'tel'], [1280, 860, 'pc']]) {
+  await Promise.all([[360, 760, 'tel'], [1280, 860, 'pc']].map(async ([W, H, dev]) => {
     const tel = W < 800; const { browser, page, log } = await launch({ width: W, height: H, mobile: tel, touch: tel }); const ev = (f, a) => page.evaluate(f, a);
     const sd = mk(); await seed(page, sd.db, sd.users); await open(page, '', 600); await ev(() => window.__mock.signIn('a01@test.ci')); await page.waitForTimeout(2600);
     const skin = async s => ev(s => { const d = document.getElementById('dlg'); if (d && d.open) d.close(); document.documentElement.dataset.skin = s; }, s);
@@ -45,19 +47,21 @@ const mk = () => { const sd = mkSeed(), db = sd.db, now = Date.now();
         const t = document.createElement('div'); t.className = 'panel'; document.body.appendChild(t); const panel = parseFloat(getComputedStyle(t).borderTopLeftRadius); t.remove();
         const d = document.createElement('dialog'); document.body.appendChild(d); const dlg = parseFloat(getComputedStyle(d).borderTopLeftRadius); d.remove();
         return { s, btn: r('.btn'), chip: r('.chip'), search: r('#cm-q'), card: r('.cm-card'), hero: r('.cm-hero'), panel, dlg, frame: r('.frame') }; }, s)); }
-    const badTok = tok.filter(t => !(t.btn >= 0 && t.btn <= 8 && t.chip <= 8 && t.search <= 10 && t.card <= 14 && t.hero <= 14 && t.panel <= 14 && t.dlg <= 14 && t.frame <= 16));
-    ok(`${dev} : dans les ${SKINS.length} thèmes, boutons, puces et champs à 8-10 px au plus, cartes et fenêtres à 14 px au plus`, !badTok.length, badTok.length ? badTok : tok);
+    const sans = tok.map(({ s, ...x }) => JSON.stringify(x));
+    ok(`${dev} : les ${SKINS.length} thèmes ont exactement les mêmes coins ; cartes, fenêtres et panneau à 22 px au plus`, new Set(sans).size === 1 && ['card', 'hero', 'panel', 'dlg', 'frame', 'search'].every(k => tok[0][k] >= 0 && tok[0][k] <= 22), tok);
+    const un = await ev(() => { const h = document.documentElement; h.style.setProperty('--n-pil', '9px'); const r = [...document.querySelectorAll('.btn,.chip,.n-pil,.n-f')].filter(e => e.getClientRects().length && !e.matches('.n-h-act')).map(e => getComputedStyle(e).borderTopLeftRadius); h.style.removeProperty('--n-pil'); return [...new Set(r)]; });
+    ok(`${dev} : un seul réglage (--n-pil) change tous les boutons longs et les filtres`, un.join() === '9px', un);
     // ---- 2 : le balayage des pages
     for (const s of ['defaut', 'sombre']) {
       const bad = [];
       for (const h of PAGES) { await nav(page, h, 900); await skin(s); await page.waitForTimeout(250);
         const r = await ev(SWEEP); if (r.big.length || r.pills.length) bad.push({ h, ...r }); }
-      ok(`${dev} ${s} : sur ${PAGES.length} pages, aucun bloc avec un coin de plus de 16 px, aucun bouton ni champ en pilule`, !bad.length, bad);
+      ok(`${dev} ${s} : sur ${PAGES.length} pages, aucun bloc avec un coin de plus de 20 px, aucune pilule à part les boutons et les filtres`, !bad.length, bad);
     }
     // ---- 3 : ce qui reste rond
     await skin('defaut'); await nav(page, tel ? 'messages' : 'messages/a03', 1000);
-    const rond = await ev(() => { const e = document.querySelector(innerWidth < 1000 ? '.sn-row:not(.grp):not(.sn-more) .sn-av > *:first-child' : '#dm-side .dm-row .av'); return e ? getComputedStyle(e).borderTopLeftRadius : 'absent'; });
-    ok(`${dev} : les avatars des joueurs restent ronds`, rond === '50%', rond);
+    const rond = await ev(() => { const e = document.querySelector(innerWidth < 1000 ? '#sn-list .n-m .av' : '#dm-side .n-m .av'); return e ? getComputedStyle(e).borderTopLeftRadius : 'absent'; });
+    ok(`${dev} : les photos des joueurs sont des carrés arrondis`, rond === '30%', rond);
     await nav(page, 'parametres/confidentialite', 900);
     const sw = await ev(() => { const e = document.querySelector('.switch'); if (!e) return 'absent'; const r = e.getBoundingClientRect(); return parseFloat(getComputedStyle(e).borderTopLeftRadius) >= r.height / 2; });
     ok(`${dev} : les interrupteurs restent ronds`, sw === true, sw);
@@ -65,6 +69,6 @@ const mk = () => { const sd = mkSeed(), db = sd.db, now = Date.now();
     ok(`${dev} : les pastilles de nombre restent rondes`, bd === '999px', bd);
     ok(`${dev} : aucune erreur`, !log.errors.length, log.errors);
     await browser.close();
-  }
+  }));
   console.log(out.join('\n')); const bad = out.filter(l => l.startsWith('ÉCHEC')).length; console.log(bad ? `${bad} échec(s)` : 'Tout est bon.');
 })();

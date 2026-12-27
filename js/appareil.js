@@ -62,7 +62,7 @@ function profileNudge(){
   if(S.langAsk) return `<a class="nudge" href="#/profil/modifier"><div><b>Choisis tes langues</b><span>La liste des langues a changé : une de tes langues n'y est plus. Choisis celles que tu parles en jeu.</span></div><span class="nudge-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a>`;
   const miss=[]; if(!(S.me.days||[]).length) miss.push('tes jours'); if(!Object.keys(S.me.tags||{}).length) miss.push('tes pseudos en jeu');
   if(!miss.length) return '';
-  return `<a class="nudge" href="#/profil/modifier"><div><b>Complète ton profil</b><span>Ajoute ${miss.join(', ')} : tes matchs seront plus précis.</span></div><span class="nudge-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a>`;
+  return `<a class="nudge" href="#/profil/modifier"><div><b>Complète ton profil</b><span>Ajoute ${miss.join(', ')}&nbsp;: tes matchs seront plus précis.</span></div><span class="nudge-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a>`;
 }
 function gamesPulse(){
   if(!S.me) return '';

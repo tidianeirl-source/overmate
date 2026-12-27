@@ -112,7 +112,7 @@ function splashHide(){
   r.classList.remove('splash-on');   // l'appli apparaît par-dessus le décor
   if(!reduced()){ try{ // petite mise en scène d'arrivée : le dessin se pose, la page rejoue son animation d'entrée
     r.classList.add('world-in'); setTimeout(()=>r.classList.remove('world-in'),1300);
-    const pg=app.firstElementChild; if(pg&&window.scrollY<4){ pg.classList.remove('page-in'); void pg.offsetWidth; pg.classList.add('page-in'); } }catch(e){} }
+    const pg=app.firstElementChild; if(pg&&pgY()<4){ pg.classList.remove('page-in'); void pg.offsetWidth; pg.classList.add('page-in'); } }catch(e){} }
 }
 function splashSync(){
   if(!SPLASH.on||!SPLASH.armed) return;   // v22 — rien avant le démarrage (splashShow) : les fichiers du site arrivent l'un après l'autre
@@ -139,7 +139,7 @@ function onSignedIn(u){
   if(DB.live && (isNewSession || (!DB._loaded && !DB._loading))) DB.loadAll();
   if(isNewSession){
     if(DB.live) splashShow('On prépare tes matchs…');
-    toast(`Connecté en tant que ${u.name || u.email}`);
+    toast(`Connecté avec le compte ${u.name || u.email}`);
     let back=''; try{ back=sessionStorage.getItem('coopo_after_login')||''; sessionStorage.removeItem('coopo_after_login'); }catch(e){}
     // En ligne, on ne sait pas encore si le profil existe : on va à l'accueil (écran de chargement), et route() envoie vers la création du profil s'il n'y en a pas
     const target = (S.me || DB.live) ? (back||'#/accueil') : '#/profil';
@@ -192,25 +192,16 @@ document.addEventListener('click',e=>{ if(e.target.closest('.demo-g')) demoGoogl
 /* ----- Pages Inscription / Connexion ----- */
 const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-const STEPS=['Crée ton compte','Ajoute tes jeux et horaires','Trouve ton mate'];
 
 function viewAuth(mode){
   if(S.auth){ location.hash = S.me ? '#/matchs' : '#/profil'; return; }
   const su = mode==='signup';
   draft = { dob:'' };
-  app.innerHTML=`<div class="wrap page"><div class="auth">
-    <aside class="auth-side">
-      <div class="auth-glow" aria-hidden="true"></div>
-      <div class="auth-intro">
-        <h1>${su?'Lance-toi avec nous':'Content de te revoir'}</h1>
-        <p>${su?'Trois étapes rapides pour trouver ton prochain mate.':'Tes matchs et tes mates t\'attendent.'}</p>
-      </div>
-      <ol class="auth-steps">${STEPS.map((t,i)=>`<li style="--i:${i}" ${su&&i===0?'class="on" aria-current="step"':''}><span>${i+1}</span>${t}</li>`).join('')}</ol>
-    </aside>
-    <section class="auth-form">
+  app.innerHTML=`<div class="wrap page n-page auth">${nHaut(su?'Créer un compte':'Se connecter',{ret:'#/bienvenue',pc:1})}
+    <section class="auth-form n-corps"><span class="wl-logo">${LOGO}</span>
       ${(()=>{ let r=''; try{ r=localStorage.getItem('coopo_ref')||''; }catch(e){} return su&&r?`<div class="invite-banner"><span class="ib-gift" aria-hidden="true">🎁</span><div><b>${esc(r)} t'invite sur Coopô</b><span>Crée ton compte pour jouer avec ${esc(r)} et trouver d'autres mates.</span></div></div>`:''; })()}
-      <div class="auth-head"><h2>${su?'Créer un compte':'Connexion'}</h2>
-        <p>${su?'Entre tes infos pour créer ton compte.':'Connecte-toi pour retrouver ton profil.'}</p></div>
+      <div class="auth-head"><h2>${su?'Lance-toi avec nous':'Content de te revoir'}</h2>
+        <p>${su?'Ton compte, tes jeux, tes matchs : trois étapes rapides.':'Tes matchs et tes mates t\'attendent.'}</p></div>
       <div class="gbtn"></div>
       <div class="or"><span>ou</span></div>
       <form id="af" class="auth-fields" novalidate>
@@ -225,8 +216,8 @@ function viewAuth(mode){
         <button class="btn btn-ac btn-lg auth-submit" type="submit">${su?'Créer mon compte':'Se connecter'}</button>
         ${AUTH_LIVE?'':`<p class="hint demo-note">Mode démo : les comptes restent dans ce navigateur${su?'':' et le mot de passe n\'est pas vérifié'}.</p>`}
       </form>
-      <p class="auth-switch">${su?'Déjà un compte ? <a href="#/connexion">Se connecter</a>':'Pas encore de compte ? <a href="#/inscription">Créer un compte</a>'}</p>
-    </section></div></div>`;
+      <p class="auth-switch">${su?'Déjà un compte ? <a href="#/connexion">Se connecter</a>':'Nouveau sur Coopô ? <a href="#/inscription">Crée un compte</a>'}</p>
+    </section></div>`;
   const pw=document.getElementById('a-pw'), eye=app.querySelector('.pw-eye');
   eye.onclick=()=>{ const show=pw.type==='password'; pw.type=show?'text':'password';
     eye.setAttribute('aria-pressed',show); eye.setAttribute('aria-label',show?'Masquer le mot de passe':'Afficher le mot de passe'); eye.innerHTML=show?EYE_OFF:EYE; pw.focus(); };
