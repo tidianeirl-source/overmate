@@ -105,5 +105,19 @@ const RUB = ['profil', 'confidentialite', 'bloques', 'compte', 'apparence', 'not
     ok(`${dev} : aucune erreur`, !log.errors.length, log.errors);
     await browser.close();
   }));
+  // Version 70 — Notifications de cet appareil : « Activer » était écrit en blanc sur gris clair, et « Désactiver » était coupé. (Ce navigateur bloque les notifications : on fait semblant qu'elles sont permises.)
+  await Promise.all([[360, 740, 'tel'], [1280, 800, 'pc']].map(async ([W, H, dev]) => {
+    const { browser, page, log } = await launch({ width: W, height: H, mobile: W < 800, touch: W < 800 });
+    await page.addInitScript(() => { window.__perm = 'default'; const N = class extends EventTarget { static get permission() { return window.__perm; } static async requestPermission() { return 'granted'; } }; Object.defineProperty(window, 'Notification', { value: N, configurable: true }); });
+    const sd = mkSeed(); await seed(page, sd.db, sd.users); await open(page, '', 600); await page.evaluate(() => window.__mock.signIn('a01@test.ci')); await page.waitForTimeout(2200);
+    for (const peau of ['defaut', 'sombre']) for (const [mot, perm, oui] of [['Activer', 'default', false], ['Désactiver', 'granted', true]]) {
+      await page.evaluate(([s, p, o]) => { S.skin = s; document.documentElement.dataset.skin = s; window.__perm = p; S.notifyOn = o; const d = document.getElementById('dlg'); if (d && d.open) d.close(); }, [peau, perm, oui]);
+      await nav(page, 'parametres', 300); await nav(page, 'parametres/notifications', 600);
+      const e = await page.evaluate(() => { const b = document.getElementById('notif-toggle'); if (!b) return null; const c = getComputedStyle(b), lum = t => { const [r, g, v] = t.match(/[\d.]+/g).map(Number).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * v; };
+        const x = lum(c.color), y = lum(c.backgroundColor), t = document.createRange(); t.selectNodeContents(b); const r = t.getBoundingClientRect(), z = b.getBoundingClientRect();
+        return { texte: b.textContent.trim(), contraste: +((Math.max(x, y) + .05) / (Math.min(x, y) + .05)).toFixed(1), marge: [Math.round(r.left - z.left), Math.round(z.right - r.right)] }; });
+      ok(`${dev}, thème ${peau} : le bouton « ${mot} » des notifications se lit et n'est pas coupé`, e && e.texte === mot && e.contraste >= 4.5 && Math.min(...e.marge) >= 6, e); }
+    ok(`${dev} : notifications permises, aucune erreur`, !log.errors.length, log.errors); await browser.close();
+  }));
   console.log(out.join('\n')); const bad = out.filter(l => l.startsWith('ÉCHEC')).length; console.log(bad ? `${bad} échec(s)` : 'Tout est bon.');
 })();
