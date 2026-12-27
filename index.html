@@ -1869,7 +1869,7 @@ try{ document.documentElement.style.setProperty('--logo','url("'+LOGO_MASK+'")')
 /* ==== Plaques nominatives, façon Discord ====
    Une plaque = un bandeau décoré DERRIÈRE toute la ligne d'un joueur (photo, pseudo, statut) : une couleur de fond, un dessin à droite
    qui s'efface vers la gauche, et une animation qui ne joue que quand on passe la souris sur la ligne (ou là où la plaque est mise en avant, avec la
-   classe .plq-live : profil, en-tête d'une conversation, boutique). Le reste du temps la plaque est une image fixe : elle ne coûte rien au téléphone.
+   classe .plq-live : profil, conversation ouverte, mon profil du bas sur téléphone, boutique). Le reste du temps la plaque est une image fixe : elle ne coûte rien au téléphone.
    Chaque plaque apporte son fond ET sa couleur de texte : le pseudo reste lisible dans tous les thèmes.
      .plq-on.pq-<nom>  la ligne qui porte la plaque (c'est elle qui fixe les couleurs --pa, --pb et --ptx)
      .plq              le bandeau, glissé en premier dans la ligne          .plq > i   la « fenêtre » du dessin, collée à droite
@@ -3314,6 +3314,9 @@ html.nv body.has-profile .cq{ display:flex; position:fixed; z-index:4; backgroun
   .cq-ph > i{ position:absolute; right:-3px; bottom:-2px; width:14px; height:14px; border-radius:50%; background:var(--n-ligne); box-shadow:0 0 0 3px var(--n-b1); }
   .cq-pf b{ display:flex; align-items:center; gap:4px; font:600 16px/1.25 var(--fb); min-width:0; } .cq-pf b > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cq-pf b svg{ flex:none; width:15px; height:15px; opacity:.6; }
   .cq-pf small{ display:block; font:500 13px/1.3 var(--fb); color:var(--n-mu); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cq-pf > div:last-child{ min-width:0; }
+  /* v74 — ma plaque est le fond de mon profil. Le dessin s'efface sous le pseudo, qui reste lisible */
+  .cq-pf.plq-on{ --plq-r:28px; --plq-x:-1px; --plq-y:-1px; border-color:transparent; } .cq-pf.plq-on .cq-ph > i{ box-shadow:0 0 0 3px var(--pa); }
+  .cq-pf.plq-on > .plq > i{ max-width:66%; -webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 62%); mask-image:linear-gradient(90deg,transparent 4%,#000 62%); }
 }
 /* Téléphone couché : l'écran est trop bas pour tout montrer, la colonne entière défile (sinon les groupes et le « + » sont hors de l'écran) */
 @media (max-width:999px) and (max-height:440px){
@@ -3407,9 +3410,14 @@ html.nv .n-fl{ flex:none; font:600 12px/1 var(--fb); font-style:normal; color:va
 html.nv .n-neuf{ flex:none; width:10px; height:10px; margin:0 4px; border-radius:50%; background:var(--n-ac); }
 html.nv[data-skin="defaut"] .n-neuf{ background:var(--n-rouge); }
 html.nv .n-rien{ margin:18px 0; text-align:center; font-size:15px; } html.nv .n-astuce{ margin:16px 0 0; font-size:13px; line-height:1.4; }
+/* v74 — un halo de la couleur de la plaque autour des lettres : le texte reste lisible par-dessus le dessin (mon profil en bas, la conversation ouverte ; en haut de la conversation : plus bas, pour le téléphone) */
+html.nv :is(.cq-pf,.n-m).plq-on{ --pts:0 0 2px var(--pa),0 0 5px var(--pa),0 0 9px var(--pa),0 0 9px var(--pa); }
+html.nv :is(.cq-pf,.n-m,.chat-who).plq-on :is(.cq-ph,.n-ph){ text-shadow:none; }   /* les initiales de la photo n'ont pas de halo */
+/* le halo a la place de s'estomper : le bord ajouté est repris par la marge, rien ne bouge (sinon il était coupé net au ras du texte, et le dessin avec) */
+html.nv :is(.cq-pf,.n-m,.chat-who).plq-on b > span:first-child, html.nv :is(.cq-pf,.n-m).plq-on small, html.nv .chat-who.plq-on .muted{ padding:7px 10px; margin:-7px -10px; } html.nv .chat-who.plq-on b{ overflow:visible; } html.nv .chat-who.plq-on > div{ grid-template-columns:minmax(0,1fr); }
 /* une ligne avec une plaque : la plaque est le fond de la ligne */
 html.nv .n-l.plq-on{ --plq-r:14px; margin:1px 0; } html.nv .n-l.plq-on small, html.nv .n-l.plq-on time, html.nv .n-l.plq-on .n-fl{ color:var(--ptx) !important; opacity:.88; }
-html.nv .n-l.plq-on .n-ph > i{ box-shadow:0 0 0 3px var(--pa); } html.nv .n-l.plq-on[aria-current="page"]{ box-shadow:0 0 0 2px var(--n-pan),0 0 0 4px var(--n-tx); }
+html.nv .n-l.plq-on .n-ph > i{ box-shadow:0 0 0 3px var(--pa); } html.nv .n-m.plq-on{ margin:0; }   /* messages : seule la conversation ouverte montre sa plaque, c'est elle qui dit où l'on est */
 html.nv .n-l.plq-on > .plq > i{ max-width:46%; } html.nv .n-l.plq-on .ring{ --rb:color-mix(in srgb,var(--pa) 82%,#000); } html.nv .n-l.plq-on .ring :is(span,small){ color:var(--ptx) !important; opacity:1; }
 html.nv .n-l.plq-on .n-fin time{ padding:2px 7px; border-radius:7px; background:color-mix(in srgb,var(--pa) 72%,transparent); }
 /* filtre : la loupe est à droite du champ */
@@ -3521,6 +3529,9 @@ html.nv.nv.nv[data-skin] body .plq-on.plq-on :is(b,strong,small,em,time,.muted,.
 html.nv.nv.nv[data-skin] body .chat-page .chat-who:not(.plq-on) b{ display:flex; align-items:center; gap:5px; font:600 16.5px/1.25 var(--fb); color:var(--n-tx) !important; -webkit-text-stroke:0; }
 html.nv.nv.nv[data-skin] body .chat-page .chat-who:not(.plq-on) .muted{ font:500 13px/1.3 var(--fb); color:var(--n-mu) !important; opacity:1 !important; overflow:hidden; text-overflow:ellipsis; }
 html.nv .chat-who > div{ min-width:0; } html.nv.nv.nv body .chat-page .chat-who .av{ border-radius:30% !important; }
+/* v74 — un long pseudo, un long statut ou un long nom de salon finit par « … » : il était coupé net, et dépassait sur le bord de la plaque ; les initiales de la photo restent blanches */
+html.nv .chat-who b > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } html.nv .chat-who b > svg{ flex:none; } html.nv .chat-who.plq-on .muted{ overflow:hidden; text-overflow:ellipsis; }
+html.nv.nv.nv[data-skin] body .chat-page .chat-who .av.av{ color:#fff !important; }
 html.nv.nv.nv body .chat-page .chat-calls{ display:flex; gap:6px; margin:0; } html.nv.nv.nv body .chat-page .call-btn{ width:42px; min-width:42px; height:42px; min-height:42px; padding:0; border-radius:var(--n-rd); background:var(--n-b2); color:var(--n-tx); } html.nv.nv.nv body .chat-page .call-btn svg{ width:21px; height:21px; }
 html.nv.nv.nv body .chat-page .chat-head .back{ flex:none; width:40px; min-width:40px; height:44px; margin:0 -2px 0 -8px; padding:0; display:grid; place-items:center; border:0; background:none; font-size:0; color:var(--n-tx) !important; } html.nv.nv.nv body .chat-page .chat-head .back svg{ width:24px; height:24px; }
 html.nv.nv.nv body .chat-page .flame-hint{ flex:none; margin:0; padding:7px 16px; border:0; border-radius:0; background:var(--n-b1) !important; color:var(--n-tx) !important; font:500 13px/1.4 var(--fb); }
@@ -3591,7 +3602,7 @@ html.nv .mp-full{ margin:auto 16px 16px; min-height:44px; } html.nv.nv body .mp-
 html.nv .nm-deb .nm-astuce{ display:none; margin-top:6px; font-size:13.5px; } @media (hover:none){ html.nv .nm-deb .nm-astuce{ display:block; } }
 /* téléphone : le dessin de la plaque s'efface sous le pseudo et la dispo, tout reste lisible */
 @media (max-width:699px){ html.nv.nv.nv body .chat-page .chat-who.plq-on > .plq > i{ max-width:48%; -webkit-mask-image:linear-gradient(90deg,transparent 12%,#000 72%); mask-image:linear-gradient(90deg,transparent 12%,#000 72%); }
-  html.nv.nv.nv[data-skin] body .chat-page .chat-who.plq-on :is(b,.muted){ text-shadow:0 0 4px var(--pa),0 0 8px var(--pa); } }
+  html.nv.nv.nv[data-skin] body .chat-page .chat-who.plq-on :is(b,.muted){ text-shadow:0 0 2px var(--pa),0 0 5px var(--pa),0 0 9px var(--pa),0 0 9px var(--pa) !important; } }
 /* ---- Les blocs et les menus ---- */
 html.nv .n-bloc, html.nv.nv.nv body .panel{ margin:0 0 10px; padding:16px; border:0; border-radius:var(--n-car); background:var(--n-b1); color:var(--n-tx); box-shadow:none; animation:none; }
 html.nv .n-bloc h3, html.nv.nv.nv body .panel h3{ margin:0 0 10px; font-size:17px; line-height:1.3; color:var(--n-tx); } html.nv .n-bloc p{ margin:0; font-size:15px; line-height:1.45; color:var(--n-mu); } html.nv .n-bloc p + .btn{ margin-top:12px; }
@@ -3956,7 +3967,7 @@ html.nv .ch-grande.pose{ will-change:auto; } html.nv .ch-grande.pose .ch-tourne{
   <div class="sp-ecran" id="sp-ecran" aria-hidden="true"></div>
   <div class="sp-txt"><p id="sp-tip"></p><p id="sp-msg">Chargement…</p></div>
 </div>
-<script src="js/ouverture.js?v=73"></script>
+<script src="js/ouverture.js?v=74"></script>
 <script>/* garde-fou : si le site ne démarre pas, l'écran se retire quand même au bout de 12 secondes */
 setTimeout(function(){try{if(SPLASH.armed)return;}catch(e){}var r=document.documentElement,s=document.getElementById('splash');function ouvre(){r.classList.remove('splash-on');}function fini(){s.classList.add('gone');}if(window.OUVERTURE)OUVERTURE.sortir(ouvre,fini);else{ouvre();fini();}},12000);</script>
 <div id="world" aria-hidden="true"><div class="w-cam"><div class="w-art" id="w-art"></div></div></div>
@@ -3979,26 +3990,26 @@ setTimeout(function(){try{if(SPLASH.armed)return;}catch(e){}var r=document.docum
 <div id="wipe" aria-hidden="true"></div>
 
 <!-- v22 — Le code du site est dans js/ : ces fichiers sont chargés dans cet ordre et se partagent tout ce qu'ils déclarent.
-     ?v=73 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
-<script src="js/base.js?v=73"></script>
-<script src="js/navigation.js?v=73"></script>
-<script src="js/coque.js?v=73"></script>
-<script src="js/pages.js?v=73"></script>
-<script src="js/themes.js?v=73"></script>
-<script src="js/boutique.js?v=73"></script>
-<script src="js/appareil.js?v=73"></script>
-<script src="js/apparence.js?v=73"></script>
-<script src="js/connexion.js?v=73"></script>
-<script src="js/mates.js?v=73"></script>
-<script src="js/cherche.js?v=73"></script>
-<script src="js/messages.js?v=73"></script>
-<script src="js/appels.js?v=73"></script>
-<script src="js/medias.js?v=73"></script>
-<script src="js/sessions-flammes.js?v=73"></script>
-<script src="js/groupes.js?v=73"></script>
-<script src="js/communaute.js?v=73"></script>
-<script src="js/pages-infos.js?v=73"></script>
-<script src="js/firebase.js?v=73"></script>
-<script src="js/demarrage.js?v=73"></script>
+     ?v=74 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
+<script src="js/base.js?v=74"></script>
+<script src="js/navigation.js?v=74"></script>
+<script src="js/coque.js?v=74"></script>
+<script src="js/pages.js?v=74"></script>
+<script src="js/themes.js?v=74"></script>
+<script src="js/boutique.js?v=74"></script>
+<script src="js/appareil.js?v=74"></script>
+<script src="js/apparence.js?v=74"></script>
+<script src="js/connexion.js?v=74"></script>
+<script src="js/mates.js?v=74"></script>
+<script src="js/cherche.js?v=74"></script>
+<script src="js/messages.js?v=74"></script>
+<script src="js/appels.js?v=74"></script>
+<script src="js/medias.js?v=74"></script>
+<script src="js/sessions-flammes.js?v=74"></script>
+<script src="js/groupes.js?v=74"></script>
+<script src="js/communaute.js?v=74"></script>
+<script src="js/pages-infos.js?v=74"></script>
+<script src="js/firebase.js?v=74"></script>
+<script src="js/demarrage.js?v=74"></script>
 </body>
 </html>

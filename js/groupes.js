@@ -206,7 +206,7 @@ const gChans = g => { const c=g&&g.channels&&typeof g.channels==='object'&&!Arra
 const gChan = g => { const cur=g?GCH[g.id]||'':''; return cur&&gChans(g).some(c=>c[0]===cur)?cur:''; };   // le salon ouvert, s'il existe toujours
 const gMsgChan = (g,m) => m.ch&&gChans(g).some(c=>c[0]===m.ch)?m.ch:'';   // un message d'un salon supprimé revient dans #général
 // v68 — le salon ouvert, en haut de la discussion : # et son nom, puis le groupe et les membres en ligne
-const gTeteHTML = g => { const cur=gChan(g), c=gChans(g).find(x=>x[0]===cur), n=gOn(g); return `<i class="g-t-ic">${NI.diese}</i><div><b>${esc(c?c[1]:'général')}</b><span class="muted">${esc(g.name)}${n?` · ${n} en ligne`:''}</span></div>`; };
+const gTeteHTML = g => { const cur=gChan(g), c=gChans(g).find(x=>x[0]===cur), n=gOn(g); return `<i class="g-t-ic">${NI.diese}</i><div><b><span>${esc(c?c[1]:'général')}</span></b><span class="muted">${esc(g.name)}${n?` · ${n} en ligne`:''}</span></div>`; };
 const gPh = g => `Message dans #${(gChans(g).find(x=>x[0]===gChan(g))||[0,'général'])[1]}`;
 function gChansRefresh(id){ const g=gById(id); if(!g) return; const s=document.getElementById('g-sal'); if(s) s.innerHTML=gSalonsHTML(g); if(location.hash!=='#/groupe/'+id) return;
   const t=document.getElementById('ginfo'), i=document.getElementById('chatin'); if(t) t.innerHTML=gTeteHTML(g); if(i){ i.placeholder=navPhone()?'Message…':gPh(g); i.setAttribute('aria-label',gPh(g)); } renderGroupChat(id); }

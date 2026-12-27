@@ -38,7 +38,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 1. Pars de `main` à jour (`git pull`), puis crée une branche.
 2. **Avant de changer quoi que ce soit**, lance les vérifications sur `main` : `node tests/tout.js avant`.
 3. Fais le changement, et seulement lui.
-4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` dans `index.html`. Il est à **73** : la prochaine mise en ligne sera 74. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
+4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` dans `index.html`. Il est à **74** : la prochaine mise en ligne sera 75. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
 5. Relance `node tests/tout.js apres`, puis `node tests/comparer.js avant apres`. Tout doit être « même », sauf ce que tu as voulu changer. Si une ancienne vérification n'a plus de sens, adapte-la et dis pourquoi dans la PR.
 6. Regarde le résultat pour de vrai, avec des captures : téléphone (360 px de large) et ordinateur (1280 px), dans les thèmes Coopô et Sombre.
 7. Ouvre la PR en français (ce qui change, comment c'est vérifié), fusionne-la, puis vérifie que GitHub Pages a bien publié et que le site en ligne sert la nouvelle version.
@@ -46,7 +46,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 
 ## Les vérifications (dossier `tests/`)
 
-- 56 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
+- 57 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
 - Il faut Node.js et Playwright : `npm install playwright` puis `npx playwright install chromium` (une seule fois).
 - Le mode d'emploi est dans `tests/README.md`.
 
@@ -58,6 +58,11 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 
 ## Où on en est (27 décembre 2026)
 
+- **Version 74 (27 décembre) : les plaques dans Messages et dans mon profil** (demandes d'Aki : « même si les autres ont acheté les plaques nominatives, ça ne s'affiche pas directement. C'est lorsqu'on clique sur la conversation que ça s'affiche », et « je veux que le profil nous montre quelle plaque nominative on a », sur téléphone seulement).
+  - **Liste des messages** : aucune plaque. Elle se montre sur la conversation ouverte : sa ligne sur ordinateur (`mLigne` dans `js/messages.js`) et le haut de la conversation partout (`viewChat`). Les listes des Matchs, les membres d'un groupe et les profils n'ont pas changé.
+  - **Mon profil en bas (téléphone)** : ma plaque en est le fond (`renderNav` dans `js/coque.js`). Ce bloc n'est réécrit que s'il a changé, sinon la plaque repartirait de zéro à chaque page. Les plaques qui bougent image par image (`plqF…`, `plqHolo`) jouent 8 s à l'arrivée sur une page puis se reposent (`cqPlaque`) : sans ça, elles prenaient 9 à 21 % d'un petit processeur, contre 0,2 % pour les autres.
+  - **Lecture** : un halo de la couleur de la plaque (`--pts`) autour du pseudo et du statut ; contraste mesuré à 4,5 ou plus sur les 30 plaques, aux trois endroits. En haut d'une conversation, un long pseudo ou un long nom de salon finit par « … » (il était coupé net, et dépassait sur la plaque).
+  - Vérification : `tests/plaques.js`, avec de vrais appuis ; elle échoue sur la version 73.
 - **Version 73 (27 décembre) : écrans d'ouverture au hasard, et bouton « Chercher un mate »** (deux demandes d'Aki : « On va les faire passer en aléatoire. On va juste exclure le set avec le continent », et l'écran n° 5, les cartes, sert à chercher un mate).
   - **L'écran d'ouverture** (`js/ouverture.js`, chargé juste après `#splash`, avant tout le reste ; un seul nom partagé : `OUVERTURE`). Huit écrans : escouade, accent, portail, console, mondes, tunnel, largage, circuit. Un est tiré au hasard à chaque ouverture, jamais un des trois derniers vus (`coopo_ecrans`, sur l'appareil). `SPLASH` dans `js/connexion.js` lui dit où en est le site (`etape`) et quand se retirer (`sortir`). Pour en essayer un précis : `window.COOPO_ECRAN='tunnel'` avant le chargement. Si un dessin casse, si le fichier manque ou si le site ne démarre pas, le logo fixe s'affiche puis s'en va tout seul. L'écran reste au moins 1,5 s, le temps qu'on voie le dessin (0,9 s avant la version 73) ; 0,8 s si la page est rechargée dans la même visite.
   - **« Chercher un mate »** (`js/cherche.js`, `#/chercher`) : bouton sur l'accueil, les Matchs et les Messages (`chBouton()` ; un lien avec `data-cherche` lance une nouvelle recherche). De vraies cartes de joueurs se retournent, la dernière est la bonne : compatibilité, puis un peu plus si le joueur est dispo ou en ligne (`chPlus`). Seulement des joueurs du même groupe d'âge (18 ans et plus, ou 13-17 ans), sans mates ni demandes en cours. « Chercher encore » passe au suivant ; en revenant d'un profil, on retrouve la même carte. Rien de nouveau dans Firebase.

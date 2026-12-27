@@ -41,7 +41,7 @@ Les fichiers de `js/` sont des scripts classiques, pas des modules : `index.html
 
 Changer le numéro de version au même endroit dans les deux fichiers :
 
-- `sw.js` : `const V = 73;`
-- `index.html` : le `?v=73` de chaque balise `<script src="js/…">`
+- `sw.js` : `const V = 74;`
+- `index.html` : le `?v=74` de chaque balise `<script src="js/…">`
 
 Ainsi, la page et son code vont toujours ensemble : jamais une page neuve avec un vieux fichier gardé en cache.
