@@ -1,6 +1,6 @@
-# Coopô : consignes pour Claude
+# Coopô : consignes pour Claude et pour Codex
 
-Claude Code lit ce fichier tout seul au début de chaque conversation. Il remplace la longue conversation où le site a été construit (jusqu'au 25 novembre 2026).
+Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le lit aussi : `AGENTS.md` l'y envoie. Une consigne s'écrit donc ici, une seule fois. Ce fichier remplace la longue conversation où le site a été construit (jusqu'au 25 novembre 2026).
 
 ## Avec qui tu travailles
 
@@ -72,7 +72,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 
   - `Statut` : À discuter, À préciser, À faire, En cours ou Fait. `Priorité` : Haute, Moyenne, Basse, ou pas de ligne. `Taille` : Petite, Moyenne ou Grande.
   - `À toi` seulement s'il y a quelque chose à décider : la ligne se montre alors dans « À toi de jouer ». On l'enlève quand c'est réglé. `Fini le` et `Version` quand c'est en ligne.
-  - Les numéros ne changent jamais (ce sont ceux de ce fichier et des anciennes demandes). La dernière ligne créée est la 102. Une note sans numéro vient d'Aki : lui donner le numéro suivant et compléter le reste, sans changer ses mots.
+  - Les numéros ne changent jamais (ce sont ceux de ce fichier et des anciennes demandes). Une nouvelle ligne prend le plus grand numéro du tableau, plus un. Une note sans numéro vient d'Aki : lui en donner un et compléter le reste, sans changer ses mots.
 - **Les autres pages** : `Limites.md` ; `Journal.md` (une partie par jour, la plus récente en haut) ; `Choix.md` (ce qu'Aki a décidé : à lire avant de travailler) ; `Idées.md` (Aki y écrit en vrac sous « À trier » ; à « trie mes idées », en faire des lignes du tableau et dire ce qui a été compris).
 - **Relire une note juste avant de la changer** : Aki a pu la modifier. Écrire les notes une par une, avec une petite pause (50 ms) : au-delà d'une douzaine d'un coup, Obsidian en rate. Ne rien toucher d'autre dans le coffre. Jamais de secret, d'e-mail ni de donnée d'un joueur.
 - Les feuilles « Dépenses » et « Sites utilisés » de l'ancien tableau n'ont jamais été retrouvées : ne rien inventer.
