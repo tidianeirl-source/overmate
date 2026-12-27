@@ -6,10 +6,10 @@
    - Firebase, Google, CinetPay et les polices ne sont jamais mis en cache ici. */
 // v22 — Le code du site est dans js/ : à chaque mise en ligne, changer V ici ET le ?v= des balises <script> d'index.html (même nombre).
 // Ainsi une page est toujours servie avec le code de sa version (jamais une page neuve avec un vieux fichier gardé en cache).
-const V = 72;
+const V = 73;
 const CACHE = 'coopo-v' + V;
 const WAIT_MS = 3000;
-const JS = ['base', 'navigation', 'coque', 'pages', 'themes', 'boutique', 'appareil', 'apparence', 'connexion', 'mates', 'messages', 'appels', 'medias', 'sessions-flammes', 'groupes', 'communaute', 'pages-infos', 'firebase', 'demarrage'];   // dans l'ordre d'index.html
+const JS = ['ouverture', 'base', 'navigation', 'coque', 'pages', 'themes', 'boutique', 'appareil', 'apparence', 'connexion', 'mates', 'cherche', 'messages', 'appels', 'medias', 'sessions-flammes', 'groupes', 'communaute', 'pages-infos', 'firebase', 'demarrage'];   // dans l'ordre d'index.html
 const ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'badge-96.png', 'favicon-32.png', 'coopo.svg'].map(n => './icons/v3/' + n);
 // Les alertes d’appel locales utilisent encore ces deux adresses. Recharger aussi leurs images.
 ICONS.push('./icons/v2/icon-192.png', './icons/v2/badge-96.png');

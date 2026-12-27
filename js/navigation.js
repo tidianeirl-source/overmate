@@ -87,7 +87,7 @@ function route(){
   }
   document.body.classList.toggle('no-profile', !!S.auth && !profileComplete());
   document.body.classList.toggle('has-profile', !!S.auth && profileComplete());
-  const views={accueil:viewHome, connexion:()=>viewAuth('login'), inscription:()=>viewAuth('signup'), profil:viewProfile, matchs:viewMatches, recherche:viewSearch, parametres:viewSettings, joueur:viewPlayer,
+  const views={accueil:viewHome, connexion:()=>viewAuth('login'), inscription:()=>viewAuth('signup'), profil:viewProfile, matchs:viewMatches, recherche:viewSearch, chercher:viewCherche, parametres:viewSettings, joueur:viewPlayer,
     messages:viewMessages, groupes:viewSquads, groupe:viewGroup, salons:viewSalons, notifications:viewNotifs, aide:viewHelp, cgu:()=>viewLegal('cgu'), confidentialite:()=>viewLegal('privacy'), cookies:viewCookies, remboursement:viewRefund, contact:viewContact, app:viewApp, bienvenue:viewWelcome, paiement:viewPayment, 'faux-paiement':viewFakePay, boutique:viewShop, inventaire:viewInventory, moderation:viewAdmin};
   if(name.startsWith('@')){ let nm=''; try{ nm=decodeURIComponent(name.slice(1)).toLowerCase(); }catch(e){} const p=PLAYERS.find(x=>x.name.toLowerCase()===nm); document.body.classList.remove('is-home'); document.body.dataset.route='joueur'; viewPlayer(S.me&&S.me.name.toLowerCase()===nm?'me':(p?p.id:'?')); cqPage('joueur'); renderNav(''); pgTo(0); app.firstElementChild?.classList.add('page-in'); animateAfterRender(); return; }
   const v = views[name] || viewHome;

@@ -88,43 +88,40 @@ function renderGoogleButtons(root=document){
 const suggestName = n => (n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_.-]/g,'').slice(0,CONFIG.maxUsername);
 
 /* ---- Écran d'ouverture ----
+   js/ouverture.js dessine l'écran, tiré au hasard à chaque ouverture ; ici, on décide quand il part.
    Il reste affiché tant que Coopô ne sait pas si tu es connecté, puis tant que les données de ton compte ne sont pas arrivées.
-   La planète se pose d'abord (fin de sa trajectoire), puis il file et la page s'ouvre.
-   Il se retire tout seul : au minimum après un court instant (pas de clignotement), au maximum après 9 secondes (connexion très lente : le site s'affiche et continue de charger). */
-const SPLASH={ el:document.getElementById('splash'), t0:performance.now(), min:600, max:9000, on:true, armed:false, gaveUp:false, fonts:false, t1:0, t2:0, t3:0 };
+   Au minimum un court instant (le temps de voir l'animation), au maximum 9 secondes (connexion très lente : le site s'affiche et continue de charger). */
+const SPLASH={ el:document.getElementById('splash'), t0:performance.now(), max:9000, revu:false, on:true, armed:false, gaveUp:false, fonts:false, t1:0, t2:0, t3:0 };
+try{ SPLASH.revu=!!sessionStorage.getItem('coopo_splash'); }catch(e){}   // page rechargée dans la même visite : l'écran reste moins longtemps
 let AUTH_SETTLED=false;   // Firebase a dit si une session existe ou non
-const SPLASH_TIPS=['Astuce : active « Je suis dispo maintenant » pour apparaître en tête de liste.','Astuce : plus ton profil est complet, plus tes matchs sont précis.','Astuce : invite un ami, vous gagnez tous les deux un thème.','Astuce : publie une annonce pour trouver des joueurs ce soir.','Bon à savoir : tes contacts ne sont visibles que par tes mates.','Astuce : installe Coopô sur ton écran d\'accueil, elle s\'ouvre comme une appli.'];
 const splashPending = () => AUTH_LIVE && !NET_FAIL && !!S.auth && (!AUTH_SETTLED || (DB.live && !DB._loaded));
 function splashMsg(t){ const m=document.getElementById('sp-msg'); if(m&&m.textContent!==t) m.textContent=t; }
+function splashEtape(n){ if(window.OUVERTURE) OUVERTURE.etape(n); }   // 1 : le site est là ; 2 : le compte est connu ; 3 : les matchs arrivent
 function splashShow(msg){
   const el=SPLASH.el; if(!el) return;
-  const again = !SPLASH.on || el.classList.contains('out');   // l'écran était parti (connexion pendant la visite) : la planète refait son entrée
-  SPLASH.t0=performance.now(); SPLASH.on=true; SPLASH.armed=true; SPLASH.gaveUp=false; SPLASH.min=S.auth?900:600;
-  const tip=document.getElementById('sp-tip'); if(tip) tip.textContent = S.auth ? SPLASH_TIPS[Math.random()*SPLASH_TIPS.length|0] : 'Trouve des joueurs avec qui jouer ce soir.';
+  const again=!SPLASH.on;   // l'écran était parti (connexion pendant la visite) : un autre arrive
+  SPLASH.t0=performance.now(); SPLASH.on=true; SPLASH.armed=true; SPLASH.gaveUp=false; clearTimeout(SPLASH.t3); SPLASH.t3=0;
+  if(again){ el.classList.remove('gone','tait','fondu'); if(window.OUVERTURE) OUVERTURE.lance(!!S.auth); }
   splashMsg(msg||(S.auth?'Connexion à ton compte…':'Chargement…'));
-  if(again){ clearTimeout(SPLASH.t3); el.classList.add('gone'); void el.offsetWidth; el.classList.remove('gone','out'); try{ window.splashArm&&window.splashArm(); }catch(e){} }
-  el.removeAttribute('aria-hidden'); document.documentElement.classList.add('splash-on');
+  el.removeAttribute('aria-hidden'); document.documentElement.classList.add('splash-on'); splashEtape(1);
   clearTimeout(SPLASH.t1); SPLASH.t1=setTimeout(()=>{ SPLASH.gaveUp=true; splashSync(); },SPLASH.max);
   splashSync();
 }
 function splashHide(){
-  if(!SPLASH.on) return; SPLASH.on=false; clearTimeout(SPLASH.t1); clearTimeout(SPLASH.t2);
-  const el=SPLASH.el, r=document.documentElement;
-  if(el){ el.classList.add('out'); el.setAttribute('aria-hidden','true'); clearTimeout(SPLASH.t3); SPLASH.t3=setTimeout(()=>{ if(!SPLASH.on) el.classList.add('gone'); },900); }   // une fois la planète parti, plus rien ne tourne
-  try{ sessionStorage.setItem('coopo_splash','1'); }catch(e){}   // page rechargée dans la même visite : entrée courte
-  r.classList.remove('splash-on');   // l'appli apparaît par-dessus le décor
-  if(!reduced()){ try{ // petite mise en scène d'arrivée : le dessin se pose, la page rejoue son animation d'entrée
-    r.classList.add('world-in'); setTimeout(()=>r.classList.remove('world-in'),1300);
-    const pg=app.firstElementChild; if(pg&&pgY()<4){ pg.classList.remove('page-in'); void pg.offsetWidth; pg.classList.add('page-in'); } }catch(e){} }
+  if(!SPLASH.on) return; SPLASH.on=false; clearTimeout(SPLASH.t1); clearTimeout(SPLASH.t2); clearTimeout(SPLASH.t3); SPLASH.t3=0;
+  const el=SPLASH.el; try{ sessionStorage.setItem('coopo_splash','1'); }catch(e){}
+  const ouvre=()=>{ document.documentElement.classList.remove('splash-on'); el.setAttribute('aria-hidden','true'); }, fini=()=>{ if(!SPLASH.on) el.classList.add('gone'); };
+  if(window.OUVERTURE) OUVERTURE.sortir(ouvre,fini); else { ouvre(); el.classList.add('fondu'); setTimeout(fini,320); }
 }
 function splashSync(){
   if(!SPLASH.on||!SPLASH.armed) return;   // v22 — rien avant le démarrage (splashShow) : les fichiers du site arrivent l'un après l'autre
-  const waited=performance.now()-SPLASH.t0;
-  if(SPLASH.gaveUp || (!splashPending() && (SPLASH.fonts || waited>1800))){
-    const landed = SPLASH.gaveUp || window.SPLASH_LANDED!==false;   // la planète doit être posée (le petit script de l'écran rappelle splashSync à ce moment-là)
-    if(waited>=SPLASH.min && landed) splashHide(); else { clearTimeout(SPLASH.t2); SPLASH.t2=setTimeout(splashSync,Math.max(120,SPLASH.min-waited+20)); }
-  } else if(splashPending()){ splashMsg(waited>5000?'La connexion est lente, encore un instant…':AUTH_SETTLED?'On prépare tes matchs…':'Connexion à ton compte…'); if(waited<=5000){ clearTimeout(SPLASH.t2); SPLASH.t2=setTimeout(splashSync,5050-waited); } }
-  else { clearTimeout(SPLASH.t2); SPLASH.t2=setTimeout(splashSync,200); }   // on attend les polices (au plus 1,8 s)
+  const waited=performance.now()-SPLASH.t0, encore=splashPending(), plusTard=ms=>{ clearTimeout(SPLASH.t2); SPLASH.t2=setTimeout(splashSync,ms); };
+  if(AUTH_SETTLED&&!SPLASH.t3){ splashEtape(2); SPLASH.t3=setTimeout(()=>splashEtape(3),900); }
+  if(SPLASH.gaveUp){ splashHide(); return; }
+  if(encore){ splashMsg(waited>5000?'La connexion est lente, encore un instant…':AUTH_SETTLED?'On prépare tes matchs…':'Connexion à ton compte…'); if(waited<=5000) plusTard(5050-waited); return; }
+  if(!SPLASH.fonts&&waited<=1800){ plusTard(200); return; }   // on attend les polices (au plus 1,8 s)
+  if(window.OUVERTURE&&!OUVERTURE.vu(SPLASH.revu)){ plusTard(100); return; }   // l'écran vient d'arriver : on le laisse se voir
+  splashHide();
 }
 try{ document.fonts.ready.then(()=>{ SPLASH.fonts=true; splashSync(); }); }catch(e){ SPLASH.fonts=true; }
 

@@ -25,7 +25,7 @@ function viewHome(){
   const featured = S.me ? ranked().slice(0,3) : [];
   // Accueil allégé : un bandeau court, ce qu'il y a à traiter, qui est dispo, les meilleurs matchs, un mot de la communauté. Le reste vit dans son onglet.
   if(!document.getElementById('aff-track')) AFF.i=0;   // v17 — on arrive sur l'accueil : la première affiche ; la page se redessine (nouvelles données) : on reste sur la même
-  app.innerHTML = `<div class="wrap page n-page home">${homeBannerHTML()}<div class="n-corps home-top">${dispoTete()}${todoStrip()}${affHTML()}${dispoSection()}${bestMatchesHTML(featured)}${boardsTeaser()}</div></div>`;
+  app.innerHTML = `<div class="wrap page n-page home">${homeBannerHTML()}<div class="n-corps home-top">${S.me?`<div class="ch-duo">${chBouton()}${dispoTete()}</div>`:''}${todoStrip()}${affHTML()}${dispoSection()}${bestMatchesHTML(featured)}${boardsTeaser()}</div></div>`;
   affWire();
 }
 // v68 — le haut de l'accueil : un bonjour, et la loupe
@@ -428,6 +428,7 @@ function refreshAfterData(){
   const a=document.activeElement, typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value;
   const h=location.hash||'#/accueil';
   if(waiting || (!typing && /^#\/(accueil|matchs|groupes|messages|notifications|salons|profil|moderation|joueur|recherche|parametres)?(\/|$)/.test(h) && !/^#\/profil\/./.test(h))) { const y=pgY(); route(); pgTo(y); }
+  else if(h==='#/chercher') chMaj();   // v73 — une recherche en cours n'est pas coupée : seuls les boutons de la carte se mettent à jour
 }
 // Profil venu de Firestore : on complète les champs manquants pour qu'aucune page ne plante
 function normP(p){ p=p||{}; ['games','hours','days','platforms','langs'].forEach(k=>{ if(!Array.isArray(p[k])) p[k]=[]; }); ['tags','ranks','roles'].forEach(k=>{ if(!p[k]||typeof p[k]!=='object') p[k]={}; });
@@ -451,7 +452,7 @@ function viewMatches(){
   const onlineNow=ranked().filter(({p})=>isOnline(p));
   let r=ranked(); if(S.sort==='online') r=[...r].sort((a,b)=>(isOnline(b.p)-isOnline(a.p))||(b.c.pct-a.c.pct));
   app.innerHTML=`<div class="wrap page n-page n-large">${nHaut('Matchs',{ret:false,act:`<a class="n-rond" href="#/recherche" aria-label="Chercher un joueur" title="Chercher un joueur">${NI.cherche}</a>`})}<div class="n-corps">
-    ${profileNudge()}
+    ${profileNudge()}${r.length?chBouton():''}
     ${r.length>1?`<div class="n-filtres" role="group" aria-label="Trier"><button type="button" class="n-f" data-sort="compat" aria-pressed="${S.sort!=='online'}">Compatibilité</button><button type="button" class="n-f" data-sort="online" aria-pressed="${S.sort==='online'}">En ligne d'abord</button></div>`:''}
     ${onlineNow.length?`<div class="n-t"><span>En ligne maintenant</span></div><div class="n-bande">${onlineNow.slice(0,12).map(({p,c})=>`<a href="#/joueur/${p.id}"><span class="n-ph">${avatar(p,56)}<i></i></span><b>${esc(p.name)}</b><small>${c.pct} %</small></a>`).join('')}</div>`:''}
     ${r.length?`<div class="n-t"><span>${r.length} joueur${r.length>1?'s':''} pour toi</span></div>`:`<div class="n-vide"><h3>Coopô vient d'ouvrir</h3><p>Les premiers joueurs arrivent. Partage le site à tes amis : dès qu'un joueur compatible s'inscrit, il apparaît ici.</p><button class="btn btn-ac" type="button" id="ref-share">Inviter mes amis</button></div>`}
