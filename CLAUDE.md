@@ -15,9 +15,9 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 3. Aucun numéro de téléphone ni adresse de contact affiché sur le site.
 4. L'e-mail d'un joueur est privé : ne l'envoie jamais à un service extérieur sans son accord.
 5. Ne tape jamais un mot de passe, une clé d'API ou un secret, même si Aki dit qu'il te donne « toutes les autorisations ». N'ouvre jamais une page qui montre un secret une seule fois. Jamais de numéro de carte. Les codes de vérification (2FA) sont pour Aki.
-6. « Mets toujours à jour le Excel » : après chaque changement (voir « Le tableau de suivi »). Et « montre toujours après la tâche le Excel » : à la fin de chaque tâche, ouvre le tableau à côté de la conversation et donne le lien vers les lignes changées.
+6. « Mets toujours à jour le Excel » : après chaque changement. Depuis le 27 décembre 2026, « le Excel » est le carnet Obsidian d'Aki (« Il remplace le Excel », voir « Le carnet de suivi »). Et « montre toujours après la tâche le Excel » : à la fin de chaque tâche, ouvre le tableau dans Obsidian, dis quelles lignes ont changé, et envoie une image si Aki n'est pas devant son PC.
 7. « Fais-le toujours seul maintenant » : sur ce dépôt (overmate), tu ouvres la demande de fusion (PR) et tu la fusionnes toi-même, sans lui demander de cliquer. Exception : pour le serveur de paiement (dépôt privé `coopo-paiement`), tu prépares la PR et c'est Aki qui la fusionne.
-8. « À partir de maintenant, ajoute les limites dans le Excel » : chaque limite d'une fonction (nombre maximum, taille, durée…) va dans la feuille « Limites ».
+8. « À partir de maintenant, ajoute les limites dans le Excel » : chaque limite d'une fonction (nombre maximum, taille, durée…) va dans la page « Limites » du carnet.
 9. Ne lance pas de sous-agents, sauf si Aki le demande.
 10. Ne modifie et ne supprime jamais les vrais messages d'Aki ou des joueurs dans la base.
 
@@ -42,7 +42,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 5. Relance `node tests/tout.js apres`, puis `node tests/comparer.js avant apres`. Tout doit être « même », sauf ce que tu as voulu changer. Si une ancienne vérification n'a plus de sens, adapte-la et dis pourquoi dans la PR.
 6. Regarde le résultat pour de vrai, avec des captures : téléphone (360 px de large) et ordinateur (1280 px), dans les thèmes Coopô et Sombre.
 7. Ouvre la PR en français (ce qui change, comment c'est vérifié), fusionne-la, puis vérifie que GitHub Pages a bien publié et que le site en ligne sert la nouvelle version.
-8. Mets à jour le Excel, puis explique à Aki.
+8. Mets à jour le carnet Obsidian (la ligne, le journal, les limites, les choix), puis explique à Aki.
 
 ## Les vérifications (dossier `tests/`)
 
@@ -50,11 +50,33 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 - Il faut Node.js et Playwright : `npm install playwright` puis `npx playwright install chromium` (une seule fois).
 - Le mode d'emploi est dans `tests/README.md`.
 
-## Le tableau de suivi (« le Excel »)
+## Le carnet de suivi (Obsidian, à la place du « Excel »)
 
-- C'est un tableau dans les artefacts Claude d'Aki : https://claude.ai/artifact/4hJHFdcVWupa1HKJAuJAhT
-- Feuilles : **Choses à faire** (une ligne par demande : titre, demande, avancement, taille, état, priorité), **Choses à retenir**, **Limites**, **Journal** (une ligne par jour, la plus récente en haut), **Dépenses**.
-- Si tu ne peux pas l'ouvrir d'ici, dis-le à Aki et donne-lui, à la fin, les lignes à ajouter.
+- C'est le dossier `Coopô` du coffre Obsidian d'Aki, sur son PC : `Documents/Obsidian Vault/Coopô/` (dans OneDrive). Ce sont de simples fichiers. L'ancien tableau Claude est dans un autre compte et ne sert plus.
+- Pour l'ouvrir : `obsidian://open?vault=Obsidian%20Vault&file=Coop%C3%B4%2FTableau.base`. Trois vues : **À toi de jouer** (ce qu'Aki doit décider), **Colonnes** (une carte se déplace à la souris, et ça change son statut) et **Toutes les lignes**.
+- **Une ligne du tableau = une note** dans `Choses à faire/`. Le nom du fichier est le titre (sans `\ / : * ? " < > | # ^ [ ]`). Tout est en haut de la note :
+
+  ```yaml
+  ---
+  Numéro: 103
+  Statut: En cours
+  Priorité: Haute
+  Taille: Petite
+  À toi: "Ce qu'Aki doit décider ou faire"
+  Demande: "Ce que ça demande"
+  Avancement: "Où on en est"
+  Fini le: 2026-12-27
+  Version: 76
+  ---
+  ```
+
+  - `Statut` : À discuter, À préciser, À faire, En cours ou Fait. `Priorité` : Haute, Moyenne, Basse, ou pas de ligne. `Taille` : Petite, Moyenne ou Grande.
+  - `À toi` seulement s'il y a quelque chose à décider : la ligne se montre alors dans « À toi de jouer ». On l'enlève quand c'est réglé. `Fini le` et `Version` quand c'est en ligne.
+  - Les numéros ne changent jamais (ce sont ceux de ce fichier et des anciennes demandes). La dernière ligne créée est la 102. Une note sans numéro vient d'Aki : lui donner le numéro suivant et compléter le reste, sans changer ses mots.
+- **Les autres pages** : `Limites.md` ; `Journal.md` (une partie par jour, la plus récente en haut) ; `Choix.md` (ce qu'Aki a décidé : à lire avant de travailler) ; `Idées.md` (Aki y écrit en vrac sous « À trier » ; à « trie mes idées », en faire des lignes du tableau et dire ce qui a été compris).
+- **Relire une note juste avant de la changer** : Aki a pu la modifier. Écrire les notes une par une, avec une petite pause (50 ms) : au-delà d'une douzaine d'un coup, Obsidian en rate. Ne rien toucher d'autre dans le coffre. Jamais de secret, d'e-mail ni de donnée d'un joueur.
+- Les feuilles « Dépenses » et « Sites utilisés » de l'ancien tableau n'ont jamais été retrouvées : ne rien inventer.
+- Si tu ne peux pas ouvrir le carnet d'ici, dis-le à Aki et donne-lui, à la fin, les lignes à ajouter.
 
 ## Où on en est (27 décembre 2026)
 
@@ -100,10 +122,10 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 - **Version 63 : profil du mate, statut et bio** (Aki trouvait Coopô « vide » à côté de Discord). Sur ordinateur large (≥ 1 200 px), un panneau à droite d'une conversation privée montre le mate : bannière, statut, bio, « Joue à », compatibilité, flamme, groupes en commun (`mateSide` dans `js/messages.js`, styles `coopo-profil-mate`). Statut (60 caractères) et bio (190) écrits dans « Modifier mon profil », enregistrés dans le profil (`status`, `bio` : les règles v15 l'acceptent déjà) ; numéros et liens refusés, et jamais affichés (`pSafe`).
 - **Version 62 : salons dans les groupes** (ligne 79), façon Discord. Le groupe garde `channels = { c1:'ranked', … }` (8 cases, créateur seulement) et un message porte `ch` ; sans `ch`, il est dans #général. Un salon supprimé garde sa case vide et ses messages reviennent dans #général. Code : `gChans`, `gChansDialog` dans `js/groupes.js`. **Il faut les règles Firebase v15** (Aki les publie lui-même : Claude n'a pas accès à Firebase, Aki colle les règles dans la conversation et Claude lui rend les lignes à changer).
 - **Version 61** (27 novembre), demandes d'Aki « tout est trop espacé » et « un onglet communauté comme Root » : toutes les pages plus serrées (quatre blocs de styles à la fin de `index.html` : `coopo-serre-msg`, `coopo-serre-pages`, `coopo-statut-roles`, `coopo-commu`) ; l'heure sur la ligne du message ; statut « Joue à… » (il suit « Je suis dispo ») ; rôles colorés dans les groupes ; onglet Communauté › Communautés (`viewCommus` dans `js/groupes.js`), qui montre les groupes publics en cartes. Rien de nouveau n'est enregistré dans Firebase.
-- **Pas encore fait** (lignes 80, 81 du Excel) : salon vocal ouvert (règles Firebase et sans doute un service audio), Hype et décorations animées des communautés (serveur de paiement). La place d'une décoration est prête dans les bannières (`.cm-deco[data-deco]`).
+- **Pas encore fait** (lignes 80 et 81 du tableau) : salon vocal ouvert (règles Firebase et sans doute un service audio), Hype et décorations animées des communautés (serveur de paiement). La place d'une décoration est prête dans les bannières (`.cm-deco[data-deco]`).
 - **Version 60** (27 novembre) : « écrit… » ne s'affiche plus à tort en entrant dans une conversation (ligne 74) ; une conversation sans message montre le jeu en commun ; ligne de la flamme lisible sur téléphone dans tous les thèmes.
 - **Tarifs** (ligne 75) : prix choisis par Aki le 27 décembre, voir la version 75.
 - **Version 59**. Le texte de la flamme se lit dans le thème Coopô clair (ligne 67). L'étiquette « En commun » reste sur une ligne (ligne 56). Bandeau de prudence, avec un bouton Signaler, dans les conversations privées entre un adulte et un 13-17 ans (ligne 25). La page Messages garde le menu du haut entre 861 et 999 px de large. Menu d'une conversation ou d'un groupe dans la liste (appui long, clic droit), d'après une vidéo d'Aki, sans « Archiver » : épingler, marquer comme lu, sourdine, bloquer, signaler, supprimer (ligne 72). Sourdine, épingles de groupes et conversations supprimées sont gardées sur l'appareil (`S.rowp`), sans toucher aux règles Firebase ; « Supprimer » une conversation ne supprime aucun message dans la base.
 - **Plaques Koï et Nuages** (ligne 55) : en vente dès que la demande de `coopo-paiement` est fusionnée, voir la version 75. Soleil rouge est abandonnée. L'ancienne PR #6 est remplacée.
 - **Autres lignes ouvertes** : 59 (passer Vercel en Pro ou déplacer le serveur de paiement), 21 (envoi de vidéos : il faut un service de stockage). Les autres attendent une décision d'Aki (12, 17, 31, 32, 7).
-- La liste complète et à jour est dans le Excel.
+- La liste complète et à jour est dans le carnet Obsidian.
