@@ -14,7 +14,7 @@ async function setup(o, skin = 'defaut') {
   await page.evaluate(s => { applySkin(s); route(); }, skin); await page.waitForTimeout(400);
   return { browser, page, log, context };
 }
-const st = page => page.evaluate(() => { const c = document.querySelector('.chat-page'), u = document.getElementById('nav-under'); return { hash: location.hash, chat: !!c, x: c ? Math.round(new DOMMatrixReadOnly(getComputedStyle(c).transform === 'none' ? 'matrix(1,0,0,1,0,0)' : getComputedStyle(c).transform).m41) : null, under: !!u, underVis: u ? getComputedStyle(u).visibility : null, underList: !!(u && u.querySelector('.dm-list-page,.g-home,.home,.dm-shell')), y: Math.round(scrollY), busy: navBusy() }; });
+const st = page => page.evaluate(() => { const c = document.querySelector('.chat-page'), u = document.getElementById('nav-under'); return { hash: location.hash, chat: !!c, x: c ? Math.round(new DOMMatrixReadOnly(getComputedStyle(c).transform === 'none' ? 'matrix(1,0,0,1,0,0)' : getComputedStyle(c).transform).m41) : null, under: !!u, underVis: u ? getComputedStyle(u).visibility : null, underList: !!(u && u.querySelector('.dm-list-page,.g-home,.home,.dm-shell,.n-sal')), y: Math.round(pgY()), busy: navBusy() }; });
 async function swipe(page, cdp, x0, x1, y, steps = 14, pause = 16, hold = false) {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
   for (let k = 1; k <= steps; k++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * k / steps, y }] }); await page.waitForTimeout(pause); }
@@ -26,10 +26,10 @@ async function swipe(page, cdp, x0, x1, y, steps = 14, pause = 16, hold = false)
     const { browser, page, log, context } = await setup({ width: 360, height: 740, mobile: true, touch: true, motion: true, dsf: SHOT ? 2 : 1 }, skin);
     const cdp = await context.newCDPSession(page);
     await nav(page, 'messages', 900);
-    await page.evaluate(() => scrollTo(0, 150)); await page.waitForTimeout(300);
-    const y0 = await page.evaluate(() => Math.round(scrollY));
+    await page.evaluate(() => pgTo(150)); await page.waitForTimeout(300);
+    const y0 = await page.evaluate(() => Math.round(pgY()));
     // toucher une conversation : elle arrive par la droite
-    const row = await page.evaluate(() => { const r = [...document.querySelectorAll('a.sn-row')].find(a => { const b = a.getBoundingClientRect(); return b.top > 120 && b.bottom < 560; }); const b = r.getBoundingClientRect(); return { x: b.left + 120, y: b.top + b.height / 2, href: r.getAttribute('href') }; });
+    const row = await page.evaluate(() => { const r = [...document.querySelectorAll('#sn-list a.n-m')].find(a => { const b = a.getBoundingClientRect(); return b.top > 120 && b.bottom < 560; }); const b = r.getBoundingClientRect(); return { x: b.left + 120, y: b.top + b.height / 2, href: r.getAttribute('href') }; });
     await page.touchscreen.tap(row.x, row.y);
     await page.waitForTimeout(90);
     const mid = await st(page);
@@ -73,27 +73,27 @@ async function swipe(page, cdp, x0, x1, y, steps = 14, pause = 16, hold = false)
     const bt = await st(page); await page.waitForTimeout(600); const bt2 = await st(page);
     ok(`${skin} · bouton ‹ : la conversation sort par la droite, puis la liste`, bt.chat && bt.x > 20 && bt.underVis === 'visible' && bt2.hash === '#/messages' && !bt2.under, { bt, bt2 });
     // la rattraper en plein vol : toucher pendant qu'elle arrive
-    await page.evaluate(() => document.querySelector('a.sn-row[href="#/messages/a06"]').click()); await page.waitForTimeout(60);
+    await page.evaluate(() => document.querySelector('#sn-list a.n-m[href="#/messages/a06"]').click()); await page.waitForTimeout(60);
     await swipe(page, cdp, 200, 230, 420, 3, 16, true); await page.waitForTimeout(40);
     const caught = await st(page);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(600);
     const after = await st(page);
     ok(`${skin} · rattrapée en plein vol : elle reste sous le doigt, puis se pose`, caught.x > 30 && after.hash === '#/messages/a06' && after.x === 0 || after.hash === '#/messages', { caught, after });
-    // v20 — groupe : depuis la liste des messages (les groupes y sont maintenant), le bouton ‹ Messages fait la sortie animée
+    // v68 — groupe : sa photo dans la colonne ouvre sa page (salons et membres) ; un salon ouvre la discussion, qui arrive par la droite
     await nav(page, 'messages', 800);
-    const gm = await page.evaluate(() => { const r = document.querySelector('a.sn-row.grp[href="#/groupe/g1"]'); return r ? (r.click(), true) : false; }); await page.waitForTimeout(90);
+    await page.evaluate(() => document.querySelector('#sr-groups a[href="#/salons/g1"]').click()); await page.waitForTimeout(700);
+    const gm = await page.evaluate(() => { const r = document.querySelector('#g-sal [data-chan=""]'); return r ? (r.click(), true) : false; }); await page.waitForTimeout(90);
     const gm1 = await st(page); await page.waitForTimeout(500);
     const gback = await page.evaluate(() => { const b = document.querySelector('.chat-page .chat-head .back'); return b && b.getAttribute('href'); });
     await page.evaluate(() => document.querySelector('.chat-page .chat-head .back').click()); await page.waitForTimeout(150);
     const gm2 = await st(page); await page.waitForTimeout(600); const gm3 = await st(page);
-    ok(`${skin} · groupe depuis Messages : arrive par la droite (liste dessous), le bouton ‹ Messages la fait sortir vers la liste`, gm && gm1.chat && gm1.x > 10 && gm1.underList && gback === '#/messages' && gm2.chat && gm2.x > 20 && gm3.hash === '#/messages' && !gm3.under, { gm1, gback, gm2, gm3 });
-    // groupe : depuis la page des groupes
-    await nav(page, 'groupe', 800);
-    const g = await page.evaluate(() => { const r = document.querySelector('a[href^="#/groupe/g1"]'); return r ? (r.click(), true) : false; }); await page.waitForTimeout(600);
+    ok(`${skin} · un salon du groupe : arrive par la droite (la page du groupe dessous), le bouton retour la fait sortir vers la page du groupe`, gm && gm1.chat && gm1.x > 10 && gm1.underList && gback === '#/salons/g1' && gm2.chat && gm2.x > 20 && gm3.hash === '#/salons/g1' && !gm3.under, { gm1, gback, gm2, gm3 });
+    // groupe : la même chose avec le doigt
+    const g = await page.evaluate(() => { const r = document.querySelector('#g-sal [data-chan=""]'); return r ? (r.click(), true) : false; }); await page.waitForTimeout(600);
     const g1 = await st(page);
     await swipe(page, cdp, 40, 300, 420, 16, 20); await page.waitForTimeout(700);
     const g2 = await st(page);
-    ok(`${skin} · groupe : arrive par la droite, retour en glissant vers la page des groupes`, g && g1.hash === '#/groupe/g1' && g1.chat && g2.hash === '#/groupe' && !g2.under, { g1, g2 });
+    ok(`${skin} · groupe : retour en glissant vers la page du groupe`, g && g1.hash === '#/groupe/g1' && g1.chat && g2.hash === '#/salons/g1' && !g2.under, { g1, g2 });
     // conversation ouverte directement (sans page d'avant) : retour vers la liste
     await page.evaluate(() => { NAVX.prev = ''; location.hash = '#/messages/a07'; }); await page.waitForTimeout(700);
     const dir = await st(page);
@@ -118,7 +118,7 @@ async function swipe(page, cdp, x0, x1, y, steps = 14, pause = 16, hold = false)
     const { browser, page, log, context } = await setup({ width: 360, height: 740, mobile: true, touch: true });
     const cdp = await context.newCDPSession(page);
     await nav(page, 'messages', 800);
-    await page.evaluate(() => document.querySelector('a.sn-row[href="#/messages/a03"]').click()); await page.waitForTimeout(40);
+    await page.evaluate(() => document.querySelector('#sn-list a.n-m[href="#/messages/a03"]').click()); await page.waitForTimeout(40);
     const r1 = await st(page);
     await swipe(page, cdp, 40, 300, 420, 16, 20); await page.waitForTimeout(500);
     const r2 = await st(page);

@@ -36,7 +36,7 @@ async function scenario(name, opts, fn) {
     // demande + acceptation simulée, puis numéro bloqué dans le chat
     await nav(page, 'joueur/k01', 400); await page.click('#mate'); await page.waitForTimeout(500);
     await page.evaluate(() => { const d = window.__mock.db, k = Object.keys(d).find(x => x.startsWith('requests/') && x.endsWith('_k01')); d[k].status = 'accepted'; window.__mock.set(k, d[k]); S.requests.forEach(r => r.status = 'accepted'); save(); }); await nav(page, 'messages/k01', 500);
-    await page.fill('#chatin', 'appelle moi au 07 59 27 65 22'); await page.click('#chatform button'); await page.waitForTimeout(300);
+    await page.fill('#chatin', 'appelle moi au 07 59 27 65 22'); await page.press('#chatin', 'Enter'); await page.waitForTimeout(300);
     note('numéro bloqué (mineur)', [await toast(), await page.evaluate(() => document.querySelectorAll('.bubble').length)]);
   });
 

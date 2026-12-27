@@ -26,10 +26,9 @@ const BOARD_ICO={
 function boardHead(tab,sub,action){
   const nA=annoncesAll().length, nT=tournoisAll().filter(t=>t.status==='open'&&t.date>Date.now()).length;
   const T=[['communautes','Communautés',0],['annonces','Annonces',nA],['sessions','Sessions',0],['tournois','Tournois',nT]];   // v27 — « Communautés » en premier : découvrir les groupes publics, à la façon de Root
-  // v30 — ordinateur : les quatre onglets deviennent une colonne à gauche, comme la colonne « Découverte » de Root (téléphone : les pastilles, comme avant)
-  const nav=`<nav class="board-nav" aria-label="Communauté"><div class="board-nav-in"><b class="board-nav-h">Communauté</b>${T.map(([k,l,n])=>`<a class="board-nav-it" href="#/groupes/${k}"${tab===k?' aria-current="page"':''}><i aria-hidden="true">${BOARD_ICO[k]}</i><span>${l}</span>${n?`<em>${n}</em>`:''}</a>`).join('')}</div></nav>`;
-  return `${nav}<div class="page-head"><div><h2>Communauté</h2><p>${sub}</p></div>${action||''}</div>
-    <div class="chips board-tabs" role="tablist">${T.map(([k,l,n])=>`<a class="chip" role="tab" href="#/groupes/${k}" aria-selected="${tab===k}" aria-pressed="${tab===k}">${l}${n?` <span class="cnt">${n}</span>`:''}</a>`).join('')}</div>
+  // v68 — comme dans Root : un grand titre, puis des onglets soulignés qui défilent de côté
+  const act=(action||'').replace(/class="btn btn-ac"([^>]*)>([^<]*)</,(m,a,t)=>`class="btn btn-ac n-h-act"${a} aria-label="${t}" title="${t}">${NI.plus}<span>${t}</span><`);   // téléphone : un « + » rond ; ordinateur : le texte
+  return `${nHaut('Explorer',{ret:'#/accueil',act})}<nav class="n-ong board-tabs" aria-label="Explorer">${T.map(([k,l,n])=>`<a href="#/groupes/${k}"${tab===k?' aria-current="page"':''}>${l}${n?`<span class="n-pt">${n}</span>`:''}</a>`).join('')}</nav>
     ${discordOK()?`<div class="discord-row"><span>Envie de parler en vocal ? Le serveur Discord COOPO est ouvert.</span>${discordBtn('btn btn-sm')}</div>`:''}`;
 }
 function viewSquads(tab){
@@ -78,8 +77,8 @@ function annonceCard(a){
 }
 function viewAnnonces(){
   const list=annoncesAll(), me=S.me;
-  app.innerHTML=`<div class="wrap page">${boardHead('annonces','Dis ce que tu cherches pour une partie, ou réponds aux annonces des autres.',me?'<button class="btn btn-ac" id="newan">Publier une annonce</button>':'<a class="btn btn-ac" href="#/inscription">Créer mon compte</a>')}
-    <div class="grid">${list.length?list.map(annonceCard).join('')
+  app.innerHTML=`<div class="wrap page n-page n-large">${boardHead('annonces','Dis ce que tu cherches pour une partie, ou réponds aux annonces des autres.',me?'<button class="btn btn-ac" id="newan">Publier une annonce</button>':'<a class="btn btn-ac" href="#/inscription">Créer mon compte</a>')}
+    <div class="n-corps grid">${list.length?list.map(annonceCard).join('')
       :`<div class="empty" style="grid-column:1/-1"><h3>Aucune annonce en ce moment</h3><p class="muted">Lance la première : « Je cherche 2 joueurs ${esc((me&&me.games[0])||'Free Fire')} ce soir ». Les annonces disparaissent toutes seules après la partie.</p>${me?'<button class="btn btn-ac" id="newan2">Publier une annonce</button>':''}</div>`}</div></div>`;
   document.getElementById('newan')?.addEventListener('click',newAnnonce);
   document.getElementById('newan2')?.addEventListener('click',newAnnonce);
@@ -165,8 +164,8 @@ function tournoiCard(t){
 }
 function viewTournois(){
   const list=tournoisAll();
-  app.innerHTML=`<div class="wrap page">${boardHead('tournois','Des tournois et défis organisés par l\'équipe Coopô. Inscris-toi, on te prévient avant le début.',isAdmin()?'<button class="btn btn-ac" id="newto">Créer un tournoi</button>':'')}
-    <div class="grid">${list.length?list.map(tournoiCard).join('')
+  app.innerHTML=`<div class="wrap page n-page n-large">${boardHead('tournois','Des tournois et défis organisés par l\'équipe Coopô. Inscris-toi, on te prévient avant le début.',isAdmin()?'<button class="btn btn-ac" id="newto">Créer un tournoi</button>':'')}
+    <div class="n-corps grid">${list.length?list.map(tournoiCard).join('')
       :`<div class="empty" style="grid-column:1/-1"><h3>Pas de tournoi pour le moment</h3><p class="muted">Les prochains tournois s'afficheront ici. Active les notifications pour ne rien rater.</p></div>`}</div></div>`;
   document.getElementById('newto')?.addEventListener('click',()=>editTournoi(null));
 }
@@ -245,12 +244,11 @@ document.addEventListener('click',e=>{
 function boardsTeaser(){
   if(!S.me) return '';
   const t=tournoisAll().find(x=>x.status==='open'&&x.date>Date.now()&&tournoiOpenTo(x)), an=annoncesAll().filter(a=>!isMine(a)).slice(0,t?2:3);
-  const head=`<div class="dispo-head"><h3>Communauté</h3><a class="linkbtn" href="#/groupes/annonces">Tout voir</a></div>`;
-  const go='<svg class="menu-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  if(!an.length&&!t) return `<section class="home-sec reveal board-teaser">${head}<div class="list-card pad"><p class="muted">Tu cherches des joueurs pour une partie précise ? Publie une annonce, par exemple « Je cherche 2 joueurs ${esc(S.me.games[0]||'Free Fire')} ce soir ».</p><div><a class="btn btn-sm btn-ac" href="#/groupes/annonces">Publier une annonce</a></div></div></section>`;
-  return `<section class="home-sec reveal board-teaser">${head}<div class="list-card">
-    ${t?`<a class="lc-row" href="#/groupes/tournois"><i class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg></i><span class="lc-txt"><b>${esc(t.title)}</b><small><em>Tournoi</em> · ${esc(fmtDay(t.date))} · ${(t.players||[]).length}/${+t.max||0} inscrits</small></span>${go}</a>`:''}
-    ${an.map(a=>{ const who=PLAYERS.find(p=>p.id===a.by), n=+a.need||1, when=(WHEN.find(w=>w[0]===a.when)||[,''])[1]; return `<a class="lc-row" href="#/groupes/annonces">${who?avatar(who,40):`<i class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.profil}</svg></i>`}<span class="lc-txt"><b>${esc(who?who.name:(a.byName||'Joueur'))}</b><small>${when?`<em>${when}</em> · `:''}${esc(a.game)} · cherche ${n} joueur${n>1?'s':''}${a.rank?` · ${esc(a.rank)}`:''}</small></span>${go}</a>`; }).join('')}
+  const head=`<div class="n-t"><span>Communauté</span><a href="#/groupes/annonces">Tout voir</a></div>`;
+  if(!an.length&&!t) return `<section class="home-sec board-teaser">${head}<div class="n-bloc"><p>Tu cherches des joueurs pour une partie précise ? Publie une annonce, par exemple « Je cherche 2 joueurs ${esc(S.me.games[0]||'Free Fire')} ce soir ».</p><a class="btn btn-sm btn-ac" href="#/groupes/annonces">Publier une annonce</a></div></section>`;
+  return `<section class="home-sec board-teaser">${head}<div class="n-lignes">
+    ${t?`<a class="n-l" href="#/groupes/tournois"><span class="nf-logo">${NI.coupe}</span><div><b><span>${esc(t.title)}</span></b><small>Tournoi · ${esc(fmtDay(t.date))} · ${(t.players||[]).length}/${+t.max||0}</small></div></a>`:''}
+    ${an.map(a=>{ const who=PLAYERS.find(p=>p.id===a.by), n=+a.need||1, when=(WHEN.find(w=>w[0]===a.when)||[,''])[1]; return `<a class="n-l" href="#/groupes/annonces">${who?avatar(who,44):`<span class="nf-logo">${NI.annonce}</span>`}<div><b><span>${esc(who?who.name:(a.byName||'Joueur'))}</span></b><small>${esc(a.game)} · cherche ${n} joueur${n>1?'s':''}${when?` · ${when}`:''}</small></div></a>`; }).join('')}
   </div></section>`;
 }
 

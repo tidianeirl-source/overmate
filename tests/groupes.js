@@ -20,27 +20,25 @@ const W = +(process.env.W || 1280), H = +(process.env.H || 800), SHOT = process.
       if (SHOT) await page.screenshot({ path: `${SHOT}/${W}-${String(out.length).padStart(2, '0')}-${name.replace(/[^a-z0-9]+/gi, '_')}.png` }); }
     catch (e) { bad++; out.push('⚠ ' + name + ' EXCEPTION ' + String(e.message).slice(0, 300)); } };
   const ev = (f, a) => page.evaluate(f, a);
-  const GB = mobile ? '[data-nav="groupe"] .tb-badge' : '#sr-groups .dm-ico.plus .dm-dot';   // v23 — ordinateur : plus d'onglet Groupes dans la colonne, les invitations sont sur le « + »
+  const GB = mobile ? '.cq-bas [data-cq-plus] .cq-inv' : '.cq-plus-pc .cq-inv';   // v68 — les invitations sont sur le « + »
   await open(page, '', 600);
   await ev(() => window.__mock.signIn('a01@test.ci')); await page.waitForTimeout(2600);
   await ev(() => { const d = document.getElementById('dlg'); if (d.open) d.close(); });
   if (SKIN) { await ev(s => { applySkin(s); route(); }, SKIN); await page.waitForTimeout(300); }
-  await step('onglet Groupes dans la navigation', async () => {
-    const r = await ev(gb => ({ tabs: [...document.querySelectorAll(innerWidth >= 1000 ? '.sr-nav a' : '#tabbar a')].map(a => a.dataset.nav), badge: (document.querySelector(gb) || {}).textContent || '' }), GB);
+  await step('mes groupes dans la navigation', async () => {
+    const r = await ev(gb => ({ tabs: [...document.querySelectorAll('#coque .cq-main a')].map(a => a.dataset.nav), badge: (document.querySelector(gb) || {}).textContent || '' }), GB);
     out.push('   onglets : ' + r.tabs.join(', ') + ' · pastille ' + (mobile ? 'Groupes' : 'du +') + ' : ' + r.badge);
-    if (mobile) { check(r.tabs.includes('groupe') && r.tabs.indexOf('groupe') === r.tabs.indexOf('messages') + 1, 'un onglet « Groupes » juste après Messages');
-      check(r.badge === '2', 'pastille : 1 invitation + 1 groupe avec du nouveau'); }
-    else { check(!r.tabs.includes('groupe') && r.tabs.includes('messages'), 'v23 — pas d\'onglet « Groupes » dans la colonne : les ronds des groupes et le « + » suffisent');
-      check(r.badge === '1', 'pastille du « + » : 1 invitation'); } });
-  await step(mobile ? 'Messages : les mates et les groupes (téléphone)' : 'Messages : seulement les mates (ordinateur)', async () => { await nav(page, 'messages', 700);
+    check(r.tabs.join() === 'accueil,messages,matchs', 'v68 — Accueil, Messages, Matchs, puis une photo par groupe');
+    check(r.badge === '1', 'pastille du « + » : 1 invitation'); });
+  await step('Messages : seulement les mates', async () => { await nav(page, 'messages', 700);
     const r = await ev(() => { const vis = sel => [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length).length;   // v20 — sur ordinateur, la liste du téléphone est dans la page mais cachée
       return { grp: vis('#dm-side .g-row, .sn-row.grp'), chip: vis('[data-snf="group"]'), fab: vis('.sn-fab'), cur: (document.querySelector('[aria-current="page"][data-nav]') || {}).dataset?.nav }; });
-    if (mobile) check(r.grp >= 1 && r.chip && r.fab, 'groupes dans la liste, filtre Groupes, bouton +'); else check(!r.grp && !r.chip && !r.fab, 'aucun groupe, ni filtre Groupes, ni bouton +'); check(r.cur === 'messages', 'onglet Messages allumé'); });
+    check(!r.grp && !r.chip && !r.fab, 'v68 — seulement les mates : les groupes sont dans la colonne'); check(r.cur === 'messages', 'onglet Messages allumé'); });
   await step('page Groupes', async () => { await nav(page, 'groupe', 800);
-    const r = await ev(() => ({ cur: (document.querySelector('[aria-current="page"][data-nav]') || {}).dataset?.nav, side: [...document.querySelectorAll('#g-side .dm-row')].map(a => a.textContent.trim().slice(0, 30)), inv: document.querySelectorAll('.g-inv').length, pub: document.querySelectorAll('.g-card').length, mine: document.querySelectorAll('.g-mine-sec .sn-row').length, create: document.querySelectorAll('[data-g-new]').length, dmSide: !!document.getElementById('dm-side') }));
+    const r = await ev(() => ({ titre: (document.querySelector('.g-home h1') || {}).textContent, inv: document.querySelectorAll('.g-inv').length, pub: document.querySelectorAll('.g-home .nf-dem:not(.g-inv) [data-gjoin]').length, mine: document.querySelectorAll('.g-mine-sec .n-l').length, create: document.querySelectorAll('[data-g-new]').length, dmSide: !!document.getElementById('dm-side') }));
     out.push('   ' + JSON.stringify(r));
-    check(r.cur === 'groupe', 'onglet Groupes allumé'); check(!r.dmSide, 'pas la colonne des messages privés'); check(r.inv === 1, 'invitation visible'); check(r.pub === 1, 'groupe public visible'); check(r.create >= 1, 'bouton « Créer un groupe »');
-    if (!mobile) check(r.side.length >= 3 && /Créer un groupe/.test(r.side[0]), 'colonne de gauche : Créer, Trouver, mes groupes'); else check(r.mine === 1, 'mes groupes dans la page'); }, 300);
+    check(r.titre === 'Tes groupes', 'titre « Tes groupes »'); check(!r.dmSide, 'pas la colonne des messages privés'); check(r.inv === 1, 'invitation visible'); check(r.pub === 1, 'groupe public visible'); check(r.create >= 1, 'bouton « Créer un groupe »');
+    check(r.mine === 1, 'mes groupes dans la page'); }, 300);
   await step('ancienne adresse #/groupes/groupes', async () => { await nav(page, 'groupes/groupes', 800); const h = await ev(() => location.hash); check(h === '#/groupe', 'redirigée vers #/groupe (' + h + ')'); });
   await step('création : étape 1', async () => { await ev(() => document.querySelector('[data-g-new]').click()); await page.waitForTimeout(400);
     const r = await ev(() => ({ step: (document.querySelector('#dlg .g-step') || {}).textContent, ok: (document.getElementById('g-ok') || {}).textContent }));
@@ -59,9 +57,9 @@ const W = +(process.env.W || 1280), H = +(process.env.H || 800), SHOT = process.
     out.push('   ' + JSON.stringify(r));
     check(/^#\/groupe\/g/.test(r.hash), 'ouvre le nouveau groupe'); check(r.name === 'Squad du samedi' && r.priv === true, 'nom et « privé » enregistrés'); check((r.invited || []).length === 2, '2 mates invités');
     check(r.ups.length === 2 && r.ups.every(n => n === 1), 'une invitation par écriture (règles v7)'); check(r.notifs === 2, '2 notifications envoyées'); check(/2 mates invités/.test(r.toast), 'message : ' + r.toast); }, 600);
-  await step('nouveau groupe : bouton Ajouter des mates', async () => { const r = await ev(() => ({ head: !!document.getElementById('g-add'), empty: (document.querySelector('.chat-empty') || {}).textContent || '', side: !!document.getElementById('g-side'), dm: !!document.getElementById('dm-side'), cur: (document.querySelector('[aria-current="page"][data-nav]') || {}).dataset?.nav }));
+  await step('nouveau groupe : bouton Ajouter des mates', async () => { const r = await ev(() => ({ head: !!document.getElementById('g-add'), empty: (document.querySelector('.nm-deb') || {}).textContent || '', side: !!document.getElementById('g-cote'), dm: !!document.getElementById('dm-side'), cur: (document.querySelector('#sr-groups [aria-current="page"]') || {}).title }));
     out.push('   ' + JSON.stringify(r));
-    check(r.head, 'bouton « Ajouter des mates » en haut du groupe'); check(/Ajouter des mates/.test(r.empty) && /2 invitations en attente/.test(r.empty), 'groupe vide : bouton + « 2 invitations en attente »'); check(!r.dm, 'pas la colonne des messages privés'); check(r.cur === 'groupe', 'onglet Groupes allumé'); }, 300);
+    check(r.head, 'bouton « Ajouter des mates » en haut du groupe'); check(/Ajouter des mates/.test(r.empty) && /2 invitations en attente/.test(r.empty), 'groupe vide : bouton + « 2 invitations en attente »'); check(!r.dm, 'pas la colonne des messages privés'); check(r.cur === 'Squad du samedi', 'la photo du groupe est marquée dans la colonne'); }, 300);
   await step('ajouter des mates depuis le groupe', async () => { await page.click('#g-add'); await page.waitForTimeout(350);
     const r = await ev(() => ({ title: document.querySelector('#dlg h3').textContent, dis: document.querySelectorAll('#dlg .g-pick input:disabled').length, free: document.querySelectorAll('#dlg .g-pick input:not(:disabled)').length, send: (document.getElementById('g-send') || {}).disabled }));
     out.push('   ' + JSON.stringify(r));
@@ -69,14 +67,14 @@ const W = +(process.env.W || 1280), H = +(process.env.H || 800), SHOT = process.
     await ev(() => { const i = document.querySelector('#dlg .g-pick input:not(:disabled)'); i.checked = true; i.dispatchEvent(new Event('change')); });
     await page.click('#g-send'); await page.waitForTimeout(900);
     const inv = await ev(() => { const id = location.hash.split('/')[2]; return window.__mock.db['groups/' + id].invited.length; }); check(inv === 3, '3 invitations au total'); }, 400);
-  await step('groupe existant (discussion)', async () => { await nav(page, 'groupe/g3', 900); const r = await ev(() => ({ msgs: document.querySelectorAll('#chatbox .bubble').length, add: !!document.getElementById('g-add'), on: (document.querySelector('#g-side .dm-row.on') || {}).textContent || '' }));
-    check(r.msgs === 1, 'messages du groupe'); check(r.add, 'bouton Ajouter des mates'); if (!mobile) check(/Mes potes/.test(r.on), 'le groupe est allumé à gauche'); }, 300);
+  await step('groupe existant (discussion)', async () => { await nav(page, 'groupe/g3', 900); const r = await ev(() => ({ msgs: document.querySelectorAll('#chatbox .bubble').length, add: !!document.getElementById('g-add'), on: (document.querySelector('#sr-groups [aria-current="page"]') || {}).title || '' }));
+    check(r.msgs === 1, 'messages du groupe'); check(r.add, 'bouton Ajouter des mates'); check(/Mes potes/.test(r.on), 'la photo du groupe est marquée dans la colonne'); }, 300);
   await step('rejoindre une invitation', async () => { await nav(page, 'groupe', 800); await ev(() => document.querySelector('[data-gjoin="g2"]').click()); await page.waitForTimeout(900);
     const r = await ev(gb => ({ hash: location.hash, members: window.__mock.db['groups/g2'].members, badge: (document.querySelector(gb) || {}).textContent || '' }), GB);
     check(r.hash === '#/groupe/g2' && r.members.includes('a01'), 'groupe rejoint'); check(!r.badge, 'plus de pastille'); }, 300);
-  await step('le + de la colonne ouvre la création', async () => { if (mobile) { await nav(page, 'groupe', 600); await ev(() => document.querySelector('.sn-fab').click()); } else { await nav(page, 'groupe', 600); await page.click('#g-side .g-act-new'); }
+  await step('le + de la colonne ouvre la création', async () => { await nav(page, 'groupe', 600); await page.click(mobile ? '.cq-bas [data-cq-plus]' : '.cq-plus-pc'); await page.waitForTimeout(400); await page.click('#dlg [data-cq-creer]');
     await page.waitForTimeout(500); const r = await ev(() => ({ open: document.getElementById('dlg').open, step: (document.querySelector('#dlg .g-step') || {}).textContent || '', hash: location.hash }));
-    check(r.open && /Étape 1/.test(r.step), 'création ouverte'); check(r.hash === '#/groupe', 'adresse remise à #/groupe'); await ev(() => document.getElementById('dlg').close()); }, 300);
+    check(r.open && /Étape 1/.test(r.step), 'création ouverte'); check(r.hash === '#/groupe', 'on reste sur la même page'); await ev(() => document.getElementById('dlg').close()); }, 300);
   await step('nouvelle invitation en direct : pastille', async () => { await nav(page, 'accueil', 700);
     const b0 = await ev(gb => (document.querySelector(gb) || {}).textContent || '', GB);
     await ev(() => { const t = Date.now(); window.__mock.set('groups/g7', { name: 'Les nouveaux du soir', desc: '', game: '', image: '', private: true, owner: 'a09', mods: [], members: ['a09'], invited: ['a01'], kicked: [], ageGroup: 'adult', at: t });
@@ -84,7 +82,7 @@ const W = +(process.env.W || 1280), H = +(process.env.H || 800), SHOT = process.
     await page.waitForTimeout(1500);
     const r = await ev(gb => ({ badge: (document.querySelector(gb) || {}).textContent || '', bell: (document.querySelector('.notif-btn .badge') || {}).textContent || '' }), GB);
     out.push('   avant : « ' + b0 + ' » · après : ' + JSON.stringify(r));
-    check(!b0 && r.badge === '1', (mobile ? 'la pastille Groupes' : 'la pastille du « + »') + ' passe à 1 sans recharger la page'); }, 300);
+    check(!b0 && r.badge === '1', 'la pastille du « + »' + ' passe à 1 sans recharger la page'); }, 300);
   console.log(out.join('\n')); console.log(bad ? bad + ' problème(s)' : 'tout est bon'); if (log.console.length) console.log('console :', [...new Set(log.console)].filter(x => !/preload|Service Worker/.test(x)).slice(0, 8).join(' | ').slice(0, 1200));
   await browser.close();
 })().catch(e => { console.error('TEST FAIL', e); process.exit(1); });

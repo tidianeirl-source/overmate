@@ -330,7 +330,7 @@ const WORLD_LAYERS={ 'cs-sky':[.22,0], 'cs-far':[.15,0], 'cs-mid':[.08,0], 'cs-n
 let _wLast=-1, _wTick=false, _wH=0, _wLayers=null, _wCam2=null;
 function worldScroll(force){
   _wTick=false; const w=document.getElementById('world'); if(!w) return;
-  const r=document.documentElement, y=NAVX.under&&NAVX.from?NAVX.y:window.scrollY; r.classList.toggle('scrolled', y>10);   // v18 — dans une conversation, le décor reste où était la page d'avant (on la revoit en glissant)
+  const r=document.documentElement, y=NAVX.under&&NAVX.from?NAVX.y:pgY(); r.classList.toggle('scrolled', y>10);   // v18 — dans une conversation, le décor reste où était la page d'avant (on la revoit en glissant)
   const par=!reduced(); if(r.classList.contains('world-par')!==par) r.classList.toggle('world-par',par);
   const cam=w.firstElementChild; if(force||!_wH){ _wH=(cam&&cam.offsetHeight)||400; _wLayers=[...w.querySelectorAll('.cs-l')].map(l=>[l,WORLD_LAYERS[[...l.classList].find(c=>WORLD_LAYERS[c])]]).filter(x=>x[1]); _wCam2=document.querySelector('#world-top > .w-cam'); }
   POND.sync();   // thème Océan : les carpes ne nagent que lorsqu'on voit l'eau, et s'arrêtent dans les autres thèmes (appelée ici car on passe par cette fonction à chaque changement de thème, de mode léger, de taille et de défilement)
@@ -341,7 +341,7 @@ function worldScroll(force){
   if(_wCam2&&S.skin==='ocean') _wCam2.style.transform=cam?cam.style.transform:'';   // la couche du dessus (nénuphars) suit la même caméra
   _wLayers.forEach(([l,k])=>{ l.style.transform=z?`translate3d(0,${(z*k[0]).toFixed(1)}px,0)`+(k[1]?` scale(${(1+z*k[1]).toFixed(4)})`:''):''; });
 }
-window.addEventListener('scroll',()=>{ if(!_wTick){ _wTick=true; requestAnimationFrame(()=>worldScroll()); } },{passive:true});
+PAN.addEventListener('scroll',()=>{ if(!_wTick){ _wTick=true; requestAnimationFrame(()=>worldScroll()); } },{passive:true});
 // Appareil puissant (ordinateur, iPhone, Android avec beaucoup de mémoire) : le dessin lui-même est animé en haut de page
 const WORLD_FAST=(()=>{ try{ const m=navigator.deviceMemory; return m ? m>=8 : (navigator.hardwareConcurrency||4)>=4; }catch(e){ return false; } })();
 function worldLive(){ document.documentElement.classList.toggle('world-live', WORLD_FAST && !reduced()); }
@@ -434,16 +434,19 @@ const POND=(()=>{
   let cv=null, ctx=null, W=0, H=0, dpr=1, fish=[], rings=[], raf=0, on=false, kind='', band=false, last=0, q=0, nf=0, ns=0, began=0, away=false, lives=3, hideT=0, bound=false, drawn=0, rsT=0, touch=false, calm=null;   // kind : '' (rien), 'live', 'eco' ou 'still' · band : le canevas est la bande du haut de page (il défile avec elle) et non l'écran entier
   const ptr={ x:0, y:0, at:-1e9, hit:-1e9 };
   // Y a-t-il quelque chose d'opaque (carte, bouton, barre) à cet endroit ? On remonte de l'élément jusqu'à la page.
+  // v68 : la page est un panneau posé sur le décor. L'eau se voit derrière la colonne (ou la barre du haut) et, sur l'accueil, en haut du panneau : là, ça dépend de la hauteur ('pan').
   function dry(el){
-    for(let n=el; n&&n.nodeType===1&&n!==document.body&&n!==document.documentElement; n=n.parentElement){ const cs=getComputedStyle(n), bg=cs.backgroundColor, m=/^rgba?\(([^)]+)\)$/.exec(bg);
+    for(let n=el; n&&n.nodeType===1&&n!==document.body&&n!==document.documentElement; n=n.parentElement){ if(n===PAN) return 'pan'; if(n.id==='coque') return false; const cs=getComputedStyle(n), bg=cs.backgroundColor, m=/^rgba?\(([^)]+)\)$/.exec(bg);
       const a=m?(p=>p.length>3?parseFloat(p[3]):1)(m[1].split(/[,/]/)):(bg&&bg!=='transparent'?1:0);
       if(a>.2||cs.backgroundImage!=='none') return true; }
     return false; }
   // Le doigt est-il sur l'eau ? On ne recalcule que lorsque l'élément survolé change.
-  let wetEl=null, wetOk=true;
-  const wet=el=>{ if(el!==wetEl){ wetEl=el; wetOk=!dry(el); } return wetOk; };
+  let wetEl=null, wetIs=false;
+  const openY=()=>document.body.classList.contains('is-home')?PAN.getBoundingClientRect().top+165-pgY():-1;   // jusqu'où le haut du panneau de l'accueil laisse voir l'eau
+  const clear=(d,y)=>d==='pan'?y<openY():!d;
+  const wet=(el,y)=>{ if(el!==wetEl){ wetEl=el; wetIs=dry(el); } return clear(wetIs,y); };
   // Ce point de l'écran : 0 = une carte ou un bouton · 1 = de l'eau avec du texte ou une icône dessus · 2 = de l'eau libre
-  function water(x,y){ const el=document.elementFromPoint(x,band?y-scrollY:y); if(!el||dry(el)) return 0;
+  function water(x,y){ const el=document.elementFromPoint(x,y); if(!el||!clear(dry(el),y)) return 0;
     if(el.ownerSVGElement||/^(svg|img|canvas|video|input|select|textarea|button|a)$/i.test(el.tagName)) return 1;
     for(let n=el.firstChild;n;n=n.nextSibling) if(n.nodeType===3&&n.nodeValue.trim()) return 1;
     return 2; }
@@ -573,7 +576,7 @@ const POND=(()=>{
   function pause(){ if(!on||hideT) return; cv.classList.remove('on'); hideT=setTimeout(()=>{ hideT=0; halt(); },650); }   // on laisse le fondu se terminer, puis on arrête tout
   function bind(){ if(bound) return; bound=true;
     const mq=()=>{ try{ touch=matchMedia('(pointer:coarse)').matches; }catch(e){ touch=false; } }; mq();
-    const at=e=>{ const y=band?e.clientY+scrollY:e.clientY; if((band&&y>H*.8)||!wet(e.target)) return false; ptr.x=e.clientX; ptr.y=y; ptr.at=performance.now(); return true; };
+    const at=e=>{ const y=e.clientY; if((band&&y>H*.8)||!wet(e.target,y)) return false; ptr.x=e.clientX; ptr.y=y; ptr.at=performance.now(); return true; };
     addEventListener('pointermove',e=>{ if(on) at(e); },{passive:true});
     addEventListener('pointerdown',e=>{ if(on&&at(e)){ ptr.hit=ptr.at; if(rings.length<5) rings.push({x:ptr.x,y:ptr.y,t:ptr.at}); } },{passive:true});
     document.addEventListener('visibilitychange',()=>{ if(!document.hidden) revive(); sync(); });
@@ -588,7 +591,7 @@ const POND=(()=>{
       if(!cv){ cv=document.getElementById('koi'); ctx=cv&&cv.getContext('2d'); if(!ctx){ cv=null; return; } } bind();
       if(q>=3||(calm&&calm.matches)){ if(kind!=='still'||(resized&&(W!==vw()||H!==bandH()))) drawStill(); return; }
       const k=liteOn()?'eco':'live', narrow=innerWidth<1000;
-      if(document.hidden || ((k==='eco'||narrow)&&scrollY>bandH()*.9) || (narrow&&document.querySelector('.chat-page'))) pause();
+      if(document.hidden || ((k==='eco'||narrow)&&pgY()>bandH()*.9) || (narrow&&document.body.classList.contains('cq-plein'))) pause();   // v68 : une page plein écran cache toute l'eau
       else if(!on||hideT||kind!==k||resized) start(k);
     }catch(e){ console.error(e); } }
   return { sync, ptr, get running(){ return on; }, get kind(){ return kind; }, get fish(){ return fish; }, get level(){ return q; } };

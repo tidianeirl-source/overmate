@@ -19,11 +19,11 @@ const THEMES = { defaut: 'doodles', sombre: 'galaxie', samurai: 'vagues', soft: 
         const rgb = v => (v.match(/[\d.]+/g) || []).slice(0, 3).map(Number), L = c => { const f = x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
         const ratio = (a, b) => { const x = L(a), y = L(b); return +((Math.max(x, y) + .05) / (Math.min(x, y) + .05)).toFixed(2); };
         const bg = rgb(cs.backgroundColor), pat = decodeURIComponent((root.getPropertyValue('--chat-pat').match(/svg\+xml,(.*)"\)/) || [])[1] || ''), fg = rgb((pat.match(/stroke="(rgb\([^)]+\))"/) || [])[1] || '');
-        const meta = [...box.querySelectorAll('.bubble small')].find(s => getComputedStyle(s.parentElement).backgroundColor === 'rgba(0, 0, 0, 0)');   // sous les gros emojis : posé sur le motif
+        const meta = box.querySelector('.nm-h time');   // v68 : l'heure est à côté du pseudo, posée sur le motif
         const mc = meta ? rgb(getComputedStyle(meta).color) : null;
         const t0 = performance.now(); _cmKey = ''; chatMotif(); const ms = Math.round((performance.now() - t0) * 10) / 10;
-        return { skin: document.documentElement.dataset.skin, img: cs.backgroundImage.slice(0, 30), bg: cs.backgroundColor, patern: ratio(fg, bg), meta: mc ? ratio(mc, bg) : null, ms, taille: pat.length }; });
-      ok(r.skin === th && /^url\("data:image\/svg\+xml/.test(r.img) && r.patern >= 1.08 && r.patern <= 1.6 && (r.meta === null || r.meta >= 4.5) && r.ms < 60,
+        return { skin: document.documentElement.dataset.skin, img: cs.backgroundImage, bg: cs.backgroundColor, patern: ratio(fg, bg), meta: mc ? ratio(mc, bg) : null, ms, taille: pat.length }; });
+      ok(r.skin === th && /url\("data:image\/svg\+xml/.test(r.img) && r.patern >= 1.08 && r.patern <= 1.6 && (r.meta === null || r.meta >= 4.5) && r.ms < 60,
         `${th} (${THEMES[th]}) : motif posé, discret (contraste ${r.patern}), heure lisible (${r.meta}), calcul ${r.ms} ms, ${Math.round(r.taille / 1024)} Ko`, r);
       if (process.env.SHOT) await page.screenshot({ path: `shots-fond/${W}-${th}.png` });
     }

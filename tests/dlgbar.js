@@ -11,9 +11,7 @@ const SHOT = process.env.SHOT || '';
     await open(page, '', 600); await page.evaluate(() => window.__mock.signIn('a01@test.ci')); await page.waitForTimeout(1300);
     await nav(page, 'accueil', 400);
     const cases = {
-      'thèmes': () => document.querySelector('.skin-btn').click(),
       'dispo': () => dispoModal(),
-      'notifications': () => document.querySelector('.notif-btn').click(),
       'long (60 lignes)': () => modal('<h3>Essai</h3>' + '<p class="muted">Une ligne de texte pour remplir la fenêtre.</p>'.repeat(60) + '<div class="dlg-actions"><button class="btn btn-ghost" data-close>Annuler</button><button class="btn btn-ac" data-close>Valider</button></div>'),
       'court': () => modal('<h3>Essai</h3><p class="muted">Deux lignes.</p><div class="dlg-actions"><button class="btn" data-close>Fermer</button></div>'),
       'sans barre': () => modal('<h3>Essai</h3>' + '<p class="muted">Une ligne de texte pour remplir la fenêtre.</p>'.repeat(60)),

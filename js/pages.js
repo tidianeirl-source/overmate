@@ -25,16 +25,13 @@ function viewHome(){
   const featured = S.me ? ranked().slice(0,3) : [];
   // Accueil allégé : un bandeau court, ce qu'il y a à traiter, qui est dispo, les meilleurs matchs, un mot de la communauté. Le reste vit dans son onglet.
   if(!document.getElementById('aff-track')) AFF.i=0;   // v17 — on arrive sur l'accueil : la première affiche ; la page se redessine (nouvelles données) : on reste sur la même
-  app.innerHTML = `<div class="home">${homeBannerHTML()}${affHTML()}
-  <div class="wrap home-top">${todoStrip()}${dispoSection()}${bestMatchesHTML(featured)}${boardsTeaser()}</div></div>`;
+  app.innerHTML = `<div class="wrap page n-page home">${homeBannerHTML()}<div class="n-corps home-top">${dispoTete()}${todoStrip()}${affHTML()}${dispoSection()}${bestMatchesHTML(featured)}${boardsTeaser()}</div></div>`;
   affWire();
 }
-// Bandeau d'accueil : le dessin du thème en fond et un bonjour (v17 : le nombre de joueurs en ligne est passé sur la première affiche)
+// v68 — le haut de l'accueil : un bonjour, et la loupe
 function homeBannerHTML(){
-  const h=new Date().getHours(), hello = h<5?'Bonsoir':h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir';
-  return `<section class="mh" id="showcase">
-    <div class="mh-body"><p class="mh-hello">${hello},</p><h1${S.me&&S.me.name.length>12?' class="long"':''}>${esc(S.me?S.me.name:'bienvenue')}</h1></div>
-  </section>`;
+  const h=new Date().getHours(), hello = h<5?'Bonsoir':h<12?'Bonjour':h<18?'Salut':'Bonsoir';
+  return nHaut(`${hello}${S.me?` ${esc(S.me.name)}`:''}`,{ret:false,act:`<a class="n-rond" href="#/recherche" aria-label="Chercher un joueur" title="Chercher un joueur">${NI.cherche}</a>`}).replace('<h1>',`<h1${S.me&&S.me.name.length>9?' class="long"':''}>`);
 }
 /* ---- v17 — Accueil en affiches : de grandes cartes de couleur qu'on fait glisser du doigt (infos en direct, nouveautés, astuces) ----
    Une affiche = un dessin, un titre, une phrase et un bouton. Ordre : qui est dispo, le prochain tournoi, les nouveautés, le parrainage, une astuce.
@@ -163,15 +160,14 @@ document.addEventListener('click',e=>{
 function todoStrip(){
   const pend=pendingReceived().length, unread=Object.values(S.unread||{}).reduce((a,b)=>a+(+b||0),0);
   if(!pend&&!unread) return '';
-  const go='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  return `<div class="todo">${pend?`<button class="todo-item" type="button" data-notif-open><b>${pend}</b><span>demande${pend>1?'s':''} de mate à traiter</span>${go}</button>`:''}${unread?`<a class="todo-item" href="#/messages"><b>${unread}</b><span>message${unread>1?'s':''} non lu${unread>1?'s':''}</span>${go}</a>`:''}</div>`;
+  return `<div class="n-cartes todo">${pend?`<button class="n-carte-l todo-item" type="button" data-notif-open><i>${NI.mateplus}</i><b>${pend} demande${pend>1?'s':''} de mate</b>${NI.droite}</button>`:''}${unread?`<a class="n-carte-l todo-item" href="#/messages"><i>${NI.msg}</i><b>${unread} message${unread>1?'s':''} non lu${unread>1?'s':''}</b>${NI.droite}</a>`:''}</div>`;
 }
 // Accueil : les 3 joueurs les plus compatibles, juste sous « Dispo maintenant »
 function bestMatchesHTML(featured){
   if(!S.me) return '';
-  return `<section class="home-sec reveal best"><div class="dispo-head"><h3>Meilleurs matchs</h3>${featured.length?'<a class="linkbtn" href="#/matchs">Tout voir</a>':''}</div>
-    ${featured.length?`<div class="list-card rows">${featured.map(({p,c})=>`<a class="row" href="#/joueur/${p.id}">${avatar(p,48)}<div><b>${esc(p.name)}${modBadge(p)}</b><p>${esc(p.games.slice(0,2).join(', '))}${p.games.length>2?` +${p.games.length-2}`:''}</p></div>${ring(c.pct,'ring-sm')}</a>`).join('')}</div>`
-      :`<div class="list-card pad"><p class="muted">Aucun joueur compatible pour l'instant : Coopô vient d'ouvrir. Invite tes amis, chaque inscrit peut devenir ton mate.</p><div><button class="btn btn-sm btn-ac" type="button" data-ref-share>Inviter mes amis</button></div></div>`}</section>`;
+  return `<section class="home-sec best"><div class="n-t"><span>Meilleurs matchs</span>${featured.length?'<a href="#/matchs">Tout voir</a>':''}</div>
+    ${featured.length?`<div class="n-lignes">${featured.map((m,i)=>mJoueur(m,i)).join('')}</div>`
+      :`<div class="n-bloc"><p>Aucun joueur compatible pour l'instant : Coopô vient d'ouvrir. Invite tes amis, chaque inscrit peut devenir ton mate.</p><button class="btn btn-sm btn-ac" type="button" data-ref-share>Inviter mes amis</button></div>`}</section>`;
 }
 /* ----- Mon profil (création / modification) ----- */
 let draft;
@@ -186,33 +182,32 @@ const MENU_ICO={
 const menuRow = (ico,title,sub,href,attr='') => { const inner=`<i class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg></i><span class="menu-txt"><b>${title}</b><small>${sub}</small></span><svg class="menu-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
   return href ? `<a class="menu-row" href="${href}" ${attr}>${inner}</a>` : `<button class="menu-row" type="button" ${attr}>${inner}</button>`; };
 // Page Profil : qui je suis, puis tout ce qui concerne mon compte, une ligne par chose à faire
+/* v68 — Un profil disposé comme dans Root : une bannière, la photo posée dessus, le statut dans une bulle, le pseudo et sa ligne d'infos.
+   La bannière prend le dessin de la plaque du joueur s'il en porte une, sinon la couleur de sa photo (jamais de violet). */
+const pTeinte = p => { let h=p.avatar&&p.avatar.hue!=null?+p.avatar.hue||0:[...String(p.name||p.id)].reduce((a,c)=>(a*33+c.charCodeAt(0))%360,0); h=((h%360)+360)%360; return h>238&&h<332?(h<290?212:348):h; };
+const pBanniere = p => `<div class="p-ban${plqOn(p,1)}" style="--h:${pTeinte(p)}">${plq(p)}</div>`;
+function pTete(p,o={}){ const st=pStatus(p), on=o.moi?S.privacy.online:isOnline(p), bul=st?esc(st):o.moi?'Définir un statut':'';
+  return `<section class="p-tete">${pBanniere(p)}<div class="p-haut">${o.ret===false?'':`<a class="n-rond" href="#/accueil" data-back aria-label="Retour">${NI.retour}</a>`}<span></span>${o.act||''}</div>
+    <div class="p-rang"><span class="p-av">${avatar(p,92)}</span>${bul?(o.moi?`<button class="p-bulle${st?'':' vide'}" type="button" data-p-statut>${bul}</button>`:`<p class="p-bulle pp-status">${bul}</p>`):''}</div>
+    <h1>${esc(p.name)}${modBadge(p)}${on?'<i class="p-on" title="En ligne"></i>':''}</h1>${o.meta?`<p class="p-meta">${o.meta}</p>`:''}</section>`; }
+// une ligne de menu : un lien (« #/… ») ou un bouton (ses attributs)
+const nLien = (ic,t,to,o={}) => { const a=to.startsWith('#'), in_=`<i>${ic}</i><span>${t}${o.sous?`<small>${o.sous}</small>`:''}</span>${o.fin||''}${o.rouge?'':NI.droite}`; return a?`<a class="n-li${o.rouge?' rouge':''}" href="${to}">${in_}</a>`:`<button class="n-li${o.rouge?' rouge':''}" type="button" ${to}>${in_}</button>`; };
 function viewProfileHub(){
-  const me=publicMe(), mates=matesList().length, rj=+S.me.rejoue||0, games=(S.me.games||[]).slice(0,3);
-  app.innerHTML=`<div class="wrap page" style="max-width:760px">
-    <div class="page-head"><div><h2>Profil</h2></div></div>
-    <section class="panel me-card">
-      <div class="me-id${plqOn(me,1)}">${plq(me)}${avatar(me,72)}<div class="me-who"><b class="me-name">${esc(me.name)}${modBadge(me)}</b>${games.length?`<span class="muted">${esc(games.join(' · '))}</span>`:''}
-        <span class="me-stats">${mates} mate${mates>1?'s':''}${rj?` · ${rj} ${rj>1?'rejoueraient':'rejouerait'} avec toi`:''}</span></div></div>
-      <div class="me-actions"><a class="btn btn-ac" href="#/profil/modifier">Modifier mon profil</a><button class="btn btn-ghost" type="button" data-preview-profile>Voir mon profil public</button></div>
-    </section>
-    <nav class="menu" aria-label="Mon compte">
-      ${menuRow(ICONS.parametres,'Réglages','Confidentialité et compte','#/parametres')}
-      ${menuRow(INV_ICON.replace(/^<svg[^>]*>|<\/svg>$/g,''),'Inventaire','Équipe tes thèmes et tes plaques','#/inventaire')}
-      ${menuRow(MENU_ICO.palette,'Boutique',`Thèmes et plaques · thème actuel : ${esc((SKINS[S.skin]||SKINS.defaut).label)}`,'#/boutique')}
-      ${menuRow(MENU_ICO.gift,'Inviter des amis','Un thème offert quand ton ami s\'inscrit','','data-ref-share')}
-      ${menuRow(MENU_ICO.share,'Partager mon profil','Envoie ton lien à tes amis','','data-share-profile')}
-      ${menuRow(MENU_ICO.help,'Aide','Questions et contact','#/aide')}
-      ${isAdmin()?menuRow(MENU_ICO.shield,'Modération','Signalements, messages reçus, suspensions','#/moderation'):''}
-    </nav>
-    ${S.auth?'<button class="menu-out" type="button" data-signout>Se déconnecter</button>':''}
-  </div>`;
+  const me=publicMe(), mates=matesList().length, rj=+S.me.rejoue||0, bio=pBio(S.me), t0=+S.me.createdAt||0;
+  const since=t0?`Sur Coopô depuis ${new Date(t0).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}`:'';
+  app.innerHTML=`<div class="wrap page n-page n-prof">${pTete(me,{moi:1,act:`<button class="n-rond" type="button" data-preview-profile aria-label="Voir mon profil public" title="Voir mon profil public">${NI.carte}</button>`,meta:[`${mates} mate${mates>1?'s':''}`,since,rj?`${rj} ${rj>1?'rejoueraient':'rejouerait'} avec toi`:''].filter(Boolean).join(' · ')})}
+    <div class="n-corps"><div class="p-jeux">${(S.me.games||[]).map(g=>`<span>${esc(g)}</span>`).join('')}</div>${bio?`<p class="p-bio">${esc(bio)}</p>`:''}
+    <div class="p-act"><a class="n-pil" href="#/profil/modifier">${NI.crayon}Modifier</a><button class="n-pil${dispoActive(S.me)?'':' vif'}" type="button" ${dispoActive(S.me)?'id="dispo-stop"':'data-dispo-go'}>${NI.eclair}${dispoActive(S.me)?'Ne plus être dispo':'Je suis dispo'}</button></div>
+    <section class="p-offre"><h2>Coopô <em>à ton style</em></h2><p>Change les couleurs de ton Coopô avec un thème, et mets une plaque derrière ton pseudo.</p><a class="n-pil ac" href="#/boutique">${NI.boutique}Voir la boutique</a></section>
+    <nav class="n-menu" aria-label="Mon compte">${nLien(NI.sac,'Inventaire','#/inventaire',{sous:`Thème actuel : ${esc((SKINS[S.skin]||SKINS.defaut).label)}`})}${nLien(NI.cadeau,'Inviter des amis','data-ref-share',{sous:'Un thème offert quand ton ami s\'inscrit'})}${nLien(NI.partage,'Partager mon profil','data-share-profile')}</nav>
+    <nav class="n-menu" aria-label="Réglages et aide">${nLien(NI.engrenage,'Réglages','#/parametres')}${nLien(NI.aide,'Aide','#/aide')}${isAdmin()?nLien(NI.bouclier,'Modération','#/moderation'):''}${S.auth?nLien(NI.sortie,'Se déconnecter','data-signout',{rouge:1}):''}</nav></div></div>`;
+  app.querySelector('[data-p-statut]').onclick=()=>setEdit('status',()=>route());
 }
 // Petit mot d'explication pour ceux qui avaient le thème Awalé (affiché une seule fois)
 function retiredNotice(){ if(!S.retiredMsg) return; const nm=esc(typeof S.retiredMsg==='string'?S.retiredMsg:'Awalé'); S.retiredMsg=false; save();
   setTimeout(()=>modal(`<h3>Le thème ${nm} a été retiré</h3><p class="muted">Coopô fait le ménage dans ses thèmes : ${nm} n'est plus disponible, et ton compte est repassé au thème Coopô.</p>
     <div class="dlg-actions"><button class="btn btn-ghost" data-close>Fermer</button><a class="btn btn-ac" href="#/boutique/themes" data-close>Voir les thèmes</a></div>`),1600); }
-function previewProfile(){ modal(`<h3>Ton profil public</h3><p class="muted">Ce que les autres joueurs voient.</p><div style="margin-top:16px">${matchCard({p:publicMe(),c:null})}</div>
-    <p class="hint" style="margin-top:12px">Pseudos en jeu : ${S.privacy.tags?'visibles':'masqués'}</p><div class="dlg-actions"><button class="btn" data-close>Fermer</button></div>`); }
+function previewProfile(){ location.hash='#/joueur/me'; }   // v68 — mon profil tel que les autres le voient : la vraie page
 document.addEventListener('click',e=>{ if(e.target.closest('[data-preview-profile]')) previewProfile(); if(e.target.closest('[data-share-profile]')) shareProfile(); });
 function viewProfile(tab){
   if(!S.auth && !S.me){ location.hash='#/inscription'; return; }
@@ -228,10 +223,8 @@ function viewProfile(tab){
   draft.ranks=draft.ranks||{}; draft.langs=draft.langs||['fr'];
   if(!draft.dob) draft.dob=knownDob();
   const hues=[265,330,10,45,150,200];
-  app.innerHTML = `<div class="wrap page">${profileComplete()?backLink('#/profil','Profil'):''}
-  <div class="page-head"><div><h2>${isNew?'Créer mon profil':profileComplete()?'Modifier mon profil':'Complète ton profil'}</h2>
-    <p>${isNew?'Étape 2 sur 3 · Ajoute tes jeux et tes habitudes pour découvrir tes matchs. Ton profil est nécessaire pour accéder à Coopô.':'Tes modifications mettent à jour tes pourcentages de compatibilité.'}</p>${isNew&&S.auth?`<p class="muted" style="font-size:13px">Connecté : ${esc(S.auth.email||S.auth.name||'')} · <button class="linklike" type="button" data-signout>Se déconnecter</button></p>`:''}</div>
-    ${isNew?'':'<button class="btn btn-ghost btn-sm" type="button" data-preview-profile>Aperçu</button>'}</div>
+  app.innerHTML = `<div class="wrap page n-page">${nHaut(isNew?'Créer mon profil':profileComplete()?'Modifier mon profil':'Complète ton profil',{ret:profileComplete()?'#/profil':'',pc:1,act:isNew?'':`<button class="n-rond" type="button" data-preview-profile aria-label="Voir mon profil public" title="Voir mon profil public">${NI.carte}</button>`}).replace('<h1>','<h1 class="long">')}<div class="n-corps">
+    <p class="n-sous">${isNew?'Étape 2 sur 3 · Ajoute tes jeux et tes habitudes pour découvrir tes matchs. Ton profil est nécessaire pour accéder à Coopô.':'Tes modifications mettent à jour tes pourcentages de compatibilité.'}</p>${isNew&&S.auth?`<p class="muted" style="font-size:13px">Connecté : ${esc(S.auth.email||S.auth.name||'')} · <button class="linklike" type="button" data-signout>Se déconnecter</button></p>`:''}
   ${isNew&&!S.auth?`<section class="panel login" style="margin-bottom:18px"><h3>Gagne du temps</h3><p class="muted">Crée ton compte en un clic : ton nom et ta photo sont préremplis.</p><div class="gbtn"></div><div class="or"><span>ou remplis le formulaire avec un mot de passe</span></div></section>`:''}
   <form class="form" id="pf" novalidate>
     <section class="panel"><h3>Compte</h3>
@@ -272,8 +265,8 @@ function viewProfile(tab){
         ${langField()}</div>
     </section>
     <p class="err" id="ferr" role="alert"></p>
-    <div class="form-actions"><button class="btn btn-ac btn-lg" type="submit">${isNew?'Créer mon profil':'Enregistrer les modifications'}</button></div>
-  </form></div>`;
+    <div class="form-actions"><button class="btn btn-ac btn-lg" type="submit">${isNew?'Créer mon profil':'Enregistrer'}</button></div>
+  </form></div></div>`;
   renderTags();
   const f=document.getElementById('pf');
   f.addEventListener('click',e=>{
@@ -434,7 +427,7 @@ function refreshAfterData(){
   if(!waiting && Date.now()-_lastRefresh<800) return; _lastRefresh=Date.now();
   const a=document.activeElement, typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value;
   const h=location.hash||'#/accueil';
-  if(waiting || (!typing && /^#\/(accueil|matchs|groupes|messages|moderation|joueur|recherche|parametres)?(\/|$)/.test(h))) { const y=scrollY; route(); scrollTo(0,y); }
+  if(waiting || (!typing && /^#\/(accueil|matchs|groupes|messages|notifications|salons|profil|moderation|joueur|recherche|parametres)?(\/|$)/.test(h) && !/^#\/profil\/./.test(h))) { const y=pgY(); route(); pgTo(y); }
 }
 // Profil venu de Firestore : on complète les champs manquants pour qu'aucune page ne plante
 function normP(p){ p=p||{}; ['games','hours','days','platforms','langs'].forEach(k=>{ if(!Array.isArray(p[k])) p[k]=[]; }); ['tags','ranks','roles'].forEach(k=>{ if(!p[k]||typeof p[k]!=='object') p[k]={}; });
@@ -449,26 +442,22 @@ function needProfile(title){
   app.innerHTML=`<div class="wrap page"><div class="page-head"><h2>${title}</h2></div><div class="empty"><h3>Crée ton profil pour voir tes matchs</h3>
   <p class="muted">Tes jeux, horaires et style servent à calculer ta compatibilité avec chaque joueur.</p><a class="btn btn-ac" href="#/profil">Créer mon profil</a>${S.auth?'':'<a class="linkbtn" href="#/connexion">J\'ai déjà un compte</a>'}</div></div>`;
 }
-let shown=9;
+let shown=12;
 function viewMatches(){
   if(dataPending()) return loadingView('Mes matchs');
   if(!S.me) return needProfile('Mes matchs');
   if(DB.live&&DB._loaded) DB.refreshPlayers().then(ch=>{ if(ch&&location.hash==='#/matchs') refreshAfterData(); }).catch(()=>{});
   if(!S.me.dob){ app.innerHTML=`<div class="wrap page"><div class="page-head"><h2>Mes matchs</h2></div><div class="empty"><h3>Ajoute ta date de naissance</h3><p class="muted">Elle sert à te proposer les bons joueurs. Elle n'est jamais affichée.</p><a class="btn btn-ac" href="#/profil">Compléter mon profil</a></div></div>`; return; }
-  const vis=visible(), mates=matesList(), onlineNow=ranked().filter(({p})=>isOnline(p));
+  const onlineNow=ranked().filter(({p})=>isOnline(p));
   let r=ranked(); if(S.sort==='online') r=[...r].sort((a,b)=>(isOnline(b.p)-isOnline(a.p))||(b.c.pct-a.c.pct));
-  app.innerHTML=`<div class="wrap page">
-    <div class="page-head"><div><h2>Mes matchs</h2><p>${r.length?`${r.length} joueur${r.length>1?"s":""}, du plus compatible au moins compatible.`:"Aucun joueur n'est encore inscrit."}</p></div></div>
-    <a class="search-entry" href="#/recherche"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${ICONS.recherche}</svg><span>Chercher un joueur, un jeu…</span></a>
+  app.innerHTML=`<div class="wrap page n-page n-large">${nHaut('Matchs',{ret:false,act:`<a class="n-rond" href="#/recherche" aria-label="Chercher un joueur" title="Chercher un joueur">${NI.cherche}</a>`})}<div class="n-corps">
     ${profileNudge()}
-    ${r.length>1?`<div class="chips sort-row" role="group" aria-label="Trier"><span class="sort-lbl">Trier par</span><button type="button" class="chip" data-sort="compat" aria-pressed="${S.sort!=='online'}">Compatibilité</button><button type="button" class="chip" data-sort="online" aria-pressed="${S.sort==='online'}">En ligne d'abord</button></div>`:''}
-    ${onlineNow.length?`<h3 style="margin-bottom:10px"><span class="online"></span> En ligne maintenant</h3><div class="online-strip">${onlineNow.slice(0,10).map(({p,c})=>`<a class="online-card" href="#/joueur/${p.id}">${avatar(p,56)}<b>${esc(p.name)}${modBadge(p)}</b><span style="color:${tierTx(c.pct)}">${c.pct} %</span></a>`).join('')}</div>`:''}
-    ${mates.length?`<h3 style="margin-bottom:10px">Mes mates</h3><div class="mates-strip">${mates.map(p=>`<a class="mate-pill" href="#/joueur/${p.id}">${avatar(p,28)}${esc(p.name)}${modBadge(p)}</a>`).join('')}</div>`:''}
-    ${r.length?'':`<div class="empty"><h3>Coopô vient d'ouvrir</h3><p class="muted">Les premiers joueurs arrivent. Partage le site à tes amis : dès qu'un joueur compatible s'inscrit, il apparaît ici.</p><button class="btn btn-ac" type="button" id="ref-share">Inviter mes amis</button></div>`}
-    <div class="grid">${r.slice(0,shown).map((m,i)=>matchCard(m,i===0,i)).join('')}</div>
-    ${r.length>shown?'<div style="text-align:center;margin-top:24px"><button class="btn" id="more">Voir plus de joueurs</button></div>':''}
-  </div>`;
-  document.getElementById('more')?.addEventListener('click',()=>{ shown+=9; viewMatches(); animateAfterRender(); });
+    ${r.length>1?`<div class="n-filtres" role="group" aria-label="Trier"><button type="button" class="n-f" data-sort="compat" aria-pressed="${S.sort!=='online'}">Compatibilité</button><button type="button" class="n-f" data-sort="online" aria-pressed="${S.sort==='online'}">En ligne d'abord</button></div>`:''}
+    ${onlineNow.length?`<div class="n-t"><span>En ligne maintenant</span></div><div class="n-bande">${onlineNow.slice(0,12).map(({p,c})=>`<a href="#/joueur/${p.id}"><span class="n-ph">${avatar(p,56)}<i></i></span><b>${esc(p.name)}</b><small>${c.pct} %</small></a>`).join('')}</div>`:''}
+    ${r.length?`<div class="n-t"><span>${r.length} joueur${r.length>1?'s':''} pour toi</span></div>`:`<div class="n-vide"><h3>Coopô vient d'ouvrir</h3><p>Les premiers joueurs arrivent. Partage le site à tes amis : dès qu'un joueur compatible s'inscrit, il apparaît ici.</p><button class="btn btn-ac" type="button" id="ref-share">Inviter mes amis</button></div>`}
+    <div class="n-lignes n-grille">${r.slice(0,shown).map((m,i)=>mJoueur(m,i)).join('')}</div>
+    ${r.length>shown?'<button class="n-pil n-suite" id="more">Voir plus de joueurs</button>':''}</div></div>`;
+  document.getElementById('more')?.addEventListener('click',()=>{ shown+=12; viewMatches(); animateAfterRender(); });
   app.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{ S.sort=b.dataset.sort; save(); viewMatches(); animateAfterRender(); });
   onboarding();
 }
@@ -483,12 +472,10 @@ function viewSearch(){
   const sel=(id,k,label,all,arr)=>`<div class="field"><label for="${id}">${label}</label><select id="${id}" data-f="${k}"><option value="">${all}</option>${opt(arr,F[k])}</select></div>`;
   const games=[...new Set([...GAMES,...visible().flatMap(p=>p.games),...(F.game?[F.game]:[])])];   // la liste + les jeux ajoutés par les joueurs
   const nMore=F_MORE.filter(k=>F[k]).length;
-  app.innerHTML=`<div class="wrap page">
-    ${backLink('#/matchs','Mes matchs')}
-    <div class="page-head"><div><h2>Recherche</h2><p>Trouve un joueur par son pseudo ou selon tes critères.</p></div></div>
-    ${gamesPulse()}
+  app.innerHTML=`<div class="wrap page n-page n-large">${nHaut('Recherche',{ret:'#/matchs'})}<div class="n-corps">
     <div class="filters" id="filters">
-      <div class="field"><label for="s-q">Pseudo</label><input id="s-q" type="search" data-f="q" value="${esc(F.q)}" placeholder="Rechercher un joueur" autocomplete="off"></div>
+      <label class="n-filtre"><span class="sr-only">Pseudo</span><input id="s-q" type="search" data-f="q" value="${esc(F.q)}" placeholder="Chercher un joueur" autocomplete="off">${NI.cherche}</label>
+      ${gamesPulse()}
       ${sel('s-g','game','Jeu','Tous',games.map(g=>[g,g]))}
       <label class="f-check"><input type="checkbox" id="s-on" data-f="online" ${F.online?'checked':''}> En ligne ou dispo</label>
       <details class="f-more"${nMore||innerWidth>860?' open':''}><summary>Plus de filtres${nMore?` (${nMore})`:''}</summary><div class="f-more-body">
@@ -501,7 +488,7 @@ function viewSearch(){
         ${S.me?`<div class="field f-wide"><label for="s-m">Compatibilité minimum</label><div class="range-row"><input id="s-m" type="range" min="0" max="100" step="5" data-f="min" value="${F.min}"><output id="s-mo">${F.min} %</output></div></div>`:''}
       </div></details>
     </div>
-    <p class="count" aria-live="polite"><span id="count"></span> <button type="button" class="linklike" id="s-reset" hidden>Effacer les filtres</button></p><div class="grid" id="results"></div></div>`;
+    <p class="count" aria-live="polite"><span id="count"></span> <button type="button" class="linklike" id="s-reset" hidden>Effacer les filtres</button></p><div class="n-lignes n-grille" id="results"></div></div></div>`;
   let tq; // debounce : on attend que le joueur arrête de taper (250 ms) avant de relancer la recherche
   document.getElementById('filters').addEventListener('input',e=>{ const k=e.target.dataset.f; if(!k) return;
     F[k]= k==='min' ? +e.target.value : k==='online' ? e.target.checked : e.target.value; if(k==='min') document.getElementById('s-mo').textContent=F.min+' %';
@@ -522,8 +509,8 @@ function renderResults(){
   document.getElementById('count').textContent = `${rows.length} joueur${rows.length>1?'s':''} trouvé${rows.length>1?'s':''}`;
   document.getElementById('s-reset').hidden = !filtersOn();
   // Pagination : on n'affiche que les 24 premiers joueurs, puis 24 de plus à chaque clic
-  document.getElementById('results').innerHTML = rows.length ? rows.slice(0,F.shown).map((m,i)=>matchCard(m,false,Math.min(i,10))).join('')
-      + (rows.length>F.shown?`<div style="grid-column:1/-1;text-align:center;margin-top:8px"><button class="btn" type="button" id="more-results">Voir plus de joueurs (${rows.length-F.shown})</button></div>`:'')
+  document.getElementById('results').innerHTML = rows.length ? rows.slice(0,F.shown).map((m,i)=>mJoueur(m,i)).join('')
+      + (rows.length>F.shown?`<button class="n-pil n-suite" type="button" id="more-results">Voir plus de joueurs (${rows.length-F.shown})</button>`:'')
     : `<div class="empty" style="grid-column:1/-1"><h3>Aucun mate trouvé</h3><p class="muted">${filtersOn()?'Essaie d\'élargir tes filtres : retires-en un, ou baisse la compatibilité minimum.':'Aucun joueur n\'est encore inscrit. Invite tes amis !'}</p>${filtersOn()?'<button class="btn btn-ac" type="button" id="s-reset2">Effacer les filtres</button>':'<button class="btn btn-ac" type="button" data-ref-share>Inviter mes amis</button>'}</div>`;
   const more=document.getElementById('more-results'); if(more) more.onclick=()=>{ F.shown+=24; renderResults(); };
   const r2=document.getElementById('s-reset2'); if(r2) r2.onclick=()=>{ resetFilters(); viewSearch(); };
@@ -582,33 +569,37 @@ function viewPlayer(id){
     : !q ? `<button class="btn btn-ac" id="mate">Envoyer une demande de mate</button>`
     : q.status==='pending' && q.from==='me' ? `<p class="hint">Demande envoyée · en attente</p><button class="btn btn-ghost btn-sm" id="cancel">Annuler la demande</button>`
     : q.status==='pending' ? `<p class="hint">${esc(p.name)} veut devenir ton mate</p><div class="nact"><button class="btn btn-ac" id="accept">Accepter</button><button class="btn btn-ghost" id="decline">Refuser</button></div>`
-    : `<p class="mates-ok">✓ Vous êtes mates</p><a class="btn btn-ac" href="#/messages/${p.id}">Envoyer un message</a><button class="btn btn-ghost unmate-btn" type="button" id="unmate">${UNMATE_SVG}Retirer des mates</button>`;
-  app.innerHTML=`<div class="wrap page"><a class="back" href="#/matchs" data-back><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Retour</a>
-  <div class="pp">
-    <div class="pp-head">${plateOf(p)?`<div class="pp-id${plqOn(p,1)}">${plq(p)}`:''}${avatar(p,88)}<div><h1>${esc(p.name)}${modBadge(p)}</h1>${pStatus(p)?`<p class="pp-status">${esc(pStatus(p))}</p>`:''}<div class="pp-meta">${isMod(p)?`<span class="mod-tag">${MOD_SVG}Modérateur</span>`:''}${isOnline(p)?'<span class="online">En ligne</span>':`<span class="muted" style="font-size:13px">${seenTxt(p)}</span>`}${p.country?`<span class="muted">· ${esc(L(COUNTRIES,p.country))}</span>`:''}${(p.langs||[]).length?`<span class="muted">· ${p.langs.map(x=>L(LANGS,x)).join(', ')}</span>`:''}${p.rejoue?`<span class="rejoue" title="Nombre de mates qui rejoueraient avec ce joueur">👍 ${+p.rejoue||0} ${(+p.rejoue||0)>1?'rejoueraient':'rejouerait'} avec lui</span>`:''}</div></div>${plateOf(p)?'</div>':''}${!self&&dispoActive(p)?`<p class="pp-dispo"><i class="dot-live"></i><span><b>Dispo maintenant</b> pour ${esc(p.dispo.game)}, jusqu'à ${fmtUntil(p.dispo.until)}${p.dispo.note?`<em>${esc(p.dispo.note)}</em>`:''}</span></p>`:''}</div>
-    <div class="pp-main">
-    ${pBio(p)?`<section class="panel pp-bio"><h3>À propos</h3><p>${esc(pBio(p))}</p></section>`:''}
-    <section class="panel"><h3>Jeux</h3><div class="tags" id="pp-games">${ppGames(p,showTags,shared)}</div></section>
-    <section class="panel"><h3>Habitudes de jeu</h3><dl class="facts">
+    : `<a class="btn btn-ac" href="#/messages/${p.id}">${NI.msg}Écrire</a><button class="btn unmate-btn" type="button" id="unmate" aria-label="Retirer des mates" title="Retirer des mates">${UNMATE_SVG}Retirer</button>`;
+  const infos=[isOnline(p)||self?'En ligne':esc(seenTxt(p)),p.country?esc(L(COUNTRIES,p.country)):'',(p.langs||[]).length?p.langs.map(x=>L(LANGS,x)).join(', '):''].filter(Boolean).join(' · ');
+  const gr=self||!S.me?[]:GROUPS.filter(g=>gIn(g)&&g.members.includes(p.id)).slice(0,6);
+  app.innerHTML=`<div class="wrap page n-page n-prof n-joueur">${pTete(p,{meta:infos,act:mate?callBtns(p).replace(/class="btn call-btn"/g,'class="n-rond call-btn"'):''})}
+  <div class="n-corps pp">
+    ${isMod(p)||p.rejoue?`<p class="p-plus">${isMod(p)?`<span class="mod-tag">${MOD_SVG}Modérateur</span>`:''}${p.rejoue?`<span class="rejoue" title="Nombre de mates qui rejoueraient avec ce joueur">👍 ${+p.rejoue||0} ${(+p.rejoue||0)>1?'rejoueraient':'rejouerait'} avec ${self?'toi':'ce joueur'}</span>`:''}</p>`:''}
+    <div class="p-act pp-cta">${mateBtn}${self?'<button class="btn" id="share2">Partager mon profil</button>':''}</div>
+    ${!self&&dispoActive(p)?`<p class="pp-dispo"><i class="dot-live"></i><span><b>Dispo maintenant</b> pour ${esc(p.dispo.game)}, jusqu'à ${fmtUntil(p.dispo.until)}${p.dispo.note?`<em>${esc(p.dispo.note)}</em>`:''}</span></p>`:''}
+    <div class="p-cols"><div class="pp-main">
+    ${pBio(p)?`<section class="n-bloc pp-bio"><h3>À propos</h3><p>${esc(pBio(p))}</p></section>`:''}
+    <section class="n-bloc"><h3>Jeux</h3><div class="tags" id="pp-games">${ppGames(p,showTags,shared)}</div></section>
+    <section class="n-bloc"><h3>Habitudes de jeu</h3><dl class="facts">
       <div><dt>Horaires</dt><dd>${list(p.hours,h=>L(HOURS,h))}</dd></div>
       <div><dt>Jours</dt><dd>${list(p.days,d=>L(DAYS,d))}</dd></div>
       <div><dt>Style</dt><dd>${L(STYLES,p.style)}</dd></div>
       <div><dt>Recherche</dt><dd>${L(GOALS,p.goal)}</dd></div>
       <div><dt>Communication</dt><dd>${L(VOICE,p.voice)}</dd></div>
       <div><dt>Plateformes</dt><dd>${list(p.platforms,x=>L(PLATFORMS,x))}</dd></div></dl></section>
-    ${mate?`<section class="panel rate"><h3>Vous avez joué ensemble ?</h3><p class="muted">Tu rejouerais avec ${esc(p.name)} ? Ta réponse reste privée et affine tes prochains matchs.</p>
-      <div class="nact"><button class="btn ${S.ratings[id]===1?'btn-ac':'btn-ghost'}" data-rate="1">👍 Oui, carrément</button><button class="btn ${S.ratings[id]===-1?'btn-danger':'btn-ghost'}" data-rate="-1">👎 Non, pas trop</button></div></section>`:''}
+    ${mate?`<section class="n-bloc rate"><h3>Vous avez joué ensemble ?</h3><p>Tu rejouerais avec ${esc(p.name)} ? Ta réponse reste privée et affine tes prochains matchs.</p>
+      <div class="nact"><button class="btn ${S.ratings[id]===1?'btn-ac':''}" data-rate="1">👍 Oui, carrément</button><button class="btn ${S.ratings[id]===-1?'btn-danger':''}" data-rate="-1">👎 Non, pas trop</button></div></section>`:''}
   </div>
   <aside class="pp-side">
-    ${c?`${ring(c.pct,'ring-lg')}<strong style="font-family:var(--fd)">compatible avec toi</strong>
-      <div class="breakdown">${c.detail.map((d,n)=>`<div class="bd-row" style="--n:${n}"><span>${CRITERIA[d.k].label}</span><span class="muted">${Math.round(d.s*d.w)} / ${d.w} pts</span><div class="bar"><i style="--w:${d.s*100}%;--k:${CRITERIA[d.k].color}"></i></div></div>`).join('')}</div>`
-      :self?`<p class="muted">C'est ton profil tel que les autres joueurs le voient.</p>`:`<p class="muted">Crée ton profil pour voir ta compatibilité avec ${esc(p.name)}.</p>`}
-    ${mateBtn}
-    ${self?`<button class="btn btn-ghost" id="share2">Partager mon profil</button>`
-      : mate ? '' : `<p class="hint">Une fois mates, vous pouvez vous écrire dans les messages de Coopô.</p>`}
-    ${self?'':`<div class="safety"><button class="linkbtn" id="report">Signaler</button><button class="linkbtn" id="block">Bloquer</button></div>`}
+    ${c?`<section class="n-bloc p-compat"><div class="p-compat-h">${ring(c.pct,'ring-lg')}<div><h3>Compatible avec toi</h3><p>${c.common.games.length?`${c.common.games.length} jeu${c.common.games.length>1?'x':''} en commun`:'Aucun jeu en commun'}</p></div></div>
+      <div class="breakdown">${c.detail.map((d,n)=>`<div class="bd-row" style="--n:${n}"><span>${CRITERIA[d.k].label}</span><span class="muted">${Math.round(d.s*d.w)} / ${d.w} pts</span><div class="bar"><i style="--w:${d.s*100}%;--k:${CRITERIA[d.k].color}"></i></div></div>`).join('')}</div></section>`
+      :self?`<p class="n-mu">C'est ton profil tel que les autres joueurs le voient.</p>`:`<p class="n-mu">Crée ton profil pour voir ta compatibilité avec ${esc(p.name)}.</p>`}
+    ${gr.length?`<section class="n-bloc"><h3>Groupes en commun</h3><div class="n-lignes">${gr.map(gLigne).join('')}</div></section>`:''}
+    ${self||mate||!S.me?'':`<p class="hint">Une fois mates, vous pouvez vous écrire dans les messages de Coopô.</p>`}
+    ${self||!S.me?'':`<div class="n-menu safety"><button class="n-li" type="button" id="report"><i>${RM_SVG.flag}</i><span>Signaler</span></button><button class="n-li rouge" type="button" id="block"><i>${RM_SVG.block}</i><span>Bloquer</span></button></div>`}
     ${!self&&isAdmin()&&!isMod(p)?modPanel(p):''}
-  </aside></div></div>`;
+  </aside></div></div></div>`;
+  app.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>startCall(id,b.dataset.call));
   const re=()=>{ viewPlayer(id); animateAfterRender(); };
   // Les pseudos en jeu d'un 13-17 ans sont rangés à part (gametags) : on les charge seulement quand on a le droit de les voir
   if(!self && showTags && minorP(p) && DB.live && !p._gt){ p._gt=1;
@@ -676,12 +667,11 @@ const setGo = (attr,t,v,tag='a') => `<${tag} class="set-row set-link" ${attr}><d
 const setVer = () => { const s=document.querySelector('script[src*="js/base.js"]'), m=s&&/[?&]v=(\d+)/.exec(s.getAttribute('src')); return m?m[1]:''; };
 const SET_BODY={
   profil(){ const me=publicMe(), st=pStatus(me), bio=pBio(me), pg=playGame(me), on=!!S.privacy.online, th=(SKINS[S.skin]||SKINS.defaut).label, pl=plateOf(S.me);
-    let h=0; for(const c of String(me.name||'')) h=(h*33+c.charCodeAt(0))%360; if(me.avatar&&me.avatar.hue!=null) h=+me.avatar.hue||h;
     const mod=k=>`<button class="btn btn-sm" type="button" data-set-edit="${k}">Modifier</button>`;
     return `<div class="set-prof">
       <div class="set-prev"><p class="set-live"><i aria-hidden="true"></i>Aperçu en direct</p>
         <div class="set-pc">
-          <div class="mp-banner" style="--h:${h}"></div>
+          ${pBanniere(me)}
           <div class="mp-head"><button class="mp-av set-pc-av" type="button" data-set-edit="photo" aria-label="Changer ta photo de profil">${avatar(me,80)}${on?'<i class="mp-on" title="En ligne"></i>':''}</button>
             ${st?`<div class="mp-bubble">${esc(st)}</div>`:'<button class="mp-bubble set-pc-st" type="button" data-set-edit="status">Ajoute un statut</button>'}</div>
           <div class="mp-body">
@@ -736,16 +726,15 @@ function viewSettings(tab){
   const groups=setGroups(), items=groups.flatMap(g=>g[1]), home=!tab;
   if(!items.some(x=>x[0]===tab)) tab='profil';   // #/parametres (ou une rubrique inconnue) : « Mon profil » à droite sur ordinateur, la liste sur téléphone
   const me=publicMe(), on=!!S.privacy.online, ver=setVer();
-  app.innerHTML=`<div class="wrap page set-page${home?' set-home':''}" data-set="${tab}">
-    <nav class="set-nav" aria-label="Rubriques des réglages">${backLink('#/profil','Profil')}<div class="page-head set-title"><div><h2>Réglages</h2></div></div>
+  app.innerHTML=`<div class="wrap page n-page n-large set-page${home?' set-home':''}" data-set="${tab}">
+    <nav class="set-nav" aria-label="Rubriques des réglages">${nHaut('Réglages',{ret:'#/profil'})}<div class="n-corps">
       <div class="set-me">${avatar(me,44)}<span><b>${esc(me.name)}</b><small><i class="set-dot${on?'':' off'}" aria-hidden="true"></i>${on?'En ligne':'En ligne, statut masqué'}</small></span></div>
       ${groups.map(([h,l])=>`<p class="set-nav-h">${h}</p><div class="set-nav-g">${l.map(([k,t,n])=>`<a class="set-nav-it" href="#/parametres/${k}"${k===tab?' aria-current="page"':''}><i aria-hidden="true">${setSvg(SET_ICO[k])}</i><span>${t}</span>${n?`<em>${n}</em>`:''}${setSvg(SET_CHEV,'set-chev')}</a>`).join('')}</div>`).join('')}
       ${S.auth?'<button class="set-out" type="button" data-signout>Se déconnecter</button>':''}
-      ${ver?`<p class="set-ver">Version de Coopô : ${ver}</p>`:''}</nav>
-    <section class="set-main" aria-labelledby="set-h2">${backLink('#/parametres','Réglages')}
-      <div class="page-head set-top"><div><h2 id="set-h2">${esc(items.find(x=>x[0]===tab)[1])}</h2></div>
-        <a class="set-x" href="#/profil" aria-label="Fermer les réglages" title="Fermer">${setSvg('<path d="M6 6l12 12M18 6L6 18"/>')}</a></div>
-      ${SET_BODY[tab]()}</section></div>`;
+      ${ver?`<p class="set-ver">Version de Coopô : ${ver}</p>`:''}</div></nav>
+    <section class="set-main" aria-labelledby="set-h2"><header class="n-h set-top">${nRet('#/parametres','n-tel')}<h2 id="set-h2">${esc(items.find(x=>x[0]===tab)[1])}</h2>
+        <a class="n-rond set-x" href="#/profil" aria-label="Fermer les réglages" title="Fermer">${NI.croix}</a></header>
+      <div class="n-corps">${SET_BODY[tab]()}</div></section></div>`;
   const again=()=>viewSettings(home?'':tab);
   app.querySelectorAll('[data-pv]').forEach(i=>i.onchange=()=>{ S.privacy[i.dataset.pv]=i.checked; save(); DB.savePrivacy(); toast('Préférence enregistrée'); });
   document.getElementById('set-lite')?.addEventListener('change',e=>{ setLite(e.target.checked); toast(e.target.checked?'Mode léger activé':'Animations rétablies'); });

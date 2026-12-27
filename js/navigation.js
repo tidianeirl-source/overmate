@@ -31,38 +31,6 @@ function updateFavicon(){ const draw=()=>{ try{ const cs=getComputedStyle(docume
   x.fillStyle=bg; x.beginPath(); x.arc(32,32,32,0,Math.PI*2); x.fill(); x.drawImage(t,0,0);
   let l=document.querySelector('link[rel="icon"]'); if(!l){ l=document.createElement('link'); l.rel='icon'; document.head.appendChild(l); } l.type='image/png'; l.href=c.toDataURL('image/png'); }catch(e){} };
   _favImg.complete ? draw() : _favImg.onload=draw; }
-// 6 onglets : la recherche se range dans Matchs, les réglages dans Profil. « groupes » = la Communauté (ancien nom), « groupe » = l'onglet Groupes.
-// v17 — sur téléphone, 5 onglets : l'Accueil au milieu (et plus grand).
-// v20 — sur téléphone : Matchs · Commu · Accueil · Messages · Profil (avec ta photo). Les groupes sont dans Messages, avec les mates, comme sur Snapchat.
-const NAV=[['accueil','Accueil'],['matchs','Matchs'],['groupes','Communauté'],['messages','Messages'],['groupe','Groupes'],['profil','Profil']];
-const NAV_PARENT={recherche:'matchs',parametres:'profil',boutique:'profil',inventaire:'profil','faux-paiement':'profil',paiement:'profil',aide:'profil',contact:'profil',app:'profil',cgu:'profil',confidentialite:'profil',cookies:'profil',remboursement:'profil',moderation:'profil'};   // page secondaire → onglet allumé
-const TAB_LBL={groupes:'Commu'};
-const NAV_PHONE=['matchs','groupes','accueil','messages','profil'];
-const NAV_PHONE_PARENT={groupe:'messages'};   // téléphone : les pages des groupes allument l'onglet Messages
-function renderNav(active){
-  const navItems = isAdmin() ? [...NAV,['moderation','Modération']] : NAV;
-  const top = navItems.some(([r])=>r===active) ? active : (NAV_PARENT[active]||active);   // menu du haut (ordinateur) : « Modération » y a son propre onglet
-  active=NAV_PARENT[active]||active;
-  const tabOn=NAV_PHONE_PARENT[active]||active;
-  const cur = r => r===tabOn ? 'aria-current="page"' : '';
-  document.querySelectorAll('.navpill').forEach(n=>n.innerHTML = navItems.map(([r,l])=>`<a href="#/${r}" data-nav="${r}" ${r===top?'aria-current="page"':''}>${l}</a>`).join(''));
-  // Colonne de gauche (ordinateur) : logo, pages en icônes, groupes, puis cloche et boutique
-  // v23 — pas d'onglet Groupes dans cette colonne (demande d'Aki) : les ronds des groupes et le « + » juste en dessous suffisent (voir railGroups)
-  const rail=document.getElementById('siderail');
-  if(rail) rail.innerHTML=`<a class="logo" href="#/accueil" aria-label="Coopô, retour à l'accueil" title="Coopô"></a>
-    <nav class="sr-nav" aria-label="Navigation principale">${navItems.filter(([r])=>r!=='groupe').map(([r,l])=>`<a class="sr-i" href="#/${r}" data-nav="${r}" ${r===top?'aria-current="page"':''} title="${esc(l)}" aria-label="${esc(l)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[r]||ICONS.accueil}</svg></a>`).join('')}</nav>
-    <span class="dm-sep" aria-hidden="true"></span><nav class="sr-groups" id="sr-groups" aria-label="Mes groupes">${railGroups()}</nav>
-    <div class="sr-foot"><button class="notif-btn" type="button" aria-label="Notifications" title="Notifications"></button><button class="inv-btn skin-btn" type="button" aria-label="Inventaire : mes thèmes et plaques" title="Inventaire" data-inv-go></button><button class="skin-btn" type="button" aria-label="Boutique : thèmes et plaques" title="Boutique"></button></div>`;
-  document.querySelectorAll('.logo').forEach(l=>l.innerHTML=LOGO);
-  document.querySelectorAll('.skin-btn').forEach(b=>b.innerHTML=b.classList.contains('inv-btn')?INV_ICON:PALETTE_ICON);
-  const online=visible().filter(p=>isOnline(p)).length;
-  const liveTxt = online ? `${online} joueur${online>1?'s':''} en ligne` : (S.auth ? 'Bienvenue sur Coopô' : 'Nouveau : rejoins les premiers');
-  document.querySelectorAll('.top-right').forEach(t=>t.innerHTML=`<span class="live">${liveTxt}</span><small>${S.auth?'connecté : '+esc(S.me?.name||S.auth.name):S.me?'profil : '+esc(S.me.name):'<a href="#/connexion">se connecter</a>'}</small>`);
-  const lbl=Object.fromEntries(NAV), meAv=S.me?avatar(publicMe(),26):'';   // l'onglet Profil montre ta photo (sinon l'icône)
-  document.getElementById('tabbar').innerHTML = NAV_PHONE.map(r=>{ const me=r==='profil'&&meAv;
-    return `<a href="#/${r}" data-nav="${r}" ${cur(r)}${r==='accueil'?' class="tb-home"':me?' class="tb-me"':''}><i class="tb-ico">${me?meAv:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[r]}</svg>`}</i><span>${TAB_LBL[r]||lbl[r]}</span></a>`; }).join('');
-  renderNotifBadge();
-}
 const app=document.getElementById('app');
 let NAV_COUNT=0;   // nombre de pages vues dans cette visite (sert au bouton Retour)
 let PAGE_T0=0, PAGE_IN=false;   // v21 — l'heure où la page affichée est apparue, et si elle est entrée en fondu (voir keepIn)
@@ -93,8 +61,8 @@ function route(){
   document.body.classList.toggle('no-profile', !!S.auth && !profileComplete());
   document.body.classList.toggle('has-profile', !!S.auth && profileComplete());
   const views={accueil:viewHome, connexion:()=>viewAuth('login'), inscription:()=>viewAuth('signup'), profil:viewProfile, matchs:viewMatches, recherche:viewSearch, parametres:viewSettings, joueur:viewPlayer,
-    messages:viewMessages, groupes:viewSquads, groupe:viewGroup, aide:viewHelp, cgu:()=>viewLegal('cgu'), confidentialite:()=>viewLegal('privacy'), cookies:viewCookies, remboursement:viewRefund, contact:viewContact, app:viewApp, bienvenue:viewWelcome, paiement:viewPayment, 'faux-paiement':viewFakePay, boutique:viewShop, inventaire:viewInventory, moderation:viewAdmin};
-  if(name.startsWith('@')){ let nm=''; try{ nm=decodeURIComponent(name.slice(1)).toLowerCase(); }catch(e){} const p=PLAYERS.find(x=>x.name.toLowerCase()===nm); document.body.classList.remove('is-home'); document.body.dataset.route='joueur'; viewPlayer(S.me&&S.me.name.toLowerCase()===nm?'me':(p?p.id:'?')); renderNav(''); window.scrollTo(0,0); app.firstElementChild?.classList.add('page-in'); animateAfterRender(); return; }
+    messages:viewMessages, groupes:viewSquads, groupe:viewGroup, salons:viewSalons, notifications:viewNotifs, aide:viewHelp, cgu:()=>viewLegal('cgu'), confidentialite:()=>viewLegal('privacy'), cookies:viewCookies, remboursement:viewRefund, contact:viewContact, app:viewApp, bienvenue:viewWelcome, paiement:viewPayment, 'faux-paiement':viewFakePay, boutique:viewShop, inventaire:viewInventory, moderation:viewAdmin};
+  if(name.startsWith('@')){ let nm=''; try{ nm=decodeURIComponent(name.slice(1)).toLowerCase(); }catch(e){} const p=PLAYERS.find(x=>x.name.toLowerCase()===nm); document.body.classList.remove('is-home'); document.body.dataset.route='joueur'; viewPlayer(S.me&&S.me.name.toLowerCase()===nm?'me':(p?p.id:'?')); cqPage('joueur'); renderNav(''); pgTo(0); app.firstElementChild?.classList.add('page-in'); animateAfterRender(); return; }
   const v = views[name] || viewHome;
   clearInterval(scTimer);
   const navH=location.hash||'#/accueil';
@@ -107,8 +75,9 @@ function route(){
   { // pages de lecture : tout ce qui suit le titre est posé sur une « feuille » (lisible sur n'importe quel décor)
     const lg=app.querySelector('.wrap.page.legal'); if(lg && !lg.querySelector(':scope > .sheet')){ const kids=[...lg.children].filter(c=>!c.matches('.back,.page-head'));
       if(kids.length && kids.some(c=>!c.matches('.panel'))){ const sh=document.createElement('div'); sh.className='sheet'; kids[0].before(sh); kids.forEach(k=>sh.appendChild(k)); } } }
-  renderNav(name==='joueur' ? '' : (views[name]?name:'accueil'));
-  window.scrollTo(0,0);
+  cqPage(views[name]?name:'accueil',arg);   // v68 — la colonne reste ou s'en va (téléphone), et le haut de la page prend la forme commune
+  renderNav(views[name]?name:'accueil');
+  pgTo(0);
   const prevH=NAVX.prev, slid=navAfter(navH);   // v18 — entrée dans une conversation, ou retour en glissant : pas d'autre animation de page
   // v19 — pas d'animation de page non plus quand la même page se redessine (nouvelles données), ni d'une conversation à l'autre (Messages, Groupes)
   const calm = slid || prevH===navH || (MSG_AREA.test(prevH)&&MSG_AREA.test(navH));
@@ -125,9 +94,9 @@ function route(){
    Les animations qui tournent en boucle (décor, plaques…) ne sont pas touchées. */
 function keepIn(shown){ const t=Math.max(0,performance.now()-PAGE_T0);
   if(shown) app.querySelectorAll('.reveal').forEach((el,i)=>{ if(shown[i]) el.classList.add('in'); });   // déjà apparu : reste là, sans refaire l'apparition
-  [app,document.getElementById('tabbar'),document.getElementById('siderail')].forEach(root=>{ let list=[]; try{ list=root&&root.getAnimations?root.getAnimations({subtree:true}):[]; }catch(e){}
+  [app,document.getElementById('coque')].forEach(root=>{ let list=[]; try{ list=root&&root.getAnimations?root.getAnimations({subtree:true}):[]; }catch(e){}
     list.forEach(a=>{ try{ if(a.effect.getComputedTiming().iterations===Infinity) return; if(window.CSSTransition&&a instanceof CSSTransition) a.finish(); else a.currentTime=t; }catch(e){} }); }); }
-const MSG_AREA=/^#\/(messages|groupe)(\/|$)/;   // la messagerie : la liste des messages, la page des groupes et leurs conversations
+const MSG_AREA=/^#\/(messages|groupe|salons)(\/|$)/;   // la messagerie : la liste des messages, la page des groupes et leurs conversations
 /* ---- v18 — Entrer dans une conversation et en sortir en glissant (téléphone), comme dans Discord ----
    On ouvre une conversation : elle arrive par la droite, par-dessus la page d'où l'on vient, qui reste dessous telle quelle.
    On fait glisser le doigt de la gauche vers la droite : la conversation suit le doigt et laisse voir la page d'avant ;
@@ -139,7 +108,7 @@ const NAVX={ under:null, from:'', y:0, w:0, prev:'', anim:null, drag:false, leav
 const navPhone = () => matchMedia('(max-width:999px)').matches;
 const navMotion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const chatHash = h => /^#\/(messages|groupe)\/[^/]+$/.test(h||'') && h!=='#/groupe/nouveau';
-const chatParent = () => '#/messages';   // v20 — sur téléphone, les groupes sont dans la liste des messages : on y revient toujours
+const chatParent = h => h&&h.startsWith('#/groupe/') ? '#/salons/'+h.slice(9) : '#/messages';   // v68 — d'une discussion de groupe, on revient à l'accueil du groupe (ses salons)
 const navBusy = () => NAVX.drag || NAVX.leaving || !!NAVX.anim;   // un glissement est en cours : la page attend avant de se redessiner
 const NAV_EASE='cubic-bezier(.23,1,.32,1)';
 // Une copie figée d'un élément fixe (barre du haut, barre du bas), telle qu'on la voyait
@@ -151,15 +120,14 @@ function navFreeze(el){ const r=el.getBoundingClientRect(), k=el.cloneNode(true)
 // La page qu'on quitte passe dessous, telle quelle (elle n'est pas redessinée : même défilement, mêmes affiches)
 function navCapture(from){ navDrop();
   const kids=[...app.childNodes]; if(!kids.length) return;
-  const y=scrollY, ar=app.getBoundingClientRect(), sc=[];   // lus avant de déplacer la page (sans elle, la fenêtre ne défile plus)
+  const y=pgY(), ar=app.getBoundingClientRect(), fr=PAN.getBoundingClientRect(), sc=[];   // lus avant de déplacer la page (sans elle, le panneau ne défile plus)
   app.querySelectorAll('*').forEach(el=>{ if(el.scrollLeft||el.scrollTop) sc.push([el,el.scrollLeft,el.scrollTop]); });
-  const top=document.querySelector('.frame > .top'), tb=document.getElementById('tabbar');
-  const fixed=[top,tb].filter(el=>el&&getComputedStyle(el).display!=='none').map(navFreeze);   // copiées avant de déplacer la page : la barre du haut reste collée en haut
-  const u=document.createElement('div'); u.id='nav-under'; u.setAttribute('aria-hidden','true'); u.inert=true;
-  const box=document.createElement('div'); box.className='nav-page'; box.style.cssText=`left:${ar.left}px;top:${ar.top}px;width:${ar.width}px`;
+  const fixed=[document.getElementById('cq-moi')].filter(el=>el&&getComputedStyle(el).display!=='none').map(navFreeze);   // mon profil et la cloche, posés sur le panneau : copiés tels quels
+  const u=document.createElement('div'); u.id='nav-under'; u.setAttribute('aria-hidden','true'); u.inert=true; if(document.body.classList.contains('cq-plein')) u.className='plein';
+  const box=document.createElement('div'); box.className='nav-page'; box.style.cssText=`left:${ar.left-fr.left-PAN.clientLeft}px;top:${ar.top-fr.top-PAN.clientTop}px;width:${ar.width}px`;
   kids.forEach(n=>box.appendChild(n)); u.appendChild(box); fixed.forEach(k=>u.appendChild(k));
   u.insertAdjacentHTML('beforeend','<i class="nav-dim"></i>');
-  document.body.appendChild(u);
+  PAN.appendChild(u);
   sc.forEach(([el,l,t])=>{ el.scrollLeft=l; el.scrollTop=t; });
   Object.assign(NAVX,{ under:u, from, y, w:innerWidth }); }
 function navDrop(){ if(NAVX.anim){ try{ NAVX.anim.cancel(); }catch(e){} NAVX.anim=null; } if(NAVX.under) NAVX.under.remove(); NAVX.under=null; NAVX.from=''; }
@@ -175,7 +143,7 @@ function navAfter(hash){ const prev=NAVX.prev; NAVX.prev=hash;
   const slid=NAVX.back; NAVX.back=false; NAVX.leaving=false;
   if(!NAVX.under) return false;
   const again=NAVX.from===hash, y=NAVX.y; navDrop();
-  if(again) scrollTo(0,y);   // retour sur la page d'avant : au même endroit
+  if(again) pgTo(y);   // retour sur la page d'avant : au même endroit
   return again&&slid; }
 const navX = c => { const t=getComputedStyle(c).transform; if(!t||t==='none') return 0; try{ return new DOMMatrixReadOnly(t).m41; }catch(e){ return 0; } };
 const navDimEl = () => NAVX.under&&NAVX.under.querySelector('.nav-dim');
@@ -192,7 +160,7 @@ function navSlideIn(){ const c=app.querySelector('.chat-page'), u=NAVX.under; if
 function navGrab(c){ let x=0; const d0=navDimEl();
   if(NAVX.anim){ x=navX(c); try{ NAVX.anim.cancel(); }catch(e){} NAVX.anim=null; }
   if(d0) d0.getAnimations().forEach(a=>a.cancel());
-  if(!NAVX.under){ const u=document.createElement('div'); u.id='nav-under'; u.setAttribute('aria-hidden','true'); u.inert=true; u.innerHTML='<i class="nav-dim"></i>'; document.body.appendChild(u); Object.assign(NAVX,{ under:u, from:'', w:innerWidth }); }   // conversation ouverte directement : un fond uni dessous
+  if(!NAVX.under){ const u=document.createElement('div'); u.id='nav-under'; u.setAttribute('aria-hidden','true'); u.inert=true; u.innerHTML='<i class="nav-dim"></i>'; PAN.appendChild(u); Object.assign(NAVX,{ under:u, from:'', w:innerWidth }); }   // conversation ouverte directement : un fond uni dessous
   NAVX.under.classList.add('on'); c.classList.add('nav-mv'); c.style.transform=`translate3d(${x}px,0,0)`; navDim(x); return x; }
 // Pas assez loin : la conversation reprend sa place
 function navSettle(c,x){ NAVX.drag=false; const u=NAVX.under, d=navDimEl();
@@ -248,7 +216,7 @@ function animateAfterRender(root=app,base=0){
 }
 function burst(x,y){
   if(reduced()) return;
-  const cols=['#D9478A','#FF93BB','#FFC6DB','#F04E8C','#9A6BE0'];
+  const cols=['#D4FF3F','var(--n-tx)','#39B54A','#FFB020','var(--n-ac)'];
   for(let i=0;i<26;i++){ const s=document.createElement('i'); s.className='spark';
     const a=Math.random()*Math.PI*2, d=60+Math.random()*90;
     s.style.cssText=`left:${x}px;top:${y}px;background:${cols[i%5]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${Math.random()*540}deg`;

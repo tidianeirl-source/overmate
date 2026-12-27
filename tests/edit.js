@@ -16,13 +16,13 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? '  ✓ ' : '  ✗ ') +
     await open(page, '', 600); await page.evaluate(() => window.__mock.signIn('a01@test.ci')); await page.waitForTimeout(1500);
     // --- conversation privée
     await nav(page, 'messages/a03', 900);
-    const b = await page.evaluate(() => ({ own: document.querySelectorAll('.bubble[data-own]').length, more: document.querySelectorAll('.msg-more').length, other: document.querySelectorAll('.bubble:not([data-own]) .msg-more').length }));
-    ok(b.own === 1 && b.more === 2 && b.other === 1, 'privé : le bouton ⋯ sur chaque message', b);
-    await page.click('.bubble:not([data-own]) .msg-more'); await page.waitForTimeout(300);
+    const b = await page.evaluate(() => ({ own: document.querySelectorAll('.bubble[data-own]').length, more: document.querySelectorAll('.msg-more').length, other: document.querySelectorAll('.nm:not(.moi) .msg-more').length }));
+    ok(b.own === 1 && b.more === 2 && b.other === 1, 'privé : le bouton ⋯ à côté de chaque message', b);
+    await page.evaluate(() => document.querySelector('.nm:not(.moi) .msg-more').click()); await page.waitForTimeout(300);
     const menu0 = await page.evaluate(() => [...document.querySelectorAll('#mm-ov .mm-it')].map(x => x.textContent));
     ok(menu0.join('|') === 'Répondre|Copier', 'menu sur le message de l\'autre : Répondre, Copier', menu0);
     await page.evaluate(() => mmClose());
-    await page.click('.bubble[data-own] .msg-more'); await page.waitForTimeout(300);
+    await page.evaluate(() => document.querySelector('.nm.moi:has([data-own]) .msg-more').click()); await page.waitForTimeout(300);
     const menu = await page.evaluate(() => [...document.querySelectorAll('#mm-ov .mm-it')].map(x => x.textContent));
     ok(menu.join('|') === 'Répondre|Copier|Modifier|Supprimer', 'menu sur mon message : Répondre, Copier, Modifier, Supprimer', menu);
     await page.click('#mm-ov [data-mm-edit]'); await page.waitForTimeout(200);
@@ -31,14 +31,14 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? '  ✓ ' : '  ✗ ') +
     await page.fill('#chatin', 'Grave, 22h sur Free Fire'); await page.click('#chatform button[type=submit]'); await page.waitForTimeout(700);
     const dbm = await page.evaluate(() => window.__mock.db['chats/a01_a03/messages/m2']);
     ok(dbm.text === 'Grave, 22h sur Free Fire' && JSON.stringify(dbm.hist) === '["Grave, 21h sur Free Fire"]' && dbm.edited > 0, 'enregistré : nouveau texte, ancienne version gardée, date de modification', dbm);
-    const shown = await page.evaluate(() => ({ t: document.querySelector('.bubble[data-own] span').textContent, meta: document.querySelector('.bubble[data-own] small').textContent, bar: !!document.getElementById('edit-bar'), n: Object.keys(window.__mock.db).filter(k => k.startsWith('chats/a01_a03/messages/')).length }));
+    const shown = await page.evaluate(() => ({ t: document.querySelector('.bubble[data-own] span').textContent, meta: (document.querySelector('.bubble[data-own] .nm-mod') || {}).textContent, bar: !!document.getElementById('edit-bar'), n: Object.keys(window.__mock.db).filter(k => k.startsWith('chats/a01_a03/messages/')).length }));
     ok(shown.t === 'Grave, 22h sur Free Fire' && /modifié/.test(shown.meta) && !shown.bar && shown.n === 2, 'affiché « modifié », pas de nouveau message envoyé', shown);
     // annuler une modification
-    await page.click('.bubble[data-own] .msg-more'); await page.waitForTimeout(250); await page.click('#mm-ov [data-mm-edit]'); await page.waitForTimeout(150);
+    await page.evaluate(() => document.querySelector('.nm.moi:has([data-own]) .msg-more').click()); await page.waitForTimeout(250); await page.click('#mm-ov [data-mm-edit]'); await page.waitForTimeout(150);
     await page.keyboard.press('Escape'); await page.waitForTimeout(150);
     ok(await page.evaluate(() => !document.getElementById('edit-bar') && document.getElementById('chatin').value === '' && !EDIT), 'Échap annule la modification', 0);
     // supprimer
-    await page.click('.bubble[data-own] .msg-more'); await page.waitForTimeout(250); await page.click('#mm-ov [data-mm-del]'); await page.waitForTimeout(250);
+    await page.evaluate(() => document.querySelector('.nm.moi:has([data-own]) .msg-more').click()); await page.waitForTimeout(250); await page.click('#mm-ov [data-mm-del]'); await page.waitForTimeout(250);
     const conf = await page.evaluate(() => document.querySelector('dialog[open] h3').textContent); ok(conf === 'Supprimer ce message ?', 'suppression : on demande confirmation', conf);
     await page.click('#mm-del-ok'); await page.waitForTimeout(700);
     const del = await page.evaluate(() => ({ db: window.__mock.db['chats/a01_a03/messages/m2'], txt: [...document.querySelectorAll('.bubble')].map(x => x.innerText.replace(/\s+/g, ' ')), own: document.querySelectorAll('.bubble[data-own]').length, prev: lastMsg('a03').text }));
@@ -57,15 +57,15 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? '  ✓ ' : '  ✗ ') +
     const o1 = await overflow(page); ok(!o1.bad.length && o1.scrollW <= o1.w + 1, 'privé : pas de débordement', o1);
     // --- groupe
     await nav(page, 'groupe/g1', 1000);
-    const g = await page.evaluate(() => ({ more: document.querySelectorAll('.msg-more').length, mine: document.querySelectorAll('.bubble.me .msg-more').length }));
-    await page.click('.bubble:not(.me) .msg-more'); await page.waitForTimeout(250);
+    const g = await page.evaluate(() => ({ more: document.querySelectorAll('.msg-more').length, mine: document.querySelectorAll('.nm.moi .msg-more').length }));
+    await page.evaluate(() => document.querySelector('.nm:not(.moi) .msg-more').click()); await page.waitForTimeout(250);
     g.menu = await page.evaluate(() => [...document.querySelectorAll('#mm-ov .mm-it')].map(x => x.textContent).join('|')); await page.evaluate(() => mmClose());
     ok(g.more >= 2 && g.mine === 1 && g.menu === 'Répondre|Copier', 'groupe : ⋯ sur chaque message ; sur ceux des autres, pas de « Supprimer » (je ne suis pas modérateur)', g);
-    await page.click('.bubble[data-own] .msg-more'); await page.waitForTimeout(250); await page.click('#mm-ov [data-mm-edit]'); await page.waitForTimeout(150);
+    await page.evaluate(() => document.querySelector('.nm.moi:has([data-own]) .msg-more').click()); await page.waitForTimeout(250); await page.click('#mm-ov [data-mm-edit]'); await page.waitForTimeout(150);
     await page.fill('#chatin', 'Merci la team 🔥'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
     const gx = await page.evaluate(() => window.__mock.db['groups/g1/messages/x2']);
     ok(gx.text === 'Merci la team 🔥' && gx.hist && gx.hist[0] === 'Merci la team' && gx.edited, 'groupe : modification enregistrée', gx);
-    await page.click('.bubble[data-own] .msg-more'); await page.waitForTimeout(250); await page.click('#mm-ov [data-mm-del]'); await page.waitForTimeout(250); await page.click('#mm-del-ok'); await page.waitForTimeout(700);
+    await page.evaluate(() => document.querySelector('.nm.moi:has([data-own]) .msg-more').click()); await page.waitForTimeout(250); await page.click('#mm-ov [data-mm-del]'); await page.waitForTimeout(250); await page.click('#mm-del-ok'); await page.waitForTimeout(700);
     const gd = await page.evaluate(() => ({ db: window.__mock.db['groups/g1/messages/x2'], txt: document.querySelector('#chatbox').innerText }));
     ok(gd.db && gd.db.del === true && /Message supprimé/.test(gd.txt), 'groupe : suppression → « Message supprimé » (le message reste pour la modération)', gd.db);
     const o2 = await overflow(page); ok(!o2.bad.length && o2.scrollW <= o2.w + 1, 'groupe : pas de débordement', o2);

@@ -34,7 +34,7 @@ const gUnread = g => gIn(g) && tsMs(g.lastAt) > ((S.gseen||{})[g.id]||0);
 const gLoud = g => gUnread(g) && !rowMuted('g',g.id);   // v25 — un groupe aux notifications coupées ne fait plus de pastille
 const gPlayer = uid => uid===myId() ? publicMe() : PLAYERS.find(p=>p.id===uid);
 function gAvatar(g,size=48){ if(g.image&&g.ageGroup!=='minor'&&/^data:image\/(png|jpeg|webp);base64,/.test(g.image)) return `<img class="av g-av" src="${esc(g.image)}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px">`;
-  let h=0; for(const c of String(g.id)) h=(h*31+c.charCodeAt(0))%360;
+  const h=cmHue(g);   // la même teinte que sa bannière (jamais violette)
   return `<span class="av g-av" aria-hidden="true" style="width:${size}px;height:${size}px;--h:${h};font-size:${Math.round(size*.36)}px">${esc((g.name||'?').slice(0,2).toUpperCase())}</span>`; }
 const ROLE_TAG={ admin:'<em class="g-role admin">Admin</em>', mod:'<em class="g-role">Modo</em>' };
 
@@ -50,21 +50,13 @@ const gSig = () => [...gMine(),...gInvites()].map(g=>[g.id,tsMs(g.lastAt||g.at),
 const gPublic = () => GROUPS.filter(g=>!gIn(g)&&!g.private&&!(g.invited||[]).includes(myId())&&!(g.kicked||[]).includes(myId())&&!S.blocked.includes(g.owner)).sort((a,b)=>b.members.length-a.members.length);
 const ADDMATE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M19 7v6M16 10h6"/></svg>';
 const FIND_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
-// Colonne de gauche (ordinateur) : créer, trouver, puis mes groupes
-function gSideInner(key){ const mine=gPinSort(gMine()), inv=gInvites().length;
-  return `<h3>Groupes</h3>
-    <a class="dm-row g-act g-act-new" href="#/groupe/nouveau"><span class="g-act-ico" aria-hidden="true">+</span><div><b>Créer un groupe</b><span class="muted">et ajouter tes mates</span></div></a>
-    <a class="dm-row g-act${key==='home'?' on':''}" href="#/groupe"${key==='home'?' aria-current="page"':''}><span class="g-act-ico" aria-hidden="true">${FIND_SVG}</span><div><b>Trouver un groupe</b><span class="muted">${inv?`${inv} invitation${inv>1?'s':''} · `:''}groupes publics</span></div>${inv?`<span class="badge static">${inv}</span>`:''}</a>
-    <h3>Mes groupes</h3>
-    ${mine.length?mine.map(g=>{ const u=gUnread(g), on=key==='g:'+g.id;
-      return `<a class="dm-row g-row${on?' on':''}${u?' unread':''}" href="#/groupe/${esc(g.id)}"${on?' aria-current="page"':''}>${gAvatar(g,36)}<div><b><span>${esc(g.name)}</span>${g.private?'<span class="g-lock" title="Groupe privé">'+LOCK_SVG+'</span>':''}${rowMarks('g',g.id)}</b><span class="muted">${u?'Nouveaux messages':`${esc(g.game||'Tous les jeux')} · ${g.members.length} membre${g.members.length>1?'s':''}`}</span></div>${u?'<span class="badge static" aria-label="Nouveaux messages">•</span>':''}</a>`; }).join('')
-      :'<p class="muted dm-none">Tu n\'es dans aucun groupe pour l\'instant.</p>'}`; }
-const gSide = key => `<nav class="dm-side g-side" id="g-side" aria-label="Groupes" data-key="${esc(key||'')}">${gSideInner(key||'')}</nav>`;
-function gSideRefresh(){ const s=document.getElementById('g-side'); if(s&&s.offsetParent!==null){ const y=s.scrollTop; s.innerHTML=gSideInner(s.dataset.key||''); s.scrollTop=y; } }
-const gInvRow = g => `<div class="chat-row g-inv">${gAvatar(g,52)}<div><b>${esc(g.name)}</b><span class="muted">${esc(g.game||'Tous les jeux')} · ${g.members.length} membre${g.members.length>1?'s':''}</span></div><span class="nact"><button class="btn btn-sm btn-ac" data-gjoin="${esc(g.id)}">Rejoindre</button><button class="btn btn-sm btn-ghost" data-gdecline="${esc(g.id)}">Refuser</button></span></div>`;
+// v68 — ordinateur : à gauche de la discussion, l'accueil du groupe (sa carte, ses salons, ses membres), comme dans Root
+const gCote = g => `<aside class="g-cote" id="g-cote" aria-label="${esc(g.name)}"><div class="g-c-carte">${gCarte(g)}</div><div class="g-c-sal" id="g-sal">${gSalonsHTML(g)}</div><div class="g-c-mem" id="g-mem">${gMembresHTML(g)}</div></aside>`;
+function gCoteRefresh(id){ const g=gById(id); if(!g) return; const s=document.getElementById('g-sal'), m=document.getElementById('g-mem'); if(s) s.innerHTML=gSalonsHTML(g); if(m){ const y=m.scrollTop; m.innerHTML=gMembresHTML(g); m.scrollTop=y; } }
+const gInvRow = g => `<div class="nf-dem g-inv">${gAvatar(g,48)}<div><b>${esc(g.name)}</b><small>${esc(g.game||'Tous les jeux')} · ${g.members.length} membre${g.members.length>1?'s':''}</small></div><div class="nf-act"><button class="btn btn-sm btn-ac" type="button" data-gjoin="${esc(g.id)}">Rejoindre</button><button class="btn btn-sm" type="button" data-gdecline="${esc(g.id)}">Refuser</button></div></div>`;
 // Rejoindre (une invitation ou un groupe public) et refuser une invitation : sur la page des groupes, et dans la liste des messages (téléphone)
 function gInvWire(root,after){ if(!root) return;
-  root.querySelectorAll('[data-gjoin]').forEach(b=>b.onclick=async()=>{ b.disabled=true; if(await DB.joinGroup(b.dataset.gjoin)){ toast('Tu as rejoint le groupe'); location.hash='#/groupe/'+b.dataset.gjoin; } else b.disabled=false; });
+  root.querySelectorAll('[data-gjoin]').forEach(b=>b.onclick=async()=>{ b.disabled=true; if(await DB.joinGroup(b.dataset.gjoin)){ toast('Tu as rejoint le groupe'); location.hash=gHref(b.dataset.gjoin); } else b.disabled=false; });
   root.querySelectorAll('[data-gdecline]').forEach(b=>b.onclick=async()=>{ b.disabled=true; await DB.declineGroup(b.dataset.gdecline); renderNotifBadge(); after(); }); }
 // La page des groupes (ordinateur : l'onglet Groupes ; téléphone : « Trouver un groupe », en bas de Messages)
 function viewGroupsHome(openNew){
@@ -73,17 +65,11 @@ function viewGroupsHome(openNew){
   DB.stopGroup();
   if(openNew){ try{ history.replaceState(null,'','#/groupe'); }catch(e){} }   // l'adresse redevient #/groupe : le « + » rouvre la création à chaque clic
   const mine=gMine(), inv=gInvites(), pub=gPublic();
-  app.innerHTML=`<div class="dm-shell g-shell">${gSide('home')}<div class="wrap page g-home">
-    <div class="g-back">${backLink('#/messages','Messages')}</div>
-    <div class="page-head g-top"><div><h2>Groupes</h2><p>Des salons pour discuter à plusieurs, par jeu ou entre amis.</p></div><button class="btn btn-ac" type="button" data-g-new>Créer un groupe</button></div>
-    ${inv.length?`<h3 class="on-world g-h">Invitations</h3><div class="chat-list">${inv.map(gInvRow).join('')}</div>`:''}
-    <section class="g-mine-sec"><h3 class="on-world g-h">Mes groupes</h3>
-      ${mine.length?`<div class="sn-list">${gPinSort(mine).map(gRowSn).join('')}</div>`:`<div class="empty"><h3>Tu n'es dans aucun groupe</h3><p class="muted">Crée ton groupe et ajoutes-y tes mates, ou rejoins un groupe public.</p><button class="btn btn-ac" type="button" data-g-new>Créer un groupe</button></div>`}</section>
-    <h3 class="on-world g-h">Groupes publics</h3>
-    ${pub.length?`<div class="grid">${pub.slice(0,40).map((g,i)=>`<article class="mcard g-card" style="--i:${i};--c:var(--pk)"><div class="g-card-head">${gAvatar(g,56)}<div><h3>${esc(g.name)}</h3><span class="muted">${esc(g.game||'Tous les jeux')} · ${g.members.length}/${GROUP_MAX}</span></div></div>
-      ${g.desc?`<p class="muted g-desc">${esc(g.desc)}</p>`:''}<div class="sq-act">${g.members.length>=GROUP_MAX?'<span class="muted">Complet</span>':`<button class="btn btn-sm btn-ac" data-gjoin="${esc(g.id)}">Rejoindre</button>`}</div></article>`).join('')}</div>`
-      :'<p class="on-world g-pub-none">Aucun autre groupe public pour le moment.</p>'}
-    <button class="btn btn-ac sn-fab" type="button" data-g-new aria-label="Créer un groupe" title="Créer un groupe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>`;
+  app.innerHTML=`<div class="wrap page n-page g-home">${nHaut('Tes groupes',{ret:'#/messages',act:`<button class="n-rond" type="button" data-g-new aria-label="Créer un groupe" title="Créer un groupe">${NI.plus}</button>`})}<div class="n-corps">
+    ${inv.length?`<div class="n-t"><span>Invitations</span></div><div class="n-inv">${inv.map(gInvRow).join('')}</div>`:''}
+    ${mine.length?`<div class="n-lignes g-mine-sec">${gPinSort(mine).map(gLigne).join('')}</div>`:`<div class="n-vide"><h3>Pas encore de groupe</h3><p>Crée ton groupe et ajoutes-y tes mates, ou rejoins une communauté.</p><button class="btn btn-ac" type="button" data-g-new>Créer un groupe</button></div>`}
+    <div class="n-t"><span>Groupes publics</span><a href="#/groupes/communautes">Tout voir</a></div>
+    ${pub.length?`<div class="n-lignes">${pub.slice(0,8).map(g=>`<div class="nf-dem">${gAvatar(g,48)}<div><b>${esc(g.name)}</b><small>${esc(g.game||'Tous les jeux')} · ${g.members.length}/${GROUP_MAX}</small></div><div class="nf-act">${g.members.length>=GROUP_MAX?'<small>Complet</small>':`<button class="btn btn-sm" type="button" data-gjoin="${esc(g.id)}">Rejoindre</button>`}</div></div>`).join('')}</div>`:'<p class="n-mu">Aucun autre groupe public pour le moment.</p>'}</div></div>`;
   app.querySelectorAll('[data-g-new]').forEach(b=>b.onclick=()=>groupForm());
   gInvWire(app,()=>viewGroupsHome());
   dmFit();
@@ -143,7 +129,7 @@ function groupFormMates(v){
       if(!id){ ok.disabled=false; lbl(v.picks); d.querySelector('#g-e').textContent='Le groupe n\'a pas pu être créé. Vérifie ta connexion et réessaie.'; return; }
       let n=0; if(picks.length){ ok.textContent='Envoi des invitations…'; n=await DB.inviteToGroup(id,picks.slice(0,GROUP_MAX-1)); }
       d.close(); toast(!picks.length?'Groupe créé':n===picks.length?`Groupe créé · ${n} mate${n>1?'s':''} invité${n>1?'s':''}`:`Groupe créé · ${n} invitation${n>1?'s':''} sur ${picks.length} envoyée${n>1?'s':''}`,3500);
-      location.hash='#/groupe/'+id; }; }); }
+      location.hash=gHref(id); }; }); }
 // La page d'un groupe : discussion en temps réel (sans id : la page de l'onglet Groupes)
 function viewGroup(id){ EDIT=null; chatMotif();
   if(!id||id==='nouveau') return viewGroupsHome(id==='nouveau');
@@ -154,18 +140,17 @@ function viewGroup(id){ EDIT=null; chatMotif();
     if(!viewGroup._tried){ viewGroup._tried=true; DB.loadGroups(true).then(()=>{ if(location.hash==='#/groupe/'+id) route(); }); } return; }
   viewGroup._tried=false;
   if(!gIn(g)){ const invited=(g.invited||[]).includes(myId());
-    app.innerHTML=`<div class="dm-shell g-shell">${gSide('')}<div class="wrap page g-home g-join-page">${backLink('#/groupe','Groupes')}<section class="panel g-join">${gAvatar(g,88)}<h2>${esc(g.name)}</h2><p class="muted">${esc(g.game||'Tous les jeux')} · ${g.members.length} membre${g.members.length>1?'s':''} · ${g.private?'privé':'public'}</p>${g.desc?`<p>${esc(g.desc)}</p>`:''}
-      ${(g.kicked||[]).includes(myId())?'<p class="muted">Tu ne peux plus rejoindre ce groupe.</p>':g.members.length>=GROUP_MAX?'<p class="muted">Ce groupe est complet.</p>':(!g.private||invited)?'<button class="btn btn-ac" id="gjoin">Rejoindre le groupe</button>':'<p class="muted">Ce groupe est privé : il faut une invitation.</p>'}</section></div></div>`;
+    app.innerHTML=`<div class="wrap page n-page g-join-page">${nHaut('Groupe',{ret:'#/groupes/communautes',pc:1})}<section class="n-corps g-join n-gc">${cmBanner(g)}<div class="n-gc-av">${gAvatar(g,64)}</div><h2>${esc(g.name)}</h2><p class="n-gc-m">${esc(g.game||'Tous les jeux')} · ${g.members.length} membre${g.members.length>1?'s':''} · ${g.private?'privé':'public'}</p>${g.desc?`<p class="n-gc-d">${esc(g.desc)}</p>`:''}
+      ${(g.kicked||[]).includes(myId())?'<p class="muted">Tu ne peux plus rejoindre ce groupe.</p>':g.members.length>=GROUP_MAX?'<p class="muted">Ce groupe est complet.</p>':(!g.private||invited)?'<button class="n-pil ac" id="gjoin">Rejoindre le groupe</button>':'<p class="muted">Ce groupe est privé : il faut une invitation.</p>'}</section></div>`;
     dmFit();
     document.getElementById('gjoin')?.addEventListener('click',async ev=>{ ev.currentTarget.disabled=true; if(await DB.joinGroup(id)){ toast('Tu as rejoint le groupe'); route(); } else ev.currentTarget.disabled=false; }); return; }
   (S.gseen=S.gseen||{})[id]=Date.now(); save(); renderNotifBadge();
-  app.innerHTML=`<div class="dm-shell g-shell">${gSide('g:'+id)}<div class="wrap page chat-page"><div class="chat-head">${backLink('#/messages','Messages')}<button class="chat-who g-who" type="button" id="ginfo">${gAvatar(g,44)}<div><b>${esc(g.name)}</b><span class="muted" style="font-size:12px">${g.members.length} membre${g.members.length>1?'s':''} · infos</span></div></button>
-      ${g.members.length<GROUP_MAX?`<div class="chat-calls"><button class="btn btn-ac g-add-btn" type="button" id="g-add" aria-label="Ajouter des mates" title="Ajouter des mates">${ADDMATE_SVG}<span>Ajouter des mates</span></button></div>`:''}</div>
-    <div class="g-chans" id="g-chans">${gChansHTML(g)}</div>
+  app.innerHTML=`<div class="dm-shell g-shell">${gCote(g)}<div class="wrap page chat-page"><div class="chat-head">${nRet('#/salons/'+id,'back')}<button class="chat-who g-who" type="button" id="ginfo">${gTeteHTML(g)}</button>
+      <div class="chat-calls">${g.members.length<GROUP_MAX?`<button class="n-rond" type="button" id="g-add" aria-label="Ajouter des mates" title="Ajouter des mates">${NI.mateplus}</button>`:''}<button class="n-rond g-mb-btn" type="button" id="g-mb" aria-label="Membres du groupe" title="Membres du groupe">${NI.membres}</button></div></div>
     <div class="chat-box" id="chatbox"><p class="muted" style="margin:auto">Chargement des messages…</p></div>${typingHTML()}${qrHTML()}
-    ${composerHTML('Message au groupe…',!gHasMinor(g))}${cpanelHTML()}</div></div>`;
-  gChansWire(id);
-  dmFit(); document.getElementById('ginfo').onclick=()=>groupInfo(id);
+    ${composerHTML(gPh(g),!gHasMinor(g))}${cpanelHTML()}</div></div>`;
+  gCoteWire(document.getElementById('g-cote'),id);
+  document.getElementById('ginfo').onclick=()=>groupInfo(id); document.getElementById('g-mb').onclick=()=>groupInfo(id);
   document.getElementById('g-add')?.addEventListener('click',()=>groupInvite(id));
   const sendG=(text,voice,photo,sticker)=>{ const rp=takeReply('g',id); return DB.queueSend(()=>DB.sendGroupMessage(id,text,voice,photo,sticker,rp,gChan(gById(id)))); };   // v11 — un message par seconde au plus, dans l'ordre ; v13 — avec la réponse en cours
   const noMedia=()=>{ document.getElementById('photobtn')?.remove(); document.getElementById('cambtn')?.remove(); CP.stk=false; if(CP.open) cpRender(); cpSync(); qrUpdate(); };   // il y a un 13-17 ans dans le groupe
@@ -179,13 +164,36 @@ function viewGroup(id){ EDIT=null; chatMotif();
     if(gHasMinor(gById(id))&&hasPhone(t)){ toast('Il y a des 13-17 ans dans ce groupe : les numéros de téléphone ne peuvent pas être envoyés ici.',3500); return; }
     if(submitEdit(t)) return;   // c'était une modification
     i.value=''; DB._typ=null; sendG(t); });
-  DB.fetchPlayers(g.members).then(ch=>{ if(location.hash!=='#/groupe/'+id) return; if(gHasMinor(gById(id))) noMedia(); if(ch) renderGroupChat(id); }).catch(()=>{});
+  DB.fetchPlayers(g.members).then(ch=>{ if(location.hash!=='#/groupe/'+id) return; if(gHasMinor(gById(id))) noMedia(); if(ch){ renderGroupChat(id); gCoteRefresh(id); } }).catch(()=>{});
   let lastId=null;
   DB.listenGroup(id,()=>{ if(location.hash==='#/groupe/'+id){ (S.gseen=S.gseen||{})[id]=Date.now(); const lm=(GMSGS[id]||[]).slice(-1)[0]; if(lm&&lm.from!==myId()&&lm.id!==lastId) typingClear(lm.from); lastId=lm?lm.id:null; renderGroupChat(id); } });
   // v15 — « Vu par… » et « écrit… »
   document.getElementById('chatin').addEventListener('input',e=>{ if(EDIT) return; DB.typing('g',id,e.target.value.trim()?'w':''); });
   DB.listenMeta('g',id,chg=>{ if(location.hash!=='#/groupe/'+id) return; if(chg) renderGroupChat(id); else seenMark('g',id); typingRender(); });
 }
+/* v68 — L'accueil d'un groupe sur téléphone (#/salons/{id}), comme une communauté dans Root : la bannière, le nom, les membres en ligne,
+   ses salons, puis ses membres rangés par rôle. Un salon ouvre la discussion (#/groupe/{id}). Sur ordinateur, tout est à côté de la discussion. */
+const gOn = g => g.members.map(gPlayer).filter(p=>p&&(p.id==='me'||p.id===myId()||isOnline(p))).length;
+function gSalonsHTML(g){ const cs=gChans(g), cur=gChan(g), admin=g.owner===myId(), u=gUnread(g), lm=(GMSGS[g.id]||[]).slice(-1)[0], neuf=lm?gMsgChan(g,lm):'';
+  const row=(k,l)=>`<button type="button" class="n-sal-l${u&&k===neuf?' neuf':''}" data-chan="${k}"${cur===k?' aria-current="true"':''}>${NI.diese}<span>${esc(l)}</span>${u&&k===neuf?'<i class="n-neuf" aria-label="Nouveaux messages"></i>':''}</button>`;
+  return `<div class="n-t"><span>Salons</span>${admin?`<button type="button" data-g-chans>${cs.length?'Gérer':'Créer un salon'}</button>`:''}</div><div class="n-sals">${row('','général')}${cs.map(c=>row(c[0],c[1])).join('')}</div>`; }
+function gMembresHTML(g){ const L=g.members.map(u=>[u,gPlayer(u)]).filter(x=>x[1]), on=p=>p.id==='me'||p.id===myId()||isOnline(p), R=[['Admin',L.filter(x=>x[0]===g.owner),'admin'],['Modérateurs',L.filter(x=>x[0]!==g.owner&&(g.mods||[]).includes(x[0])),'mod'],['En ligne',L.filter(x=>!gRole(g,x[0])&&on(x[1])),''],['Hors ligne',L.filter(x=>!gRole(g,x[0])&&!on(x[1])),'off']];
+  return R.filter(r=>r[1].length).map(([t,l,c])=>`<div class="n-t"><span>${t} – ${l.length}</span></div>${l.map(([u,p])=>`<a class="n-mb${plqOn(p)}${on(p)?'':' off'}" href="#/${u===myId()||p.id==='me'?'profil':'joueur/'+esc(u)}">${plq(p)}<span class="n-ph">${avatar(p,36)}${on(p)?'<i></i>':''}</span><div><b${c&&c!=='off'?` class="r-${c}"`:''}><span>${esc(p.name)}</span>${modBadge(p)}</b>${dispoActive(p)?`<small>Dispo · ${esc(p.dispo.game||'tous les jeux')}</small>`:pStatus(p)?`<small>${esc(pStatus(p))}</small>`:''}</div></a>`).join('')}`).join(''); }
+const gCarte = g => { const n=gOn(g), full=g.members.length>=GROUP_MAX; return `<section class="n-gc">${cmBanner(g)}<div class="n-gc-av">${gAvatar(g,64)}</div><h2>${esc(g.name)}${g.private?NI.verrou:''}</h2><p class="n-gc-m">${n?`<i></i>${n} en ligne · `:''}${g.members.length} membre${g.members.length>1?'s':''}${g.game?' · '+esc(g.game):''}</p>${g.desc?`<p class="n-gc-d">${esc(g.desc)}</p>`:''}
+    <div class="n-gc-a">${full?'':`<button class="n-pil" type="button" data-g-inv>${NI.mateplus}Inviter</button>`}<button class="n-rond" type="button" data-g-info aria-label="Infos du groupe" title="Infos du groupe">${NI.info}</button><button class="n-rond" type="button" data-g-menu aria-haspopup="menu" aria-expanded="false" aria-label="Plus d'actions" title="Plus d'actions">${NI.points}</button></div></section>`; };
+function gCoteWire(root,id){ if(!root||root.dataset.w) return; root.dataset.w='1'; root.addEventListener('click',e=>{ const t=e.target, g=gById(id); if(!g) return;
+    if(t.closest('[data-g-inv]')) groupInvite(id); else if(t.closest('[data-g-info]')) groupInfo(id); else if(t.closest('[data-g-chans]')) gChansDialog(id);
+    else if(t.closest('[data-g-menu]')) gMenu(t.closest('[data-g-menu]'),g);
+    else { const c=t.closest('[data-chan]'); if(c) gSalonOpen(id,c.dataset.chan); } }); }
+function gMenu(btn,g){ const mu=rowMuted('g',g.id), pin=gPinned(g.id), adm=g.owner===myId();
+  cqMenu(btn,[[PIN_SVG,pin?'Retirer l\'épingle':'Épingler',()=>{ if(toggleGPin(g.id)) rowRefresh(); }],[mu?RM_SVG.bell:RM_SVG.mute,mu?'Réactiver les notifications':'Couper les notifications',()=>{ toggleMute('g',g.id); rowRefresh(); }],...(adm?[[NI.crayon,'Modifier le groupe',()=>groupForm(g)]]:[[RM_SVG.flag,'Signaler',()=>groupReportDialog(g)]]),[adm?RM_SVG.del:RM_SVG.leave,adm?'Supprimer le groupe':'Quitter le groupe',()=>groupOutDialog(g),0,1]],g.name); }
+// ouvrir un salon : on va à la discussion, ou on change juste de salon si elle est déjà ouverte
+function gSalonOpen(id,k){ GCH[id]=k; if(location.hash!=='#/groupe/'+id){ location.hash='#/groupe/'+id; return; } gChansRefresh(id); if(typeof endReply==='function') endReply(); const b=document.getElementById('chatbox'); if(b) b.scrollTop=b.scrollHeight; }
+function viewSalons(id){ if(dataPending()) return loadingView('Groupe'); if(!S.me) return needProfile('Groupes'); const g=gById(id);
+  if(!id||!g||!gIn(g)||!navPhone()){ location.replace('#/groupe'+(id?'/'+id:'')); return; }   // ordinateur, ou groupe où l'on n'est pas : la page du groupe s'en occupe
+  app.innerHTML=`<div class="wrap page n-page n-sal">${gCarte(g)}<div class="n-corps"><div id="g-sal">${gSalonsHTML(g)}</div><div id="g-mem">${gMembresHTML(g)}</div></div></div>`;
+  gCoteWire(app.firstElementChild,id);
+  DB.fetchPlayers(g.members).then(ch=>{ const m=document.getElementById('g-mem'), g2=gById(id); if(ch&&m&&g2&&location.hash==='#/salons/'+id) m.innerHTML=gMembresHTML(g2); }).catch(()=>{}); }
 let GMSGS={};   // messages du groupe ouvert
 /* ---- v28 — Salons dans un groupe, façon Discord (#général, #ranked…) ----
    Le groupe garde ses salons dans channels = { c1:'ranked', c2:'tournois', … } : 8 salons au plus, créés par le créateur du groupe.
@@ -197,14 +205,11 @@ const chanName = v => String(v==null?'':v).toLowerCase().normalize('NFD').replac
 const gChans = g => { const c=g&&g.channels&&typeof g.channels==='object'&&!Array.isArray(g.channels)?g.channels:{}; return CHAN_IDS.filter(k=>typeof c[k]==='string'&&chanName(c[k])).map(k=>[k,chanName(c[k])]); };
 const gChan = g => { const cur=g?GCH[g.id]||'':''; return cur&&gChans(g).some(c=>c[0]===cur)?cur:''; };   // le salon ouvert, s'il existe toujours
 const gMsgChan = (g,m) => m.ch&&gChans(g).some(c=>c[0]===m.ch)?m.ch:'';   // un message d'un salon supprimé revient dans #général
-function gChansHTML(g){ const cs=gChans(g), cur=gChan(g), admin=g.owner===myId(); if(!cs.length&&!admin) return '';
-  const chip=(k,l)=>`<button type="button" class="chip g-chan" data-chan="${k}" aria-pressed="${cur===k}"><span aria-hidden="true">#</span>${esc(l)}</button>`;
-  return `<div class="g-chans-in" role="group" aria-label="Salons du groupe">${cs.length?chip('','général')+cs.map(c=>chip(c[0],c[1])).join(''):''}${admin?`<button type="button" class="chip g-chan-edit" id="g-chan-edit" aria-label="${cs.length?'Gérer les salons':'Créer des salons'}">${cs.length?'Gérer':'+ Créer des salons'}</button>`:''}</div>`; }
-function gChansWire(id){ const bar=document.getElementById('g-chans'); if(!bar) return;
-  bar.onclick=e=>{ const g=gById(id); if(!g) return; if(e.target.closest('#g-chan-edit')){ gChansDialog(id); return; }
-    const b=e.target.closest('[data-chan]'); if(!b) return; GCH[id]=b.dataset.chan; bar.innerHTML=gChansHTML(g); endReply&&endReply(); renderGroupChat(id); const box=document.getElementById('chatbox'); if(box) box.scrollTop=box.scrollHeight;
-    const i=document.getElementById('chatin'); if(i) i.placeholder=gChan(g)?`Message dans #${gChans(g).find(c=>c[0]===gChan(g))[1]}…`:'Message au groupe…'; }; }
-function gChansRefresh(id){ const bar=document.getElementById('g-chans'), g=gById(id); if(bar&&g&&location.hash==='#/groupe/'+id){ bar.innerHTML=gChansHTML(g); renderGroupChat(id); } }
+// v68 — le salon ouvert, en haut de la discussion : # et son nom, puis le groupe et les membres en ligne
+const gTeteHTML = g => { const cur=gChan(g), c=gChans(g).find(x=>x[0]===cur), n=gOn(g); return `<i class="g-t-ic">${NI.diese}</i><div><b>${esc(c?c[1]:'général')}</b><span class="muted">${esc(g.name)}${n?` · ${n} en ligne`:''}</span></div>`; };
+const gPh = g => `Message dans #${(gChans(g).find(x=>x[0]===gChan(g))||[0,'général'])[1]}`;
+function gChansRefresh(id){ const g=gById(id); if(!g) return; const s=document.getElementById('g-sal'); if(s) s.innerHTML=gSalonsHTML(g); if(location.hash!=='#/groupe/'+id) return;
+  const t=document.getElementById('ginfo'), i=document.getElementById('chatin'); if(t) t.innerHTML=gTeteHTML(g); if(i){ i.placeholder=navPhone()?'Message…':gPh(g); i.setAttribute('aria-label',gPh(g)); } renderGroupChat(id); }
 // Créer, renommer, supprimer des salons (créateur du groupe)
 function gChansDialog(id){ const g=gById(id); if(!g||g.owner!==myId()) return; const cs=gChans(g);
   modal(`<h3>Salons du groupe</h3><p class="muted">Des salons pour ranger les discussions, comme sur Discord. #général existe toujours. ${CHAN_MAX} salons au plus.</p>
@@ -229,11 +234,10 @@ function renderGroupChat(id){ const box=document.getElementById('chatbox'), g=gB
   // v15 — « Vu par… » : sous mon dernier message, le nombre de membres qui l'ont lu
   let seenK=-1, seenTag=''; if(META&&META.key==='g:'+id){ for(let k=msgs.length-1;k>=0;k--){ if(msgs[k].from===me){ if(!msgs[k].del) seenK=k; break; } }
     if(seenK>=0){ const others=g.members.filter(u=>u!==me), n=others.filter(u=>(META.seen[u]||0)>=msgs[seenK].at).length;
-      seenTag=n?` · <span class="seen-tag">${others.length===1?'Vu':n>=others.length?'Vu par tous':'Vu par '+n}</span>`:''; } }
-  box.innerHTML = msgs.length ? msgs.map((m,k)=>{ const mine=m.from===me, p=gPlayer(m.from), same=k>0&&msgs[k-1].from===m.from&&m.at-msgs[k-1].at<5*60e3, role=gRole(g,m.from);
-      return `<div class="gmsg${mine?' me':''}${same?' same':''}">${mine?'':(same?'<i class="g-gap"></i>':(p?`<a href="#/joueur/${esc(m.from)}">${avatar(p,32)}</a>`:'<span class="av" style="width:32px;height:32px;--h:220">?</span>'))}<div>${same||mine?'':`<small class="g-from${role?' r-'+role:''}">${p?np(p):'Ancien membre'}${ROLE_TAG[role]||''}</small>`}
-        <div class="bubble${mine?' me':''}${m.del?' del':''}${bubTxt(m)}"${m.id?` data-mid="${esc(m.id)}"`:''}${m.id&&!m.del?` data-msg="g|${esc(id)}|${esc(m.id)}"`:''}${mine&&m.id&&!m.del?` data-own="g|${esc(id)}|${esc(m.id)}"`:''}>${replyQuote(m,'g',id)}${msgBody(m,'g',id,mine)}<small>${msgMeta(m,mine,'g',id,k===seenK?seenTag:'')}</small>${reactsHTML(m,'g',id)}</div></div></div>`; }).join('')
-    : `<div class="chat-empty"><p class="muted">Le groupe est tout neuf. ${g.members.length<2?'Ajoute tes mates, puis lance la discussion 👋':'Lance la discussion 👋'}</p>${g.members.length<2&&g.members.length<GROUP_MAX?`<button class="btn btn-ac" type="button" data-g-add>${ADDMATE_SVG} Ajouter des mates</button>`:''}${(g.invited||[]).length?`<p class="muted">${g.invited.length} invitation${g.invited.length>1?'s':''} en attente.</p>`:''}</div>`;
+      seenTag=n?(others.length===1?'Vu':n>=others.length?'Vu par tous':'Vu par '+n):''; } }
+  const ch=(gChans(g).find(c=>c[0]===cur)||[0,'général'])[1], seul=g.members.length<2&&g.members.length<GROUP_MAX;
+  box.innerHTML = (msgs.length<30?`<div class="nm-deb"><i class="g-t-ic">${NI.diese}</i><h2>${esc(ch)}</h2><p>C'est le début du salon #${esc(ch)} de ${esc(g.name)}.${msgs.length?'':seul?' Ajoute tes mates, puis lance la discussion 👋':' Lance la discussion 👋'}</p>${seul?`<button class="btn btn-ac" type="button" data-g-add>${NI.mateplus}Ajouter des mates</button>`:''}${!msgs.length&&(g.invited||[]).length?`<p>${g.invited.length} invitation${g.invited.length>1?'s':''} en attente.</p>`:''}</div>`:'')
+    +nmHTML(msgs,'g',id,{mine:m=>m.from===me,who:m=>gPlayer(m.from),role:m=>gRole(g,m.from),vu:seenTag?{k:seenK,t:seenTag}:null});
   bubbleNew(box,was);
   box.scrollTop=keep==null?box.scrollHeight:keep;
   { const lm=msgs[msgs.length-1]; QR.key='g:'+id; QR.last=lm?{id:lm.id,at:lm.at,mine:lm.from===me,del:!!lm.del}:null; qrUpdate(); }
@@ -248,14 +252,17 @@ function groupInfo(id){ const g=gById(id); if(!g) return; const me=myId(), role=
     <div class="g-acts">${g.members.length<GROUP_MAX?'<button class="btn btn-sm btn-ac" id="g-invite">Ajouter des mates</button>':''}${admin?'<button class="btn btn-sm" id="g-edit">Modifier</button>':''}</div>
     ${(g.invited||[]).length?`<p class="muted g-wait">${g.invited.length} invitation${g.invited.length>1?'s':''} en attente : ${g.invited.slice(0,6).map(u=>{ const p=gPlayer(u); return esc(p?p.name:'un joueur'); }).join(', ')}${g.invited.length>6?'…':''}</p>`:''}
     <b class="g-sub">Membres</b><div class="g-members">${mem.map(u=>{ const p=gPlayer(u), r=gRole(g,u), isMe=u===me;
-      const acts = isMe||u===g.owner ? '' : admin ? `<button class="linkbtn" data-gmod="${esc(u)}">${r==='mod'?'Retirer modo':'Nommer modo'}</button><button class="linkbtn" data-gkick="${esc(u)}">Retirer</button>` : (role==='mod'&&!r) ? `<button class="linkbtn" data-gkick="${esc(u)}">Retirer</button>` : '';
-      return `<div class="nrow${p?plqOn(p):''}">${p?plq(p)+avatar(p,40):'<span class="av" style="width:40px;height:40px;--h:220">?</span>'}<div><b${r?` class="r-${r}"`:''}><span class="r-name">${p?esc(p.name):'Joueur'}</span>${ROLE_TAG[r]||''}${isMe?' <span class="muted">(toi)</span>':''}</b>${p&&!isMe?playLine(p):''}${p&&!isMe?`<a class="muted" href="#/joueur/${esc(u)}" data-close>Voir le profil</a>`:''}</div><div class="nact">${acts}</div></div>`; }).join('')}</div>
+      const acts = !isMe&&u!==g.owner&&(admin||(role==='mod'&&!r)), nm=p?p.name:'ce joueur';
+      return `<div class="nrow n-mb${p?plqOn(p):''}">${p?`${plq(p)}<a class="n-lk" href="#/${isMe?'profil':'joueur/'+esc(u)}" data-close>`:'<span class="n-lk">'}<span class="n-ph">${p?avatar(p,40)+(isMe||isOnline(p)?'<i></i>':''):'<span class="av" style="width:40px;height:40px;--h:220">?</span>'}</span><div><b${r?` class="r-${r}"`:''}><span class="r-name">${p?esc(p.name):'Joueur'}</span>${ROLE_TAG[r]||''}${isMe?'<span class="muted">(toi)</span>':''}</b>${p&&!isMe?playLine(p)||(pStatus(p)?`<small>${esc(pStatus(p))}</small>`:''):''}</div>${p?'</a>':'</span>'}${acts?`<button class="n-rond" type="button" data-gact="${esc(u)}" data-nom="${esc(nm)}" aria-haspopup="menu" aria-expanded="false" aria-label="Actions pour ${esc(nm)}" title="Actions">${NI.points}</button>`:''}</div>`; }).join('')}</div>
     <div class="dlg-actions">${admin?'<button class="btn btn-danger" id="g-del">Supprimer le groupe</button>':'<button class="btn btn-ghost" id="g-leave">Quitter le groupe</button>'}<button class="btn" data-close>Fermer</button></div>`, d=>{
-    const re=()=>{ if(location.hash==='#/groupe/'+id){ route(); groupInfo(id); } };
+    const re=()=>{ if(location.hash==='#/groupe/'+id||location.hash==='#/salons/'+id) route(); groupInfo(id); };
     d.querySelector('#g-invite')?.addEventListener('click',()=>groupInvite(id,true));
     d.querySelector('#g-edit')?.addEventListener('click',()=>groupForm(g));
-    d.querySelectorAll('[data-gkick]').forEach(b=>b.onclick=async()=>{ if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Confirmer ?'; return; } b.disabled=true; if(await DB.kickFromGroup(id,b.dataset.gkick)){ toast('Membre retiré du groupe'); re(); } else b.disabled=false; });
-    d.querySelectorAll('[data-gmod]').forEach(b=>b.onclick=async()=>{ b.disabled=true; const on=!(g.mods||[]).includes(b.dataset.gmod); if(await DB.setGroupMod(id,b.dataset.gmod,on)){ toast(on?'Modérateur nommé':'Modérateur retiré'); re(); } else b.disabled=false; });
+    d.querySelectorAll('[data-gact]').forEach(b=>b.onclick=()=>{ const u=b.dataset.gact, nm=b.dataset.nom, mod=(g.mods||[]).includes(u);
+      const kick=async()=>{ b.disabled=true; if(await DB.kickFromGroup(id,u)){ toast(`${nm} ne fait plus partie du groupe`); re(); } else b.disabled=false; };
+      const role2=async()=>{ b.disabled=true; if(await DB.setGroupMod(id,u,!mod)){ toast(mod?`${nm} n'est plus modérateur`:`${nm} est modérateur`); re(); } else b.disabled=false; };
+      cqMenu(b,[[NI.carte,'Voir le profil',()=>{ d.close(); location.hash='#/joueur/'+u; }],...(admin?[[NI.bouclier,mod?'Retirer le rôle de modérateur':'Nommer modérateur',role2]]:[]),
+        [RM_SVG.leave,'Retirer du groupe',()=>cqMenu(b,[[RM_SVG.leave,`Oui, retirer ${esc(nm)}`,kick,0,1],[NI.croix,'Annuler',()=>{}]],'Confirmer'),0,1]],nm); });
     d.querySelector('#g-leave')?.addEventListener('click',async ev=>{ const b=ev.currentTarget; if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Confirmer : quitter'; return; } b.disabled=true; if(await DB.leaveGroup(id)){ d.close(); toast('Tu as quitté le groupe'); location.hash=navPhone()?'#/messages':'#/groupe'; } else b.disabled=false; });
     d.querySelector('#g-del')?.addEventListener('click',async ev=>{ const b=ev.currentTarget; if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Confirmer : tout supprimer'; return; } b.disabled=true; b.textContent='Suppression…'; if(await DB.deleteGroup(id)){ d.close(); toast('Groupe supprimé'); location.hash=navPhone()?'#/messages':'#/groupe'; } else { b.disabled=false; b.textContent='Supprimer le groupe'; } }); }); }
 // « Ajouter des mates » : les mates cochés reçoivent une invitation et entrent dans le groupe en un clic (fromInfo : ouvert depuis les infos du groupe)
@@ -305,15 +312,14 @@ function viewCommus(){
   if(CM.cat&&CM.cat!=='*'&&!cats.some(c=>c[0]===CM.cat)) CM.cat='';
   const others=pub.some(g=>!cats.some(c=>c[0]===cmGame(g)));
   const chip=(k,l)=>`<button type="button" class="chip" data-cm-cat="${esc(k)}" aria-pressed="${CM.cat===k}">${esc(l)}</button>`;
-  app.innerHTML=`<div class="wrap page cm-page">${boardHead('communautes','Des groupes publics à rejoindre, par jeu ou par envie.',me?'<button class="btn btn-ac" type="button" data-g-new>Créer une communauté</button>':'<a class="btn btn-ac" href="#/inscription">Créer mon compte</a>')}
+  app.innerHTML=`<div class="wrap page n-page n-large cm-page">${boardHead('communautes','Des groupes publics à rejoindre, par jeu ou par envie.',me?'<button class="btn btn-ac" type="button" data-g-new>Créer une communauté</button>':'<a class="btn btn-ac" href="#/inscription">Créer mon compte</a>')}<div class="n-corps">
     <div class="cm-bar"><div class="cm-cats" role="group" aria-label="Catégories">${chip('','Toutes')}${cats.map(c=>chip(c[0],c[0])).join('')}${others&&cats.length?chip('*','Autres'):''}</div>
-      <label class="cm-search"><span class="sr-only">Rechercher des communautés</span><input type="search" id="cm-q" placeholder="Rechercher des communautés" autocomplete="off" value="${esc(CM.q)}" maxlength="40"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></label>
-      ${me?'<button class="btn btn-ac cm-new" type="button" data-g-new>Créer une communauté</button>':''}</div>
+      <label class="cm-search"><span class="sr-only">Rechercher des communautés</span><input type="search" id="cm-q" placeholder="Rechercher des communautés" autocomplete="off" value="${esc(CM.q)}" maxlength="40"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></label></div>
     <section class="cm-hero"><div class="cm-hero-txt"><span class="cm-kicker">Découverte de communautés</span><h3 class="cm-title">Trouve ta communauté, <b>rejoins la conversation.</b></h3>
         <p>Des groupes publics autour de tes jeux. Chaque communauté ici a choisi d'être visible.</p></div>
       ${top.length?`<aside class="cm-top" aria-label="Les plus grandes communautés"><span class="cm-top-h">Les plus grandes</span>${top.map(g=>`<button type="button" class="cm-top-row" data-cm="${esc(g.id)}">${gAvatar(g,40)}<span><b>${esc(g.name)}</b><small>${g.members.length} membre${g.members.length>1?'s':''}</small></span></button>`).join('')}</aside>`:''}</section>
     <div class="cm-sort" role="group" aria-label="Trier">${[['members','Plus de membres'],['active','Plus actives']].map(([k,l])=>`<button type="button" class="chip" data-cm-sort="${k}" aria-pressed="${CM.sort===k}">${l}</button>`).join('')}</div>
-    <div class="cm-grid" id="cm-grid">${cmGridHTML()}</div></div>`;
+    <div class="cm-grid" id="cm-grid">${cmGridHTML()}</div></div></div>`;
   const grid=document.getElementById('cm-grid'), redraw=()=>{ grid.innerHTML=cmGridHTML(); grid.querySelectorAll('[data-g-new]').forEach(b=>b.onclick=()=>groupForm()); };
   app.querySelectorAll('[data-g-new]').forEach(b=>b.onclick=()=>groupForm());
   app.querySelectorAll('[data-cm-cat]').forEach(b=>b.onclick=()=>{ CM.cat=b.dataset.cmCat; app.querySelectorAll('[data-cm-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b)); redraw(); });
@@ -330,5 +336,5 @@ function cmPreview(id){ const g=gById(id); if(!g) return; const inn=gIn(g), full
   modal(`<div class="cm-pv">${cmBanner(g)}<span class="cm-av">${gAvatar(g,64)}</span>
       <h3>${esc(g.name)}</h3><span class="cm-meta">${cmMeta(g)}${full?' · complet':''}</span>${g.desc?`<p class="cm-pv-desc">${esc(g.desc)}</p>`:''}
       ${mem.length?`<div class="cm-pv-mem" aria-label="Quelques membres">${mem.map(p=>avatar(p,30)).join('')}${g.members.length>mem.length?`<span class="muted">+${g.members.length-mem.length}</span>`:''}</div>`:''}</div>
-    <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Fermer</button>${inn?`<a class="btn btn-ac" href="#/groupe/${esc(g.id)}" data-close>Ouvrir</a>`:kicked?'<span class="muted">Tu ne peux plus rejoindre ce groupe.</span>':full?'<span class="muted">Complet</span>':!S.me?'<a class="btn btn-ac" href="#/inscription" data-close>Créer mon compte</a>':'<button class="btn btn-ac" type="button" id="cm-join">Rejoindre</button>'}</div>`,
-    d=>d.querySelector('#cm-join')?.addEventListener('click',async ev=>{ const b=ev.currentTarget; b.disabled=true; if(await DB.joinGroup(g.id)){ d.close(); toast('Tu as rejoint le groupe'); location.hash='#/groupe/'+g.id; } else b.disabled=false; }), 'cm-dlg'); }
+    <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Fermer</button>${inn?`<a class="btn btn-ac" href="${gHref(g.id)}" data-close>Ouvrir</a>`:kicked?'<span class="muted">Tu ne peux plus rejoindre ce groupe.</span>':full?'<span class="muted">Complet</span>':!S.me?'<a class="btn btn-ac" href="#/inscription" data-close>Créer mon compte</a>':'<button class="btn btn-ac" type="button" id="cm-join">Rejoindre</button>'}</div>`,
+    d=>d.querySelector('#cm-join')?.addEventListener('click',async ev=>{ const b=ev.currentTarget; b.disabled=true; if(await DB.joinGroup(g.id)){ d.close(); toast('Tu as rejoint le groupe'); location.hash=gHref(g.id); } else b.disabled=false; }), 'cm-dlg'); }

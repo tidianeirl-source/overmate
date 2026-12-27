@@ -19,7 +19,7 @@ const { launch, seed, open, nav, overflow, mkSeed } = require('./lib');
   await nav(page, 'messages/a02', 900);
   out.push(['ouverture : je note ce que j\'ai lu', await wr(), await ev(() => document.querySelector('.seen-tag') ? 'Vu affiché' : 'pas de Vu')]);
   await ev(n => window.__mock.set('chats/a01_a02/meta/a02', { seen: n - 50000 }), now); await page.waitForTimeout(300);
-  out.push(['le mate a lu', await ev(() => [...document.querySelectorAll('#chatbox .bubble')].map(b => b.querySelector('small').textContent.trim())), await ev(() => S.seenBy)]);
+  out.push(['le mate a lu', await ev(() => [...document.querySelectorAll('#chatbox .nm')].map(b => (b.querySelector('.seen-tag') || {}).textContent || '')), await ev(() => S.seenBy)]);
   // ---- « écrit… »
   await ev(() => window.__mock.set('chats/a01_a02/meta/a02', { ...window.__mock.db['chats/a01_a02/meta/a02'], t: 'w', tAt: Date.now() })); await page.waitForTimeout(300);
   out.push(['il écrit', await ev(() => ({ txt: document.getElementById('typing').textContent, hidden: document.getElementById('typing').hidden })), await overflow(page)]);
@@ -37,13 +37,13 @@ const { launch, seed, open, nav, overflow, mkSeed } = require('./lib');
   const n1 = (await wr()).length; await page.waitForTimeout(5000); await page.type('#chatin', ' ?', { delay: 60 }); await page.waitForTimeout(200);
   out.push(['mes signaux', n1 - n0, (await wr()).length - n1, (await wr()).slice(-1)]);
   await page.press('#chatin', 'Enter'); await page.waitForTimeout(1600);
-  out.push(['envoyé : pas encore lu', await ev(() => [...document.querySelectorAll('#chatbox .bubble')].map(b => b.querySelector('small').textContent.trim()))]);
+  out.push(['envoyé : pas encore lu', await ev(() => [...document.querySelectorAll('#chatbox .nm')].map(b => (b.querySelector('.seen-tag') || {}).textContent || ''))]);
   // ---- liste : Vu, épingles
   await nav(page, 'messages', 900);
-  const rows = () => ev(() => [...document.querySelectorAll('.sn-row')].map(r => r.querySelector('b span').textContent + (r.querySelector('.pin-ic') ? ' 📌' : '') + ' | ' + r.querySelector('.sn-st').className.replace('sn-st', '').trim() + ' ' + r.querySelector('.sn-st .t').textContent));
-  out.push(['liste', await rows(), await ev(() => (document.querySelector('.sn-tip') || {}).textContent)]);
+  const rows = () => ev(() => [...document.querySelectorAll('#sn-list .n-m')].map(r => r.querySelector('b span').textContent + (r.querySelector('.pin-ic') ? ' 📌' : '') + ' | ' + r.querySelector('small').textContent));
+  out.push(['liste', await rows(), await ev(() => (document.querySelector('.n-astuce') || {}).textContent)]);
   // appui long (clic droit) sur DjeliSniper puis sur un autre
-  const pinIt = async id => { await ev(i => { const r = document.querySelector(`.sn-row[href="#/messages/${i}"]`); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); }, id); await page.waitForTimeout(250); const t = await ev(() => document.querySelector('#rm-ov [data-rm="pin"]').textContent); await page.click('#rm-ov [data-rm="pin"]'); await page.waitForTimeout(450); return t; };
+  const pinIt = async id => { await ev(i => { const r = document.querySelector(`#sn-list .n-m[href="#/messages/${i}"]`); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); }, id); await page.waitForTimeout(250); const t = await ev(() => document.querySelector('#rm-ov [data-rm="pin"]').textContent); await page.click('#rm-ov [data-rm="pin"]'); await page.waitForTimeout(450); return t; };
   out.push(['menu', await pinIt('a05')]); await pinIt('a07');
   out.push(['épinglés', await rows(), await ev(() => window.__mock.db['private/a01'].pins), await ev(() => document.getElementById('toast').textContent), await overflow(page)]);
   await page.screenshot({ path: `shots_v15/v2-liste-${W}.png` });
@@ -52,7 +52,7 @@ const { launch, seed, open, nav, overflow, mkSeed } = require('./lib');
   out.push(['6e épingle refusée', await ev(() => document.getElementById('toast').textContent), await ev(() => S.pins.length)]);
   out.push(['retirer', await pinIt('a05'), await ev(() => S.pins)]);
   // vrai appui long au doigt
-  if (W < 800) { const box = await (await page.$('.sn-row[href="#/messages/a08"]')).boundingBox(); const cdp = await page.context().newCDPSession(page);
+  if (W < 800) { const box = await (await page.$('#sn-list .n-m[href="#/messages/a08"]')).boundingBox(); const cdp = await page.context().newCDPSession(page);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + 80, y: box.y + 20 }] }); await page.waitForTimeout(650);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(300);
     out.push(['appui long au doigt', await ev(() => ({ menu: !!document.querySelector('#rm-ov [data-rm="pin"]'), open: !!document.getElementById('rm-ov'), hash: location.hash }))]); await ev(() => rmClose()); }
@@ -63,9 +63,9 @@ const { launch, seed, open, nav, overflow, mkSeed } = require('./lib');
   // ---- groupe : Vu par…, écrit
   await nav(page, 'groupe/g1', 900);
   await ev(n => { window.__mock.set('groups/g1/meta/a02', { seen: n - 20000 }); }, now); await page.waitForTimeout(300);
-  const g1 = await ev(() => [...document.querySelectorAll('#chatbox .bubble')].pop().querySelector('small').textContent.trim());
+  const g1 = await ev(() => ([...document.querySelectorAll('#chatbox .nm')].pop().querySelector('.seen-tag') || {}).textContent);
   await ev(n => { window.__mock.set('groups/g1/meta/a03', { seen: n - 20000, t: 'w', tAt: Date.now() }); window.__mock.set('groups/g1/meta/a04', { seen: n - 10000, t: 'w', tAt: Date.now() }); }, now); await page.waitForTimeout(300);
-  out.push(['groupe', g1, await ev(() => [...document.querySelectorAll('#chatbox .bubble')].pop().querySelector('small').textContent.trim()), await ev(() => document.getElementById('typing').textContent), (await wr()).filter(x => /groups/.test(x)), await overflow(page)]);
+  out.push(['groupe', g1, await ev(() => ([...document.querySelectorAll('#chatbox .nm')].pop().querySelector('.seen-tag') || {}).textContent), await ev(() => document.getElementById('typing').textContent), (await wr()).filter(x => /groups/.test(x)), await overflow(page)]);
   await page.screenshot({ path: `shots_v15/v3-groupe-${W}.png` });
   // ---- vocaux
   out.push(['durée max', await ev(() => { localStorage.removeItem('coopo_vrate'); const a = [voiceMax('audio/webm;codecs=opus'), voiceMax('audio/mp4')]; localStorage.setItem('coopo_vrate', '4000'); a.push(voiceMax('audio/mp4')); localStorage.setItem('coopo_vrate', '16000'); a.push(voiceMax('audio/mp4')); localStorage.removeItem('coopo_vrate'); return a; })]);

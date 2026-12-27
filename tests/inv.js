@@ -11,7 +11,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? '  ✓ ' : '  ✗ ') +
     const vis = () => page.evaluate(() => [...document.querySelectorAll('.inv-btn, .skin-btn:not(.inv-btn)')].filter(b => { const r = b.getBoundingClientRect(), c = getComputedStyle(b); return r.width > 0 && c.display !== 'none' && c.visibility !== 'hidden'; }).map(b => b.classList.contains('inv-btn') ? 'inventaire' : 'boutique'));
     for (const pg of ['accueil', 'profil', 'boutique', 'inventaire']) { await nav(page, pg, 500); console.log('   boutons visibles sur', pg, ':', JSON.stringify(await vis())); if (pg !== 'accueil') await page.screenshot({ path: `shots/inv-${W}-${pg}.png` }); }
     await nav(page, 'inventaire', 600);
-    const inv = await page.evaluate(() => ({ h2: (document.querySelector('.page-head h2') || {}).textContent, cards: [...document.querySelectorAll('.shop-card b')].map(b => b.textContent), tab: (document.querySelector('.tabbar [aria-current="page"], .navpill [aria-current="page"], .sr-nav [aria-current="page"]') || {}).textContent }));
+    const inv = await page.evaluate(() => ({ h2: (document.querySelector('.n-h h1') || {}).textContent, cards: [...document.querySelectorAll('.shop-card b')].map(b => b.textContent), tab: (document.querySelector('.n-ong [aria-current="page"]') || {}).textContent }));
     ok(inv.h2 === 'Inventaire', 'la page Inventaire s\'ouvre', inv);
     ok(inv.cards.includes('Soft') && inv.cards.includes('Sunset') && inv.cards.includes('Rubis') && !inv.cards.includes('Samouraï'), 'elle montre ce que je possède (Soft, Rubis, Sunset) et rien d\'autre', inv.cards);
     // équiper la plaque Sunset
@@ -21,7 +21,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? '  ✓ ' : '  ✗ ') +
     await page.evaluate(() => { const b = document.querySelector('[data-use-skin="soft"]'); b && b.click(); }); await page.waitForTimeout(1200);
     ok(await page.evaluate(() => S.skin === 'soft' && location.hash === '#/inventaire'), 'Utiliser le thème Soft : appliqué, on reste dans l\'inventaire', await page.evaluate(() => [S.skin, location.hash]));
     await nav(page, 'boutique/objets', 600); ok(await page.evaluate(() => location.hash === '#/inventaire'), 'l\'ancien lien « Mes objets » mène à l\'inventaire', 0);
-    await nav(page, 'boutique', 500); const tabs = await page.evaluate(() => [...document.querySelectorAll('.shop .board-tabs .chip')].map(c => c.textContent));
+    await nav(page, 'boutique', 500); const tabs = await page.evaluate(() => [...document.querySelectorAll('.shop .n-ong a')].map(c => c.textContent));
     ok(tabs.includes('Inventaire') && !tabs.includes('Mes objets'), 'boutique : lien « Inventaire »', tabs);
     const o = await overflow(page); ok(!o.bad.length && o.scrollW <= o.w + 1, 'pas de débordement', o);
     ok(!log.errors.length, 'aucune erreur JavaScript', log.errors); await browser.close();

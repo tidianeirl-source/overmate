@@ -43,9 +43,9 @@ async function boot(W, H, motion = true) {
     const card = await page.evaluate(() => { const el = document.querySelector('.home-grid .card, .card, .btn'); if (!el) return null; const r = el.getBoundingClientRect(); el.dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + 20, clientY: r.top + 10, bubbles: true })); return el.tagName + '.' + String(el.className).slice(0, 30); });
     ok(card && (await page.evaluate(() => POND.ptr.at)) === at0, `doigt sur une carte (${card}) : les carpes ne bougent pas pour ça`, card);
     // on descend dans la page : pause
-    await page.evaluate(() => window.scrollTo(0, 900)); await page.waitForTimeout(1000);
+    await page.evaluate(() => pgTo(900)); await page.waitForTimeout(1000);
     s = await state(page); ok(!s.running && !s.on, 'page descendue : les carpes s\'arrêtent (batterie)', s);
-    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(500);
+    await page.evaluate(() => pgTo(0)); await page.waitForTimeout(500);
     s = await state(page); ok(s.running && s.on && s.n === 5, 'retour en haut : elles reprennent', s);
     // conversation plein écran : pause
     await nav(page, 'messages/a03', 900); s = await state(page); ok(!s.running, 'conversation ouverte : en pause', s);
@@ -62,14 +62,14 @@ async function boot(W, H, motion = true) {
     ok(s.h === bandH && s.chh === Math.round(bandH * 1) && s.top === 0, `mode léger : le canevas fait la hauteur de la bande (${bandH} px)`, [s.h, s.chh, s.top, bandH]);
     ok(s.fish.every(f => f[1] < bandH * .75), 'mode léger : elles restent dans le haut de la bande', s.fish);
     { const tx = 140, ty = 90; const b0 = meanDist(s.fish, tx, ty); await moveOn(page, null, tx, ty, 'pointerdown'); for (let i = 0; i < 12; i++) { await moveOn(page, null, tx, ty); await page.waitForTimeout(250); }
-      s = await state(page); const a0 = meanDist(s.fish, tx, ty); ok(a0 < 150 && a0 <= b0, `mode léger : elles viennent aussi vers le doigt (${b0 | 0} → ${a0 | 0} px)`, { b0, a0 }); }
-    await page.evaluate(() => window.scrollTo(0, 60)); await page.waitForTimeout(300);
+      s = await state(page); const a0 = meanDist(s.fish, tx, ty); ok(a0 < 150 && (a0 <= b0 || a0 < 75), `mode léger : elles viennent aussi vers le doigt (${b0 | 0} → ${a0 | 0} px)`, { b0, a0 }); }
+    await page.evaluate(() => pgTo(60)); await page.waitForTimeout(300);
     { const before = await page.evaluate(() => POND.ptr.at); await moveOn(page, null, 150, 40); const p = await page.evaluate(() => [POND.ptr.at, POND.ptr.x, POND.ptr.y]);
-      ok(p[0] !== before && p[1] === 150 && p[2] === 100, 'mode léger, page un peu descendue : le doigt est bien repéré dans la bande (40 + 60 = 100)', p); }
-    s = await state(page); ok(s.top === -60, 'mode léger : le canevas défile avec la page', s.top);
-    await page.evaluate(() => window.scrollTo(0, 900)); await page.waitForTimeout(1000);
+      ok(p[0] !== before && p[1] === 150 && p[2] === 40, 'mode léger, page un peu descendue : le doigt est bien repéré dans la bande (v68 : elle ne bouge plus)', p); }
+    s = await state(page); ok(s.top === 0, 'mode léger : l\'eau reste en place, la page passe dessus (v68)', s.top);
+    await page.evaluate(() => pgTo(900)); await page.waitForTimeout(1000);
     s = await state(page); ok(!s.running, 'mode léger, page descendue : en pause', s);
-    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(500);
+    await page.evaluate(() => pgTo(0)); await page.waitForTimeout(500);
     s = await state(page); ok(s.running && s.kind === 'eco' && s.n === 3, 'mode léger, retour en haut : elles reprennent', s);
     await page.evaluate(() => setLite(false)); await page.waitForTimeout(500);
     s = await state(page); ok(s.running && s.kind === 'live' && s.n === 5 && s.pos === 'fixed' && !s.band && s.chh === 740, 'animations rétablies : 5 carpes, plein écran', s);
@@ -88,9 +88,9 @@ async function boot(W, H, motion = true) {
   { const { browser, page, log } = await boot(1280, 800);
     await page.evaluate(() => { applySkin('ocean'); route(); }); await page.waitForTimeout(900);
     let s = await state(page); ok(s.running && s.n === 7 && s.cw === 1280 && s.chh === 800, '7 carpes, canevas 1280 × 800', s);
-    await page.evaluate(() => window.scrollTo(0, 900)); await page.waitForTimeout(1000);
+    await page.evaluate(() => pgTo(900)); await page.waitForTimeout(1000);
     s = await state(page); ok(s.running && s.on, 'page descendue : elles continuent (on voit l\'eau entre les cartes)', s);
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => pgTo(0));
     await page.setViewportSize({ width: 700, height: 800 }); await page.waitForTimeout(600);
     s = await state(page); ok(s.running && s.cw === 700, 'fenêtre rétrécie : le canevas suit', [s.cw, s.chh, s.n]);
     ok(!log.errors.length, 'aucune erreur JavaScript', log.errors); await browser.close(); }

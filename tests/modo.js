@@ -29,10 +29,10 @@ const W = +(process.env.W || 360), H = +(process.env.H || 740), SHOT = process.e
   await signIn('a02');
 
   await step('modérateur : profil d\'un mate', async () => { await nav(page, 'joueur/a03', 800);
-    const r = await ev(() => { const side = document.querySelector('.pp-side'); const btns = [...side.querySelectorAll(':scope > .btn, :scope > a.btn')].map(b => b.textContent.trim());
+    const r = await ev(() => { const side = document.querySelector('.pp-cta'); const btns = [...side.querySelectorAll(':scope > .btn')].map(b => b.getAttribute('aria-label') || b.textContent.trim());
       return { btns, un: !!document.querySelector('#unmate.btn'), linkUn: !!document.querySelector('.safety #unmate'), mod: !!document.querySelector('.mod-box') }; });
     out.push('   boutons : ' + r.btns.join(' | '));
-    check(r.un && r.btns.indexOf('Retirer des mates') === r.btns.indexOf('Envoyer un message') + 1, '« Retirer des mates » est un bouton, juste sous « Envoyer un message »');
+    check(r.un && r.btns.indexOf('Retirer des mates') === r.btns.indexOf('Écrire') + 1, '« Retirer des mates » est un bouton, juste à côté de « Écrire »');
     check(!r.linkUn, 'plus de petit lien en double'); check(r.mod, 'panneau de modération (le mate n\'est pas modérateur)'); });
 
   await step('modérateur : panneau sur un joueur', async () => { await nav(page, 'joueur/a06', 800);
@@ -48,7 +48,7 @@ const W = +(process.env.W || 360), H = +(process.env.H || 740), SHOT = process.e
     check(/Suspendu jusqu'au/.test(r.state) && r.lift, 'le profil dit « Suspendu jusqu\'au … » et propose de lever'); }, 300);
 
   await step('page Modération', async () => { await nav(page, 'moderation', 1500);
-    const r = await ev(() => ({ head: document.querySelector('.page-head p').textContent, sanc: [...document.querySelectorAll('[data-sanc]')].map(b => b.dataset.sanc + ':' + b.dataset.id), open: [...document.querySelectorAll('.adm-msg:not(.done)')].map(x => x.querySelector('.adm-topic').textContent), done: document.querySelectorAll('.adm-done .adm-msg').length,
+    const r = await ev(() => ({ head: (document.querySelector('.n-h small, .n-sous, .n-mu') || {}).textContent || '', sanc: [...document.querySelectorAll('[data-sanc]')].map(b => b.dataset.sanc + ':' + b.dataset.id), open: [...document.querySelectorAll('.adm-msg:not(.done)')].map(x => x.querySelector('.adm-topic').textContent), done: document.querySelectorAll('.adm-done .adm-msg').length,
       mail: (document.querySelector('.adm-mail') || {}).textContent || '', tech: (document.querySelector('.adm-tech') || {}).textContent || '', text: (document.querySelector('.adm-text') || {}).textContent || '' }));
     out.push('   ' + r.head); out.push('   ' + JSON.stringify({ sanc: r.sanc, open: r.open, done: r.done }));
     check(r.sanc.includes('unsusp:a06') && r.sanc.includes('unsusp:a09') && r.sanc.includes('unban:a10'), 'suspendus et bannis : a06, a09 (suspendus), a10 (banni)');
@@ -68,7 +68,7 @@ const W = +(process.env.W || 360), H = +(process.env.H || 740), SHOT = process.e
     const r = await ev(() => [...document.querySelectorAll('[data-sanc]')].map(b => b.dataset.id)); check(!r.includes('a06'), 'a06 n\'est plus dans la liste'); }, 300);
 
   await step('pas de panneau sur un autre modérateur', async () => { await nav(page, 'joueur/a05', 800);
-    const r = await ev(() => ({ mod: !!document.querySelector('.mod-box'), tag: !!document.querySelector('.pp-meta .mod-tag') })); check(!r.mod && r.tag, 'profil d\'un modérateur : badge, mais aucun bouton de sanction'); });
+    const r = await ev(() => ({ mod: !!document.querySelector('.mod-box'), tag: !!document.querySelector('.p-plus .mod-tag') })); check(!r.mod && r.tag, 'profil d\'un modérateur : badge, mais aucun bouton de sanction'); });
 
   await step('bannir puis lever le ban', async () => { await nav(page, 'joueur/a07', 800); await page.click('[data-mod="ban"]'); await confirm();
     let p = await dbv('profiles/a07'); check(p.banned === true && p.hidden === true, 'banni et masqué en base');
@@ -100,7 +100,7 @@ const W = +(process.env.W || 360), H = +(process.env.H || 740), SHOT = process.e
     const r = await ev(() => [...document.querySelectorAll('.help-acts a')].map(a => a.getAttribute('href') + ' ' + a.textContent.trim())); out.push('   ' + r.join(' | '));
     check(r.length === 2 && /#\/contact\/bug Signaler un bug/.test(r[0]) && /#\/contact Nous écrire/.test(r[1]), 'boutons « Signaler un bug » et « Nous écrire »');
     await page.click('.help-acts a[href="#/contact/bug"]'); await page.waitForTimeout(700);
-    const f = await ev(() => ({ h: location.hash, t: document.querySelector('.page-head h2').textContent, sel: document.getElementById('ct-topic').value, hint: !document.getElementById('ct-bughint').hidden }));
+    const f = await ev(() => ({ h: location.hash, t: document.querySelector('.n-h h1, .n-h h2').textContent, sel: document.getElementById('ct-topic').value, hint: !document.getElementById('ct-bughint').hidden }));
     check(f.h === '#/contact/bug' && f.t === 'Signaler un bug' && f.sel === 'bug' && f.hint, 'formulaire prêt pour un bug (sujet, explication)');
     await page.fill('#ct-msg', 'Le bouton du micro ne réagit pas sur mon téléphone.'); await page.click('#ct-send'); await page.waitForTimeout(900);
     const c = await ev(() => Object.entries(window.__mock.db).filter(([k, v]) => k.startsWith('contact/') && v.uid === 'a01').map(([k, v]) => v));
@@ -108,9 +108,9 @@ const W = +(process.env.W || 360), H = +(process.env.H || 740), SHOT = process.e
     check(c.length === 1 && c[0].topic === 'bug' && c[0].status === 'open' && c[0].tech && c[0].tech.ecran && c[0].tech.appareil, 'message « bug » enregistré avec l\'appareil');
     const done = await ev(() => document.querySelector('#ct-form h3').textContent); check(/Merci pour ton signalement/.test(done), 'remerciement'); }, 300);
   await step('Nous écrire : changer de sujet', async () => { await nav(page, 'contact', 700);
-    let f = await ev(() => ({ t: document.querySelector('.page-head h2').textContent, sel: document.getElementById('ct-topic').value, hint: !document.getElementById('ct-bughint').hidden }));
+    let f = await ev(() => ({ t: document.querySelector('.n-h h1, .n-h h2').textContent, sel: document.getElementById('ct-topic').value, hint: !document.getElementById('ct-bughint').hidden }));
     check(f.t === 'Nous écrire' && f.sel === 'question' && !f.hint, 'par défaut : une question, sans l\'explication des bugs');
-    await page.selectOption('#ct-topic', 'bug'); f = await ev(() => ({ t: document.querySelector('.page-head h2').textContent, hint: !document.getElementById('ct-bughint').hidden }));
+    await page.selectOption('#ct-topic', 'bug'); f = await ev(() => ({ t: document.querySelector('.n-h h1, .n-h h2').textContent, hint: !document.getElementById('ct-bughint').hidden }));
     check(f.t === 'Signaler un bug' && f.hint, 'choisir « Un bug » change le titre et montre l\'explication'); });
 
   // ---- compte suspendu qui se connecte ----
