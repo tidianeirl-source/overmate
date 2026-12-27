@@ -1,0 +1,33 @@
+/* ---- Les plaques en images (version 75) ----
+   Douze plaques sont de petites scènes en 3D, calculées une fois pour toutes (atelier/plaques-images) et rangées dans plaques/ :
+   une image fixe (.webp, 27 Ko au plus), chargée seulement si une ligne de la page porte cette plaque, et une animation (.avif, 150 Ko au plus), chargée seulement quand elle s'anime.
+   L'animation commence par l'image fixe : rien ne saute quand elle démarre, quand elle s'arrête (.plq-repos), ou si le navigateur ne sait pas la lire.
+     .plq-im   la ligne qui porte une plaque en image : --pa fond, --ptx écriture, --art image fixe, --anim animation, --pvo force du voile sous le pseudo
+   Si un dessin change : changer le « ?v= » de ses deux adresses, sinon les joueurs gardent l'ancien (sw.js garde ces images d'une version à l'autre). */
+.plq-on.plq-im{ --pts:0 0 2px var(--pa),0 0 5px var(--pa),0 0 9px var(--pa),0 0 16px var(--pa),0 1px 3px var(--pa); }
+.plq-im .av{ text-shadow:none; }   /* les initiales de la photo n'ont pas de halo */
+.plq-im .plq-t, .plq-demo.plq-im b{ padding:.35em .6em; margin:-.35em -.6em; }   /* le halo a la place de s'estomper : sans ce bord (repris par la marge), il est coupé net au ras du texte */
+.plq-im > .plq, .plq-im:hover > .plq{ background:var(--pa); filter:none; }
+.plq-im > .plq::before{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); }
+.plq-on.plq-im > .plq::after{ background:linear-gradient(90deg,var(--pa) 12%,transparent 80%); opacity:var(--pvo,.82); transform:none; animation:none; }   /* le voile sous le pseudo */
+.p-ban.plq-on.plq-im > .plq::after{ opacity:0; }   /* bannière d'un profil : pas de texte dessus, pas de voile */
+.plq-on.plq-im > .plq > i{ aspect-ratio:16/3; max-width:none !important; -webkit-mask-image:none !important; mask-image:none !important; }
+@supports not (aspect-ratio:1){ .plq-on.plq-im > .plq > i{ width:100%; } }
+.plq-im > .plq > i::before{ content:none; }
+.plq-im > .plq > i::after{ background:none right center/auto 100% no-repeat; opacity:0; transition:opacity .35s, background-image 0s .35s; transition-behavior:allow-discrete; }
+.plq-im:is(:hover,:focus-visible,.plq-live):not(.plq-repos) > .plq > i::after{ background-image:var(--anim,none); opacity:1; transition:opacity .35s, background-image 0s; }
+.pq-base{ --pa:#101114; --art:url(plaques/base.webp?v=1); --anim:url(plaques/base.avif?v=1); }
+.pq-rubis{ --pa:#2B040B; --art:url(plaques/rubis.webp?v=1); --anim:url(plaques/rubis.avif?v=1); }
+.pq-saphir{ --pa:#030C2B; --art:url(plaques/saphir.webp?v=1); --anim:url(plaques/saphir.avif?v=1); }
+.pq-emeraude{ --pa:#02180F; --art:url(plaques/emeraude.webp?v=1); --anim:url(plaques/emeraude.avif?v=1); }
+.pq-onyx{ --pa:#08080A; --art:url(plaques/onyx.webp?v=1); --anim:url(plaques/onyx.avif?v=1); }
+.pq-aurore{ --pa:#2B1463; --art:url(plaques/aurore.webp?v=1); --anim:url(plaques/aurore.avif?v=1); }
+.pq-lagune{ --pa:#03272F; --pvo:.92; --art:url(plaques/lagune.webp?v=1); --anim:url(plaques/lagune.avif?v=1); }
+.pq-holo{ --pa:#D9FBF6; --ptx:#131A20; --pbt:rgba(255,255,255,.55); --art:url(plaques/holo.webp?v=1); --anim:url(plaques/holo.avif?v=1); }
+.pq-koi{ --pa:#03110F; --art:url(plaques/koi.webp?v=1); --anim:url(plaques/koi.avif?v=1); }
+.pq-nuages{ --pa:#04161A; --art:url(plaques/nuages.webp?v=1); --anim:url(plaques/nuages.avif?v=1); }
+.pq-galaxie{ --pa:#170B3B; --art:url(plaques/galaxie.webp?v=1); --anim:url(plaques/galaxie.avif?v=1); }
+.pq-foudre{ --pa:#0B1322; --art:url(plaques/foudre.webp?v=1); --anim:url(plaques/foudre.avif?v=1); }
+/* mode économie et « moins d'animations » : l'image fixe seulement, l'animation n'est même pas téléchargée */
+html.lite .plq-im > .plq > i::after{ display:none; }
+@media (prefers-reduced-motion:reduce){ .plq-im > .plq > i::after{ display:none; } }

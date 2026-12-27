@@ -23,6 +23,8 @@ const liste = page => page.evaluate(() => { const V = [...document.querySelector
 const tete = page => page.evaluate(() => { const e = document.querySelector('.chat-who'); if (!e) return null; const r = e.getBoundingClientRect(), b = e.querySelector('b > span') || e.querySelector('b'), m = e.querySelector('.muted'), fin = x => { const g = document.createRange(); g.selectNodeContents(x); return Math.min(g.getBoundingClientRect().right, x.getBoundingClientRect().right); };
   return { pq: (e.className.match(/pq-(\w+)/) || [])[1] || '', halo: getComputedStyle(b).textShadow, nom: fin(b) < r.right - 8, statut: fin(m) < r.right - 8, points: [b, m].map(x => getComputedStyle(x).textOverflow === 'ellipsis' && x.scrollWidth > x.clientWidth), ini: getComputedStyle(e.querySelector('.av')).color }; });
 const moi = page => page.evaluate(() => { const e = document.querySelector('#cq-moi .cq-pf'), vu = !!e && !!e.getClientRects().length; if (!vu) return { vu }; const d = e.querySelector('.plq > i'), r = e.getBoundingClientRect(); return { vu, pq: (e.className.match(/pq-(\w+)/) || [])[1] || '', plq: e.querySelectorAll('.plq').length, dessin: d ? Math.round(d.getBoundingClientRect().width) : 0, h: Math.round(r.height), nom: e.querySelector('b span').textContent, halo: getComputedStyle(e.querySelector('small')).textShadow, c: getComputedStyle(e.querySelector('small')).color }; });
+// v75 — ma plaque en bas, plaque en image (Foudre) : est-ce qu'elle bouge ? Et les anciennes, faites image par image (Pixel) : où en sont leurs mouvements ?
+const bouge = page => page.evaluate(() => { const c = getComputedStyle(document.querySelector('#cq-moi .cq-pf > .plq > i'), '::after'); return { anim: /foudre\.avif/.test(c.backgroundImage), vue: +c.opacity }; });
 const images = page => page.evaluate(() => document.querySelector('#cq-moi').getAnimations({ subtree: true }).filter(a => /^plqF\d/.test(a.animationName)).map(a => a.playState));
 
 const ESSAIS = [
@@ -37,10 +39,11 @@ const ESSAIS = [
   }],
   ['téléphone, changer de plaque', TEL, async (page, n) => {
     await page.evaluate(() => { document.querySelector('#cq-moi .cq-pf').__moi = 1; }); await appuie(page, '#coque [data-nav="matchs"]'); await attend(page, '#/matchs'); ok(await page.evaluate(() => document.querySelector('#cq-moi .cq-pf').__moi === 1), `${n} : ma plaque ne repart pas de zéro quand je change de page`, 0);
-    let a = await images(page); ok(a.length && a.every(x => x === 'running'), `${n} : elle bouge quand on arrive sur une page`, a); await page.waitForTimeout(8300); a = await images(page); ok(a.length && a.every(x => x === 'paused'), `${n} : au bout de 8 s, les dessins image par image se reposent (batterie)`, a);
-    await appuie(page, '#coque [data-nav="messages"]'); await attend(page, '#/messages'); a = await images(page); ok(a.length && a.every(x => x === 'running'), `${n} : elle reprend sur la page suivante`, a);
+    let b = await bouge(page); ok(b.anim && b.vue > .9, `${n} : elle bouge quand on arrive sur une page`, b); await page.waitForTimeout(8300); b = await bouge(page); ok(!b.anim && b.vue < .1, `${n} : au bout de 8 s, elle se repose sur son image fixe (batterie)`, b);
+    await appuie(page, '#coque [data-nav="messages"]'); await attend(page, '#/messages'); await page.waitForTimeout(300); b = await bouge(page); ok(b.anim && b.vue > .9, `${n} : elle reprend sur la page suivante`, b);
     await appuie(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await appuie(page, '.n-menu a[href="#/inventaire"]'); await attend(page, '#/inventaire'); await appuie(page, '[data-use-plate="rubis"]'); await page.waitForTimeout(500); await nav(page, 'messages', 600);
     let m = await moi(page); ok(m.pq === 'rubis' && m.plq === 1, `${n} : Rubis équipée, mon profil du bas change tout de suite`, m);
+    await page.evaluate(() => { S.me.plate = 'pixel'; renderNav('messages'); }); await page.waitForTimeout(300); let a = await images(page); ok(a.length && a.every(x => x === 'running'), `${n} : Pixel, l'ancienne plaque faite image par image, bouge aussi`, a); await page.waitForTimeout(8300); a = await images(page); ok(a.length && a.every(x => x === 'paused'), `${n} : et se repose aussi au bout de 8 s`, a);
     await nav(page, 'inventaire', 600); await appuie(page, '.inv-acts [data-use-plate=""]'); await page.waitForTimeout(500); await nav(page, 'messages', 600); m = await moi(page); ok(m.vu && !m.pq && !m.plq && m.h === 56, `${n} : plaque retirée, mon profil du bas redevient simple`, m);
   }],
   ['ordinateur', PC, async (page, n) => {

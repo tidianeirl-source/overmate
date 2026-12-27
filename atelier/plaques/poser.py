@@ -14,5 +14,5 @@ neuf = t[:a] + css + '\n' + ctx + '\n' + t[b:]
 if neuf == t:
     print('index.html est déjà à jour')
 else:
-    open(page, 'w', encoding='utf-8').write(neuf)
+    open(page, 'w', encoding='utf-8', newline='\n').write(neuf)
     print(f'index.html mis à jour ({len(neuf) / 1024:.0f} Ko)')

@@ -47,11 +47,11 @@ function renderNav(active){
   if(mo&&(mo._html!==moi||mo._page!==location.hash)){ if(mo._html!==moi) mo.innerHTML=moi; mo._html=moi; mo._page=location.hash; cqPlaque(mo); }
   renderNotifBadge();
 }
-/* v74 — Ma plaque, en bas, se voit sur toutes les pages de la colonne. Celles qui bougent image par image (flammes, pixels, damier, reflets…) font travailler le téléphone
-   sans arrêt : elles jouent 8 s quand on arrive sur une page, puis restent sur leur image. Les autres mouvements (glisser, briller) ne coûtent presque rien et continuent. */
+/* v74 — Ma plaque, en bas, se voit sur toutes les pages de la colonne. Celles qui bougent image par image (les plaques en images, et parmi les anciennes les flammes, les pixels,
+   le damier…) font travailler le téléphone sans arrêt : elles jouent 8 s quand on arrive sur une page, puis restent sur leur image fixe. Les autres mouvements (glisser, briller) ne coûtent presque rien. */
 let CQ_REPOS=0;
-function cqPlaque(mo){ const L=()=>{ try{ return mo.getAnimations({subtree:true}).filter(a=>/^plq(F\d|Holo)/.test(a.animationName||'')); }catch(e){ return []; } };
-  clearTimeout(CQ_REPOS); L().forEach(a=>a.play()); CQ_REPOS=setTimeout(()=>L().forEach(a=>a.pause()),8000); }
+function cqPlaque(mo){ const L=()=>{ try{ return mo.getAnimations({subtree:true}).filter(a=>/^plqF\d/.test(a.animationName||'')); }catch(e){ return []; } }, im=mo.querySelector('.plq-im'), repos=oui=>{ if(im) im.classList.toggle('plq-repos',oui); };
+  clearTimeout(CQ_REPOS); repos(false); L().forEach(a=>a.play()); CQ_REPOS=setTimeout(()=>{ repos(true); L().forEach(a=>a.pause()); },8000); }
 const cqEtat = () => { const d=S.me&&dispoActive(S.me)?S.me.dispo:null; return d?`Dispo · ${d.game||'tous les jeux'}`:pStatus(S.me)||(S.privacy.online?'En ligne':'Invisible'); };   // sous mon pseudo : dispo, sinon mon statut, sinon « En ligne »
 /* ---- Le menu de la fusée ---- */
 let CQM=null;

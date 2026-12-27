@@ -27,7 +27,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 - **En ligne** : https://tidianeirl-source.github.io/overmate/ (GitHub Pages, branche `main`, publié tout seul après chaque fusion).
 - **Dépôt** : `tidianeirl-source/overmate`. Il est **public** : n'y mets jamais de secret ni de donnée personnelle.
 - **Comptes et base de données** : Firebase, projet `overmate-1db74`, formule gratuite Spark (donc pas de Cloud Functions). Les règles Firestore sont en ligne dans Firebase : lis-les avant d'y toucher, valide-les avant de les publier, et ne retire jamais un accès dont un vrai compte a besoin.
-- **Paiements** : serveur sur Vercel (projet `coopo-paiement`, dépôt privé `tidianeirl-source/coopo-paiement`), prestataire SasPay. Ce sont de **vrais paiements**.
+- **Paiements** : serveur sur Vercel (projet `coopo-paiement`, dépôt privé `tidianeirl-source/coopo-paiement`), prestataire SasPay. Ce sont de **vrais paiements**. Les prix et les articles en vente sont dans `lib/catalogue.js` ; le site les reçoit de ce serveur. Avant d'y toucher : `node tests/commandes.js` (fausse base, aucun vrai paiement).
 - **Appels** : relais Cloudflare.
 - **Âges** : 13 ans minimum. Adultes et 13-17 ans se voient et se parlent, mais pas d'appel vidéo entre un adulte et un 13-17 ans.
 - **Thèmes par défaut** (Coopô clair et Sombre) : couleurs unies, sans décor dessiné ; le clair est en noir et blanc. Aki n'aime pas le violet.
@@ -38,7 +38,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 1. Pars de `main` à jour (`git pull`), puis crée une branche.
 2. **Avant de changer quoi que ce soit**, lance les vérifications sur `main` : `node tests/tout.js avant`.
 3. Fais le changement, et seulement lui.
-4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` dans `index.html`. Il est à **74** : la prochaine mise en ligne sera 75. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
+4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` et de chaque `<link rel="preload">` dans `index.html`. Il est à **75** : la prochaine mise en ligne sera 76. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
 5. Relance `node tests/tout.js apres`, puis `node tests/comparer.js avant apres`. Tout doit être « même », sauf ce que tu as voulu changer. Si une ancienne vérification n'a plus de sens, adapte-la et dis pourquoi dans la PR.
 6. Regarde le résultat pour de vrai, avec des captures : téléphone (360 px de large) et ordinateur (1280 px), dans les thèmes Coopô et Sombre.
 7. Ouvre la PR en français (ce qui change, comment c'est vérifié), fusionne-la, puis vérifie que GitHub Pages a bien publié et que le site en ligne sert la nouvelle version.
@@ -46,7 +46,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 
 ## Les vérifications (dossier `tests/`)
 
-- 57 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
+- 58 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
 - Il faut Node.js et Playwright : `npm install playwright` puis `npx playwright install chromium` (une seule fois).
 - Le mode d'emploi est dans `tests/README.md`.
 
@@ -58,6 +58,14 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 
 ## Où on en est (27 décembre 2026)
 
+- **Version 75 (27 décembre) : douze nouvelles plaques, treize retirées, un seul pack, et une ouverture plus rapide** (« oui » d'Aki à : « Je mets les 12 nouveaux dessins sur le site, je retire les 13 plaques de la boutique et je répare l'ouverture lente ? »).
+  - **Plaques en images** (`im:true` dans `PLATES`) : Classique, Rubis, Saphir, Émeraude, Onyx, Sunset (`aurore`), Lagune, Holo, Koï, Nuages, Galaxie, Foudre. Une image fixe `.webp` et une animation `.avif` dans `plaques/`, dessinées dans `atelier/plaques-images/` ; leurs styles sont dans `atelier/plaques/images.css`. L'animation ne se télécharge que quand la plaque bouge (jamais en mode économie). `sw.js` garde ces images d'une version à l'autre : si un dessin change, changer le `?v=` de ses deux adresses. Pixel garde son ancien dessin.
+  - **Retirées de la vente** (`RETIRED_PLATES`) : Ambre, Néon, Manette, Circuit, Damier, Coquelicots, Bouffon, Dragon, Soleil rouge, et les quatre plaques des flammes (une flamme de 10, 30, 100 ou 365 jours se fête toujours, sans plaque). Ceux qui les ont **les gardent** : ne jamais effacer leur dessin ni leur ligne dans `PLATES`.
+  - **Un seul pack de plaques** : « Toutes les plaques », 6 000 F, dix plaques (sans l'édition limitée). Holo revient en boutique, à 1 000 F.
+  - **Les prix viennent du serveur** : `/api/config` envoie les prix et ce qui est en vente (`payCatalogue`), et le prix affiché part avec chaque commande (`createPayment` le refuse s'il n'est plus le bon). Nouveaux prix choisis par Aki : thème 2 000 F, tous les thèmes 9 000 F, plaque limitée 5 000 F (Lotus reste à 3 000 F). Ils sont dans la demande « Nouvelles plaques et nouveaux prix » de `coopo-paiement`, **à fusionner par Aki**. Avant : anciens prix, Holo, Koï et Nuages sous « Bientôt », pas de pack de plaques. Après : tout change seul sur le site ; il reste à vérifier la boutique, puis à mettre en version 76 les nouveaux prix dans `CURRENCIES` et à enlever les `soon:true`.
+  - **Ouverture** : Chrome demandait les 21 fichiers de `js/` l'un après l'autre, parce que la balise de sécurité (CSP) d'`index.html` coupe sa lecture en avance. Les `<link rel="preload">` placés avant `#splash` les demandent d'un coup : première visite sur un téléphone lent, 8,5 s avant, 3,2 s après. Un fichier ajouté dans `js/` doit y être aussi (`tests/coherence.js` le vérifie).
+  - Aussi : le petit mot sous « Dispo maintenant » se lit dans les thèmes payants (il était blanc sur blanc), et le texte des listes ne passe plus sous leur flèche.
+  - Vérifications : `tests/boutique.js` (nouvelle), `tests/plaques.js`, `tests/coherence.js`.
 - **Version 74 (27 décembre) : les plaques dans Messages et dans mon profil** (demandes d'Aki : « même si les autres ont acheté les plaques nominatives, ça ne s'affiche pas directement. C'est lorsqu'on clique sur la conversation que ça s'affiche », et « je veux que le profil nous montre quelle plaque nominative on a », sur téléphone seulement).
   - **Liste des messages** : aucune plaque. Elle se montre sur la conversation ouverte : sa ligne sur ordinateur (`mLigne` dans `js/messages.js`) et le haut de la conversation partout (`viewChat`). Les listes des Matchs, les membres d'un groupe et les profils n'ont pas changé.
   - **Mon profil en bas (téléphone)** : ma plaque en est le fond (`renderNav` dans `js/coque.js`). Ce bloc n'est réécrit que s'il a changé, sinon la plaque repartirait de zéro à chaque page. Les plaques qui bougent image par image (`plqF…`, `plqHolo`) jouent 8 s à l'arrivée sur une page puis se reposent (`cqPlaque`) : sans ça, elles prenaient 9 à 21 % d'un petit processeur, contre 0,2 % pour les autres.
@@ -94,8 +102,8 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Il rempla
 - **Version 61** (27 novembre), demandes d'Aki « tout est trop espacé » et « un onglet communauté comme Root » : toutes les pages plus serrées (quatre blocs de styles à la fin de `index.html` : `coopo-serre-msg`, `coopo-serre-pages`, `coopo-statut-roles`, `coopo-commu`) ; l'heure sur la ligne du message ; statut « Joue à… » (il suit « Je suis dispo ») ; rôles colorés dans les groupes ; onglet Communauté › Communautés (`viewCommus` dans `js/groupes.js`), qui montre les groupes publics en cartes. Rien de nouveau n'est enregistré dans Firebase.
 - **Pas encore fait** (lignes 80, 81 du Excel) : salon vocal ouvert (règles Firebase et sans doute un service audio), Hype et décorations animées des communautés (serveur de paiement). La place d'une décoration est prête dans les bannières (`.cm-deco[data-deco]`).
 - **Version 60** (27 novembre) : « écrit… » ne s'affiche plus à tort en entrant dans une conversation (ligne 74) ; une conversation sans message montre le jeu en commun ; ligne de la flamme lisible sur téléphone dans tous les thèmes.
-- **Tarifs** : Aki veut de nouveaux prix (tableau de Neko : thème 2 000 à 3 000 F, thème limité 5 000 F, plaque limitée 5 000 F, plaques classiques à discuter), ligne 75. Rien n'est changé : il faut ses réponses, et changer en même temps le catalogue du serveur de paiement (`coopo-paiement`), sinon le prix affiché et le prix encaissé ne sont plus les mêmes.
+- **Tarifs** (ligne 75) : prix choisis par Aki le 27 décembre, voir la version 75.
 - **Version 59**. Le texte de la flamme se lit dans le thème Coopô clair (ligne 67). L'étiquette « En commun » reste sur une ligne (ligne 56). Bandeau de prudence, avec un bouton Signaler, dans les conversations privées entre un adulte et un 13-17 ans (ligne 25). La page Messages garde le menu du haut entre 861 et 999 px de large. Menu d'une conversation ou d'un groupe dans la liste (appui long, clic droit), d'après une vidéo d'Aki, sans « Archiver » : épingler, marquer comme lu, sourdine, bloquer, signaler, supprimer (ligne 72). Sourdine, épingles de groupes et conversations supprimées sont gardées sur l'appareil (`S.rowp`), sans toucher aux règles Firebase ; « Supprimer » une conversation ne supprime aucun message dans la base.
-- **Plaques Koï, Soleil rouge et Nuages** : la PR #6 de `coopo-paiement` (catalogue du serveur) doit être fusionnée par Aki. Ensuite, dans `js/boutique.js`, retirer `soon:true` de ces plaques et passer la ligne 55 à « Fait ».
+- **Plaques Koï et Nuages** (ligne 55) : en vente dès que la demande de `coopo-paiement` est fusionnée, voir la version 75. Soleil rouge est abandonnée. L'ancienne PR #6 est remplacée.
 - **Autres lignes ouvertes** : 59 (passer Vercel en Pro ou déplacer le serveur de paiement), 21 (envoi de vidéos : il faut un service de stockage). Les autres attendent une décision d'Aki (12, 17, 31, 32, 7).
 - La liste complète et à jour est dans le Excel.

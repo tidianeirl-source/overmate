@@ -85,12 +85,9 @@ function affList(){
   // 3. Nouveauté : les appels à plusieurs
   if(canCall()&&affNew('2027-01-31')) L.push({ id:'appels', tag:'Nouveau', art:affCallArt(me), title:'Appelle jusqu\'à 4 mates',
     text:'Pendant un appel vocal, touche « Ajouter » pour faire venir un autre mate.', cta:['Ouvrir mes messages','href="#/messages"'] });
-  // 4. Les plaques illustrées : « Bientôt » tant qu'elles sont en préparation (soon:true), puis « Nouveau » jusqu'à la date
-  const pl=['koi','soleil','nuages'].filter(k=>PLATES[k]&&!RETIRED_PLATES.includes(k)), soon=pl.some(k=>PLATES[k].soon);
-  if(pl.length&&me&&(soon||affNew('2027-01-31'))){ const names=pl.map(k=>PLATES[k].label), nm=names.length>1?names.slice(0,-1).join(', ')+' et '+names[names.length-1]:names[0];
-    L.push({ id:'plaques', tag:soon?'Bientôt':'Nouveau', art:`<div class="af-plq">${pl.map(plqDemo).join('')}</div>`,
-      title:soon?'De nouvelles plaques arrivent':'Nouvelles plaques dans la boutique', text:`${esc(nm)} : ${soon?'regarde-les déjà':'essaie-les'} avec ton pseudo.`,
-      cta:[soon?'Voir l\'aperçu':'Voir les plaques','href="#/boutique/plaques"'] }); }
+  // 4. Nouveauté : les plaques ont de nouveaux dessins (version 75)
+  if(me&&affNew('2027-01-31')) L.push({ id:'plaques', tag:'Nouveau', art:`<div class="af-plq">${['koi','galaxie','lagune'].map(plqDemo).join('')}</div>`,
+    title:'Les plaques changent de look', text:'De vrais petits décors qui bougent derrière ton pseudo.', cta:['Voir les plaques','href="#/boutique/plaques"'] });
   // 5. Nouveauté : le noir et blanc
   if(affNew('2027-01-15')){ const sk=S.skin;
     L.push({ id:'look', tag:'Nouveau', art:affLookArt(), title:'Coopô passe au noir et blanc',

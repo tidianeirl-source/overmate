@@ -58,16 +58,15 @@ function flameHint(id,name){ const f=flameState(id); if(!f) return '';
   if(f.count>=FLAME_FROM) return `🔥 ${f.count} jours d'affilée. C'est validé pour aujourd'hui.`;
   if(f.count===1&&!f.done) return `Écrivez-vous encore aujourd'hui tous les deux pour allumer une flamme 🔥`;
   return ''; }
-// Palier atteint (10, 30, 100, 365 jours) : petite fête, et la plaque du palier est offerte
+// Palier atteint (10, 30, 100, 365 jours) : petite fête. v75 — plus de plaque à gagner (choix d'Aki) ; ceux qui en ont gagné une la gardent.
 function flameMilestone(id){ const s=(S.streaks||{})[id]; if(!s||s.both<dayNow()-1) return; const p=PLAYERS.find(x=>x.id===id);
   S.flameSeen=S.flameSeen||{}; const seen=S.flameSeen[id]||0, step=FLAME_STEPS.filter(n=>s.count>=n).pop(); if(!step) return;
-  FLAME_STEPS.filter(n=>n<=step).forEach(n=>{ if(!ownsPlate('flamme'+n)||isAdmin()) DB.grantPlate('flamme'+n, DB.pairId(id)); });   // la plaque gagnée (les règles vérifient la flamme)
   if(seen>=step) return; S.flameSeen[id]=step; save();
   if(s.count!==step||!DB._streakReady) return;   // on ne fête que le jour même du palier
   setTimeout(()=>{ try{ burst(innerWidth/2,innerHeight*.4); }catch(e){}
     modal(`<div class="flame-party"><span class="flame-big" aria-hidden="true">🔥</span><h3>${step} jours d'affilée${p?` avec ${esc(p.name)}`:''} !</h3>
-      <p class="muted">Vous vous êtes écrit chaque jour pendant ${step} jours. La plaque <b>${np({plate:'flamme'+step,name:PLATES['flamme'+step].label})}</b> est à vous deux.</p></div>
-      <div class="dlg-actions"><button class="btn btn-ghost" data-close>Plus tard</button><a class="btn btn-ac" href="#/inventaire" data-close>Voir ma plaque</a></div>`); },600); }
+      <p class="muted">Vous vous êtes écrit chaque jour pendant ${step} jours. Continuez comme ça !</p></div>
+      <div class="dlg-actions"><button class="btn btn-ghost" data-close>Fermer</button><a class="btn btn-ac" href="#/messages/${encodeURIComponent(id)}" data-close>Écrire${p?` à ${esc(p.name)}`:''}</a></div>`); },600); }
 // Rappel : une flamme va s'éteindre et c'est à moi d'écrire (une fois par jour et par mate, quand Coopô est ouvert)
 function flameCheck(){ if(!AUTH_LIVE||!S.me||new Date().getUTCHours()<FLAME_WARN_HOUR) return; const t=dayNow(); S.flameNudged=S.flameNudged||{};
   Object.keys(S.streaks||{}).forEach(id=>{ const f=flameState(id), p=PLAYERS.find(x=>x.id===id); if(!f||!p||!isMate(id)||f.count<FLAME_FROM||f.done||f.mine||S.flameNudged[id]===t) return;

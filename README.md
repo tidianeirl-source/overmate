@@ -31,7 +31,9 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/demarrage.js` | Démarrage : premier affichage (`route()`) et connexion. |
 | `sw.js` | Service worker : le site s'ouvre vite, marche hors connexion et se met à jour tout seul ; notifications d'appel. |
 | `manifest.webmanifest`, `icons/` | L'appli installable (nom, icônes). |
-| `atelier/plaques/` | Outils (Python) qui dessinent les plaques nominatives animées. |
+| `plaques/` | Les images de douze plaques nominatives : `<nom>.webp` (fixe) et `<nom>.avif` (animée). |
+| `atelier/plaques/` | Outils (Python) qui fabriquent les styles des plaques dans `index.html`. |
+| `atelier/plaques-images/` | L'atelier qui dessine les images de `plaques/` (petites scènes en 3D). |
 
 ## Comment le code se charge
 
@@ -41,7 +43,7 @@ Les fichiers de `js/` sont des scripts classiques, pas des modules : `index.html
 
 Changer le numéro de version au même endroit dans les deux fichiers :
 
-- `sw.js` : `const V = 74;`
-- `index.html` : le `?v=74` de chaque balise `<script src="js/…">`
+- `sw.js` : `const V = 75;`
+- `index.html` : le `?v=75` de chaque balise `<script src="js/…">`, et des `<link rel="preload">` qui préparent ces mêmes fichiers
 
 Ainsi, la page et son code vont toujours ensemble : jamais une page neuve avec un vieux fichier gardé en cache.
