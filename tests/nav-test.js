@@ -95,7 +95,8 @@ async function swipe(page, cdp, x0, x1, y, steps = 14, pause = 16, hold = false)
     const g2 = await st(page);
     ok(`${skin} · groupe : retour en glissant vers la page du groupe`, g && g1.hash === '#/groupe/g1' && g1.chat && g2.hash === '#/salons/g1' && !g2.under, { g1, g2 });
     // conversation ouverte directement (sans page d'avant) : retour vers la liste
-    await page.evaluate(() => { NAVX.prev = ''; location.hash = '#/messages/a07'; }); await page.waitForTimeout(700);
+    // (v72 : vraiment ouverte directement, dans une page neuve. Avant, l'essai effaçait seulement NAVX.prev : la page d'avant existait encore, et c'est là que ramène la flèche.)
+    await page.goto('about:blank'); await open(page, 'messages/a07', 500); await page.waitForFunction(() => !!document.querySelector('.chat-page') && !document.documentElement.classList.contains('splash-on'), null, { timeout: 15000 }); await page.waitForTimeout(600);
     const dir = await st(page);
     await swipe(page, cdp, 40, 300, 420, 16, 20); await page.waitForTimeout(800);
     const dir2 = await st(page);

@@ -190,7 +190,7 @@ function viewShop(tab){
   if(dataPending()) return loadingView('Boutique');
   if(!S.me) return needProfile('Boutique');
   payInit();
-  if(tab==='objets'){ location.replace('#/inventaire'); return; }   // ancien onglet « Mes objets » : c'est maintenant l'inventaire
+  if(tab==='objets'){ navRemplace('#/inventaire'); return; }   // ancien onglet « Mes objets » : c'est maintenant l'inventaire
   tab=SHOP_TABS.some(x=>x[0]===tab)?tab:'themes';
   const many=AUTH_LIVE&&(SHOP.currencies||Object.keys(CURRENCIES)).length>1;
   let body='';
@@ -229,7 +229,7 @@ document.addEventListener('click',e=>{ const t=e.target;
 
 /* ---- Retour de paiement ---- */
 function viewPayment(tx){
-  const box=(h,p,act='')=>`<div class="wrap page"><div class="empty"><h3>${h}</h3><p class="muted">${p}</p>${act}</div></div>`;
+  const box=(h,p,act='')=>`<div class="wrap page n-page">${nHaut('Paiement',{ret:'#/boutique'})}<div class="n-corps"><div class="empty"><h3>${h}</h3><p class="muted">${p}</p>${act}</div></div></div>`;   // v72 — toujours une flèche : on n'est jamais coincé ici
   if(!tx){ app.innerHTML=box('Paiement interrompu','Aucun montant n\'a été débité. Tu peux réessayer depuis la boutique.','<a class="btn" href="#/boutique">Retour à la boutique</a>'); return; }
   if(!S.auth){ app.innerHTML=box('Connecte-toi','Connecte-toi avec le compte qui a fait l\'achat pour le récupérer.','<a class="btn btn-ac" href="#/connexion">Se connecter</a>'); return; }
   app.innerHTML=box('Vérification du paiement…','Ça prend quelques secondes.');
@@ -251,13 +251,13 @@ function viewPayment(tx){
 }
 // Mode test : la « page de paiement » est un faux écran, clairement indiqué. Le serveur n'accepte ces faux paiements que d'un modérateur.
 function viewFakePay(tx){
-  if(!tx||!S.auth){ location.hash='#/boutique'; return; }
+  if(!tx||!S.auth){ navRemplace('#/boutique'); return; }
   app.innerHTML=`<div class="wrap page" style="max-width:560px"><div class="fakepay"><span class="fakepay-flag">Faux paiement · mode test</span><h2>Aucun argent n'est débité</h2>
     <p>Cette page remplace le prestataire de paiement tant qu'aucun n'est branché. Choisis ce que tu veux simuler.</p><p class="muted">Référence : ${esc(tx)}</p>
     <div class="fakepay-act"><button class="btn btn-ac" data-fake="paid">Simuler un paiement réussi</button><button class="btn" data-fake="failed">Simuler un paiement refusé</button><a class="btn btn-ghost" href="#/boutique">Abandonner</a></div>
     <p class="ferr" id="fake-err" role="alert"></p></div></div>`;
   app.querySelectorAll('[data-fake]').forEach(b=>b.onclick=async()=>{ const err=document.getElementById('fake-err'); app.querySelectorAll('[data-fake]').forEach(x=>x.disabled=true);
-    try{ await DB.fns.httpsCallable('testPay')({tx,outcome:b.dataset.fake}); location.hash='#/paiement/'+encodeURIComponent(tx); }
+    try{ await DB.fns.httpsCallable('testPay')({tx,outcome:b.dataset.fake}); navRemplace('#/paiement/'+encodeURIComponent(tx)); }
     catch(e){ err.textContent=(e&&e.message)||'Le faux paiement n\'a pas pu être enregistré.'; app.querySelectorAll('[data-fake]').forEach(x=>x.disabled=false); } });
 }
 const INV_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V9z"/><path d="M9.5 5V4a2.5 2.5 0 0 1 5 0v1"/><path d="M9 13h6v3H9z"/></svg>';   // sac à dos : l'inventaire

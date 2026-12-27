@@ -32,16 +32,43 @@ function updateFavicon(){ const draw=()=>{ try{ const cs=getComputedStyle(docume
   let l=document.querySelector('link[rel="icon"]'); if(!l){ l=document.createElement('link'); l.rel='icon'; document.head.appendChild(l); } l.type='image/png'; l.href=c.toDataURL('image/png'); }catch(e){} };
   _favImg.complete ? draw() : _favImg.onload=draw; }
 const app=document.getElementById('app');
-let NAV_COUNT=0;   // nombre de pages vues dans cette visite (sert au bouton Retour)
 let PAGE_T0=0, PAGE_IN=false;   // v21 — l'heure où la page affichée est apparue, et si elle est entrée en fondu (voir keepIn)
 // Profil complet = pseudo, date de naissance et au moins un jeu
 const profileComplete = () => !!(S.me && S.me.name && S.me.dob && Array.isArray(S.me.games) && S.me.games.length);
 // Pages accessibles sans être connecté (connexion, pages légales, aide, contact, installation)
 const PUBLIC_ROUTES=['bienvenue','connexion','inscription','cgu','confidentialite','cookies','remboursement','contact','aide','app'];
 const OFFLINE_OK=['bienvenue','cgu','confidentialite','cookies','remboursement','aide','app'];   // pages lisibles sans serveur
+/* ---- v72 — Le fil des pages : la flèche ‹ ramène à la page d'avant ----
+   Chaque page de l'historique garde la liste des pages vues avant elle dans cette visite (history.state.fil).
+   La flèche recule donc pour de vrai. Elle n'ouvre jamais une page de plus : sinon deux pages se renvoient l'une à l'autre sans fin (versions 68 à 71).
+   Elle saute les pages de passage (paiement, connexion…) et ne sort jamais de Coopô. Sans page d'avant, elle mène à la page du dessus (son lien). */
+const FIL={ avant:[], ici:'', tour:0, remp:false, part:false };
+const FIL_PASSAGE=/^#\/(paiement|faux-paiement|connexion|inscription|bienvenue)(\/|$)/;   // on passe par ces pages, on n'y revient pas
+const filHash = () => location.hash||'#/accueil';
+const filEcrit = () => { try{ history.replaceState({...(history.state||{}),fil:FIL.avant},''); }catch(e){} };
+// La page change d'adresse sans changer de page
+function filAdresse(h){ try{ history.replaceState({...(history.state||{}),fil:FIL.avant},'',h); FIL.ici=h; }catch(e){} }
+function filSuit(){ const s=history.state; FIL.tour++; FIL.part=false;
+  if(s&&Array.isArray(s.fil)) FIL.avant=s.fil;   // page déjà vue : on est revenu en arrière (flèche, ou geste du téléphone)
+  else { if(!FIL.remp) FIL.avant=[...FIL.avant,FIL.ici].slice(-40); filEcrit(); }
+  FIL.remp=false; FIL.ici=filHash(); }
+FIL.avant=(history.state&&Array.isArray(history.state.fil)&&history.state.fil)||[]; FIL.ici=filHash(); filEcrit();
+window.addEventListener('hashchange',filSuit);   // toujours avant route()
+// Reculer de k pages (filet : si le navigateur n'a pas bougé, on y va quand même)
+function filRecule(k){ const t=FIL.tour, h=FIL.avant[FIL.avant.length-k]; FIL.part=true; history.go(-k);
+  setTimeout(()=>{ if(FIL.tour!==t) return; FIL.part=false; if(filHash()!==h){ FIL.remp=true; location.replace(h); } },700); }
+// Où ramène la flèche : le rang de la page dans le fil, ou -1. « saute » : le début des adresses à passer (la croix des réglages sort de tous les réglages)
+function filCible(saute){ const a=FIL.avant; let i=a.length-1;
+  while(i>=0&&(a[i]===FIL.ici||(saute&&a[i].startsWith(saute))||(S.auth?FIL_PASSAGE.test(a[i]):!PUBLIC_ROUTES.includes(a[i].split('/')[1])))) i--;
+  return i; }
+function navRetour(dessus,saute){ if(FIL.part) return; const i=filCible(saute); if(i>=0) filRecule(FIL.avant.length-i); else navRemplace(dessus||'#/accueil'); }
+// Aller à une page à la place de celle où l'on est, qui ne reste pas derrière : onglets, formulaire enregistré, paiement fini, redirection
+function navRemplace(h){ const a=FIL.avant; if(h===location.hash){ route(); return; }
+  if(a.length&&a[a.length-1]===h){ filRecule(1); return; }   // c'est justement la page d'avant
+  FIL.remp=true; location.replace(h); }
 function route(){
   const [, name='accueil', arg] = location.hash.split('/');
-  NAV_COUNT++; if(!(name==='messages'&&arg)) DB.stopChat(); if(name!=='groupe') DB.stopGroup();   // on n'écoute une conversation que lorsqu'elle est ouverte
+  if(!(name==='messages'&&arg)) DB.stopChat(); if(name!=='groupe') DB.stopGroup();   // on n'écoute une conversation que lorsqu'elle est ouverte
   if(NET_FAIL && !OFFLINE_OK.includes(name) && (S.auth||['connexion','inscription','contact'].includes(name))){ document.body.classList.toggle('logged-out',!S.auth); netFailView(); renderNav(''); return; }
   if(!S.auth && !PUBLIC_ROUTES.includes(name)){
     try{ if(name && name!=='accueil') sessionStorage.setItem('coopo_after_login', location.hash); }catch(e){}
@@ -49,14 +76,14 @@ function route(){
     let invited=false; try{ invited=!!localStorage.getItem('coopo_ref'); }catch(e){}
     let known=false; try{ known=!!localStorage.getItem('coopo_known'); }catch(e){}
     const gate=invited?'#/inscription':(known?'#/connexion':'#/bienvenue');   // invité → inscription ; déjà venu → connexion ; nouveau → présentation
-    if(location.hash!==gate){ location.replace(gate); return; }
+    if(location.hash!==gate){ navRemplace(gate); return; }
   }
   document.body.classList.toggle('logged-out', !S.auth);
   // Connecté mais profil pas encore rempli : seule la création du profil est accessible
   if(S.auth && !profileComplete() && !PUBLIC_ROUTES.includes(name) && name!=='profil'){
     if(dataPending()){ document.body.classList.add('no-profile'); loadingView('Coopô'); renderNav(''); return; }   // on attend de savoir si le profil existe
     try{ if(name && name!=='accueil') sessionStorage.setItem('coopo_after_profile', location.hash); }catch(e){}
-    if(location.hash!=='#/profil'){ location.replace('#/profil'); return; }
+    if(location.hash!=='#/profil'){ navRemplace('#/profil'); return; }
   }
   document.body.classList.toggle('no-profile', !!S.auth && !profileComplete());
   document.body.classList.toggle('has-profile', !!S.auth && profileComplete());
@@ -134,7 +161,8 @@ function navDrop(){ if(NAVX.anim){ try{ NAVX.anim.cancel(); }catch(e){} NAVX.ani
 // route() : juste avant d'afficher la nouvelle page
 function navBefore(hash){ const prev=NAVX.prev; NAVX.push=false;
   if(hash===prev) return;   // la même page se redessine (nouvelles données) : rien ne change
-  if(chatHash(hash)&&navPhone()&&prev&&!chatHash(prev)&&app.firstChild&&!app.querySelector('[aria-busy="true"]')){ navCapture(prev); NAVX.push=!!NAVX.under; }
+  const avance=FIL.avant[FIL.avant.length-1]===prev;   // v72 — on avance ; en revenant dans une conversation, la page qu'on quitte n'est pas celle d'avant
+  if(chatHash(hash)&&navPhone()&&prev&&avance&&!chatHash(prev)&&app.firstChild&&!app.querySelector('[aria-busy="true"]')){ navCapture(prev); NAVX.push=!!NAVX.under; }
   else if(chatHash(hash)) navDrop(); }
 // route() : la nouvelle page est affichée. Vrai si un glissement s'en est chargé (pas d'autre animation de page)
 function navAfter(hash){ const prev=NAVX.prev; NAVX.prev=hash;
@@ -171,9 +199,7 @@ function navSettle(c,x){ NAVX.drag=false; const u=NAVX.under, d=navDimEl();
   NAVX.anim=a; a.finished.then(()=>{ if(NAVX.anim!==a) return; NAVX.anim=null; done(); }).catch(()=>{}); }
 // Assez loin, ou lancée : la conversation sort par la droite à la vitesse du doigt, et l'on revient sur la page d'avant
 function navLeave(c,x,v){ NAVX.drag=false; NAVX.leaving=true; const W=innerWidth, d=navDimEl(), h=location.hash;
-  const go=()=>{ NAVX.back=true; const to=NAVX.from;
-    if(to){ history.back(); setTimeout(()=>{ if(NAVX.leaving&&location.hash===h) location.hash=to; },700); }   // filet : si le retour n'a rien donné
-    else location.hash=chatParent(h); };
+  const go=()=>{ NAVX.back=true; navRetour(chatParent(h)); };   // v72 — la page d'avant ; ouverte directement : la liste, ou la page du groupe
   if(!navMotion()){ c.style.transform=`translate3d(${W}px,0,0)`; if(d) d.style.opacity='0'; go(); return; }
   const dur=Math.round(Math.min(360,Math.max(160,4*(W-x)/Math.max(v,.6)))), a=c.animate([{transform:`translate3d(${x}px,0,0)`},{transform:`translate3d(${W}px,0,0)`}],{duration:dur,easing:'cubic-bezier(.2,.8,.2,1)'});
   c.style.transform=`translate3d(${W}px,0,0)`; if(d){ d.animate([{opacity:Math.max(0,1-x/W)},{opacity:0}],{duration:dur,easing:'cubic-bezier(.2,.8,.2,1)'}); d.style.opacity='0'; }
@@ -196,8 +222,10 @@ function navLeave(c,x,v){ NAVX.drag=false; NAVX.leaving=true; const W=innerWidth
   document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
   document.addEventListener('click',e=>{
     if(NAVX.eat&&Date.now()-NAVX.eat<450){ NAVX.eat=0; e.preventDefault(); e.stopPropagation(); return; }   // le doigt qui lâche la conversation n'ouvre rien
-    const b=e.target.closest&&e.target.closest('.chat-page .chat-head .back'); if(!b||!navPhone()||NAVX.leaving||!NAVX.under||NAVX.from!==b.getAttribute('href')) return;   // on ne vient pas de là : le lien fait comme avant
-    e.preventDefault(); const c=b.closest('.chat-page'); navLeave(c,navGrab(c),0); },true);
+    const b=e.target.closest&&e.target.closest('.chat-page .chat-head .back'); if(!b||!navPhone()) return;
+    e.preventDefault(); if(NAVX.leaving) return; const c=b.closest('.chat-page');
+    if(NAVX.under&&NAVX.from&&NAVX.from===FIL.avant[filCible()]) navLeave(c,navGrab(c),0);   // la page d'avant est dessous : la conversation glisse et la découvre
+    else navRetour(b.getAttribute('href')); },true);
   addEventListener('resize',()=>{ if(NAVX.under&&!navBusy()&&innerWidth!==NAVX.w) navDrop(); }); }   // l'écran a tourné : la page d'avant n'est plus à sa place
 /* --- Animations pilotées en JS --- */
 function countUp(el,base){   // base (v21) : l'heure où la page est apparue, quand elle se redessine : le compte reprend où il en était
@@ -223,4 +251,8 @@ function burst(x,y){
     document.body.appendChild(s); setTimeout(()=>s.remove(),850); }
 }
 window.addEventListener('hashchange',route);
-document.addEventListener('click',e=>{ const b=e.target.closest('[data-back]'); if(!b) return; if(NAV_COUNT>1){ e.preventDefault(); history.back(); } });
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[href^="#/"]'); if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
+  const h=a.getAttribute('href');
+  if(a.hasAttribute('data-back')){ e.preventDefault(); navRetour(h,a.dataset.saute); }
+  else if(h===location.hash) e.preventDefault();   // déjà sur cette page : le navigateur effacerait le fil
+  else if((S.auth&&FIL_PASSAGE.test(FIL.ici))||(navPhone()&&a.closest('.n-ong'))){ e.preventDefault(); navRemplace(h); } });   // on quitte une page de passage, ou on change d'onglet : rien ne reste derrière

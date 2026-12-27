@@ -99,7 +99,8 @@ const RUB = ['profil', 'confidentialite', 'bloques', 'compte', 'apparence', 'not
     await nav(page, 'parametres/compte', 700); await page.click('#set-pw'); await page.waitForTimeout(300);
     ok(`${dev} : « Changer le mot de passe » → une fenêtre explique qu'un lien est envoyé par e-mail`, await ev(() => { const d = document.getElementById('dlg'); return d.open && /lien/.test(d.textContent) && !!d.querySelector('#pw-go'); }));
     await closeDlg();
-    if (!tel) { await nav(page, 'parametres/aide', 600); await ev(() => document.querySelector('.set-x').click()); await page.waitForTimeout(700);
+    // v72 : la croix ramène à la page d'avant les réglages (ici, le profil) ; avant, elle ouvrait toujours le profil. Les autres cas sont dans tests/retour.js.
+    if (!tel) { await nav(page, 'profil', 500); await nav(page, 'parametres', 500); await nav(page, 'parametres/aide', 600); await ev(() => document.querySelector('.set-x').click()); await page.waitForTimeout(700);
       ok(`${dev} : la croix ferme les réglages (retour au profil)`, (await ev(() => location.hash)) === '#/profil'); }
     await nav(page, 'parametres/themes', 600); ok(`${dev} : l'ancien lien « Mes thèmes » mène toujours à la boutique`, (await ev(() => location.hash)) === '#/boutique');
     ok(`${dev} : aucune erreur`, !log.errors.length, log.errors);

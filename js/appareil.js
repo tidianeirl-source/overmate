@@ -75,7 +75,7 @@ function gamesPulse(){
 document.addEventListener('click',e=>{ const g=e.target.closest('[data-pulse-game]'); if(!g) return; F.game = F.game===g.dataset.pulseGame ? '' : g.dataset.pulseGame; F.shown=24; viewSearch(); });
 
 /* ================= Parrainage ================= */
-(function captureRef(){ try{ const u=new URL(location.href); const r=u.searchParams.get('ref'); if(r){ localStorage.setItem('coopo_ref',r.toLowerCase().slice(0,20)); u.searchParams.delete('ref'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){} })();
+(function captureRef(){ try{ const u=new URL(location.href); const r=u.searchParams.get('ref'); if(r){ localStorage.setItem('coopo_ref',r.toLowerCase().slice(0,20)); u.searchParams.delete('ref'); history.replaceState(history.state,'',u.pathname+(u.search||'')+u.hash); } }catch(e){} })();
 const NAME_WAIT_DAYS=14;   // un pseudo ne peut être changé qu'une fois tous les 14 jours
 const nameWaitMsg = until => `Tu as changé de pseudo il y a moins de ${NAME_WAIT_DAYS} jours. Tu pourras le changer à nouveau le ${new Date(until).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}.`;
 const REF_REWARD={ one:'soft', all:3 };   // 1 filleul : thème Soft pour celui qui invite · 3 filleuls : tous les thèmes (les anciens filleuls gardent le thème déjà reçu)

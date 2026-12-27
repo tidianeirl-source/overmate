@@ -135,7 +135,7 @@ function groupOutDialog(g){ const admin=g.owner===myId();
     :`<h3>Quitter le groupe ${esc(g.name)} ?</h3><p class="muted">Il disparaît de tes messages. Les autres membres restent dans le groupe et gardent ses messages.</p>
       <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Annuler</button><button class="btn btn-danger" type="button" id="go-ok">Quitter le groupe</button></div>`,
     d=>d.querySelector('#go-ok').onclick=async ev=>{ const b=ev.currentTarget, here=cqGid()===g.id; b.disabled=true;
-      if(await (admin?DB.deleteGroup(g.id):DB.leaveGroup(g.id))){ d.close(); toast(admin?'Groupe supprimé':'Tu as quitté le groupe'); if(here) location.hash='#/messages'; else rowRefresh(); } else b.disabled=false; }); }
+      if(await (admin?DB.deleteGroup(g.id):DB.leaveGroup(g.id))){ d.close(); toast(admin?'Groupe supprimé':'Tu as quitté le groupe'); if(here) navRemplace('#/messages'); else rowRefresh(); } else b.disabled=false; }); }
 let RM=null;
 function rmClose(){ if(!RM) return; const {ov,back,key}=RM; RM=null; document.removeEventListener('keydown',key,true); ov.remove(); try{ if(back&&document.body.contains(back)) back.focus({preventScroll:true}); }catch(e){} }
 function rowMenu(kind,id,src){ rmClose(); try{ mmClose(); }catch(e){}
@@ -256,5 +256,5 @@ function viewNotifs(tab){ if(dataPending()) return loadingView('Notifications');
   app.querySelectorAll('[data-nid]').forEach(a=>a.addEventListener('click',()=>{ const n=S.notifs.find(x=>x.id===a.dataset.nid); if(n&&!n.read){ n.read=true; DB.markRead([n.id]); } save(); renderNotifBadge(); }));
   gInvWire(app,re);
   document.getElementById('nf-plus').onclick=e=>cqMenu(e.currentTarget,[[nIco('<path d="M3 12.5l4.500 4.500L17 7.500M12.500 17 21.500 7.500"/>'),'Tout marquer comme lu',()=>{ DB.markRead(S.notifs.filter(n=>!n.read).map(n=>n.id)); S.notifs.forEach(n=>n.read=true); save(); re(); }],[NI.engrenage,'Réglages des notifications','#/parametres/notifications']],'Actions'); }
-function notifCenter(){ if(location.hash.startsWith('#/notifications')){ if(NAV_COUNT>1) history.back(); else location.hash='#/accueil'; } else location.hash='#/notifications'; }
+function notifCenter(){ if(location.hash.startsWith('#/notifications')) navRetour('#/accueil'); else location.hash='#/notifications'; }
 document.addEventListener('click',e=>{ if(e.target.closest('.notif-btn,[data-notif-open]')) notifCenter(); });

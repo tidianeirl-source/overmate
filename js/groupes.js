@@ -63,7 +63,7 @@ function viewGroupsHome(openNew){
   if(dataPending()) return loadingView('Groupes');
   if(!S.me) return needProfile('Groupes');
   DB.stopGroup();
-  if(openNew){ try{ history.replaceState(null,'','#/groupe'); }catch(e){} }   // l'adresse redevient #/groupe : le « + » rouvre la création à chaque clic
+  if(openNew) filAdresse('#/groupe');   // l'adresse redevient #/groupe : le « + » rouvre la création à chaque clic
   const mine=gMine(), inv=gInvites(), pub=gPublic();
   app.innerHTML=`<div class="wrap page n-page g-home">${nHaut('Tes groupes',{ret:'#/messages',act:`<button class="n-rond" type="button" data-g-new aria-label="Créer un groupe" title="Créer un groupe">${NI.plus}</button>`})}<div class="n-corps">
     ${inv.length?`<div class="n-t"><span>Invitations</span></div><div class="n-inv">${inv.map(gInvRow).join('')}</div>`:''}
@@ -190,7 +190,7 @@ function gMenu(btn,g){ const mu=rowMuted('g',g.id), pin=gPinned(g.id), adm=g.own
 // ouvrir un salon : on va à la discussion, ou on change juste de salon si elle est déjà ouverte
 function gSalonOpen(id,k){ GCH[id]=k; if(location.hash!=='#/groupe/'+id){ location.hash='#/groupe/'+id; return; } gChansRefresh(id); if(typeof endReply==='function') endReply(); const b=document.getElementById('chatbox'); if(b) b.scrollTop=b.scrollHeight; }
 function viewSalons(id){ if(dataPending()) return loadingView('Groupe'); if(!S.me) return needProfile('Groupes'); const g=gById(id);
-  if(!id||!g||!gIn(g)||!navPhone()){ location.replace('#/groupe'+(id?'/'+id:'')); return; }   // ordinateur, ou groupe où l'on n'est pas : la page du groupe s'en occupe
+  if(!id||!g||!gIn(g)||!navPhone()){ navRemplace('#/groupe'+(id?'/'+id:'')); return; }   // ordinateur, ou groupe où l'on n'est pas : la page du groupe s'en occupe
   app.innerHTML=`<div class="wrap page n-page n-sal">${gCarte(g)}<div class="n-corps"><div id="g-sal">${gSalonsHTML(g)}</div><div id="g-mem">${gMembresHTML(g)}</div></div></div>`;
   gCoteWire(app.firstElementChild,id);
   DB.fetchPlayers(g.members).then(ch=>{ const m=document.getElementById('g-mem'), g2=gById(id); if(ch&&m&&g2&&location.hash==='#/salons/'+id) m.innerHTML=gMembresHTML(g2); }).catch(()=>{}); }
@@ -263,8 +263,8 @@ function groupInfo(id){ const g=gById(id); if(!g) return; const me=myId(), role=
       const role2=async()=>{ b.disabled=true; if(await DB.setGroupMod(id,u,!mod)){ toast(mod?`${nm} n'est plus modérateur`:`${nm} est modérateur`); re(); } else b.disabled=false; };
       cqMenu(b,[[NI.carte,'Voir le profil',()=>{ d.close(); location.hash='#/joueur/'+u; }],...(admin?[[NI.bouclier,mod?'Retirer le rôle de modérateur':'Nommer modérateur',role2]]:[]),
         [RM_SVG.leave,'Retirer du groupe',()=>cqMenu(b,[[RM_SVG.leave,`Oui, retirer ${esc(nm)}`,kick,0,1],[NI.croix,'Annuler',()=>{}]],'Confirmer'),0,1]],nm); });
-    d.querySelector('#g-leave')?.addEventListener('click',async ev=>{ const b=ev.currentTarget; if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Confirmer : quitter'; return; } b.disabled=true; if(await DB.leaveGroup(id)){ d.close(); toast('Tu as quitté le groupe'); location.hash=navPhone()?'#/messages':'#/groupe'; } else b.disabled=false; });
-    d.querySelector('#g-del')?.addEventListener('click',async ev=>{ const b=ev.currentTarget; if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Confirmer : tout supprimer'; return; } b.disabled=true; b.textContent='Suppression…'; if(await DB.deleteGroup(id)){ d.close(); toast('Groupe supprimé'); location.hash=navPhone()?'#/messages':'#/groupe'; } else { b.disabled=false; b.textContent='Supprimer le groupe'; } }); }); }
+    d.querySelector('#g-leave')?.addEventListener('click',async ev=>{ const b=ev.currentTarget; if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Confirmer : quitter'; return; } b.disabled=true; if(await DB.leaveGroup(id)){ d.close(); toast('Tu as quitté le groupe'); navRemplace(navPhone()?'#/messages':'#/groupe'); } else b.disabled=false; });
+    d.querySelector('#g-del')?.addEventListener('click',async ev=>{ const b=ev.currentTarget; if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Confirmer : tout supprimer'; return; } b.disabled=true; b.textContent='Suppression…'; if(await DB.deleteGroup(id)){ d.close(); toast('Groupe supprimé'); navRemplace(navPhone()?'#/messages':'#/groupe'); } else { b.disabled=false; b.textContent='Supprimer le groupe'; } }); }); }
 // « Ajouter des mates » : les mates cochés reçoivent une invitation et entrent dans le groupe en un clic (fromInfo : ouvert depuis les infos du groupe)
 function groupInvite(id,fromInfo){ const g=gById(id); if(!g) return; const can=matesList().filter(p=>!g.members.includes(p.id)&&!(g.kicked||[]).includes(p.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'fr')), left=GROUP_MAX-g.members.length;
   const free=can.filter(p=>!(g.invited||[]).includes(p.id));

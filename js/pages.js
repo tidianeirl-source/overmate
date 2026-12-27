@@ -210,7 +210,7 @@ function retiredNotice(){ if(!S.retiredMsg) return; const nm=esc(typeof S.retire
 function previewProfile(){ location.hash='#/joueur/me'; }   // v68 — mon profil tel que les autres le voient : la vraie page
 document.addEventListener('click',e=>{ if(e.target.closest('[data-preview-profile]')) previewProfile(); if(e.target.closest('[data-share-profile]')) shareProfile(); });
 function viewProfile(tab){
-  if(!S.auth && !S.me){ location.hash='#/inscription'; return; }
+  if(!S.auth && !S.me){ navRemplace('#/inscription'); return; }
   if(!S.me && dataPending()) return loadingView('Mon profil');   // compte existant en cours de chargement : ne pas afficher l'inscription
   if(!S.me) return viewOnboard();
   if(tab!=='modifier' && profileComplete()) return viewProfileHub();   // profil complet : la page menu ; le formulaire s'ouvre avec « Modifier mon profil »
@@ -413,7 +413,7 @@ async function submitProfile(e){
   demoScheduleIncoming();
   toast(isNew?'Profil créé':'Modifications enregistrées');
   let next=wasComplete?'#/profil':'#/matchs'; if(isNew){ try{ next=sessionStorage.getItem('coopo_after_profile')||sessionStorage.getItem('coopo_after_login')||'#/matchs'; sessionStorage.removeItem('coopo_after_profile'); sessionStorage.removeItem('coopo_after_login'); }catch(e){} }
-  location.hash=next;
+  navRemplace(next);   // v72 — le formulaire enregistré ne reste pas derrière
 }
 function publicMe(){ return {...S.me, online:S.privacy.online, lastSeen:Date.now()}; }
 
@@ -551,11 +551,11 @@ function reportDialog(p,after){ modal(`<h3>Signaler ${esc(p.name)}</h3><p class=
     <div class="radio-list">${['Comportement toxique ou harcèlement','Contenu inapproprié','Faux profil ou usurpation','Arnaque','Adulte qui contacte un mineur','Autre'].map((r,i)=>`<label><input type="radio" name="rr" value="${r}" ${i?'':'checked'}> ${r}</label>`).join('')}</div>
     <textarea id="rtxt" rows="3" placeholder="Détails (facultatif)" maxlength="500"></textarea>
     <div class="dlg-actions"><button class="btn btn-ghost" data-close>Annuler</button><button class="btn btn-ac" id="rsend">Envoyer le signalement</button></div>`,
-    d=>d.querySelector('#rsend').onclick=()=>{ submitReport(p.id,d.querySelector('[name=rr]:checked').value,d.querySelector('#rtxt').value); d.close(); toast('Signalement envoyé'); if(after) after(); else if(S.hidden.includes(p.id)) location.hash='#/matchs'; }); }
+    d=>d.querySelector('#rsend').onclick=()=>{ submitReport(p.id,d.querySelector('[name=rr]:checked').value,d.querySelector('#rtxt').value); d.close(); toast('Signalement envoyé'); if(after) after(); else if(S.hidden.includes(p.id)) navRemplace('#/matchs'); }); }
 // Bloquer un joueur : depuis son profil, et depuis le menu d'une conversation dans la liste (v25)
 function blockDialog(p,after){ modal(`<h3>Bloquer ${esc(p.name)} ?</h3><p class="muted">Tu ne verras plus son profil, ${esc(p.name)} ne pourra plus te contacter et sera retiré de tes mates. Tu peux le débloquer dans les paramètres.</p>
     <div class="dlg-actions"><button class="btn btn-ghost" data-close>Annuler</button><button class="btn btn-danger" id="bok">Bloquer</button></div>`,
-    d=>d.querySelector('#bok').onclick=()=>{ if(!S.blocked.includes(p.id)) S.blocked.push(p.id); removeRequest(p.id); save(); DB.saveBlock(p.id,true); d.close(); toast(`${p.name} est bloqué`); if(after) after(); else location.hash='#/matchs'; }); }
+    d=>d.querySelector('#bok').onclick=()=>{ if(!S.blocked.includes(p.id)) S.blocked.push(p.id); removeRequest(p.id); save(); DB.saveBlock(p.id,true); d.close(); toast(`${p.name} est bloqué`); if(after) after(); else navRemplace('#/matchs'); }); }
 function viewPlayer(id){
   const self = id==='me';
   const p = self ? publicMe() : (visible().find(x=>x.id===id) || (isAdmin() ? PLAYERS.find(x=>x.id===id) : null));   // la modération voit aussi les comptes masqués, suspendus ou bannis
@@ -721,7 +721,7 @@ const SET_BODY={
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><button class="btn btn-sm btn-ac" id="wsave">Appliquer</button><button class="btn btn-sm btn-ghost" id="wreset">Valeurs par défaut</button><a class="btn btn-sm" href="#/moderation">Ouvrir la modération</a></div></div>`; },
 };
 function viewSettings(tab){
-  if(tab==='themes'){ location.replace('#/boutique'); return; }   // ancien lien « Mes thèmes »
+  if(tab==='themes'){ navRemplace('#/boutique'); return; }   // ancien lien « Mes thèmes »
   if(!S.me) return needProfile('Réglages');
   const groups=setGroups(), items=groups.flatMap(g=>g[1]), home=!tab;
   if(!items.some(x=>x[0]===tab)) tab='profil';   // #/parametres (ou une rubrique inconnue) : « Mon profil » à droite sur ordinateur, la liste sur téléphone
@@ -733,7 +733,7 @@ function viewSettings(tab){
       ${S.auth?'<button class="set-out" type="button" data-signout>Se déconnecter</button>':''}
       ${ver?`<p class="set-ver">Version de Coopô : ${ver}</p>`:''}</div></nav>
     <section class="set-main" aria-labelledby="set-h2"><header class="n-h set-top">${nRet('#/parametres','n-tel')}<h2 id="set-h2">${esc(items.find(x=>x[0]===tab)[1])}</h2>
-        <a class="n-rond set-x" href="#/profil" aria-label="Fermer les réglages" title="Fermer">${NI.croix}</a></header>
+        <a class="n-rond set-x" href="#/profil" data-back data-saute="#/parametres" aria-label="Fermer les réglages" title="Fermer">${NI.croix}</a></header>
       <div class="n-corps">${SET_BODY[tab]()}</div></section></div>`;
   const again=()=>viewSettings(home?'':tab);
   app.querySelectorAll('[data-pv]').forEach(i=>i.onchange=()=>{ S.privacy[i.dataset.pv]=i.checked; save(); DB.savePrivacy(); toast('Préférence enregistrée'); });
@@ -744,7 +744,7 @@ function viewSettings(tab){
   document.getElementById('wreset')?.addEventListener('click',()=>{ S.weights=null; save(); toast('Valeurs par défaut rétablies'); again(); });
   document.getElementById('del')?.addEventListener('click',()=>modal(`<h3>Supprimer ton compte ?</h3><p class="muted">Cette action est définitive.</p>
     <div class="dlg-actions"><button class="btn btn-ghost" data-close>Annuler</button><button class="btn btn-danger" id="dok">Supprimer définitivement</button></div>`,
-    d=>d.querySelector('#dok').onclick=async()=>{ const b=d.querySelector('#dok'); if(b.disabled) return; b.disabled=true; if(S.auth && !(await deleteGoogleAccount())){ b.disabled=false; return; } try{ localStorage.removeItem(KEY); localStorage.removeItem('coopo_cache'); localStorage.removeItem('coopo_known'); }catch(e){} const sk=S.skin; S=fresh(); S.skin=sk; save(); d.close(); toast('Compte supprimé'); location.hash='#/accueil'; }));
+    d=>d.querySelector('#dok').onclick=async()=>{ const b=d.querySelector('#dok'); if(b.disabled) return; b.disabled=true; if(S.auth && !(await deleteGoogleAccount())){ b.disabled=false; return; } try{ localStorage.removeItem(KEY); localStorage.removeItem('coopo_cache'); localStorage.removeItem('coopo_known'); }catch(e){} const sk=S.skin; S=fresh(); S.skin=sk; save(); d.close(); toast('Compte supprimé'); navRemplace('#/accueil'); }));
   document.getElementById('set-pw')?.addEventListener('click',()=>modal(`<h3>Changer de mot de passe</h3><p class="muted">On envoie un lien à ton adresse e-mail. Ouvre-le pour choisir un nouveau mot de passe.</p>
     <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Annuler</button><button class="btn btn-ac" type="button" id="pw-go">Envoyer le lien</button></div>`,
     d=>d.querySelector('#pw-go').onclick=async ev=>{ const b=ev.currentTarget; if(b.disabled) return; b.disabled=true;
