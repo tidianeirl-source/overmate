@@ -62,6 +62,9 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
   Statut: En cours
   Priorité: Haute
   Taille: Petite
+  Partie: "[[Boutique]]"
+  Backend:
+    - "[[Vercel (serveur de paiement)]]"
   À toi: "Ce qu'Aki doit décider ou faire"
   Demande: "Ce que ça demande"
   Avancement: "Où on en est"
@@ -72,6 +75,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 
   - `Statut` : À discuter, À préciser, À faire, En cours ou Fait. `Priorité` : Haute, Moyenne, Basse, ou pas de ligne. `Taille` : Petite, Moyenne ou Grande.
   - `À toi` seulement s'il y a quelque chose à décider : la ligne se montre alors dans « À toi de jouer ». On l'enlève quand c'est réglé. `Fini le` et `Version` quand c'est en ligne.
+  - `Partie` : toujours, et une seule : une note de `Parties du site/` (Accueil et mates, Messages, Appels, Groupes et communauté, Boutique, Compte et sécurité, Apparence, Technique), ou `[[Coopô]]` si on ne sait pas encore. `Backend` : une liste de notes de `Backends/`, seulement si la ligne change quelque chose sur ce backend.
   - Les numéros ne changent jamais (ce sont ceux de ce fichier et des anciennes demandes). Une nouvelle ligne prend le plus grand numéro du tableau, plus un. Une note sans numéro vient d'Aki : lui en donner un et compléter le reste, sans changer ses mots.
 - **Les autres pages** : `Limites.md` ; `Journal.md` (une partie par jour, la plus récente en haut) ; `Choix.md` (ce qu'Aki a décidé : à lire avant de travailler) ; `Idées.md` (Aki y écrit en vrac sous « À trier » ; à « trie mes idées », en faire des lignes du tableau et dire ce qui a été compris).
 - **Le plan du site** (`Plan du site.canvas`, un Canvas d'Obsidian ; ses photos sont dans `Images du plan/`) : les 24 pages principales, le chemin d'un nouveau joueur et, sous une page, ce qu'Aki doit décider. Aki écrit sous une page, puis dit « **lis mon plan** ». Les outils sont sur son PC, dans `Documents/Projets Web & Code/Coopo/Plan du site/` (mode d'emploi : `LISEZ-MOI.md`) :
@@ -80,6 +84,10 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
   - `python plan.py a-jour` après avoir changé une ligne qui a, ou avait, « À toi ».
   - `node photos.js "Matchs" --pose` refait la photo d'une page qui a changé.
   - Ne jamais refaire le plan en entier, ni effacer une carte d'Aki.
+- **Le graphe en couleurs** (Ctrl + G dans Obsidian) : `Coopô.md` au centre, une couleur par partie du site, les backends en rouge (Firebase, Vercel, SasPay, Cloudflare, GitHub). Il se fait tout seul avec `Partie` et `Backend`.
+  - Le petit tableau de chaque partie et de chaque backend se remplit tout seul aussi. Aki peut y ajouter une ligne avec « + Nouveau ».
+  - Quand un backend change (rôle, prix, limite), corriger sa note. Un nouveau backend : une note dans `Backends/`, un lien dans `Backends.md` et dans les parties qui s'en servent.
+  - Les couleurs sont dans `.obsidian/graph.json`. Une copie est sur le PC d'Aki, dans `Documents/Projets Web & Code/Coopo/Graphe en couleurs/` : ne la remettre que si le graphe est fermé dans Obsidian.
 - **Relire une note juste avant de la changer** : Aki a pu la modifier. Écrire les notes une par une, avec une petite pause (50 ms) : au-delà d'une douzaine d'un coup, Obsidian en rate. Ne rien toucher d'autre dans le coffre. Jamais de secret, d'e-mail ni de donnée d'un joueur.
 - Les feuilles « Dépenses » et « Sites utilisés » de l'ancien tableau n'ont jamais été retrouvées : ne rien inventer.
 - Si tu ne peux pas ouvrir le carnet d'ici, dis-le à Aki et donne-lui, à la fin, les lignes à ajouter.
