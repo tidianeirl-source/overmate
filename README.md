@@ -28,7 +28,7 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/medias.js` | Photos, stickers, messages vocaux, modifier ou supprimer un message, réactions. |
 | `js/sessions-flammes.js` | Sessions d'un soir, flammes des mates. |
 | `js/groupes.js` | Groupes : création, invitations, discussion. |
-| `js/horizon.js` | Horizon : ce que les membres d'une communauté lui offrent, ses trois niveaux, sa bannière et ses quatre animations. Pas encore en vente : `HZ.ouvert` vaut `false`, seuls les modérateurs ont un aperçu. |
+| `js/hype.js` | Hype : ce que les membres d'une communauté lui offrent, ses trois niveaux, sa bannière et ses quatre animations. Pas encore en vente : `HY.ouvert` vaut `false`, seuls les modérateurs ont un aperçu. |
 | `js/communaute.js` | Annonces « Je cherche », tournois, partage de profil. |
 | `js/pages-infos.js` | Aide, CGU, confidentialité, cookies, remboursement, « Nous écrire », modération, premiers pas. |
 | `js/firebase.js` | `DB` : toutes les lectures et écritures de la base de données Firestore. |

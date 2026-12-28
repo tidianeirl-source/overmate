@@ -142,6 +142,8 @@ const tierTx = p => p>=80?'var(--hi-tx)':p>=60?'var(--mid-tx)':p>=40?'var(--warm
 /* v80 — Une erreur n'arrête plus le reste : protege(f) lance f et, si elle plante, la suite continue. signale() laisse l'erreur visible dans la console (et pour les vérifications). */
 const signale = e => { setTimeout(()=>{ throw e; }); };
 const protege = f => { try{ f(); }catch(e){ signale(e); } };
+// L'élan d'un doigt qui glisse (points par milliseconde), mesuré sur la fin de son geste : un doigt posé un instant avant son petit coup n'est pas un doigt lent (v87). pts : [heure, position], du plus ancien au plus récent
+const elanDoigt = pts => { const n=pts.length, b=pts[n-1], a=pts.find((p,i)=>b[0]-p[0]<=100||i>=n-2); return (b[1]-a[1])/Math.max(24,b[0]-a[0]); };
 const KEY='matematch.v1';
 const fresh = () => ({ skin:'defaut', auth:null, profiles:{}, accounts:{}, dobs:{}, requests:[], notifs:[], chats:{}, squads:[], joined:[], ratings:{}, unread:{}, hidden:[], banned:[], sort:'compat', me:null, mates:[], blocked:[], reports:[], weights:null, notes:{}, notesDue:'',
   privacy:{ tags:true, online:true } });

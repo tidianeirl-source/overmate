@@ -5,9 +5,9 @@ let ko = 0; const L = []; const ok = (c, m, x) => { if (!c) ko++; L.push((c ? '�
 const TEL = { width: 360, height: 740, mobile: true, touch: true, motion: true }, PC = { width: 1280, height: 800, motion: true };
 const RETIREES = ['Ambre', 'Braise', 'Néon', 'Manette', 'Circuit', 'Damier', 'Or', 'Chrome', 'Dragon', 'Coquelicots', 'Bouffon', 'Soleil rouge', 'Étincelle', 'Brasier', 'Fournaise', 'Flamme éternelle', 'Souvenir Awalé'];
 // ce que répond le serveur de paiement : muet (il ne parle pas des prix), ou normal
-const DEV = ['XOF', 'XAF', 'GNF', 'CDF'], CFA = { theme: 2000, premium: 3000, pack: 9000, p1: 500, p2: 800, p3: 1000, p4: 5000, p5: 1500, k4: 6000, hz: 500 };
+const DEV = ['XOF', 'XAF', 'GNF', 'CDF'], CFA = { theme: 2000, premium: 3000, pack: 9000, p1: 500, p2: 800, p3: 1000, p4: 5000, p5: 1500, k4: 6000, hype: 500 };
 const MUET = { mode: 'live', label: '', currencies: DEV };
-// v76 — ses vrais prix (décembre 2026) : le site garde les mêmes, pour le jour où il ne répond pas. Ordre : thème, premium, tous les thèmes, p1 à p5, toutes les plaques, un Horizon.
+// v76 — ses vrais prix (décembre 2026) : le site garde les mêmes, pour le jour où il ne répond pas. Ordre : thème, premium, tous les thèmes, p1 à p5, toutes les plaques, un Hype.
 const PRIX = { XOF: '2000,3000,9000,500,800,1000,5000,1500,6000,500', XAF: '2000,3000,9000,500,800,1000,5000,1500,6000,500', GNF: '28000,42000,126000,7000,11000,14000,70000,21000,84000,7000', CDF: '10000,15000,45000,2500,4000,5000,25000,7500,30000,2500' };
 const NOUVEAU = { ...MUET, prices: { XOF: CFA, XAF: CFA, GNF: { ...CFA, theme: 28000, p1: 7000 }, CDF: { ...CFA, theme: 10000, p1: 2500 } }, plates: ['rubis', 'saphir', 'emeraude', 'onyx', 'aurore', 'lagune', 'pixel', 'holo', 'koi', 'nuages', 'galaxie', 'foudre'], packs: ['plaques'] };
 const serveur = (cfg, acheter) => (u, req) => /config/.test(u.pathname) ? { json: cfg } : /createPayment/.test(u.pathname) && acheter ? acheter(JSON.parse(req.postData())) : { json: {} };
@@ -27,7 +27,7 @@ const ESSAIS = [
     ok(noms.length === 13 && !noms.some(x => RETIREES.includes(x)), `${n} : la boutique montre les 13 plaques gardées, aucune des retirées`, noms);
     ok(c.rayons.join() === 'Offerte,Couleurs,Décors animés,Édition limitée', `${n} : les rayons, et rien sous « Bientôt »`, c.rayons);
     ok(lit(c.prix.Rubis) === 500 && lit(c.prix.Sunset) === 800 && lit(c.prix.Holo) === 1000 && lit(c.prix['Koï']) === 1500 && lit(c.prix.Nuages) === 1500 && lit(c.prix.Galaxie) === 5000, `${n} : les prix choisis par Aki, avec Holo, Koï et Nuages en vente`, c.prix);
-    const P = await page.evaluate(() => Object.fromEntries(Object.entries(CURRENCIES).map(([k, v]) => [k, ['theme', 'premium', 'pack', 'p1', 'p2', 'p3', 'p4', 'p5', 'k4', 'hz'].map(x => v[x]).join()]))); ok(JSON.stringify(P) === JSON.stringify(PRIX), `${n} : les prix gardés dans le site sont ceux du serveur, dans les quatre devises`, P);
+    const P = await page.evaluate(() => Object.fromEntries(Object.entries(CURRENCIES).map(([k, v]) => [k, ['theme', 'premium', 'pack', 'p1', 'p2', 'p3', 'p4', 'p5', 'k4', 'hype'].map(x => v[x]).join()]))); ok(JSON.stringify(P) === JSON.stringify(PRIX), `${n} : les prix gardés dans le site sont ceux du serveur, dans les quatre devises`, P);
     await nav(page, 'boutique/packs', 600); c = await cartes(page); ok(Object.keys(c.prix).join() === 'Tous les thèmes,Toutes les plaques' && lit(c.prix['Tous les thèmes']) === 9000 && lit(c.prix['Toutes les plaques']) === 6000, `${n} : les deux packs`, c.prix);
     const o = await overflow(page); ok(!o.bad.length, `${n} : rien ne dépasse`, o);
   }],

@@ -77,7 +77,7 @@ addEventListener('hashchange',()=>{ if(psOpen()) dlg.close(); });
 function sheetDrag(handle,el,close){ if(!handle||!el) return; let y0=0, dy=0, on=false, pts=[];
   handle.addEventListener('pointerdown',e=>{ if(e.button>0) return; on=true; y0=e.clientY; dy=0; pts=[[performance.now(),e.clientY]]; el.style.transition='none'; try{ handle.setPointerCapture(e.pointerId); }catch(er){} });
   handle.addEventListener('pointermove',e=>{ if(!on) return; dy=e.clientY-y0; pts.push([performance.now(),e.clientY]); if(pts.length>6) pts.shift(); el.style.transform=`translateY(${dy>0?dy:dy/5}px)`; });
-  const end=()=>{ if(!on) return; on=false; const a=pts[0], b=pts[pts.length-1], v=(b[1]-a[1])/Math.max(1,b[0]-a[0]);
+  const end=()=>{ if(!on) return; on=false; const v=elanDoigt(pts);
     el.style.transition='transform .22s cubic-bezier(.23,1,.32,1)';
     if(dy>Math.min(140,el.offsetHeight*.3)||(v>.5&&dy>16)){ el.style.transform='translateY(100%)'; setTimeout(()=>{ el.style.transition=''; el.style.transform=''; close(); },200); }
     else { el.style.transform=''; setTimeout(()=>{ el.style.transition=''; },240); } };

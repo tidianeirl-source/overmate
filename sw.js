@@ -6,11 +6,11 @@
    - Firebase, Google, CinetPay et les polices ne sont jamais mis en cache ici. */
 // v22 — Le code du site est dans js/ : à chaque mise en ligne, changer V ici ET le ?v= des balises <script> d'index.html (même nombre).
 // Ainsi une page est toujours servie avec le code de sa version (jamais une page neuve avec un vieux fichier gardé en cache).
-const V = 86;
+const V = 87;
 const CACHE = 'coopo-v' + V;
 const PLAQUES = 'coopo-plaques-1';   // v75 — les images des plaques et (v83) des bannières : gardées d'une version à l'autre, pour ne pas les retélécharger à chaque mise en ligne
 const WAIT_MS = 3000;
-const JS = ['ouverture', 'base', 'navigation', 'coque', 'bannieres', 'pages', 'fiche', 'accueil', 'themes', 'boutique', 'appareil', 'apparence', 'connexion', 'mates', 'cherche', 'messages', 'appels', 'medias', 'sessions-flammes', 'groupes', 'horizon', 'communaute', 'pages-infos', 'firebase', 'demarrage'];   // dans l'ordre d'index.html
+const JS = ['ouverture', 'base', 'navigation', 'coque', 'bannieres', 'pages', 'fiche', 'accueil', 'themes', 'boutique', 'appareil', 'apparence', 'connexion', 'mates', 'cherche', 'messages', 'appels', 'medias', 'sessions-flammes', 'groupes', 'hype', 'communaute', 'pages-infos', 'firebase', 'demarrage'];   // dans l'ordre d'index.html
 const ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'badge-96.png', 'favicon-32.png', 'coopo.svg', 'logo.svg'].map(n => './icons/v4/' + n);
 const SHELL = ['./', './index.html', './manifest.webmanifest', ...ICONS, ...JS.map(n => './js/' + n + '.js?v=' + V)];
 

@@ -431,7 +431,7 @@ const DB = {
   async loadBanner(id){ if(!this.live) return ''; try{ const g=/^g:(.+)$/.exec(id), d=await (g?this.gBan(g[1]):this.db.collection('banners').doc(this.toUid(id))).get(); return d.exists?String(d.data().src||''):''; }catch(e){ return ''; } },
   // Les images sont-elles acceptées ? Seulement si la règle « banners » est publiée dans Firebase : sinon le bouton « Importer une image » reste caché.
   async canBanner(){ if(!AUTH_LIVE) return true; if(!this.live&&!(await this.ready())) return false; if(!this.uid()) return false; if(this._ban==null) this._ban=await this.db.collection('banners').doc(this.uid()).get().then(()=>true,()=>null); return !!this._ban; },
-  // v86 — La bannière d'une communauté (Horizon, js/horizon.js) : son choix est dans le groupe, son image à part (groups/{id}/banner/image). Le créateur seulement.
+  // v86 — La bannière d'une communauté (Hype, js/hype.js) : son choix est dans le groupe, son image à part (groups/{id}/banner/image). Le créateur seulement.
   gBan(id){ return this.db.collection('groups').doc(id).collection('banner').doc('image'); },
   async canGroupBanner(id){ if(!AUTH_LIVE) return true; if(!this.live&&!(await this.ready())) return false; return this.gBan(id).get().then(()=>true,()=>false); },   // la règle est-elle publiée ?
   async saveGroupBanner(id,b,src,deco){ const vieux=(banOf(gById(id))||{}).v; if(src&&AUTH_LIVE){ if(!this.live&&!(await this.ready())) return false; try{ await this.gBan(id).set({src,at:b.v}); }catch(e){ console.error(e); return false; } }
@@ -459,7 +459,7 @@ const DB = {
       if(data.done) drop();
     }catch(e){ console.error(e); } }, // garder le lien si le réseau est coupé
   readInventory(x){
-    S.owned={pack:!!x.pack,themes:Array.isArray(x.themes)?x.themes:[],plates:Array.isArray(x.plates)?x.plates:[],referral:x.referral||null,horizon:Array.isArray(x.horizon)?x.horizon:[]};
+    S.owned={pack:!!x.pack,themes:Array.isArray(x.themes)?x.themes:[],plates:Array.isArray(x.plates)?x.plates:[],referral:x.referral||null,hype:Array.isArray(x.hype)?x.hype:[]};
   },
   async loadPurchases(){
     const uid=this.uid(); if(!this.live||!uid) return;
