@@ -6,14 +6,12 @@
    - Firebase, Google, CinetPay et les polices ne sont jamais mis en cache ici. */
 // v22 — Le code du site est dans js/ : à chaque mise en ligne, changer V ici ET le ?v= des balises <script> d'index.html (même nombre).
 // Ainsi une page est toujours servie avec le code de sa version (jamais une page neuve avec un vieux fichier gardé en cache).
-const V = 78;
+const V = 79;
 const CACHE = 'coopo-v' + V;
 const PLAQUES = 'coopo-plaques-1';   // v75 — les images des plaques : gardées d'une version à l'autre, pour ne pas les retélécharger à chaque mise en ligne
 const WAIT_MS = 3000;
 const JS = ['ouverture', 'base', 'navigation', 'coque', 'pages', 'accueil', 'themes', 'boutique', 'appareil', 'apparence', 'connexion', 'mates', 'cherche', 'messages', 'appels', 'medias', 'sessions-flammes', 'groupes', 'communaute', 'pages-infos', 'firebase', 'demarrage'];   // dans l'ordre d'index.html
-const ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'badge-96.png', 'favicon-32.png', 'coopo.svg'].map(n => './icons/v3/' + n);
-// Les alertes d’appel locales utilisent encore ces deux adresses. Recharger aussi leurs images.
-ICONS.push('./icons/v2/icon-192.png', './icons/v2/badge-96.png');
+const ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'badge-96.png', 'favicon-32.png', 'coopo.svg', 'logo.svg'].map(n => './icons/v4/' + n);
 const SHELL = ['./', './index.html', './manifest.webmanifest', ...ICONS, ...JS.map(n => './js/' + n + '.js?v=' + V)];
 
 self.addEventListener('install', e => {
@@ -67,7 +65,7 @@ self.addEventListener('push', e => {
   let p = {}; try { p = e.data ? e.data.json() : {}; } catch (x) {}
   const d = (p && p.data) || {};
   if (d.type !== 'call' || !d.pair || !d.from) return;
-  const reg = self.registration, tag = 'call-' + d.pair, icon = 'icons/v3/icon-192.png', badge = 'icons/v3/badge-96.png', who = String(d.name || 'Ton mate').slice(0, 40);
+  const reg = self.registration, tag = 'call-' + d.pair, icon = 'icons/v4/icon-192.png', badge = 'icons/v4/badge-96.png', who = String(d.name || 'Ton mate').slice(0, 40);
   const url = reg.scope + '#/messages/' + encodeURIComponent(d.from), at = +d.at || Date.now();
   e.waitUntil((async () => {
     const shown = await reg.getNotifications({ tag });
