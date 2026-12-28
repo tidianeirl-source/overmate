@@ -78,7 +78,6 @@ document.addEventListener('click',e=>{ const g=e.target.closest('[data-pulse-gam
 (function captureRef(){ try{ const u=new URL(location.href); const r=u.searchParams.get('ref'); if(r){ localStorage.setItem('coopo_ref',r.toLowerCase().slice(0,20)); u.searchParams.delete('ref'); history.replaceState(history.state,'',u.pathname+(u.search||'')+u.hash); } }catch(e){} })();
 const NAME_WAIT_DAYS=14;   // un pseudo ne peut être changé qu'une fois tous les 14 jours
 const nameWaitMsg = until => `Tu as changé de pseudo il y a moins de ${NAME_WAIT_DAYS} jours. Tu pourras le changer à nouveau le ${new Date(until).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}.`;
-const REF_REWARD={ one:'soft', all:3 };   // 1 filleul : thème Soft pour celui qui invite · 3 filleuls : tous les thèmes (les anciens filleuls gardent le thème déjà reçu)
 const refLink = () => S.me ? `${location.origin}${location.pathname}?ref=${encodeURIComponent(S.me.name.toLowerCase())}` : '';
 async function shareRef(){ const url=refLink(); const data={title:'Coopô',text:`Rejoins-moi sur Coopô pour trouver des mates de jeu : inscris-toi avec mon lien.`,url};
   shareOrCopy(data,'Lien de parrainage copié'); }
@@ -87,12 +86,57 @@ async function shareOrCopy(data,okMsg){
   if(navigator.share){ try{ await navigator.share(data); return; }catch(e){ if(e&&e.name==='AbortError') return; } }   // partage annulé par le joueur : on n'insiste pas
   try{ await navigator.clipboard.writeText(data.url); toast(okMsg); }
   catch(e){ modal(`<h3>Ton lien</h3><p class="muted">Appuie longuement sur le lien pour le copier.</p><input type="text" readonly value="${esc(data.url)}" onfocus="this.select()"><div class="dlg-actions"><button class="btn" data-close>Fermer</button></div>`); } }
+// Le compteur de l'ancien système est conservé en lecture seule.
+function refGift(){ return (S.owned && S.owned.referral)||{}; }
+function refLegacy(){ return S.owned?.referral ? refGift().legacy||0 : (S.rewards||{}).referrals||0; }
+function refOptions(){ return PAID_SKINS.filter(id=>!canUseSkin(id)); }
+function refAvailable(){ return !(refLegacy()>0 || refGift().theme) && refOptions().length>0; }
+function refReady(){ return refGift().pending && refAvailable(); }
 function refSection(){
   if(!S.me) return '';
-  const rw=S.rewards||{}, n=rw.referrals||0;
-  return `<section class="panel ref-panel"><h3>Parraine tes amis</h3><p class="hint">Partage ton lien. Quand un ami crée son compte avec, tu reçois <b>le thème ${esc(SKINS[REF_REWARD.one].label)}</b>. À ${REF_REWARD.all} amis parrainés, tu débloques <b>tous les thèmes</b>.</p>
-    <div class="ref-row"><input class="ref-link" readonly value="${esc(refLink())}" aria-label="Ton lien de parrainage"><button class="btn btn-ac" type="button" id="ref-share">Partager</button></div>
-    <div class="ref-stats"><b>${n}</b> ami${n>1?'s':''} parrainé${n>1?'s':''}${n>=REF_REWARD.all?' · tous les thèmes débloqués 🎉':n>0?' · thème '+esc(SKINS[REF_REWARD.one].label)+' débloqué':''}${rw.referred?' · tu as été parrainé : thème '+esc(SKINS[REF_REWARD.one].label)+' offert':''}</div></section>`;
+  const gift=refGift(), ready=refReady(), old=refLegacy()>0;
+  const hint=ready?'Ton ami a rejoint Coopô. Choisis ton thème gratuit. Tu ne pourras pas changer ton choix.':
+    SKINS[gift.theme]?'Tu as reçu le thème <b>'+esc(SKINS[gift.theme].label)+'</b>. Retrouve-le dans ton inventaire.':
+    old?'Tu gardes ton ancien cadeau de parrainage. Tu peux toujours inviter tes amis.':
+    refAvailable()?'Quand un ami se connecte avec ton lien et valide son compte, tu choisis un thème gratuit. Un seul cadeau par compte.':'Tu possèdes déjà tous les thèmes.';
+  return `<section class="panel ref-panel"><h3>${ready?'Choisis ton thème':'Inviter des amis'}</h3><p class="hint">${hint}</p>
+    ${ready?`<div class="ref-choices">${refOptions().map(id=>{
+      const t=SKINS[id];
+      return `<button type="button" class="btn" data-ref-theme="${id}"><i aria-hidden="true" style="background:linear-gradient(120deg,${t.sw[0]} 50%,${t.sw[1]} 50% 75%,${t.sw[2]} 75%)"></i>${esc(t.label)}</button>`;
+    }).join('')}</div>`:gift.theme?'<a class="btn btn-ac" href="#/inventaire">Mon inventaire</a>':''}
+    <div class="ref-row"><input class="ref-link" readonly value="${esc(refLink())}" aria-label="Ton lien de parrainage"><button class="btn btn-ac" type="button" id="ref-share">Partager</button></div></section>`;
+}
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-ref-theme]');
+  if(!btn || !refReady()) return;
+  const theme=btn.dataset.refTheme, uid=DB.uid();
+  if(!uid || !refOptions().includes(theme)) return;
+  modal(`<h3>Choisir ${esc(SKINS[theme].label)} ?</h3><p>Ce thème sera ajouté gratuitement à ton inventaire. Ce choix est définitif.</p>
+    <p role="alert"></p><div class="dlg-actions"><button class="btn" data-close>Annuler</button><button type="button" class="btn btn-ac" id="ref-confirm">Confirmer</button></div>`,d=>{
+    const confirm=d.querySelector('#ref-confirm'), error=d.querySelector('[role=alert]');
+    confirm.onclick=async()=>{
+      if(confirm.disabled || uid!==DB.uid()) return;
+      confirm.disabled=true;
+      try{
+        const {data}=await DB.fns.httpsCallable('referral')({action:'claim',theme});
+        if(uid!==DB.uid()) return;
+        if(!PAID_SKINS.includes(data.theme)) throw Error();
+        S.owned.referral={theme:data.theme,pending:false};
+        S.owned.themes=[...new Set([...S.owned.themes,data.theme])]; save();
+        if(confirm.isConnected) d.close();
+        refRefresh();
+        toast(SKINS[data.theme].label+' est dans ton inventaire.');
+      }catch(err){
+        error.textContent='Impossible de confirmer ton choix. Réessaie dans un instant.';
+        confirm.disabled=false;
+        if(uid===DB.uid()){ await DB.loadPurchases(); refRefresh(); }
+      }
+    };
+  });
+});
+function refRefresh(){
+  lbMaj();
+  if(location.hash==='#/parametres/parrainage'||location.hash==='#/profil'||location.hash==='#/inventaire') route();
 }
 document.addEventListener('click',e=>{ if(e.target.closest('#ref-share,[data-ref-share]')) shareRef(); const i=e.target.closest('.ref-link'); if(i){ i.select(); } });
 

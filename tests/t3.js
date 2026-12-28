@@ -82,7 +82,7 @@ async function scenario(name, opts, fn) {
     note('triche locale après chargement', await page.evaluate(() => [document.documentElement.dataset.skin, JSON.stringify(S.owned)]));
   });
 
-  await scenario('parrainage', {}, async (page, log, mdb, toast) => {
+  await scenario('parrainage', {pay: u=>({json:u.pathname==='/api/referral'?{done:true}:{}})}, async (page, log, mdb, toast) => {
     await page.goto(ORIGIN + '/index.html?ref=KoffiNight'); await page.waitForTimeout(700);
     note('arrivée invité', await page.evaluate(() => [location.hash, location.search, localStorage.coopo_ref, (document.querySelector('.invite-banner') || {}).innerText]));
     await page.fill('#a-name', 'Filleul1'); await page.fill('#a-mail', 'f1@test.ci'); await page.fill('#a-pw', 'motdepasse1'); await page.selectOption('#dob-d', '10'); await page.selectOption('#dob-m', '5'); await page.selectOption('#dob-y', '2001');
@@ -90,7 +90,7 @@ async function scenario(name, opts, fn) {
     await page.click('[data-ob-hour="soir"]'); await page.click('[data-ob-style="comp"]'); await page.click('#ob button[type=submit]'); await page.waitForTimeout(1300);
     note('e-mail non vérifié', [await toast(), await mdb(`d=>[!!d['rewards/a01'],Object.keys(d).filter(k=>k.startsWith('referrals/')).length]`), await page.evaluate(() => [localStorage.coopo_ref, canUseSkin('soft')])]);
     await page.evaluate(() => window.__mock.verify('f1@test.ci')); await page.reload(); await page.waitForTimeout(1800);
-    note('e-mail vérifié', [await toast(), await mdb(`d=>[d['rewards/a01'],Object.keys(d).filter(k=>k.startsWith('referrals/')).length]`), await page.evaluate(() => [localStorage.coopo_ref || null, canUseSkin('soft'), canUseSkin('ocean')])]);
+    note('e-mail vérifié', [await toast(), log.pay.filter(x=>x.url.endsWith('/referral')).map(x=>JSON.parse(x.body)), await page.evaluate(() => [localStorage.coopo_ref || null, canUseSkin('soft'), canUseSkin('ocean')])]);
   });
 
   await scenario('hors ligne puis retour', { failFirst: 2 }, async (page, log, mdb, toast) => {

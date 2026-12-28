@@ -76,6 +76,15 @@ const DB = {
       try{ localStorage.setItem('coopo_cache', JSON.stringify({ uid, players:PLAYERS, admin:ADMINS.includes(uid) })); }catch(e){}
       this._unsub.forEach(u=>u()); this._unsub=[];
       const lerr=e=>console.error(e);   // une écoute refusée ou coupée ne doit jamais bloquer la page
+      // Le cadeau arrive aussi quand le parrain a déjà ouvert Coopô.
+      const inventory=db.collection('purchases').doc(uid);
+      if(inventory.onSnapshot) this._unsub.push(inventory.onSnapshot(snap=>{
+        if(this.uid()!==uid || !snap.exists || snap.metadata?.fromCache) return;
+        const x=snap.data(), gift=x.referral;
+        if(!gift || (gift.pending===refGift().pending && gift.theme===refGift().theme && gift.legacy===refGift().legacy)) return;
+        this.readInventory(x); save(); refRefresh();
+        if(refReady()) toast('Ton thème gratuit t’attend dans ton inventaire.');
+      },lerr));
       this._unsub.push(db.collection('notifications').doc(uid).collection('items').orderBy('at','desc').limit(40).onSnapshot(snap=>{ let gNew=false;
         snap.docChanges().forEach(ch=>{ const n=ch.doc.data(); if(!n) return; const ex=S.notifs.find(x=>x.id===ch.doc.id);
           if(ch.type==='added'&&!ex){ const from=this.fromUid(n.from), open=n.type==='message'&&location.hash==='#/messages/'+from;
@@ -412,18 +421,28 @@ const DB = {
   // Parrainage : validé une seule fois, quand le filleul a un profil ET une adresse e-mail vérifiée (les comptes Google le sont d'office).
   // Tant que l'e-mail n'est pas vérifié, le code est gardé et retesté au prochain chargement.
   async applyReferral(){ if(!this.live||!this.uid()||!S.me) return; let code=''; try{ code=(localStorage.getItem('coopo_ref')||'').toLowerCase(); }catch(e){} if(!code) return;
-    const drop=()=>{ this._refWait=false; try{ localStorage.removeItem('coopo_ref'); }catch(e){} };
-    if(code===S.me.name.toLowerCase()||(S.rewards&&S.rewards.referred)){ drop(); return; }
-    try{ const done=await this.db.collection('referrals').doc(this.uid()).get(); if(done.exists){ drop(); return; } }catch(e){}   // déjà parrainé : une seule fois
-    try{ const u=firebase.auth().currentUser;
-      if(u&&!u.emailVerified){ await u.reload().catch(()=>{}); if(!u.emailVerified){ this._refWait=true; return; } await u.getIdToken(true).catch(()=>{}); }
-      const un=await this.db.collection('usernames').doc(code).get(); if(!un.exists||un.data().uid===this.uid()){ drop(); return; }
-      const by=un.data().uid, db=this.db, b=db.batch();
-      b.set(db.collection('referrals').doc(this.uid()),{by,byName:code,at:Date.now()});
-      b.set(db.collection('rewards').doc(by),{referrals:firebase.firestore.FieldValue.increment(1)},{merge:true});
-      await b.commit(); drop(); }   // seul celui qui invite reçoit le thème (les filleuls d'avant gardent le leur)
-    catch(e){ console.error(e); drop(); } },
-  async loadPurchases(){ if(!this.live||!this.uid()) return; try{ const d=await this.db.collection('purchases').doc(this.uid()).get(); const x=d.exists?d.data():{}; S.owned={pack:!!x.pack,themes:Array.isArray(x.themes)?x.themes:[],plates:Array.isArray(x.plates)?x.plates:[]}; const r=await this.db.collection('rewards').doc(this.uid()).get(); S.rewards=r.exists?r.data():{}; save(); }catch(e){ console.error(e); } },
+    const uid=this.uid();
+    const drop=()=>{ if(this.uid()!==uid) return; this._refWait=false; try{ if(localStorage.getItem('coopo_ref')===code) localStorage.removeItem('coopo_ref'); }catch(e){} };
+    if(code===S.me.name.toLowerCase() || S.rewards?.referred){ drop(); return; }
+    try{
+      const u=firebase.auth().currentUser;
+      if(!u || u.uid!==uid) return;
+      if(!u.emailVerified){ await u.reload(); if(!u.emailVerified){ this._refWait=true; return; } await u.getIdToken(true); }
+      if(this.uid()!==uid) return;
+      const {data}=await this.fns.httpsCallable('referral')({action:'accept',code});
+      if(data.done) drop();
+    }catch(e){ console.error(e); } }, // garder le lien si le réseau est coupé
+  readInventory(x){
+    S.owned={pack:!!x.pack,themes:Array.isArray(x.themes)?x.themes:[],plates:Array.isArray(x.plates)?x.plates:[],referral:x.referral||null};
+  },
+  async loadPurchases(){
+    const uid=this.uid(); if(!this.live||!uid) return;
+    try{
+      const [d,r]=await Promise.all(['purchases','rewards'].map(c=>this.db.collection(c).doc(uid).get()));
+      if(uid!==this.uid()) return;
+      this.readInventory(d.exists?d.data():{}); S.rewards=r.exists?r.data():{}; save();
+    }catch(e){ console.error(e); }
+  },
   async loadReports(){ if(!this.live) return; const db=this.db;
     try{ const rs=await db.collection('reports').orderBy('at','desc').limit(300).get();
       S.reports=[]; rs.forEach(d=>{ const r=d.data(); S.reports.push({rid:d.id,id:r.target,by:r.by,reason:r.reason,details:r.details,at:r.at,status:r.status,messages:r.messages||null}); });
