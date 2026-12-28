@@ -16,7 +16,7 @@
 .plq-im > .plq > i::before{ content:none; }
 .plq-im > .plq > i::after{ background:none right center/auto 100% no-repeat; opacity:0; transition:opacity .35s, background-image 0s .35s; transition-behavior:allow-discrete; }
 .plq-im:is(:hover,:focus-visible,.plq-live):not(.plq-repos) > .plq > i::after{ background-image:var(--anim,none); opacity:1; transition:opacity .35s, background-image 0s; }
-.pq-base{ --pa:#101114; --art:url(plaques/base.webp?v=1); --anim:url(plaques/base.avif?v=1); }
+.pq-base{ --pa:#101114; --art:url(plaques/base.webp?v=2); --anim:url(plaques/base.avif?v=2); }
 .pq-rubis{ --pa:#2B040B; --art:url(plaques/rubis.webp?v=1); --anim:url(plaques/rubis.avif?v=1); }
 .pq-saphir{ --pa:#030C2B; --art:url(plaques/saphir.webp?v=1); --anim:url(plaques/saphir.avif?v=1); }
 .pq-emeraude{ --pa:#02180F; --art:url(plaques/emeraude.webp?v=1); --anim:url(plaques/emeraude.avif?v=1); }

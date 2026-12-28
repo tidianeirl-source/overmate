@@ -1,5 +1,5 @@
-/* Coopô — l'écran d'ouverture (version 73).
-   À chaque ouverture, un des huit écrans de chargement est tiré au hasard, jamais un des trois derniers vus (demande d'Aki du 27 décembre 2026) :
+/* Coopô — l'écran d'ouverture.
+   À chaque ouverture, un écran est tiré au hasard parmi dix sur téléphone ou huit sur ordinateur, jamais un des trois derniers vus (demande d'Aki du 27 décembre 2026) :
    l'escouade, l'accent, le portail, la console, les mondes, le tunnel, le largage, le circuit.
    Un écran = { id, pastille, va(W,H), monter(racine, s) }. « pastille » : son texte est posé dans un cadre plein (dessin sur toile) ;
    « va » dit s'il tient dans une taille d'écran ; « monter » dessine tout et rend :
@@ -16,8 +16,8 @@ const splash = document.getElementById('splash'), racine = document.getElementBy
 if (!splash || !racine) return;
 
 /* ================= Le logo « L'étincelle » et les lettres du nom ================= */
-const LOGO = 'M 143.5 6 C 127.5 8.7, 112.9 19.1, 106.6 32.3 C 103.5 39.1, 102.3 45.8, 101 66.1 C 99 94.5, 98.1 95.5, 65.5 103.4 C 40.2 109.7, 33.8 112.5, 23.4 122.2 C -1.8 145.8, 0 192.7, 27 210 C 37.9 217, 48.4 218.2, 77.1 215.8 C 101 213.8, 102.6 215.2, 109 244.9 C 113.8 267.6, 115.6 272.9, 121.4 281.3 C 145 315.8, 204 300.7, 214.4 257.5 C 215.2 254.1, 216.1 243.1, 216.5 232.5 C 217.6 202.1, 218.5 201, 246.7 196 C 274.6 191, 282.3 187.8, 293 177.1 C 316.3 153.7, 311.3 107.3, 284 93.5 C 274.5 88.7, 266.3 87.8, 242.5 88.9 C 209.1 90.6, 209.5 90.9, 205.9 59.2 C 203.7 39.8, 201.8 32.5, 196.9 24.8 C 186.9 9.3, 166.6 2.2, 143.5 6 Z';
-const ETOILE = 'M 154.2 95.7 C 153.6 97.2, 151.9 101.8, 150.4 106 C 141.6 130.3, 131.4 139.8, 106.7 146.9 C 99.1 149.1, 97.4 149.9, 97.1 151.7 C 96.9 153.5, 98 154.1, 107.1 156.9 C 132.5 164.8, 141.2 173.3, 150.9 200.1 C 155.9 213.9, 156.9 213.9, 161.9 200 C 171 174.1, 179 166.2, 205.9 157 C 219.4 152.5, 220 150.9, 209.8 147.9 C 180.1 139.3, 170.4 130.1, 161 102.2 C 157.9 92.9, 155.9 91.1, 154.2 95.7 Z';
+const LOGO = 'M 218.7417 19.1943 C 203.5353 13.5325, 185.6913 15.2392, 173.6353 23.5207 C 167.5507 27.8597, 163.1614 33.0621, 151.8856 49.9924 C 135.9535 73.5875, 134.6741 74.0035, 102.4917 64.5451 C 77.4312 57.3511, 70.4887 56.576, 56.632 59.7764 C 23.0082 67.6146, 1.117 109.1312, 15.8497 137.6134 C 21.7894 149.1256, 30.2827 155.4149, 56.3376 167.6864 C 78.0356 177.9043, 78.7212 179.9168, 69.4138 208.8377 C 62.2207 230.8965, 61.1296 236.3864, 61.9525 246.5611 C 65.1407 288.2389, 123.7862 304.662, 154.3929 272.4497 C 156.7857 269.9052, 163.0651 260.8289, 168.7115 251.849 C 184.8642 226.0718, 186.1936 225.5692, 213.1155 235.3391 C 239.7776 244.959, 248.046 246.0377, 262.6625 242.1212 C 294.5409 233.5062, 313.4107 190.8226, 296.6682 165.2215 C 290.841 156.3146, 284.1896 151.4351, 263.0282 140.4878 C 233.2529 125.26, 233.4493 125.7198, 246.1817 96.4668 C 253.9764 78.5659, 255.981 71.2939, 255.5874 62.1755 C 254.6772 43.7521, 240.6469 27.4534, 218.7417 19.1943 Z';
+const ETOILE = 'M 183.1581 102.2267 C 181.8885 103.2258, 178.1163 106.3595, 174.7172 109.2468 C 154.9462 125.8912, 141.3628 129.0185, 116.4219 122.8172 C 108.7401 120.9225, 106.8679 120.7653, 105.7081 122.1742 C 104.6349 123.633, 105.2875 124.7026, 111.7683 131.6775 C 129.8154 151.2191, 133.0998 162.9303, 128.1003 190.9898 C 125.5304 205.4409, 126.3964 205.9409, 137.6765 196.4032 C 158.5074 178.5231, 169.3856 175.6815, 197.2817 181.1641 C 211.223 184.017, 212.5426 182.9313, 205.2092 175.2333 C 183.7882 152.9355, 179.9878 140.118, 185.7971 111.2559 C 187.7624 101.6519, 186.9304 99.093, 183.1581 102.2267 Z';
 const COEUR = [156.7, 151.9], LARGEUR_LOGO = 302.3;          // centre de l'étoile, largeur du dessin
 const LETTRES = {
   C: 'M379 -14Q301 -14 239 7Q177 28 133.5 71Q90 114 67.5 176.5Q45 239 45 323Q45 409 68 474Q91 539 134.5 584Q178 629 237 651.5Q296 674 368 674Q425 674 472.5 660Q520 646 555 618.5Q590 591 609.5 552.5Q629 514 630 465L481 424Q481 465 463.5 491Q446 517 419.5 530.5Q393 544 362 544Q337 544 310.5 533.5Q284 523 262 498.5Q240 474 227 434Q214 394 214 334Q214 256 236 208Q258 160 297 137.5Q336 115 383 115Q435 115 463.5 137.5Q492 160 504 194Q516 228 517 263L657 241Q656 187 641 140Q626 93 593.5 58.5Q561 24 508 5Q455 -14 379 -14Z',
@@ -114,9 +114,10 @@ const ASTUCES = ['Astuce : active « Je suis dispo maintenant » pour apparaîtr
 const VUS = 'coopo_ecrans';   // les trois derniers écrans vus sur cet appareil : ils ne reviennent pas tout de suite
 let scene = null, sortie = null, filet = 0, tourne = 0;
 function tire(W, H) {
-  const force = ECRANS.find(e => e.id === window.COOPO_ECRAN); if (force) return force;   // pour les vérifications
+  const choix = pourLargeur(W);
+  const force = choix.find(e => e.id === window.COOPO_ECRAN); if (force) return force;   // pour les vérifications
   let vus = []; try { vus = JSON.parse(localStorage.getItem(VUS) || '[]'); } catch (e) {} if (!Array.isArray(vus)) vus = [];
-  const bons = ECRANS.filter(e => !e.va || e.va(W, H)), frais = bons.filter(e => !vus.includes(e.id)), l = frais.length ? frais : bons, e = l[Math.floor(Math.random() * l.length)];
+  const bons = choix.filter(e => !e.va || e.va(W, H)), frais = bons.filter(e => !vus.includes(e.id)), l = frais.length ? frais : bons, e = l[Math.floor(Math.random() * l.length)];
   try { localStorage.setItem(VUS, JSON.stringify([e.id, ...vus.filter(x => x !== e.id)].slice(0, 3))); } catch (x) {}
   return e;
 }
@@ -142,10 +143,10 @@ function sortir(ouvre, fini) {
   filet = setTimeout(() => { if (sortie === s) s.fini(); }, 4500);   // filet : quoi qu'il arrive, la page s'ouvre
   scene.sortir(s.ouvre, s.fini);
 }
-addEventListener('resize', () => { const s = scene; if (!s || s.part || (Math.abs(splash.clientWidth - s.W) < 2 && Math.abs(splash.clientHeight - s.H) < 120)) return; clearTimeout(tourne); tourne = setTimeout(() => { if (scene === s && !s.part) lance(false, s.ecran.va && !s.ecran.va(splash.clientWidth, splash.clientHeight) ? ECRANS.find(e => e.id === 'portail') : s.ecran, s.n); }, 120); });   // le téléphone tourne : le même écran, à la nouvelle taille
+addEventListener('resize', () => { const s = scene; if (!s || s.part || (Math.abs(splash.clientWidth - s.W) < 2 && Math.abs(splash.clientHeight - s.H) < 120 && pourLargeur(splash.clientWidth).includes(s.ecran))) return; clearTimeout(tourne); tourne = setTimeout(() => { if (scene === s && !s.part) lance(false, pourLargeur(splash.clientWidth).includes(s.ecran) && (!s.ecran.va || s.ecran.va(splash.clientWidth, splash.clientHeight)) ? s.ecran : null, s.n); }, 120); });   // le téléphone tourne : le même écran, à la nouvelle taille
 document.addEventListener('visibilitychange', () => { if (document.hidden && sortie) sortie.fini(); });
 window.OUVERTURE = {
-  ecrans: () => ECRANS.map(e => e.id), ecran: () => scene ? scene.ecran.id : '',
+  ecrans: () => pourLargeur(html.clientWidth).map(e => e.id), ecran: () => scene ? scene.ecran.id : '',
   /* il s'est assez montré : une seconde et demie, moins pour une page rechargée (revu) ou une image fixe */
   vu: revu => !scene || document.hidden || scene.t >= (scene.calme ? 600 : revu ? 800 : 1500) || performance.now() - scene.debut > 3500,
   lance: connecte => { sortie = null; lance(connecte); }, etape: n => { if (scene) try { scene.etape(n); } catch (e) { casse(e); } }, sortir
@@ -156,7 +157,7 @@ ECRANS.push({
   id: 'escouade',
   monter(r, s) {
     const T = s.tel ? 198 : 300, u = T / LARGEUR_LOGO, D = Math.round(u * 112), F = Math.round(u * 140), cy = s.H * .455, cx = s.W / 2;
-    const BOSSES = [[-2.8, -95.7], [98.7, -12.1], [5.4, 96.2], [-95.6, 11.4]];   // les 4 bosses du logo, vues depuis l'étoile : haut, droite, bas, gauche
+    const BOSSES = [[45.4, -84.3], [91.5, 38.9], [-43.4, 86], [-88.5, -37.9]];   // les 4 bosses du logo, vues depuis l'étoile : haut, droite, bas, gauche
     const COULEURS = ['#D4FF3F', '#FF7A2F', '#35B6FF', '#FF5C93'];
     const loin = [cy + D, cx + D, s.H - cy + D, cx + D];
     const yeux = '<i class="e-yeux"><b></b><b></b></i>', joie = ([x, y]) => `<i class="e-yeux e-joie" style="transform:translate(${x * u}px,${y * u}px)"><b></b><b></b></i>`;
@@ -715,6 +716,184 @@ ECRANS.push({
     return { etape(n) { for (let i = 0; i < n; i++) feux[i].className = 'e-vert'; }, sortir: fini => s.dans(Math.max(0, 760 - s.t), () => partir(fini)) };
   }
 });
+
+
+/* Ouverture sur téléphone. Seul le dessin tiré au sort est construit.
+   Toutes les formes utilisent les deux tracés de l’application, sans requête supplémentaire. */
+const MOBILES = ["coucou","tempo","tribu","eclat","echo","spirale","elan","relief","pixel","eclipse"].map(id => ({
+  id,
+  monter(r, s) {
+    r.innerHTML = animationLogo(id, s.calme);
+    // Sans sortie propre, la scène passe en fondu vers la page prête.
+  }
+}));
+const pourLargeur = w => w < 1000 ? MOBILES : ECRANS;
+function animationLogo(id, fixe) {
+ const cadre = '<svg class="sp-marque" aria-hidden="true" viewBox="0 0 360 360" fill="currentColor">';
+ if (fixe) return cadre + '<path transform="translate(180 180) scale(.975) translate(-156.5 -153)" fill-rule="evenodd" d="'+LOGO+' '+ETOILE+'"/></svg>';
+ const uid='intro'+id, base=LOGO, center=ETOILE, r=n=>Math.round(n*1000)/1000;
+ let css='',count=0
+ const path=(d,attr='')=>'<path d="'+d+'" '+attr+'/>'
+ const group=(children,attr='')=>'<g '+attr+'>'+children+'</g>'
+ const t=(x,y,k=1)=>'transform="translate('+x+' '+y+') scale('+k+')"'
+ const disk=(x,y,rx,ry=rx,attr='')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" '+attr+'/>'
+ const black='fill="#000"',white='fill="#fff"'
+ const ring='x="-255" y="-255" width="510" height="510"'
+ const mask=(shape,holes,id,tag='')=>'<defs><mask id="'+uid+id+'" maskUnits="userSpaceOnUse" style="mask-type:luminance" '+ring+'><rect '+ring+' '+white+'/>'+group(holes,black)+'</mask></defs>'+group(shape,'mask="url(#'+uid+id+')" '+tag)
+ const body=path(base,t(-156.5,-153)),star=path(center,t(-156.5,-153))
+ const logo=(holes=star,id='m')=>mask(body,holes,id)
+ const ease='cubic-bezier(.53,0,.24,1)'
+ // [pourcentage, x, y, angle, échelle X, échelle Y, opacité]
+ function tween(content,keys,easing=ease){
+  let name=uid+'k'+(++count)
+  const rule=([time,x=0,y=0,a=0,sx=1,sy=sx,alpha=1])=>'transform:translate('+r(x)+'px,'+r(y)+'px) rotate('+r(a)+'deg) scale('+r(sx)+','+r(sy)+');opacity:'+r(alpha)
+  const all=keys.slice()
+  if(keys[0][0]!==0)all.unshift([0,...keys[0].slice(1)])
+  if(keys[keys.length-1][0]!==100)all.push([100,...keys[keys.length-1].slice(1)])
+  css+='.'+name+'{transform-origin:0 0;'+rule(all[0])+';animation:'+name+' 1.86s '+easing+' infinite both}\n@keyframes '+name+'{'+all.map(f=>r(f[0])+'%{'+rule(f)+'}').join('')+'}\n'
+  return group(content,'class="'+name+'"')
+ }
+ const gone=p=>[p,0,0,0,.01,.01,0]
+ const line=(d,w=9,stroke='currentColor')=>path(d,'fill="none" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"')
+
+ const hidden=(p,x=0,y=0,a=0)=>[p,x,y,a,0,0]
+ const stamp=(art,x,y,k=1,a=0)=>group(art,'transform="translate('+x+' '+y+') rotate('+a+') scale('+k+')"')
+ const copies=(n,fn)=>Array.from({length:n},(_,j)=>fn(j)).join('')
+ const edged=(art,width)=>group(art,'fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+width+'"')
+ const baseLine=(width)=>path(base,t(-156.5,-153)+' fill="none" stroke="currentColor" stroke-width="'+width+'" stroke-linejoin="round"')
+ const pulse=(content,start,x,y,x1,y1,size,end,angle=0)=>tween(content,[hidden(start,x,y,angle-20),[start+8,x+.45*(x1-x),y+.45*(y1-y),angle,size*1.05],[end-8,x+.75*(x1-x),y+.75*(y1-y),angle+6,size],hidden(end,x1,y1,angle+30)])
+ // Use uniformly subdivided Bézier segments so the undeformed path retains the original curves.
+ function spiral(){
+   const init=base.match(/-?(?:\d*\.)?\d+/g).map(Number)
+   const pts=[[init[0]-156.5,init[1]-153]]
+   const mix=(a,b,u)=>a.map((x,j)=>x+(b[j]-x)*u)
+   const split=(a,b,c,d)=>{
+     const e=mix(a,b,.5),f=mix(b,c,.5),g=mix(c,d,.5),h=mix(e,f,.5),j=mix(f,g,.5),k=mix(h,j,.5)
+     return [[a,e,h,k],[k,j,g,d]]
+   }
+   for(let q=2;q<init.length;q+=6){
+     const p=[pts[pts.length-1],...[0,2,4].map(h=>[init[q+h]-156.5,init[q+h+1]-153])]
+     for(const half of split(...p))for(const seg of split(...half))pts.push(...seg.slice(1))
+   }
+   const torsion=k=>pts.map(([x,y],j)=>{
+     const a=k*(Math.min(1.08,Math.hypot(x,y)/150)-.63)*2.1
+     const scale=1-k*.038
+     return (j===0?'M':j%3===1?'C':' ')+r(scale*(x*Math.cos(a)-y*Math.sin(a)))+' '+r(scale*(x*Math.sin(a)+y*Math.cos(a)))
+   }).join('')+'Z'
+   const name=uid+'k'+(++count)
+   css+='.'+name+'{animation:'+name+' 1.86s cubic-bezier(.58,0,.28,1) infinite both}\n@keyframes '+name+'{'+[['0%,10%,84%,100%',0],['20%',-.16],['39%,49%',1],['68%',-.26],['76%',.095]].map(([t,k])=>t+'{d:path("'+torsion(k)+'")}').join('')+'}\n'
+   return path(torsion(0),'class="'+name+'"')
+ }
+ const wink=()=>line('M-13 5 Q0 -10 13 5',9,'#000');
+ let art='';
+ if (id === 'coucou') {
+   const glint=tween(star,[[8],[13,0,1,8,1.08],[18,0,0,17,.38,.48],[20,0,0,0,.001],[62,0,0,0,.001],[69,0,0,-9,1.1],[75,0,0,2,.97],[81]])
+   const eye=d=>tween(disk(0,0,14.8,31),[[14,0,0,0,.02,.02,0],[17,d*7,0,0,.7,.75],[22,d*38,0,0,1.05,1.09],[26,d*36],[33,d*36],[35,d*36,3,0,1.1,.13],[38,d*36],[46,d*36],[50,d*36,1,0,1,d>0?.04:1.04,d>0?0:1],[55,d*36,1,0,1,d>0?.04:1.04,d>0?0:1],[58,d*36],[62,d*34,0,0,1,.92],[65,d*3,0,0,.4,.42],[66,0,0,0,.01,.01,0]])
+   const winkR=group(tween(wink(),[gone(48),[50,0,0,0,1.18],[55,0,0,0,1.18],gone(58)]),t(36,1))
+   const smile=group(tween(path('M-18 0 Q0 1 18 0C16 23 -16 23 -18 0Z'),[gone(41),[48,0,0,0,1.07],[52],[57],gone(62)]),t(0,29))
+   const look=tween(eye(-1)+eye(1)+winkR+smile,[[16],[22,-12,-4,-2],[30,-13,-4,-2],[37,15,-7,2],[41,14,-7,2],[47,0,-6,0],[55,0,-7,-2],[64]])
+   const mark=tween(logo(glint+look),[[7],[13,0,5,2,1.024,.954],[21,-7,-3,-8,.967,1.008],[28,-6,0,-6,.98],[37,8,-5,8,.972],[42,5,-2,5,.991],[48,0,4,-6,1.034,.95],[53,-2,0,-5,1.005],[60,0,-3,1,.99,1.022],[66,0,5,2,1.03,.965],[73,0,-2,-1,1,1.012],[79]])
+   const cheer=[[101,-117,37,17],[126,-91,69,13]].map(([x,y,a,l],j)=>group(tween(line('M0 0v-'+l,9),[gone(46+j*2),[50+j*2,0,0,a,1.15],[54+j*2,3,-4,a,1],[60+j*2,8,-9,a,.2,.2,0]]),t(x,y))).join('')
+   art=mark+cheer
+ } else if (id === 'tempo') {
+   const diamond=tween(star,[[7],[11,0,0,7,1.08],[16,0,0,0,.46,.8],[19,0,0,0,.001],[59,0,0,0,.001],[64,0,0,0,.41,.73],[68,0,0,-7,1.11],[72,0,0,4,.94],[79]])
+   const beats=[[.26,.58,1.04,.62,.24],[.45,.3,.62,.43,.34],[.48,.95,.57,.84,.42],[.21,.52,.92,.48,.22],[.69,.4,1.06,.69,.33],[.22,.26,.44,.8,.5],[.32,.7,.97,.66,.32],[.19,.22,.3,.22,.19]]
+   const eq=Array.from({length:5},(_,j)=>{
+     const a=j-2
+     const states=beats.map((v,k)=>[21+5.25*k+j*.35,a*26,0,0,1,v[j]])
+     return tween('<rect x="-8.7" y="-54" width="17.4" height="108" rx="8.7"/>',[[12,0,0,0,.01,.01,0],[16,a*12,0,0,.81,.16],...states,[61,a*22,0,0,1,.17],[65,a*4,0,0,.01,.01,0]],'cubic-bezier(.44,0,.45,1)')
+   }).join('')
+   const core=tween(logo(diamond+eq),[[6],[14,0,0,0,1.065,.9],[21,0,-4,-2,.94,1.064],[26,0,2,1,1.05,.93],[32,0,-2,3,.96,1.055],[37,0,2,1,1.055,.94],[42,0,-2,-4,.927,1.078],[48,0,1,-1,1.044,.952],[53,0,-3,2,.978,1.04],[59,0,2,-1,1.034,.96],[65,0,-1,1,.95,1.032],[70,0,0,0,1.036,.966],[77]])
+   const waves=[-1,1].map(d=>[0,1].map(k=>{
+     const pulse=(p,a=0)=>[[p,0,0,0,.1,.16,0],[p+4,d*2,-2,0,1.09,1.05,1],[p+7,d*4,-4,0,.93,.92,1],[p+13,d*9,-8,0,.75,.79,0]]
+     return group(tween(line('M0 -'+(k?27:18)+' Q'+(d*15)+' 0 0 '+(k?27:18),8.5),[...pulse(16+2*k),...pulse(36.7+2*k),...pulse(48+2*k+2)]),'transform="translate('+d*(111+k*19)+' -106) rotate('+(-d*25)+')"')
+   }).join('')).join('')
+   art=core+waves
+ } else if (id === 'tribu') {
+   const friends=[]
+   for(let j=0;j<4;j++){
+      const keys=[],angles=[-66,24,114,204]
+      const pts=[[9,0,80,.10,1],[15,-7,73,.7,1],[23,3,106,1,1],[31,10,102,1,1],[37,19,106,1,1],[43,43,110,1,1],[49,74,106,1,1],[55,95,102,1,1],[60,92,105,.98,1],[68,90,69,.74,1],[72,90,88,.1,1]]
+      for(const [tm,angle,dist,sc,op] of pts){
+        let a=(angles[j]+angle)*Math.PI/180
+        const off=tm===9||tm===72?0:(j%2?1.3:0)
+        keys.push([tm+off,Math.cos(a)*dist,Math.sin(a)*dist,Math.sin(a)*6+Math.cos(a)*7,sc,sc,op])
+      }
+      let eyes=''
+      for(const d of [-1,1]){
+        const eye=(j===1||j===3&&d===1)?line('M-8 1Q0 -12 8 1',6.8,'#000'):disk(0,0,6.2,11)
+        eyes+=group(eye,t(17*d,0))
+      }
+      if(j===1||j===2)eyes+=path('M-8 10H8C7 20 -7 20 -8 10')
+      const face=tween(eyes,[gone(17+j*.8),[22+j*.8],[30,4,-3],[37,4,-3],[45,-3,0],[53,-3,-1],[61],[64,0,0,0,1,.15],gone(67)])
+      friends.push(tween(mask(disk(0,0,54,54),face,'f'+j),keys,'cubic-bezier(.38,.15,.42,1)'))
+   }
+   const join=tween(logo(tween(star,[[10],[14,0,0,6,1.15],[20,0,0,3,5.4],[63,0,0,3,5.4],[69,0,0,-6,1.11],[76]])),[[7],[13,0,0,-6,.96],[18,0,0,-3,.72],[21,0,0,0,.67],[62,0,0,0,.67],[67,0,0,3,.78],[72,0,0,5,1.045],[78,0,0,-1,.979],[84]])
+   art=join+friends.join('')
+ } else if (id === 'eclat') {
+   const core=tween(star,[[9],[19,0,0,-13,.64],[32,0,0,9,1.26],[42,0,0,-4,1.46],[48,0,0,0,1.3],[55,0,0,5,1.39],[67,0,0,-4,.83],[75,0,0,3,1.085],[84]])
+   const rays=copies(4,j=>{
+     const strokeA=line('M0 0V-33',13)
+     const strokeB=line('M0 0V-20',9)
+     let s=''
+     for(const n of [-1,0,1]){
+       const u=23+Math.abs(n)*4+2*(j%2)
+       const k=n===0?1:.93
+       s+=stamp(tween(n?strokeB:strokeA,[hidden(u,0,-79),[u+8,0,-104,0,k,1.07],[u+18,0,-121,0,k,1.13],[u+26,0,-127,0,k,.88],hidden(u+38,0,-174)]),0,0,1,n*13.5)
+     }
+     return stamp(s,0,0,1,69+j*90)
+   })
+   const mark=tween(logo(core),[[6],[16,0,6,-7,.938,.87],[24,0,0,3,.99,1.017],[34,0,0,-2,.788],[44,0,0,1,.818],[53,0,0,-1,.807],[66,0,2,2,1.045],[74,0,0,-1,.98],[81]])
+   art=mark+rays
+ } else if (id === 'echo') {
+   const ripple=(j,w)=>tween(baseLine(w),j===0?[[9,0,0,0,.76,.76,0],[14,0,0,0,.82],[25,0,0,0,.973],[44,0,0,0,1.04],[54,0,0,0,1.06],[66,0,0,0,1.115,1.115,0]]:[[19,0,0,0,.54,.54,0],[23,0,0,0,.58],[35,0,0,0,.731],[48,0,0,0,.774],[57,0,0,0,.789],[68,0,0,0,.942],[74,0,0,0,.975,.975,0]])
+   const maskStar=tween(star,[[10],[21,0,0,10,.9],[32,0,0,-4,1.16],[46,0,0,0,1.12],[57,0,0,-6,.96],[68,0,0,4,1.1],[83]])
+   const heart=tween(logo(maskStar),[[7],[14,0,0,1,1.03],[25,0,0,-2,.49],[38,0,0,0,.472],[48,0,0,0,.498],[61,0,0,0,.545],[74,0,0,-2,1.032],[81,0,0,1,.99],[89]])
+   art=ripple(0,12)+ripple(1,18)+heart
+ } else if (id === 'spirale') {
+   const rim=tween(spiral(),[[8],[19,0,0,-19,.94],[36,0,0,71,1.02],[49,0,0,146,1.039],[70,0,0,373,.964],[78,0,0,357,1.012],[86,0,0,360]])
+   const core=tween(star,[[9],[22,0,0,14,.79],[39,0,0,-18,1.07],[50,0,0,-7,1.01],[69,0,0,12,1.25],[77,0,0,-3,.951],[85]])
+   art=mask(rim,core,'t')
+ } else if (id === 'elan') {
+   const stripes=[[-113,-45,78],[-114,-5,62],[-93,41,82]].map(([x,y,w],j)=>{
+     const u=j*2
+     return stamp(tween(line('M-30 0H30',j===1?17:13),[hidden(20+u,28,0),[27+u,10,0,0,.9,1],[34+u,-2,0,0,w/60,1],[39+u,6,0,0,w/78,1],[46+u,-1,0,0,w/67,1],[54+u,9,0,0,w/95,1],[61+u,3,0,0,w/71,1],hidden(71+u,39,0)]),x,y,1,-6)
+   }).join('')
+   const core=tween(star,[[8],[19,-4,0,-4,.8],[29,16,-2,3,1.12],[43,6,0,6,1.045],[54,13,0,7,1.12],[66,0,0,-4,.96],[78]])
+   const glide=s=>tween(s,[[7],[16,-29,3,-8,.861,.903],[25,31,-5,7,.877,.774],[32,45,-8,5,.768],[42,39,-5,7,.802,.765],[51,47,-8,5,.79,.769],[61,35,-5,6,.841,.796],[68,45,-8,9,.738,.806],[75,-5,1,-4,1.063,.941],[81,2,0,1,.986,1.018],[89]])
+   const leanIn=content=>{
+     const name=uid+'k'+(++count)
+     css+='.'+name+'{transform-origin:0 0;animation:'+name+' 1.86s '+ease+' infinite both}@keyframes '+name+'{0%,11%,85%,100%{transform:skewX(0)}18%{transform:skewX(6deg)}29%,63%{transform:skewX(-16deg)}75%{transform:skewX(5deg)}}'
+     return group(content,'class="'+name+'"')
+   }
+   art=mask(stripes,glide(leanIn(edged(body,35))),'x')+glide(leanIn(logo(core)))
+ } else if (id === 'relief') {
+   const layer=(j,s)=>tween(s,[[9],[17,0,0,-6,.95,.91],[29,6*j,-45*j,11,.883,.69],[38,12*j,-48*j,16,.871,.625],[49,12*j,-50*j,14,.879,.606],[61,7*j,-40*j,7,.91,.673],[71,1*j,-14*j,-3,.977,.846],[79,0,0,2,1.034,1.019],[87]])
+   const bottom=layer(-1,body)
+   const lower=mask(bottom,layer(0,edged(body,32)),'v')+layer(0,body)
+   const hole=tween(star,[[13],[29,0,0,11,.964],[43,0,0,-5,1.173],[55,0,0,4,1.12],[71,0,0,-10,.934],[83]])
+   art=mask(lower,layer(1,edged(body,32)),'w')+layer(1,logo(hole))
+ } else if (id === 'pixel') {
+   // Pixel grid with a stepped four-point counter.
+   const pixels='M10 1H14v1H10ZM10 2H15v1H10ZM9 3H16v1H9ZM2 4H16v1H2ZM1 5H15v1H1ZM1 6H11v1H1ZM12 6H15v1H12ZM0 7H6v1H0ZM11 7H15v1H11ZM1 8H7v1H1ZM11 8H16v1H11ZM2 9H7v1H2ZM12 9H18v1H12ZM3 10H8v1H3ZM12 10H18v1H12ZM4 11H8v1H4ZM10 11H12v1H10ZM13 11H19v1H13ZM4 12H7v1H4ZM8 12H19v1H8ZM4 13H18v1H4ZM4 14H11v1H4ZM13 14H17v1H13ZM4 15H10v1H4ZM4 16H10v1H4ZM5 17H9v1H5Z'
+   const swipe=(s,off)=>tween(s,[[12,-244+off],[38,244+off],[55,244+off],[80,-244+off]],'cubic-bezier(.48,.08,.5,.98)')
+   const rect=path('M-550 -250H40V-100H18V-60H0V-16H-18V22H0V45H-17V77H-34V116H-51V250H-550Z')
+   const rest=mask(logo(),swipe(rect,-5),'r')
+   const block=mask(path(pixels,'transform="translate(-152 -152) scale(16)" fill-rule="evenodd"'),'<rect x="-211" y="-211" width="422" height="422" fill="black"/>'+swipe(group(rect,'fill="white" stroke="white" stroke-width="2.4"'),4),'p')
+   const bits=[[144,-116,19],[-149,-76,15],[-81,114,20],[129,-65,16],[129,119,17],[-137,137,11]].map(([x,y,k],j)=>{
+     const u=(j%3)*3
+     return tween(path('M-'+k/2+' -'+k/2+'h'+k+'v'+k+'h-'+k+'Z'),[hidden(21+u,x*.64,y*.55),[33+u,x*.93,y*.91,0,1.1],[45+u,x,y,0,1],[54+u,x+2,y-11,0,.95],hidden(64+u,x*1.13,y*1.15)])
+   }).join('')
+   art=tween(rest+block+bits,[[10],[18,0,0,0,.963],[31,0,0,0,1.015],[39,0,0,0,.958],[56,0,0,0,.958],[70,0,0,0,1.02],[79,0,0,0,.981],[85]])
+ } else if (id === 'eclipse') {
+   const pass=tween(disk(0,0,74),[[11,188,-134,0,.3],[24,100,-80,0,.95],[35,85,-61,0,1.003],[48,76,-67,0,.998],[60,67,-80,0,1.02],[74,47,-202,0,.48],[80,30,-240,0,0]])
+   const opening=tween(star,[[10],[20,-9,14,8,.905],[30,-15,20,-6,.804],[45,-14,21,0,.832],[58,-15,19,6,.836],[69,-22,32,-8,.72],[78,0,0,6,1.07],[86]])
+   const part=tween(mask(body,pass+opening,'t'),[[9],[22,-6,6,-3,.969],[35,-8,11,6,.944],[46,-5,8,3,.948],[62,-7,6,-1,.953],[77,0,-3,2,1.01],[86]])
+   const lights=pulse(star,18,104,-62,72,-104,.682,69,1)+pulse(star,29,52,-110,55,-152,.321,63,-8)+pulse(star,32,123,-43,153,-72,.257,63,0)
+   art=part+lights
+ }
+ return cadre+'<style>'+css+'</style>'+group(art,t(180,180,.975))+'</svg>';
+}
 
 /* ================= C'est parti ================= */
 { let connecte = false; try { connecte = !!(window._s && window._s.auth); } catch (e) {} lance(connecte); }

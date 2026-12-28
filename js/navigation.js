@@ -23,9 +23,9 @@ const LOGO='<i class="logo-mark" aria-hidden="true"></i>';
 const MOD_SVG='<svg class="mod-badge" viewBox="0 0 24 24" role="img" aria-label="Modérateur certifié Coopô"><title>Modérateur certifié Coopô</title><path class="mb-seal" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="mb-check" d="m9 12 2 2 4-4"/></svg>';
 const isMod = p => !!p && (p.moderator===true || ((p.id==='me' || (S.auth && p.id===S.auth.uid)) && isAdmin()));
 const modBadge = p => isMod(p) ? MOD_SVG : '';
-// Favicon aux couleurs du thème actif
+// Icône noire et blanche, avec contraste adapté au thème
 const _favImg=new Image(); _favImg.src=LOGO_MASK;
-function updateFavicon(){ const draw=()=>{ try{ const cs=getComputedStyle(document.documentElement), bg=cs.getPropertyValue('--pk').trim()||'#7C5CFF', fg=cs.getPropertyValue('--on-pk').trim()||'#fff';
+function updateFavicon(){ const draw=()=>{ try{ const sombre=document.documentElement.dataset.skin==='sombre', bg=sombre?'#fff':'#000', fg=sombre?'#000':'#fff';
   const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
   const t=document.createElement('canvas'); t.width=t.height=64; const y=t.getContext('2d'); y.drawImage(_favImg,7,7,50,50); y.globalCompositeOperation='source-in'; y.fillStyle=fg; y.fillRect(0,0,64,64);
   x.fillStyle=bg; x.beginPath(); x.arc(32,32,32,0,Math.PI*2); x.fill(); x.drawImage(t,0,0);

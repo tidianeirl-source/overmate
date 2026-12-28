@@ -24,5 +24,13 @@ ok('chaque plaque a un dessin', plates.length === 30 && plates.every(k => html.i
 ok('sw.js garde les images des plaques d\'une version à l\'autre', /k !== CACHE && k !== PLAQUES/.test(sw) && /const PLAQUES = 'coopo-plaques-\d+';/.test(sw));
 ok('le nom du cache suit la version', /const CACHE = 'coopo-v' \+ V;/.test(sw));
 ok('plus de gros script dans index.html', !/<script>\s*\/\* =+\s*\n\s*1\. CONFIGURATION/.test(html));
+const manifeste = JSON.parse(fs.readFileSync(path.join(REPO, 'manifest.webmanifest'), 'utf8'));
+const icones = [...manifeste.icons, ...manifeste.shortcuts.flatMap(r => r.icons), {src:'icons/v4/apple-touch-icon.png',sizes:'180x180'}];
+ok('icônes du logo à 30° disponibles et de la taille annoncée', icones.every(({src,sizes}) => {
+  const f = fs.readFileSync(path.join(REPO,src));
+  return src.startsWith('icons/v4/') && f.readUInt32BE(16)+'x'+f.readUInt32BE(20) === sizes;
+}));
+ok('nouvelle icône sur iOS et dans le cache', html.includes('href="icons/v4/apple-touch-icon.png"') && sw.includes('./icons/v4/'));
+ok('même logo dans le menu et le fichier SVG', Buffer.from(html.match(/var LOGO_MASK='data:image\/svg\+xml;base64,([^']+)'/)[1],'base64').toString().trim() === fs.readFileSync(path.join(REPO,'icons/v4/logo.svg'),'utf8').trim());
 console.log(out.join('\n'));
 const ko = out.filter(l => l.startsWith('ÉCHEC')).length; console.log(ko ? ko + ' échec(s)' : 'tout est bon');
