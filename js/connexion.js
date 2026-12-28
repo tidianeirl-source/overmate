@@ -94,23 +94,26 @@ const suggestName = n => (n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const SPLASH={ el:document.getElementById('splash'), t0:performance.now(), max:9000, revu:false, on:true, armed:false, gaveUp:false, fonts:false, t1:0, t2:0, t3:0 };
 try{ SPLASH.revu=!!sessionStorage.getItem('coopo_splash'); }catch(e){}   // page rechargée dans la même visite : l'écran reste moins longtemps
 let AUTH_SETTLED=false;   // Firebase a dit si une session existe ou non
-const splashPending = () => AUTH_LIVE && !NET_FAIL && !!S.auth && (!AUTH_SETTLED || (DB.live && !DB._loaded));
+// Sur un retour à l’accueil, le profil et les droits sont déjà vérifiés.
+// Les groupes, les annonces et les tournois peuvent encore arriver.
+const lobbyPret = () => navPhone() && SPLASH.lobbyUid===S.auth.uid && document.body.classList.contains('is-home') && !!document.querySelector('#app .home .lb');
+const splashPending = () => AUTH_LIVE && !NET_FAIL && !!S.auth && (!AUTH_SETTLED || (DB.live && !DB._loaded && !lobbyPret()));
 function splashMsg(t){ const m=document.getElementById('sp-msg'); if(m&&m.textContent!==t) m.textContent=t; }
 function splashEtape(n){ if(window.OUVERTURE) OUVERTURE.etape(n); }   // 1 : le site est là ; 2 : le compte est connu ; 3 : les matchs arrivent
 function splashShow(msg){
   const el=SPLASH.el; if(!el) return;
   const again=!SPLASH.on;   // l'écran était parti (connexion pendant la visite) : un autre arrive
-  SPLASH.t0=performance.now(); SPLASH.on=true; SPLASH.armed=true; SPLASH.gaveUp=false; clearTimeout(SPLASH.t3); SPLASH.t3=0;
+  SPLASH.lobbyUid=null; SPLASH.t0=performance.now(); SPLASH.on=true; SPLASH.armed=true; SPLASH.gaveUp=false; clearTimeout(SPLASH.t3); SPLASH.t3=0;
   if(again){ el.classList.remove('gone','tait','fondu'); if(window.OUVERTURE) OUVERTURE.lance(!!S.auth); }
   splashMsg(msg||(S.auth?'Connexion à ton compte…':'Chargement…'));
-  el.removeAttribute('aria-hidden'); document.documentElement.classList.add('splash-on'); splashEtape(1);
+  el.removeAttribute('aria-hidden'); document.documentElement.classList.add('splash-on'); couleurSysteme(); splashEtape(1);
   clearTimeout(SPLASH.t1); SPLASH.t1=setTimeout(()=>{ SPLASH.gaveUp=true; splashSync(); },SPLASH.max);
   splashSync();
 }
 function splashHide(){
   if(!SPLASH.on) return; SPLASH.on=false; clearTimeout(SPLASH.t1); clearTimeout(SPLASH.t2); clearTimeout(SPLASH.t3); SPLASH.t3=0;
   const el=SPLASH.el; try{ sessionStorage.setItem('coopo_splash','1'); }catch(e){}
-  const ouvre=()=>{ document.documentElement.classList.remove('splash-on'); el.setAttribute('aria-hidden','true'); }, fini=()=>{ if(!SPLASH.on) el.classList.add('gone'); };
+  const ouvre=()=>{ document.documentElement.classList.remove('splash-on'); couleurSysteme(); el.setAttribute('aria-hidden','true'); }, fini=()=>{ if(!SPLASH.on) el.classList.add('gone'); };
   if(window.OUVERTURE) OUVERTURE.sortir(ouvre,fini); else { ouvre(); el.classList.add('fondu'); setTimeout(fini,320); }
 }
 function splashSync(){
@@ -119,8 +122,8 @@ function splashSync(){
   if(AUTH_SETTLED&&!SPLASH.t3){ splashEtape(2); SPLASH.t3=setTimeout(()=>splashEtape(3),900); }
   if(SPLASH.gaveUp){ splashHide(); return; }
   if(encore){ splashMsg(waited>5000?'La connexion est lente, encore un instant…':AUTH_SETTLED?'On prépare tes matchs…':'Connexion à ton compte…'); if(waited<=5000) plusTard(5050-waited); return; }
-  if(!SPLASH.fonts&&waited<=1800){ plusTard(200); return; }   // on attend les polices (au plus 1,8 s)
-  if(window.OUVERTURE&&!OUVERTURE.vu(SPLASH.revu)){ plusTard(100); return; }   // l'écran vient d'arriver : on le laisse se voir
+  if(!navPhone()&&!SPLASH.fonts&&waited<=1800){ plusTard(200); return; }   // on attend les polices (au plus 1,8 s)
+  if(window.OUVERTURE&&!OUVERTURE.vu(SPLASH.revu)){ plusTard(navPhone()?40:100); return; }   // l'écran vient d'arriver : on le laisse se voir
   splashHide();
 }
 try{ document.fonts.ready.then(()=>{ SPLASH.fonts=true; splashSync(); }); }catch(e){ SPLASH.fonts=true; }
@@ -131,6 +134,7 @@ function onSignedIn(u){
   if(SIGNUP){ if(!u.name) u={...u,name:SIGNUP.name}; S.dobs[u.uid]=SIGNUP.dob; }
   else if(!u.name && S.auth && S.auth.uid===u.uid && S.auth.name) u={...u,name:S.auth.name};   // ne jamais remplacer un nom connu par un nom vide
   const isNewSession = !S.auth || S.auth.uid!==u.uid;
+  SPLASH.retourUid=!isNewSession && S.me && profileComplete() ? u.uid : null;
   S.auth = { provider:'google', ...u };
   if(isNewSession){ const sk=S.skinByUser&&S.skinByUser[u.uid]; S.skinWanted=(sk&&SKINS[sk])?sk:'defaut'; protege(()=>applySkin(S.skinWanted)); }   // le thème de CE compte (jamais celui d'un autre compte utilisé sur l'appareil)
   S.me = S.profiles[u.uid] || null;

@@ -1,12 +1,12 @@
 /* Coopô — service worker
-   - Le site se met à jour tout seul : la page est toujours demandée au réseau en premier.
+   - À l’ouverture, servir la page installée avec ses scripts. Chaque nouvelle version remplace le tout à l’installation du service worker.
    - Connexion lente : si le réseau n'a pas répondu en 3 secondes, la dernière version enregistrée s'affiche tout de suite
      (la nouvelle version continue d'arriver en arrière-plan et sera là à la prochaine ouverture).
    - Hors connexion, la dernière version enregistrée s'affiche.
    - Firebase, Google, CinetPay et les polices ne sont jamais mis en cache ici. */
 // v22 — Le code du site est dans js/ : à chaque mise en ligne, changer V ici ET le ?v= des balises <script> d'index.html (même nombre).
 // Ainsi une page est toujours servie avec le code de sa version (jamais une page neuve avec un vieux fichier gardé en cache).
-const V = 84;
+const V = 85;
 const CACHE = 'coopo-v' + V;
 const PLAQUES = 'coopo-plaques-1';   // v75 — les images des plaques et (v83) des bannières : gardées d'une version à l'autre, pour ne pas les retélécharger à chaque mise en ligne
 const WAIT_MS = 3000;
@@ -30,7 +30,15 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;          // services externes : pas de cache
-  if (req.mode === 'navigate') {                            // la page : réseau d'abord, puis cache
+  if (req.mode === 'navigate') {
+    // Un lancement normal utilise le lot déjà installé. Les liens
+    // avec paramètres gardent la priorité au réseau. Ne jamais mélanger deux versions ici.
+    url.hash = ''; // Le raccourci installé se termine par #/accueil.
+    const home = new URL('./', self.registration.scope).href;
+    if ((url.href === home || url.href === home+'index.html') && req.cache !== 'no-store') {
+      e.respondWith(caches.open(CACHE).then(c=>c.match('./')).catch(()=>null).then(hit=>hit || fetch(req)));
+      return;
+    }
     let saved = Promise.resolve();
     const net = fetch(req).then(res => {
       if (res.ok && res.type === 'basic') { const copy = res.clone(); saved = caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {}); }
