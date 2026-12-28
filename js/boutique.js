@@ -33,7 +33,8 @@ function canUseSkin(id){
   if(!AUTH_LIVE || !SHOP.enabled) return true;
   if(S.auth && id===BOOT_SKIN && !(()=>{ try{ return DB._checked||DB._loaded; }catch(e){ return false; } })()) return true; // déjà validé : affiché tout de suite, revérifié après chargement      // mode démo ou boutique fermée : tout est libre
   if(S.auth && isAdmin()) return true;   // modérateurs
-  const rw=S.rewards||{}; if((rw.referrals||0)>=REF_REWARD.all) return true; if(id===REF_REWARD.one&&(rw.referred||(rw.referrals||0)>=1)) return true;
+  // Anciens cadeaux uniquement. Les nouveaux choix sont dans les thèmes du compte.
+  const legacy=refLegacy(); if(legacy>=3 || (id==='soft' && (S.rewards?.referred || legacy>0))) return true;
   return ownsAll() || !!(S.owned&&(S.owned.themes||[]).includes(id));
 }
 const LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -211,6 +212,7 @@ function viewInventory(){
   app.innerHTML=`<div class="wrap page n-page n-large shop inv">${nHaut('Inventaire',{ret:'#/profil'})}${shopOng('inventaire')}<div class="n-corps"><p class="n-sous">Touche « Utiliser » ou « Équiper » : c'est appliqué tout de suite.</p>
     <section class="panel inv-now"><div class="me-id inv-look${plqOn(publicMe(),1)}">${plq(publicMe())}${avatar(publicMe(),56)}<div class="me-who"><b class="me-name">${esc(S.me.name)}</b><span class="muted">Ton look actuel</span></div></div><p class="muted">Thème : <b>${esc(cur)}</b> · Plaque : <b>${pl?esc(PLATES[pl].label):'aucune'}</b></p>
       <div class="inv-acts">${pl?'<button class="btn btn-ghost btn-sm" data-use-plate="">Retirer la plaque</button>':''}<a class="btn btn-sm" href="#/boutique">Aller à la boutique</a></div></section>
+    ${refReady()?'<a class="btn btn-ac" href="#/parametres/parrainage">Choisir mon thème gratuit</a>':''}
     <section class="shop-sec"><h3>Mes thèmes <small>${th.length}</small></h3><div class="shop-grid">${th.map(themeCard).join('')}</div></section>
     <section class="shop-sec"><h3>Mes plaques <small>${pls.length}</small></h3><div class="shop-grid shop-grid-np">${pls.map(plateCard).join('')}</div></section></div></div>`;
   plqWatch();

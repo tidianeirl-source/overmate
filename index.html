@@ -102,8 +102,9 @@ body.is-home .top{ display:none; }
 .tag-live{ display:inline-block; margin-left:8px; font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px; background:color-mix(in srgb,var(--hi) 18%,transparent); color:var(--hi-tx); vertical-align:middle; }
 .ref-row{ display:flex; gap:8px; margin:10px 0; }
 .ref-link{ flex:1; min-width:0; padding:10px 12px; border-radius:var(--ri); border:1.5px solid var(--line); background:var(--field); color:var(--tx); font:inherit; font-size:13px; }
-.ref-stats{ font-size:14px; color:var(--mu); }
-.ref-stats b{ color:var(--tx); font-size:18px; }
+.ref-choices{ display:grid; grid-template-columns:repeat(auto-fit,minmax(138px,1fr)); gap:8px; margin:16px 0; }
+.ref-choices .btn{ justify-content:flex-start; gap:8px; padding:8px 10px; min-height:46px; }
+.ref-choices i{ width:26px; height:26px; border-radius:50%; border:1px solid var(--line); }
 .btn-sm{ padding:7px 12px; font-size:13px; }
 .logged-out .navpill,.logged-out .tabbar,.logged-out .top-right .live,.logged-out .notif-btn{ display:none !important; }
 .logged-out .frame{ padding-bottom:14px; }
@@ -3888,14 +3889,14 @@ html.nv:is([data-skin="soft"],[data-skin="esth"]) .lb{ --zp:.84; } @media (max-w
 <body>
 <!-- v75 — Avec la balise de sécurité de la page (Content-Security-Policy, en haut), Chrome ne regarde pas la suite d'avance : il demandait les fichiers du code un par un, chacun attendant le précédent.
      Annoncés ici, ils partent tous ensemble : sur une connexion mobile lente, le site est prêt en 3 s au lieu de 8,5. Mêmes fichiers, même ordre, même ?v= que les <script> plus bas (tests/coherence.js). -->
-<link rel="preload" as="script" href="js/ouverture.js?v=81"><link rel="preload" as="script" href="js/base.js?v=81"><link rel="preload" as="script" href="js/navigation.js?v=81"><link rel="preload" as="script" href="js/coque.js?v=81"><link rel="preload" as="script" href="js/pages.js?v=81"><link rel="preload" as="script" href="js/accueil.js?v=81"><link rel="preload" as="script" href="js/themes.js?v=81"><link rel="preload" as="script" href="js/boutique.js?v=81"><link rel="preload" as="script" href="js/appareil.js?v=81"><link rel="preload" as="script" href="js/apparence.js?v=81"><link rel="preload" as="script" href="js/connexion.js?v=81"><link rel="preload" as="script" href="js/mates.js?v=81"><link rel="preload" as="script" href="js/cherche.js?v=81"><link rel="preload" as="script" href="js/messages.js?v=81"><link rel="preload" as="script" href="js/appels.js?v=81"><link rel="preload" as="script" href="js/medias.js?v=81"><link rel="preload" as="script" href="js/sessions-flammes.js?v=81"><link rel="preload" as="script" href="js/groupes.js?v=81"><link rel="preload" as="script" href="js/communaute.js?v=81"><link rel="preload" as="script" href="js/pages-infos.js?v=81"><link rel="preload" as="script" href="js/firebase.js?v=81"><link rel="preload" as="script" href="js/demarrage.js?v=81">
+<link rel="preload" as="script" href="js/ouverture.js?v=82"><link rel="preload" as="script" href="js/base.js?v=82"><link rel="preload" as="script" href="js/navigation.js?v=82"><link rel="preload" as="script" href="js/coque.js?v=82"><link rel="preload" as="script" href="js/pages.js?v=82"><link rel="preload" as="script" href="js/accueil.js?v=82"><link rel="preload" as="script" href="js/themes.js?v=82"><link rel="preload" as="script" href="js/boutique.js?v=82"><link rel="preload" as="script" href="js/appareil.js?v=82"><link rel="preload" as="script" href="js/apparence.js?v=82"><link rel="preload" as="script" href="js/connexion.js?v=82"><link rel="preload" as="script" href="js/mates.js?v=82"><link rel="preload" as="script" href="js/cherche.js?v=82"><link rel="preload" as="script" href="js/messages.js?v=82"><link rel="preload" as="script" href="js/appels.js?v=82"><link rel="preload" as="script" href="js/medias.js?v=82"><link rel="preload" as="script" href="js/sessions-flammes.js?v=82"><link rel="preload" as="script" href="js/groupes.js?v=82"><link rel="preload" as="script" href="js/communaute.js?v=82"><link rel="preload" as="script" href="js/pages-infos.js?v=82"><link rel="preload" as="script" href="js/firebase.js?v=82"><link rel="preload" as="script" href="js/demarrage.js?v=82">
 <!-- L'écran d'ouverture : js/ouverture.js, chargé avant tout le reste, y dessine un des dix logos animés sur téléphone ou une des huit scènes sur ordinateur. Sans lui, le logo fixe reste affiché. -->
 <div id="splash" role="status" aria-live="polite">
   <svg class="sp-logo" viewBox="-23.5 -27 360 360" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" transform="translate(156.5 153) scale(.975) translate(-156.5 -153)" d="M 218.7417 19.1943 C 203.5353 13.5325, 185.6913 15.2392, 173.6353 23.5207 C 167.5507 27.8597, 163.1614 33.0621, 151.8856 49.9924 C 135.9535 73.5875, 134.6741 74.0035, 102.4917 64.5451 C 77.4312 57.3511, 70.4887 56.576, 56.632 59.7764 C 23.0082 67.6146, 1.117 109.1312, 15.8497 137.6134 C 21.7894 149.1256, 30.2827 155.4149, 56.3376 167.6864 C 78.0356 177.9043, 78.7212 179.9168, 69.4138 208.8377 C 62.2207 230.8965, 61.1296 236.3864, 61.9525 246.5611 C 65.1407 288.2389, 123.7862 304.662, 154.3929 272.4497 C 156.7857 269.9052, 163.0651 260.8289, 168.7115 251.849 C 184.8642 226.0718, 186.1936 225.5692, 213.1155 235.3391 C 239.7776 244.959, 248.046 246.0377, 262.6625 242.1212 C 294.5409 233.5062, 313.4107 190.8226, 296.6682 165.2215 C 290.841 156.3146, 284.1896 151.4351, 263.0282 140.4878 C 233.2529 125.26, 233.4493 125.7198, 246.1817 96.4668 C 253.9764 78.5659, 255.981 71.2939, 255.5874 62.1755 C 254.6772 43.7521, 240.6469 27.4534, 218.7417 19.1943 M 183.1581 102.2267 C 181.8885 103.2258, 178.1163 106.3595, 174.7172 109.2468 C 154.9462 125.8912, 141.3628 129.0185, 116.4219 122.8172 C 108.7401 120.9225, 106.8679 120.7653, 105.7081 122.1742 C 104.6349 123.633, 105.2875 124.7026, 111.7683 131.6775 C 129.8154 151.2191, 133.0998 162.9303, 128.1003 190.9898 C 125.5304 205.4409, 126.3964 205.9409, 137.6765 196.4032 C 158.5074 178.5231, 169.3856 175.6815, 197.2817 181.1641 C 211.223 184.017, 212.5426 182.9313, 205.2092 175.2333 C 183.7882 152.9355, 179.9878 140.118, 185.7971 111.2559 C 187.7624 101.6519, 186.9304 99.093, 183.1581 102.2267"/></svg>
   <div class="sp-ecran" id="sp-ecran" aria-hidden="true"></div>
   <div class="sp-txt"><p id="sp-tip"></p><p id="sp-msg">Chargement…</p></div>
 </div>
-<script src="js/ouverture.js?v=81"></script>
+<script src="js/ouverture.js?v=82"></script>
 <script>/* garde-fou (il ne dépend d'aucun fichier) : un fichier de js/ n'arrive pas, le navigateur est trop vieux pour le lire, ou rien n'a démarré au bout de 12 secondes → un message et un bouton, jamais une page vide.
    Chaque fichier est indispensable, sauf ouverture.js (le dessin de cet écran). Si le site finit par arriver, le message s'en va tout seul ; si le réseau revient, la page se recharge.
    tard : une seconde et demie après, une page restée vide compte aussi (elle peut l'être un court instant : redirection vers la connexion). */
@@ -3931,26 +3932,26 @@ addEventListener('online',function(){if(p)location.reload();});})();</script>
 
 <!-- v22 — Le code du site est dans js/ : ces fichiers sont chargés dans cet ordre et se partagent tout ce qu'ils déclarent.
      ?v=77 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
-<script src="js/base.js?v=81"></script>
-<script src="js/navigation.js?v=81"></script>
-<script src="js/coque.js?v=81"></script>
-<script src="js/pages.js?v=81"></script>
-<script src="js/accueil.js?v=81"></script>
-<script src="js/themes.js?v=81"></script>
-<script src="js/boutique.js?v=81"></script>
-<script src="js/appareil.js?v=81"></script>
-<script src="js/apparence.js?v=81"></script>
-<script src="js/connexion.js?v=81"></script>
-<script src="js/mates.js?v=81"></script>
-<script src="js/cherche.js?v=81"></script>
-<script src="js/messages.js?v=81"></script>
-<script src="js/appels.js?v=81"></script>
-<script src="js/medias.js?v=81"></script>
-<script src="js/sessions-flammes.js?v=81"></script>
-<script src="js/groupes.js?v=81"></script>
-<script src="js/communaute.js?v=81"></script>
-<script src="js/pages-infos.js?v=81"></script>
-<script src="js/firebase.js?v=81"></script>
-<script src="js/demarrage.js?v=81"></script>
+<script src="js/base.js?v=82"></script>
+<script src="js/navigation.js?v=82"></script>
+<script src="js/coque.js?v=82"></script>
+<script src="js/pages.js?v=82"></script>
+<script src="js/accueil.js?v=82"></script>
+<script src="js/themes.js?v=82"></script>
+<script src="js/boutique.js?v=82"></script>
+<script src="js/appareil.js?v=82"></script>
+<script src="js/apparence.js?v=82"></script>
+<script src="js/connexion.js?v=82"></script>
+<script src="js/mates.js?v=82"></script>
+<script src="js/cherche.js?v=82"></script>
+<script src="js/messages.js?v=82"></script>
+<script src="js/appels.js?v=82"></script>
+<script src="js/medias.js?v=82"></script>
+<script src="js/sessions-flammes.js?v=82"></script>
+<script src="js/groupes.js?v=82"></script>
+<script src="js/communaute.js?v=82"></script>
+<script src="js/pages-infos.js?v=82"></script>
+<script src="js/firebase.js?v=82"></script>
+<script src="js/demarrage.js?v=82"></script>
 </body>
 </html>

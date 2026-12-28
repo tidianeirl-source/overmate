@@ -63,6 +63,7 @@
       get:()=>later(()=>querySnap(runQuery(q))), onSnapshot:(cb,err)=>listenQuery(q,cb),
       doc:id=>docRef(col+'/'+(id||autoId())), add:data=>later(()=>{ const p=col+'/'+autoId(); commit([{type:'set',path:p,data}]); return docRef(p); }) }; }
   function docRef(path){ return { id:path.split('/').pop(), path,
+      onSnapshot:cb=>{ let last; const l={check(){ const value=JSON.stringify(DBD[path]); if(value!==last){ last=value; setTimeout(()=>{ if(listeners.has(l)) cb(docSnap(path)); },5); } }}; listeners.add(l); l.check(); return ()=>listeners.delete(l); },
       get:()=>later(()=>docSnap(path)), set:(data,opts)=>later(()=>commit([{type:'set',path,data,opts}])), update:data=>later(()=>commit([{type:'update',path,data}])), delete:()=>later(()=>commit([{type:'delete',path}])),
       collection:name=>query(path+'/'+name) }; }
   const dbi={ collection:name=>query(name), enablePersistence:()=>Promise.resolve(),
