@@ -2838,7 +2838,7 @@ html[data-skin="sombre"]{ --role-admin:#D4FF3F; --role-mod:#6FD3F0; --play:#D4FF
 /* ==== v27 — Onglet Communautés : découvrir les groupes publics (disposition de la page Découverte de Root) ====
    Les couleurs viennent du thème. La bannière d'une carte est dessinée à partir du nom du groupe (--h = sa teinte).
    v30 — « exactement comme Root » : bannières plus grandes (5 pour 2), en couleurs dans tous les thèmes (jamais de violet : voir CM_HUES), avec le nom du groupe en grand.
-   PLUS TARD (Hype) : une décoration animée se posera dans .cm-deco[data-deco="nom"] — une règle par décoration, comme pour les plaques. */
+   L'animation d'une bannière (Horizon, niveau 2) se pose dans .cm-deco[data-deco="nom"] : ses styles sont dans le bloc « coopo-horizon ». */
 .cm-bar{ display:flex; align-items:center; gap:10px; margin:0 0 12px; min-width:0; }
 .cm-cats{ display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; flex:1 1 auto; min-width:0; padding:2px 0; } .cm-cats::-webkit-scrollbar{ display:none; }
 .cm-cats .chip, .cm-sort .chip{ flex:none; white-space:nowrap; }
@@ -2868,7 +2868,7 @@ html[data-skin="defaut"] .cm-hero .cm-title b{ color:var(--tx); background:linea
 .cm-banner{ position:relative; flex:none; aspect-ratio:5 / 2; overflow:hidden; container-type:inline-size; color:#fff;
   background:radial-gradient(70% 110% at 88% -15%,hsl(calc(var(--h) + 12) 90% 66% / .9) 0 40%,transparent 41%),radial-gradient(60% 100% at 4% 118%,hsl(calc(var(--h) - 10) 85% 34% / .85) 0 45%,transparent 46%),linear-gradient(120deg,hsl(var(--h) 72% 46%),hsl(calc(var(--h) + 8) 70% 30%)); }
 .cm-banner::after{ content:""; position:absolute; inset:0; background:repeating-linear-gradient(115deg,rgba(255,255,255,.09) 0 2px,transparent 2px 14px); }
-.cm-deco{ position:absolute; inset:0; z-index:1; pointer-events:none; }   /* la place d'une future décoration animée */
+.cm-deco{ position:absolute; inset:0; z-index:1; pointer-events:none; }   /* l'animation de la bannière (bloc « coopo-horizon ») */
 .cm-bt{ position:absolute; left:14px; right:14px; top:39%; z-index:2; transform:translateY(-50%); text-align:center; color:#fff; font:var(--fdw,800) 22px/1.04 var(--fd); font-size:clamp(17px,8.2cqi,32px); letter-spacing:.01em; text-transform:uppercase; text-shadow:0 2px 0 rgba(0,0,0,.16),0 6px 22px rgba(0,0,0,.28); overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; pointer-events:none; }
 .cm-banner .cm-in{ position:absolute; right:10px; top:10px; z-index:3; padding:3px 10px; border-radius:6px; background:rgba(10,10,12,.62); color:#fff; font:700 12px/1.5 var(--fb); font-style:normal; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
 .cm-body{ position:relative; display:grid; gap:3px; padding:38px 18px 18px; min-width:0; }
@@ -3305,6 +3305,8 @@ html.nv .nf-logo{ flex:none; width:44px; height:44px; border-radius:30%; display
 /* ---- L'accueil d'un groupe : la carte, les salons, les membres ---- */
 html.nv .n-gc{ position:relative; }
 html.nv .n-gc .cm-banner{ aspect-ratio:auto; height:112px; margin:0; border-radius:0; } html.nv .n-gc .cm-banner .cm-in{ display:none; } html.nv .n-gc .cm-bt{ top:42%; font-size:clamp(18px,8cqi,26px); }
+/* la page où l'on rejoint un groupe. v86 : sa bannière avait disparu dans les navigateurs récents (centrée dans .g-join, elle n'avait plus de largeur) */
+html.nv .g-join .cm-banner{ justify-self:stretch; border-radius:18px; } html.nv .g-join > .n-pil, html.nv .g-join > .btn{ margin-top:16px; } @media (min-width:1000px){ html.nv .g-join .cm-banner{ height:180px; } html.nv .g-join > .n-pil{ width:min(360px,100%); } }
 html.nv .n-gc-av{ position:relative; z-index:2; width:max-content; margin:-34px 0 0 16px; border-radius:21px; box-shadow:0 0 0 5px var(--n-pan); background:var(--n-pan); line-height:0; }
 html.nv .n-gc h2{ display:flex; align-items:center; gap:7px; margin:10px 16px 0; font-size:24px; line-height:1.2; overflow-wrap:anywhere; } html.nv .n-gc h2 svg{ flex:none; width:17px; height:17px; color:var(--n-mu); }
 html.nv .n-gc-m{ margin:3px 16px 0; font:500 14px/1.45 var(--fb); color:var(--n-mu); } html.nv .n-gc-m > i{ display:inline-block; width:9px; height:9px; margin:0 6px 0 0; border-radius:50%; background:var(--n-ligne); }
@@ -3844,6 +3846,80 @@ html.nv .ch-grande.pose{ will-change:auto; } html.nv .ch-grande.pose .ch-tourne{
   html.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) .p-offre{ background:linear-gradient(var(--n-pan),var(--n-pan)) padding-box,linear-gradient(115deg,var(--n-ac),var(--n-pan) 55%,var(--n-ac)) border-box; }
 }
 </style><!-- fin coopo-coque -->
+<style id="coopo-horizon">
+/* ==== Horizon (js/horizon.js) : la bannière choisie par le créateur d'une communauté, ses animations, la ligne « Horizon », le panneau des trois niveaux, les mises en avant ====
+   Tant qu'Horizon n'est pas en vente (HZ.ouvert), les joueurs ne voient rien de tout ça. L'orange d'Horizon ne sert qu'à lui. */
+.cm-banner.image{ background-color:#121216; background-position:center 35%; background-size:cover; background-repeat:no-repeat; } .cm-banner.image::after{ content:none; }
+.cm-banner.noir{ background:radial-gradient(70% 120% at 88% -18%,#4A4A54 0 40%,transparent 41%),radial-gradient(56% 100% at 4% 118%,#08080A 0 45%,transparent 46%),linear-gradient(120deg,#2C2C33,#17171B); }
+:is(.cm-card,.cm-pv,.n-gc) .cm-banner.image > .cm-bt{ display:none; }   /* un dessin ou une image : le nom est déjà écrit en dessous */
+.lb-g > .cm-banner.image::before{ content:""; position:absolute; inset:0; background:rgba(8,8,12,.46); }   /* à l'accueil, le nom est écrit sur l'image : elle s'assombrit pour qu'on le lise */
+/* ---- Les quatre animations. Seuls « transform » et « opacity » bougent : presque rien pour la batterie. Sans mouvement (mode léger), chacune reste un beau dessin fixe. ---- */
+.cm-deco{ overflow:hidden; } .cm-deco b{ position:absolute; display:block; }
+@keyframes hzRespire{ from{ opacity:.62; } to{ opacity:1; } }
+@keyframes hzTourne{ to{ transform:rotate(360deg); } }
+/* Lever de soleil : le ciel, les rayons, le soleil, la ligne d'horizon */
+[data-deco="soleil"] b:nth-child(1){ inset:0; background:radial-gradient(74% 150% at 74% 112%,rgba(255,206,110,.86) 0,rgba(255,132,52,.5) 36%,rgba(255,96,40,0) 74%); animation:hzRespire 5s ease-in-out infinite alternate; }
+[data-deco="soleil"] b:nth-child(2){ left:74%; top:100%; width:150cqi; height:150cqi; margin:-75cqi 0 0 -75cqi; background:repeating-conic-gradient(rgba(255,240,200,.55) 0 4deg,rgba(255,240,200,0) 7deg 13deg,rgba(255,240,200,.55) 15deg); -webkit-mask-image:radial-gradient(circle,#000 9%,rgba(0,0,0,.42) 21%,transparent 44%); mask-image:radial-gradient(circle,#000 9%,rgba(0,0,0,.42) 21%,transparent 44%); animation:hzTourne 60s linear infinite; }
+[data-deco="soleil"] b:nth-child(3){ left:74%; top:100%; width:32cqi; height:32cqi; margin:-18cqi 0 0 -16cqi; background:radial-gradient(circle,#FFFDF2 0 34%,#FFE79C 42%,#FFBE4A 52%,rgba(255,150,50,.4) 60%,rgba(255,122,47,0) 70%); animation:hzLeve 7s ease-in-out infinite alternate; }
+[data-deco="soleil"] b:nth-child(4){ left:0; right:0; bottom:0; height:2px; background:linear-gradient(90deg,rgba(255,243,207,0) 30%,#FFF6DC 74%,rgba(255,243,207,0)); }
+@keyframes hzLeve{ from{ transform:translateY(22%); } to{ transform:translateY(-16%); } }
+/* Étoiles : trois ciels qui scintillent chacun leur tour, et une étoile filante de temps en temps */
+[data-deco="etoiles"]{ background:linear-gradient(rgba(4,9,30,.62),rgba(4,9,30,.16) 88%); }
+[data-deco="etoiles"] b:nth-child(-n+3){ inset:0; background-repeat:repeat; }
+[data-deco="etoiles"] b:nth-child(1){ background-image:radial-gradient(circle at 18px 20px,#fff 0 1.4px,rgba(170,215,255,.5) 2.1px,transparent 7px),radial-gradient(circle at 96px 58px,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 150px 14px,#DDF0FF 0 1.5px,rgba(170,215,255,.5) 2.2px,transparent 7px),radial-gradient(circle at 60px 74px,#fff 0 0.8px,transparent 1.6px),radial-gradient(circle at 124px 36px,#fff 0 0.7px,transparent 1.5px),radial-gradient(circle at 174px 66px,#FFF4D2 0 1px,transparent 1.8px); background-size:187px 83px; animation:hzScintille 2.6s ease-in-out infinite alternate; }
+[data-deco="etoiles"] b:nth-child(2){ background-image:radial-gradient(circle at 46px 40px,#FFF4D2 0 1.8px,rgba(255,235,180,.5) 2.5px,transparent 8px),radial-gradient(circle at 128px 74px,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 201px 30px,#fff 0 1.2px,rgba(170,215,255,.5) 1.9px,transparent 7px),radial-gradient(circle at 82px 12px,#fff 0 0.8px,transparent 1.6px),radial-gradient(circle at 164px 52px,#CFE8FF 0 0.9px,transparent 1.7px),radial-gradient(circle at 14px 86px,#fff 0 0.8px,transparent 1.6px); background-size:233px 97px; animation:hzScintille 3.7s ease-in-out -1.5s infinite alternate; }
+[data-deco="etoiles"] b:nth-child(3){ background-image:radial-gradient(circle at 70px 12px,#fff 0 0.9px,transparent 1.7px),radial-gradient(circle at 12px 66px,#CFE8FF 0 1.1px,transparent 1.9px),radial-gradient(circle at 110px 88px,#fff 0 0.9px,transparent 1.7px),radial-gradient(circle at 36px 34px,#fff 0 0.6px,transparent 1.4px),radial-gradient(circle at 92px 52px,#fff 0 0.7px,transparent 1.5px),radial-gradient(circle at 128px 28px,#fff 0 0.6px,transparent 1.4px),radial-gradient(circle at 54px 96px,#FFF4D2 0 0.8px,transparent 1.6px); background-size:141px 109px; animation:hzScintille 4.9s ease-in-out -3s infinite alternate; }
+[data-deco="etoiles"] b:nth-child(4){ right:-40%; top:-4%; width:38%; height:2.5px; border-radius:3px; opacity:0; background:linear-gradient(90deg,#fff,rgba(190,225,255,.55) 30%,rgba(190,225,255,0)); transform:rotate(-20deg); animation:hzFile 6.5s ease-in infinite; }
+@keyframes hzScintille{ from{ opacity:.25; } to{ opacity:1; } }
+@keyframes hzFile{ 0%,58%{ opacity:0; transform:translate(0,0) rotate(-20deg); } 61%{ opacity:1; } 72%{ opacity:.9; } 76%,100%{ opacity:0; transform:translate(-165cqi,60cqi) rotate(-20deg); } }
+/* Braises : la lueur du feu, et deux nuées de braises qui montent */
+[data-deco="braises"]{ -webkit-mask-image:linear-gradient(to top,#000 38%,rgba(0,0,0,.05)); mask-image:linear-gradient(to top,#000 38%,rgba(0,0,0,.05)); }
+[data-deco="braises"] b:nth-child(1){ inset:0; background:radial-gradient(86% 104% at 50% 118%,rgba(255,150,40,.95),rgba(255,84,16,.6) 38%,rgba(255,60,10,0) 76%); animation:hzRespire 1.9s ease-in-out infinite alternate; }
+[data-deco="braises"] b:nth-child(2){ inset:0 -20px -132px; background-image:radial-gradient(circle at 24px 30px,#FFE7A8 0 1.7px,rgba(255,140,45,.6) 2.4px,transparent 7px),radial-gradient(circle at 92px 84px,#FFD98E 0 1.3px,rgba(255,120,35,.5) 2.0px,transparent 5px),radial-gradient(circle at 140px 48px,#FFF3CF 0 2.2px,rgba(255,150,50,.65) 2.9px,transparent 9px),radial-gradient(circle at 60px 118px,#FFC96E 0 1.4px,rgba(255,120,35,.5) 2.1px,transparent 5px),radial-gradient(circle at 116px 12px,#FFE2A0 0 1.2px,rgba(255,120,35,.5) 1.9px,transparent 5px),radial-gradient(circle at 8px 96px,#FFB44E 0 1px,transparent 1.8px),radial-gradient(circle at 76px 46px,#FFEFC2 0 1px,rgba(255,120,35,.5) 1.7px,transparent 5px); background-size:168px 132px; animation:hzMonte 5.5s linear infinite; }
+[data-deco="braises"] b:nth-child(3){ inset:0 -20px -98px; background-image:radial-gradient(circle at 40px 20px,#FFB44E 0 1.1px,transparent 1.9px),radial-gradient(circle at 104px 66px,#FFE2A0 0 1.3px,rgba(255,120,35,.5) 2.0px,transparent 5px),radial-gradient(circle at 12px 80px,#FF9C40 0 1px,transparent 1.8px),radial-gradient(circle at 72px 48px,#FFD27A 0 0.9px,transparent 1.7px),radial-gradient(circle at 118px 14px,#FFC05E 0 1.1px,transparent 1.9px),radial-gradient(circle at 56px 92px,#FFE7A8 0 1.2px,rgba(255,120,35,.5) 1.9px,transparent 5px); background-size:127px 98px; animation:hzMonte2 3.6s linear infinite; }
+@keyframes hzMonte{ 25%{ transform:translate(7px,-33px); } 50%{ transform:translate(0,-66px); } 75%{ transform:translate(-7px,-99px); } to{ transform:translate(0,-132px); } }
+@keyframes hzMonte2{ 25%{ transform:translate(-5px,-24.5px); } 50%{ transform:translate(0,-49px); } 75%{ transform:translate(5px,-73.5px); } to{ transform:translate(0,-98px); } }
+/* Vagues : trois vagues d'écume, de plus en plus près */
+[data-deco="vagues"] b{ left:0; bottom:-3px; width:calc(100% + 280px); background-repeat:repeat-x; background-position:0 100%; }
+[data-deco="vagues"] b:nth-child(1){ height:58%; background-size:280px 100%; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 60' preserveAspectRatio='none'%3E%3Cpath d='M0 24C47 4 93 4 140 24S233 44 280 24V60H0Z' fill='%23fff' fill-opacity='.24'/%3E%3C/svg%3E"); animation:hzVague 11s linear infinite; }
+[data-deco="vagues"] b:nth-child(2){ height:44%; background-size:200px 100%; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 26C33 6 67 6 100 26S167 46 200 26V60H0Z' fill='%23fff' fill-opacity='.34'/%3E%3C/svg%3E"); animation:hzVague2 7s linear infinite reverse; }
+[data-deco="vagues"] b:nth-child(3){ height:27%; background-size:240px 100%; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 60' preserveAspectRatio='none'%3E%3Cpath d='M0 28C40 6 80 6 120 28S200 50 240 28V60H0Z' fill='%23fff' fill-opacity='.62'/%3E%3C/svg%3E"); animation:hzVague3 5s linear infinite; }
+@keyframes hzVague{ to{ transform:translateX(-280px); } } @keyframes hzVague2{ to{ transform:translateX(-200px); } } @keyframes hzVague3{ to{ transform:translateX(-240px); } }
+/* ---- La ligne « Horizon », sur la page de la communauté ---- */
+.hz-ic{ width:22px; height:22px; flex:none; }
+.hz-z:empty{ display:none; } html.nv .hz-z{ padding:14px 16px 0; }
+html.nv.nv.nv body .hz-l{ display:flex; align-items:center; gap:12px; width:100%; min-height:58px; padding:8px 12px 8px 10px; border:0; border-radius:16px; background:linear-gradient(100deg,rgba(255,170,60,.26),rgba(255,122,47,.1)); color:var(--n-tx); font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.hz-r{ flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:linear-gradient(165deg,#FFD873,#FF7A2F); color:#3B1500; }
+.hz-l > span{ flex:1 1 auto; min-width:0; display:grid; line-height:1.3; } .hz-l b{ font:700 15.5px/1.3 var(--fb); } .hz-l small{ font-size:13.5px; color:var(--n-mu); }
+.hz-l > svg{ flex:none; width:20px; height:20px; color:var(--n-mu); }
+@media (min-width:1000px){ .hz-l > svg{ display:none; } .hz-l small{ font-size:13px; } }   /* la colonne est étroite : la place est pour les mots */
+html.nv .hz-l:focus-visible, html.nv .hz-niv:focus-visible, html.nv .hz-an button:focus-visible{ outline:2px solid var(--n-tx); outline-offset:2px; }
+/* ---- Le panneau ---- */
+html.nv .hz-fe .n-f-h h3{ display:flex; align-items:center; gap:8px; }
+.hz-ap{ isolation:isolate; } .hz-ap > p{ margin:0 0 8px; font-size:14px; line-height:1.4; color:var(--n-mu); }
+html.nv.nv.nv body .hz-ap .cm-card{ cursor:default; transform:none; } html.nv .hz-ap .cm-banner .cm-in{ display:none; } html.nv.nv.nv.nv body .hz-ap .cm-card.hz-c{ margin-inline:2px; box-shadow:0 0 0 2px #FF9F3B; } html.nv .hz-ap .cm-body{ padding:34px 16px 14px; }
+.hz-nivs{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:14px 0 0; }
+html.nv.nv.nv body .hz-niv{ display:grid; align-content:start; gap:2px; min-height:86px; padding:10px 8px 10px 10px; border:0; border-radius:14px; background:var(--n-b1); color:var(--n-tx); font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.hz-niv small{ font:600 12px/1.3 var(--fb); color:var(--n-mu); } .hz-niv b{ font:700 14.5px/1.25 var(--fb); } .hz-niv span{ align-self:end; margin-top:2px; font-size:12.5px; line-height:1.3; color:var(--n-mu); }
+html.nv.nv.nv body .hz-niv[aria-pressed="true"]{ box-shadow:0 0 0 2px var(--n-tx); } html.nv.nv.nv body .hz-niv.on{ background:linear-gradient(165deg,rgba(255,190,80,.34),rgba(255,122,47,.16)); } .hz-niv.on small{ color:var(--n-tx); }
+.hz-jauge{ display:flex; gap:9px; margin:16px 0 0; } .hz-jauge span{ display:flex; gap:3px; } .hz-jauge i{ flex:1 1 0; height:11px; border-radius:4px; background:var(--n-b2); }
+.hz-jauge i.on{ background:linear-gradient(100deg,#FFC24B,#FF7A2F); } .hz-jauge i.plus{ background:rgba(255,150,50,.28); box-shadow:inset 0 0 0 1.5px #FF9336; }
+.hz-etat{ margin:10px 0 0; font-size:15px; line-height:1.45; } .hz-etat small{ display:block; margin-top:2px; font-size:13px; color:var(--n-mu); } .hz-choix{ margin-top:12px; }
+.hz-offre{ display:flex; align-items:center; gap:14px; margin:14px 0 0; padding:12px; border-radius:16px; background:var(--n-b1); } .hz-offre p{ flex:1 1 auto; min-width:0; margin:0; font-size:14.5px; line-height:1.4; }
+.hz-n{ flex:none; display:flex; align-items:center; gap:4px; } .hz-n output{ min-width:30px; font:700 21px/1 var(--fd); text-align:center; font-variant-numeric:tabular-nums; } html.nv.nv.nv body .hz-n .n-rond{ font:600 22px/1 var(--fb); } html.nv.nv.nv body .hz-n .n-rond:disabled{ opacity:.35; cursor:default; }
+.hz-note{ margin:12px 0 0; }
+@media (min-width:700px){ html.nv dialog.hz-fe{ width:min(520px,calc(100% - 32px)); } }
+/* ---- L'animation, dans la feuille « La bannière de ta communauté » ---- */
+html.nv .ban-vue .p-ban{ container-type:inline-size; } html.nv .ban-vue .cm-deco b{ padding:0; }   /* les couches se mesurent sur l'aperçu, et ce ne sont pas des titres */
+.hz-an{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 8px; } .hz-an.quatre{ grid-template-columns:repeat(4,minmax(0,1fr)); margin:12px 0 0; }
+html.nv.nv.nv body .hz-an button{ display:grid; gap:5px; padding:0; border:0; background:none; color:var(--n-tx); font:500 13px/1.25 var(--fb); text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent; } .hz-an .cm-banner{ display:block; border-radius:10px; } html.nv.nv.nv body .hz-an.quatre button{ align-content:start; font-size:12px; } html.nv .hz-an button[aria-pressed="true"] .cm-banner{ box-shadow:0 0 0 2px var(--n-pan),0 0 0 4.5px var(--n-tx); }
+/* ---- Les mises en avant, tout en haut de la page Communautés ---- */
+.hz-une[hidden]{ display:none; } .hz-une{ margin:0 0 20px; }
+html.nv .hz-une-t{ display:flex; align-items:center; gap:8px; margin:0 0 10px; font:700 17px/1.3 var(--fb); color:var(--n-tx); } .hz-une-t .hz-ic{ color:#FF8A2E; }
+.hz-une-l{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; padding:2px; }
+html.nv.nv.nv body .cm-card.hz-c{ box-shadow:0 0 0 2px #FF9F3B,0 14px 34px -18px rgba(255,130,40,.8); }
+@media (max-width:699px){ .hz-une-l{ display:flex; gap:12px; margin-inline:-16px; padding:3px 16px 8px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding:16px; scrollbar-width:none; } .hz-une-l::-webkit-scrollbar{ display:none; } .hz-une-l > .cm-card{ flex:0 0 86%; scroll-snap-align:start; } .hz-une-l > .cm-card:only-child{ flex-basis:100%; } }
+</style><!-- fin coopo-horizon -->
 <style id="coopo-accueil">
 /* ==== v78 — L'accueil : le lobby (js/accueil.js) ====
    La scène (.lb) : mes cartes, la fiche de celle que je touche, « Je suis dispo ». Dessous (.lb-sous) : ce qui m'attend, des joueurs pour moi, mes groupes, le prochain tournoi, à la une.
@@ -3960,14 +4036,14 @@ html.nv:is([data-skin="soft"],[data-skin="esth"]) .lb{ --zp:.84; } @media (max-w
 <body>
 <!-- v75 — Avec la balise de sécurité de la page (Content-Security-Policy, en haut), Chrome ne regarde pas la suite d'avance : il demandait les fichiers du code un par un, chacun attendant le précédent.
      Annoncés ici, ils partent tous ensemble : sur une connexion mobile lente, le site est prêt en 3 s au lieu de 8,5. Mêmes fichiers, même ordre, même ?v= que les <script> plus bas (tests/coherence.js). -->
-<link rel="preload" as="script" href="js/ouverture.js?v=85"><link rel="preload" as="script" href="js/base.js?v=85"><link rel="preload" as="script" href="js/navigation.js?v=85"><link rel="preload" as="script" href="js/coque.js?v=85"><link rel="preload" as="script" href="js/bannieres.js?v=85"><link rel="preload" as="script" href="js/pages.js?v=85"><link rel="preload" as="script" href="js/fiche.js?v=85"><link rel="preload" as="script" href="js/accueil.js?v=85"><link rel="preload" as="script" href="js/themes.js?v=85"><link rel="preload" as="script" href="js/boutique.js?v=85"><link rel="preload" as="script" href="js/appareil.js?v=85"><link rel="preload" as="script" href="js/apparence.js?v=85"><link rel="preload" as="script" href="js/connexion.js?v=85"><link rel="preload" as="script" href="js/mates.js?v=85"><link rel="preload" as="script" href="js/cherche.js?v=85"><link rel="preload" as="script" href="js/messages.js?v=85"><link rel="preload" as="script" href="js/appels.js?v=85"><link rel="preload" as="script" href="js/medias.js?v=85"><link rel="preload" as="script" href="js/sessions-flammes.js?v=85"><link rel="preload" as="script" href="js/groupes.js?v=85"><link rel="preload" as="script" href="js/communaute.js?v=85"><link rel="preload" as="script" href="js/pages-infos.js?v=85"><link rel="preload" as="script" href="js/firebase.js?v=85"><link rel="preload" as="script" href="js/demarrage.js?v=85">
+<link rel="preload" as="script" href="js/ouverture.js?v=86"><link rel="preload" as="script" href="js/base.js?v=86"><link rel="preload" as="script" href="js/navigation.js?v=86"><link rel="preload" as="script" href="js/coque.js?v=86"><link rel="preload" as="script" href="js/bannieres.js?v=86"><link rel="preload" as="script" href="js/pages.js?v=86"><link rel="preload" as="script" href="js/fiche.js?v=86"><link rel="preload" as="script" href="js/accueil.js?v=86"><link rel="preload" as="script" href="js/themes.js?v=86"><link rel="preload" as="script" href="js/boutique.js?v=86"><link rel="preload" as="script" href="js/appareil.js?v=86"><link rel="preload" as="script" href="js/apparence.js?v=86"><link rel="preload" as="script" href="js/connexion.js?v=86"><link rel="preload" as="script" href="js/mates.js?v=86"><link rel="preload" as="script" href="js/cherche.js?v=86"><link rel="preload" as="script" href="js/messages.js?v=86"><link rel="preload" as="script" href="js/appels.js?v=86"><link rel="preload" as="script" href="js/medias.js?v=86"><link rel="preload" as="script" href="js/sessions-flammes.js?v=86"><link rel="preload" as="script" href="js/groupes.js?v=86"><link rel="preload" as="script" href="js/horizon.js?v=86"><link rel="preload" as="script" href="js/communaute.js?v=86"><link rel="preload" as="script" href="js/pages-infos.js?v=86"><link rel="preload" as="script" href="js/firebase.js?v=86"><link rel="preload" as="script" href="js/demarrage.js?v=86">
 <!-- L'écran d'ouverture : js/ouverture.js, chargé avant tout le reste, y dessine un des dix logos animés sur téléphone ou une des huit scènes sur ordinateur. Sans lui, le logo fixe reste affiché. -->
 <div id="splash" role="status" aria-live="polite">
   <svg class="sp-logo" viewBox="-23.5 -27 360 360" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" transform="translate(156.5 153) scale(.975) translate(-156.5 -153)" d="M 218.7417 19.1943 C 203.5353 13.5325, 185.6913 15.2392, 173.6353 23.5207 C 167.5507 27.8597, 163.1614 33.0621, 151.8856 49.9924 C 135.9535 73.5875, 134.6741 74.0035, 102.4917 64.5451 C 77.4312 57.3511, 70.4887 56.576, 56.632 59.7764 C 23.0082 67.6146, 1.117 109.1312, 15.8497 137.6134 C 21.7894 149.1256, 30.2827 155.4149, 56.3376 167.6864 C 78.0356 177.9043, 78.7212 179.9168, 69.4138 208.8377 C 62.2207 230.8965, 61.1296 236.3864, 61.9525 246.5611 C 65.1407 288.2389, 123.7862 304.662, 154.3929 272.4497 C 156.7857 269.9052, 163.0651 260.8289, 168.7115 251.849 C 184.8642 226.0718, 186.1936 225.5692, 213.1155 235.3391 C 239.7776 244.959, 248.046 246.0377, 262.6625 242.1212 C 294.5409 233.5062, 313.4107 190.8226, 296.6682 165.2215 C 290.841 156.3146, 284.1896 151.4351, 263.0282 140.4878 C 233.2529 125.26, 233.4493 125.7198, 246.1817 96.4668 C 253.9764 78.5659, 255.981 71.2939, 255.5874 62.1755 C 254.6772 43.7521, 240.6469 27.4534, 218.7417 19.1943 M 183.1581 102.2267 C 181.8885 103.2258, 178.1163 106.3595, 174.7172 109.2468 C 154.9462 125.8912, 141.3628 129.0185, 116.4219 122.8172 C 108.7401 120.9225, 106.8679 120.7653, 105.7081 122.1742 C 104.6349 123.633, 105.2875 124.7026, 111.7683 131.6775 C 129.8154 151.2191, 133.0998 162.9303, 128.1003 190.9898 C 125.5304 205.4409, 126.3964 205.9409, 137.6765 196.4032 C 158.5074 178.5231, 169.3856 175.6815, 197.2817 181.1641 C 211.223 184.017, 212.5426 182.9313, 205.2092 175.2333 C 183.7882 152.9355, 179.9878 140.118, 185.7971 111.2559 C 187.7624 101.6519, 186.9304 99.093, 183.1581 102.2267"/></svg>
   <div class="sp-ecran" id="sp-ecran" aria-hidden="true"></div>
   <div class="sp-txt"><p id="sp-tip"></p><p id="sp-msg">Chargement…</p></div>
 </div>
-<script src="js/ouverture.js?v=85"></script>
+<script src="js/ouverture.js?v=86"></script>
 <script>/* garde-fou (il ne dépend d'aucun fichier) : un fichier de js/ n'arrive pas, le navigateur est trop vieux pour le lire, ou rien n'a démarré au bout de 12 secondes → un message et un bouton, jamais une page vide.
    Chaque fichier est indispensable, sauf ouverture.js (le dessin de cet écran). Si le site finit par arriver, le message s'en va tout seul ; si le réseau revient, la page se recharge.
    tard : une seconde et demie après, une page restée vide compte aussi (elle peut l'être un court instant : redirection vers la connexion). */
@@ -4003,28 +4079,29 @@ addEventListener('online',function(){if(p)location.reload();});})();</script>
 
 <!-- v22 — Le code du site est dans js/ : ces fichiers sont chargés dans cet ordre et se partagent tout ce qu'ils déclarent.
      ?v=77 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
-<script src="js/base.js?v=85"></script>
-<script src="js/navigation.js?v=85"></script>
-<script src="js/coque.js?v=85"></script>
-<script src="js/bannieres.js?v=85"></script>
-<script src="js/pages.js?v=85"></script>
-<script src="js/fiche.js?v=85"></script>
-<script src="js/accueil.js?v=85"></script>
-<script src="js/themes.js?v=85"></script>
-<script src="js/boutique.js?v=85"></script>
-<script src="js/appareil.js?v=85"></script>
-<script src="js/apparence.js?v=85"></script>
-<script src="js/connexion.js?v=85"></script>
-<script src="js/mates.js?v=85"></script>
-<script src="js/cherche.js?v=85"></script>
-<script src="js/messages.js?v=85"></script>
-<script src="js/appels.js?v=85"></script>
-<script src="js/medias.js?v=85"></script>
-<script src="js/sessions-flammes.js?v=85"></script>
-<script src="js/groupes.js?v=85"></script>
-<script src="js/communaute.js?v=85"></script>
-<script src="js/pages-infos.js?v=85"></script>
-<script src="js/firebase.js?v=85"></script>
-<script src="js/demarrage.js?v=85"></script>
+<script src="js/base.js?v=86"></script>
+<script src="js/navigation.js?v=86"></script>
+<script src="js/coque.js?v=86"></script>
+<script src="js/bannieres.js?v=86"></script>
+<script src="js/pages.js?v=86"></script>
+<script src="js/fiche.js?v=86"></script>
+<script src="js/accueil.js?v=86"></script>
+<script src="js/themes.js?v=86"></script>
+<script src="js/boutique.js?v=86"></script>
+<script src="js/appareil.js?v=86"></script>
+<script src="js/apparence.js?v=86"></script>
+<script src="js/connexion.js?v=86"></script>
+<script src="js/mates.js?v=86"></script>
+<script src="js/cherche.js?v=86"></script>
+<script src="js/messages.js?v=86"></script>
+<script src="js/appels.js?v=86"></script>
+<script src="js/medias.js?v=86"></script>
+<script src="js/sessions-flammes.js?v=86"></script>
+<script src="js/groupes.js?v=86"></script>
+<script src="js/horizon.js?v=86"></script>
+<script src="js/communaute.js?v=86"></script>
+<script src="js/pages-infos.js?v=86"></script>
+<script src="js/firebase.js?v=86"></script>
+<script src="js/demarrage.js?v=86"></script>
 </body>
 </html>

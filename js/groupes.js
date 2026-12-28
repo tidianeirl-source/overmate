@@ -141,7 +141,7 @@ function viewGroup(id){ EDIT=null; chatMotif();
   viewGroup._tried=false;
   if(!gIn(g)){ const invited=(g.invited||[]).includes(myId());
     app.innerHTML=`<div class="wrap page n-page g-join-page">${nHaut('Groupe',{ret:'#/groupes/communautes',pc:1})}<section class="n-corps g-join n-gc">${cmBanner(g)}<div class="n-gc-av">${gAvatar(g,64)}</div><h2>${esc(g.name)}</h2><p class="n-gc-m">${esc(g.game||'Tous les jeux')} · ${g.members.length} membre${g.members.length>1?'s':''} · ${g.private?'privé':'public'}</p>${g.desc?`<p class="n-gc-d">${esc(g.desc)}</p>`:''}
-      ${(g.kicked||[]).includes(myId())?'<p class="muted">Tu ne peux plus rejoindre ce groupe.</p>':g.members.length>=GROUP_MAX?'<p class="muted">Ce groupe est complet.</p>':(!g.private||invited)?'<button class="n-pil ac" id="gjoin">Rejoindre le groupe</button>':'<p class="muted">Ce groupe est privé : il faut une invitation.</p>'}</section></div>`;
+      ${(g.kicked||[]).includes(myId())?'<p class="muted">Tu ne peux plus rejoindre ce groupe.</p>':g.members.length>=GROUP_MAX?'<p class="muted">Ce groupe est complet.</p>':(!g.private||invited)?'<button class="n-pil ac" id="gjoin">Rejoindre le groupe</button>':'<p class="muted">Ce groupe est privé : il faut une invitation.</p>'}${hzModere(g)}</section></div>`;
     dmFit();
     document.getElementById('gjoin')?.addEventListener('click',async ev=>{ ev.currentTarget.disabled=true; if(await DB.joinGroup(id)){ toast('Tu as rejoint le groupe'); route(); } else ev.currentTarget.disabled=false; }); return; }
   (S.gseen=S.gseen||{})[id]=Date.now(); save(); renderNotifBadge();
@@ -149,7 +149,7 @@ function viewGroup(id){ EDIT=null; chatMotif();
       <div class="chat-calls">${g.members.length<GROUP_MAX?`<button class="n-rond" type="button" id="g-add" aria-label="Ajouter des mates" title="Ajouter des mates">${NI.mateplus}</button>`:''}<button class="n-rond g-mb-btn" type="button" id="g-mb" aria-label="Membres du groupe" title="Membres du groupe">${NI.membres}</button></div></div>
     <div class="chat-box" id="chatbox"><p class="muted" style="margin:auto">Chargement des messages…</p></div>${typingHTML()}${qrHTML()}
     ${composerHTML(gPh(g),!gHasMinor(g))}${cpanelHTML()}</div></div>`;
-  gCoteWire(document.getElementById('g-cote'),id);
+  gCoteWire(document.getElementById('g-cote'),id); hzDemande(g);
   document.getElementById('ginfo').onclick=()=>groupInfo(id); document.getElementById('g-mb').onclick=()=>groupInfo(id);
   document.getElementById('g-add')?.addEventListener('click',()=>groupInvite(id));
   const sendG=(text,voice,photo,sticker)=>{ const rp=takeReply('g',id); return DB.queueSend(()=>DB.sendGroupMessage(id,text,voice,photo,sticker,rp,gChan(gById(id)))); };   // v11 — un message par seconde au plus, dans l'ordre ; v13 — avec la réponse en cours
@@ -179,20 +179,20 @@ function gSalonsHTML(g){ const cs=gChans(g), cur=gChan(g), admin=g.owner===myId(
   return `<div class="n-t"><span>Salons</span>${admin?`<button type="button" data-g-chans>${cs.length?'Gérer':'Créer un salon'}</button>`:''}</div><div class="n-sals">${row('','général')}${cs.map(c=>row(c[0],c[1])).join('')}</div>`; }
 function gMembresHTML(g){ const L=g.members.map(u=>[u,gPlayer(u)]).filter(x=>x[1]), on=p=>p.id==='me'||p.id===myId()||isOnline(p), R=[['Admin',L.filter(x=>x[0]===g.owner),'admin'],['Modérateurs',L.filter(x=>x[0]!==g.owner&&(g.mods||[]).includes(x[0])),'mod'],['En ligne',L.filter(x=>!gRole(g,x[0])&&on(x[1])),''],['Hors ligne',L.filter(x=>!gRole(g,x[0])&&!on(x[1])),'off']];
   return R.filter(r=>r[1].length).map(([t,l,c])=>`<div class="n-t"><span>${t} – ${l.length}</span></div>${l.map(([u,p])=>`<a class="n-mb${plqOn(p)}${on(p)?'':' off'}" href="#/${u===myId()||p.id==='me'?'profil':'joueur/'+esc(u)}">${plq(p)}<span class="n-ph">${avatar(p,36)}${on(p)?'<i></i>':''}</span><div><b${c&&c!=='off'?` class="r-${c}"`:''}><span>${esc(p.name)}</span>${modBadge(p)}</b>${dispoActive(p)?`<small>Dispo · ${esc(p.dispo.game||'tous les jeux')}</small>`:pStatus(p)?`<small>${esc(pStatus(p))}</small>`:''}</div></a>`).join('')}`).join(''); }
-const gCarte = g => { const n=gOn(g), full=g.members.length>=GROUP_MAX; return `<section class="n-gc">${cmBanner(g)}<div class="n-gc-av">${gAvatar(g,64)}</div><h2>${esc(g.name)}${g.private?NI.verrou:''}</h2><p class="n-gc-m">${n?`<i></i>${n} en ligne · `:''}${g.members.length} membre${g.members.length>1?'s':''}${g.game?' · '+esc(g.game):''}</p>${g.desc?`<p class="n-gc-d">${esc(g.desc)}</p>`:''}
+const gCarte = g => { const n=gOn(g), full=g.members.length>=GROUP_MAX; return `<section class="n-gc">${cmBanner(g)}<div class="n-gc-av">${gAvatar(g,64)}</div><h2>${esc(g.name)}${g.private?NI.verrou:''}</h2><p class="n-gc-m">${n?`<i></i>${n} en ligne · `:''}${g.members.length} membre${g.members.length>1?'s':''}${g.game?' · '+esc(g.game):''}</p>${g.desc?`<p class="n-gc-d">${esc(g.desc)}</p>`:''}${hzZone(g)}
     <div class="n-gc-a">${full?'':`<button class="n-pil" type="button" data-g-inv>${NI.mateplus}Inviter</button>`}<button class="n-rond" type="button" data-g-info aria-label="Infos du groupe" title="Infos du groupe">${NI.info}</button><button class="n-rond" type="button" data-g-menu aria-haspopup="menu" aria-expanded="false" aria-label="Plus d'actions" title="Plus d'actions">${NI.points}</button></div></section>`; };
 function gCoteWire(root,id){ if(!root||root.dataset.w) return; root.dataset.w='1'; root.addEventListener('click',e=>{ const t=e.target, g=gById(id); if(!g) return;
     if(t.closest('[data-g-inv]')) groupInvite(id); else if(t.closest('[data-g-info]')) groupInfo(id); else if(t.closest('[data-g-chans]')) gChansDialog(id);
     else if(t.closest('[data-g-menu]')) gMenu(t.closest('[data-g-menu]'),g);
     else { const c=t.closest('[data-chan]'); if(c) gSalonOpen(id,c.dataset.chan); } }); }
 function gMenu(btn,g){ const mu=rowMuted('g',g.id), pin=gPinned(g.id), adm=g.owner===myId();
-  cqMenu(btn,[[PIN_SVG,pin?'Retirer l\'épingle':'Épingler',()=>{ if(toggleGPin(g.id)) rowRefresh(); }],[mu?RM_SVG.bell:RM_SVG.mute,mu?'Réactiver les notifications':'Couper les notifications',()=>{ toggleMute('g',g.id); rowRefresh(); }],...(adm?[[NI.crayon,'Modifier le groupe',()=>groupForm(g)]]:[[RM_SVG.flag,'Signaler',()=>groupReportDialog(g)]]),[adm?RM_SVG.del:RM_SVG.leave,adm?'Supprimer le groupe':'Quitter le groupe',()=>groupOutDialog(g),0,1]],g.name); }
+  cqMenu(btn,[[PIN_SVG,pin?'Retirer l\'épingle':'Épingler',()=>{ if(toggleGPin(g.id)) rowRefresh(); }],[mu?RM_SVG.bell:RM_SVG.mute,mu?'Réactiver les notifications':'Couper les notifications',()=>{ toggleMute('g',g.id); rowRefresh(); }],...(adm?[[NI.crayon,'Modifier le groupe',()=>groupForm(g)],...(hzNiv(g)?[[IMG_SVG,'Changer la bannière',()=>hzBanniere(g.id)]]:[])]:[[RM_SVG.flag,'Signaler',()=>groupReportDialog(g)]]),[adm?RM_SVG.del:RM_SVG.leave,adm?'Supprimer le groupe':'Quitter le groupe',()=>groupOutDialog(g),0,1]],g.name); }
 // ouvrir un salon : on va à la discussion, ou on change juste de salon si elle est déjà ouverte
 function gSalonOpen(id,k){ GCH[id]=k; if(location.hash!=='#/groupe/'+id){ location.hash='#/groupe/'+id; return; } gChansRefresh(id); if(typeof endReply==='function') endReply(); const b=document.getElementById('chatbox'); if(b) b.scrollTop=b.scrollHeight; }
 function viewSalons(id){ if(dataPending()) return loadingView('Groupe'); if(!S.me) return needProfile('Groupes'); const g=gById(id);
   if(!id||!g||!gIn(g)||!navPhone()){ navRemplace('#/groupe'+(id?'/'+id:'')); return; }   // ordinateur, ou groupe où l'on n'est pas : la page du groupe s'en occupe
   app.innerHTML=`<div class="wrap page n-page n-sal">${gCarte(g)}<div class="n-corps"><div id="g-sal">${gSalonsHTML(g)}</div><div id="g-mem">${gMembresHTML(g)}</div></div></div>`;
-  gCoteWire(app.firstElementChild,id);
+  gCoteWire(app.firstElementChild,id); hzDemande(g);
   DB.fetchPlayers(g.members).then(ch=>{ const m=document.getElementById('g-mem'), g2=gById(id); if(ch&&m&&g2&&location.hash==='#/salons/'+id) m.innerHTML=gMembresHTML(g2); }).catch(()=>{}); }
 let GMSGS={};   // messages du groupe ouvert
 /* ---- v28 — Salons dans un groupe, façon Discord (#général, #ranked…) ----
@@ -249,7 +249,7 @@ function groupInfo(id){ const g=gById(id); if(!g) return; const me=myId(), role=
   const order=u=>u===g.owner?0:(g.mods||[]).includes(u)?1:2, mem=[...g.members].sort((a,b)=>order(a)-order(b));
   modal(`<div class="g-info-head">${gAvatar(g,64)}<div><h3>${esc(g.name)}</h3><span class="muted">${esc(g.game||'Tous les jeux')} · ${g.private?'privé':'public'} · ${g.members.length}/${GROUP_MAX} membres</span></div></div>
     ${g.desc?`<p class="g-desc">${esc(g.desc)}</p>`:''}
-    <div class="g-acts">${g.members.length<GROUP_MAX?'<button class="btn btn-sm btn-ac" id="g-invite">Ajouter des mates</button>':''}${admin?'<button class="btn btn-sm" id="g-edit">Modifier</button>':''}</div>
+    <div class="g-acts">${g.members.length<GROUP_MAX?'<button class="btn btn-sm btn-ac" id="g-invite">Ajouter des mates</button>':''}${admin?'<button class="btn btn-sm" id="g-edit">Modifier</button>':''}${hzModere(g)}</div>
     ${(g.invited||[]).length?`<p class="muted g-wait">${g.invited.length} invitation${g.invited.length>1?'s':''} en attente : ${g.invited.slice(0,6).map(u=>{ const p=gPlayer(u); return esc(p?p.name:'un joueur'); }).join(', ')}${g.invited.length>6?'…':''}</p>`:''}
     <b class="g-sub">Membres</b><div class="g-members">${mem.map(u=>{ const p=gPlayer(u), r=gRole(g,u), isMe=u===me;
       const acts = !isMe&&u!==g.owner&&(admin||(role==='mod'&&!r)), nm=p?p.name:'ce joueur';
@@ -264,7 +264,7 @@ function groupInfo(id){ const g=gById(id); if(!g) return; const me=myId(), role=
       cqMenu(b,[[NI.carte,'Voir le profil',()=>{ d.close(); location.hash='#/joueur/'+u; }],...(admin?[[NI.bouclier,mod?'Retirer le rôle de modérateur':'Nommer modérateur',role2]]:[]),
         [RM_SVG.leave,'Retirer du groupe',()=>cqMenu(b,[[RM_SVG.leave,`Oui, retirer ${esc(nm)}`,kick,0,1],[NI.croix,'Annuler',()=>{}]],'Confirmer'),0,1]],nm); });
     d.querySelector('#g-leave')?.addEventListener('click',async ev=>{ const b=ev.currentTarget; if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Confirmer : quitter'; return; } b.disabled=true; if(await DB.leaveGroup(id)){ d.close(); toast('Tu as quitté le groupe'); navRemplace(navPhone()?'#/messages':'#/groupe'); } else b.disabled=false; });
-    d.querySelector('#g-del')?.addEventListener('click',async ev=>{ const b=ev.currentTarget; if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Confirmer : tout supprimer'; return; } b.disabled=true; b.textContent='Suppression…'; if(await DB.deleteGroup(id)){ d.close(); toast('Groupe supprimé'); navRemplace(navPhone()?'#/messages':'#/groupe'); } else { b.disabled=false; b.textContent='Supprimer le groupe'; } }); }); }
+    d.querySelector('#g-del')?.addEventListener('click',async ev=>{ const b=ev.currentTarget; if(!b.dataset.sure){ b.dataset.sure=1; b.textContent=hzTotal(hzListe(g))?'Confirmer : tout supprimer, et ses Horizon':'Confirmer : tout supprimer'; return; } b.disabled=true; b.textContent='Suppression…'; if(await DB.deleteGroup(id)){ d.close(); toast('Groupe supprimé'); navRemplace(navPhone()?'#/messages':'#/groupe'); } else { b.disabled=false; b.textContent='Supprimer le groupe'; } }); }); }
 // « Ajouter des mates » : les mates cochés reçoivent une invitation et entrent dans le groupe en un clic (fromInfo : ouvert depuis les infos du groupe)
 function groupInvite(id,fromInfo){ const g=gById(id); if(!g) return; const can=matesList().filter(p=>!g.members.includes(p.id)&&!(g.kicked||[]).includes(p.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'fr')), left=GROUP_MAX-g.members.length;
   const free=can.filter(p=>!(g.invited||[]).includes(p.id));
@@ -282,8 +282,7 @@ function groupInvite(id,fromInfo){ const g=gById(id); if(!g) return; const can=m
    En haut : des catégories (les jeux des groupes) et une recherche. Puis un grand titre, les plus grandes communautés, un tri, et une grille de cartes :
    une bannière, la photo du groupe à cheval dessus, le nom, « jeu · membres », la description.
    Une communauté = un groupe public qui existe déjà : rien de nouveau n'est enregistré (v30 : cmPool, les groupes publics, les miens compris).
-   La bannière est dessinée à partir du nom du groupe (les groupes n'ont pas d'image de bannière).
-   PLUS TARD (Hype) : une décoration animée de bannière pourra se poser dans <i class="cm-deco" data-deco="…"> — voir .cm-deco dans le bloc de styles « coopo-commu ».
+   La bannière est dessinée à partir du nom du groupe. Avec des Horizon (js/horizon.js), le créateur choisit la sienne, puis une animation (<i class="cm-deco" data-deco="…">).
    v30 — « exactement comme Root » (demande d'Aki) : toutes les communautés publiques, les siennes comprises (marquées « Membre »), en grandes cartes ;
    des bannières en couleurs (jamais violettes) avec le nom du groupe en grand ; plus de rangée « Tes communautés » (ses groupes sont dans la colonne de gauche et dans Messages). */
 const CM={ cat:'', q:'', sort:'members' };
@@ -291,7 +290,7 @@ const CM_HUES=[4,14,26,38,50,140,152,166,180,194,206,218,348];   // des teintes 
 const cmHue = g => { let h=0; for(const c of String(g.name||g.id)) h=(h*33+c.charCodeAt(0))%9973; return CM_HUES[h%CM_HUES.length]; };
 // les communautés qu'on peut découvrir : les groupes publics, y compris les miens (jamais un groupe privé, un groupe dont on a été retiré, ou celui d'un joueur bloqué)
 const cmPool = () => GROUPS.filter(g=>!g.private&&!(g.kicked||[]).includes(myId())&&!S.blocked.includes(g.owner));
-const cmBanner = g => `<div class="cm-banner" style="--h:${cmHue(g)}"><i class="cm-deco" data-deco="" aria-hidden="true"></i><span class="cm-bt" aria-hidden="true">${esc(g.name)}</span>${gIn(g)?'<em class="cm-in">Membre</em>':''}</div>`;
+const cmBanner = (g,niv=hzNiv(g)) => { const b=hzBan(g,niv); return `<div class="cm-banner${b.cl}" style="--h:${b.h}${b.st}"${b.at}>${hzDeco(g,niv)}<span class="cm-bt" aria-hidden="true">${esc(g.name)}</span>${gIn(g)?'<em class="cm-in">Membre</em>':''}</div>`; };   // niv : son niveau Horizon (js/horizon.js)
 const cmGame = g => String(g.game||'').trim();
 const cmMeta = g => `${esc(cmGame(g)||'Tous les jeux')} · ${g.members.length} membre${g.members.length>1?'s':''}`;
 function cmList(){ const q=CM.q.trim().toLowerCase(); let l=cmPool();
@@ -304,7 +303,7 @@ const cmCard = g => `<article class="cm-card" data-cm="${esc(g.id)}" tabindex="0
     ${cmBanner(g)}
     <div class="cm-body"><span class="cm-av">${gAvatar(g,56)}</span>
       <h3>${esc(g.name)}</h3><span class="cm-meta">${cmMeta(g)}</span>${g.desc?`<p class="cm-desc">${esc(g.desc)}</p>`:''}</div></article>`;
-function cmGridHTML(){ const l=cmList();
+function cmGridHTML(){ const une=CM.cat||CM.q.trim()?[]:hzUnes(), l=cmList().filter(g=>!une.includes(g)); if(!l.length&&une.length) return '';   // déjà tout en haut, dans « Mises en avant »
   return l.length ? l.slice(0,60).map(g=>cmCard(g)).join('')
     : `<div class="empty cm-none"><h3>${cmPool().length?'Aucune communauté ne correspond':'Pas encore de communauté publique'}</h3><p class="muted">${cmPool().length?'Essaie une autre catégorie ou un autre mot.':'Crée la première : un groupe public apparaît ici, et tout le monde peut le rejoindre.'}</p>${S.me?'<button class="btn btn-ac" type="button" data-g-new>Créer une communauté</button>':''}</div>`; }
 function viewCommus(){
@@ -318,9 +317,9 @@ function viewCommus(){
     <section class="cm-hero"><div class="cm-hero-txt"><span class="cm-kicker">Découverte de communautés</span><h3 class="cm-title">Trouve ta communauté, <b>rejoins la conversation.</b></h3>
         <p>Des groupes publics autour de tes jeux. Chaque communauté ici a choisi d'être visible.</p></div>
       ${top.length?`<aside class="cm-top" aria-label="Les plus grandes communautés"><span class="cm-top-h">Les plus grandes</span>${top.map(g=>`<button type="button" class="cm-top-row" data-cm="${esc(g.id)}">${gAvatar(g,40)}<span><b>${esc(g.name)}</b><small>${g.members.length} membre${g.members.length>1?'s':''}</small></span></button>`).join('')}</aside>`:''}</section>
-    <div class="cm-sort" role="group" aria-label="Trier">${[['members','Plus de membres'],['active','Plus actives']].map(([k,l])=>`<button type="button" class="chip" data-cm-sort="${k}" aria-pressed="${CM.sort===k}">${l}</button>`).join('')}</div>
+    ${hzUnesHTML(hzUnes())}<div class="cm-sort" role="group" aria-label="Trier">${[['members','Plus de membres'],['active','Plus actives']].map(([k,l])=>`<button type="button" class="chip" data-cm-sort="${k}" aria-pressed="${CM.sort===k}">${l}</button>`).join('')}</div>
     <div class="cm-grid" id="cm-grid">${cmGridHTML()}</div></div></div>`;
-  const grid=document.getElementById('cm-grid'), redraw=()=>{ grid.innerHTML=cmGridHTML(); grid.querySelectorAll('[data-g-new]').forEach(b=>b.onclick=()=>groupForm()); };
+  const grid=document.getElementById('cm-grid'), redraw=()=>{ const une=document.getElementById('hz-une'); if(une) une.hidden=!!(CM.cat||CM.q.trim()); grid.innerHTML=cmGridHTML(); grid.querySelectorAll('[data-g-new]').forEach(b=>b.onclick=()=>groupForm()); };
   app.querySelectorAll('[data-g-new]').forEach(b=>b.onclick=()=>groupForm());
   app.querySelectorAll('[data-cm-cat]').forEach(b=>b.onclick=()=>{ CM.cat=b.dataset.cmCat; app.querySelectorAll('[data-cm-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b)); redraw(); });
   app.querySelectorAll('[data-cm-sort]').forEach(b=>b.onclick=()=>{ CM.sort=b.dataset.cmSort; app.querySelectorAll('[data-cm-sort]').forEach(x=>x.setAttribute('aria-pressed',x===b)); redraw(); });

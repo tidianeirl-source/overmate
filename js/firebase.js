@@ -298,6 +298,7 @@ const DB = {
         try{ for(let k=0;k<30;k++){ const q=await ref.collection('voices').limit(8).get(); if(q.empty) break; const b=this.db.batch(); q.forEach(x=>b.delete(x.ref)); await b.commit(); } }catch(e){ console.error(e); }   // les sons des messages vocaux
         try{ for(let k=0;k<40;k++){ const q=await ref.collection('photos').limit(4).get(); if(q.empty) break; const b=this.db.batch(); q.forEach(x=>b.delete(x.ref)); await b.commit(); } }catch(e){ console.error(e); }   // les photos
         try{ const q=await ref.collection('meta').limit(60).get(); if(!q.empty){ const b=this.db.batch(); q.forEach(x=>b.delete(x.ref)); await b.commit(); } }catch(e){ console.error(e); }   // v15 — les « Vu » et « écrit… »
+        if((banOf(gById(id))||{}).v) await this.gBan(id).delete().catch(e=>console.error(e));   // v86 — l'image de sa bannière
         await ref.delete(); }catch(e){ console.error(e); toast("Le groupe n'a pas pu être supprimé."); return false; } }
     GROUPS=GROUPS.filter(g=>g.id!==id); delete GMSGS[id]; return true; },
   async sendGroupMessage(id,text,voice,photo,sticker,reply,ch){ const m={from:myId(),text,at:Date.now()}; if(voice) m.voice=voice; if(photo) m.photo=photo; if(sticker) m.sticker=sticker; if(reply) m.reply=reply; if(ch) m.ch=ch;   // v28 — ch : le salon du message (rien = #général)
@@ -425,11 +426,19 @@ const DB = {
   async saveBanner(b,src){ if(!this.live){ if(!AUTH_LIVE) return true; if(!(await this.ready())) return false; } if(!this.uid()) return false; const uid=this.uid(), db=this.db;
     try{ if(src) await db.collection('banners').doc(uid).set({src,at:b.v});
       await db.collection('profiles').doc(uid).update({ban:b||firebase.firestore.FieldValue.delete()});
-      if(!src&&(banOf(S.me)||{}).v) db.collection('banners').doc(uid).delete().catch(e=>console.error(e));   // mon ancienne image ne sert plus
+      if(!src&&!(b&&b.v)&&(banOf(S.me)||{}).v) db.collection('banners').doc(uid).delete().catch(e=>console.error(e));   // mon ancienne image ne sert plus (v86 : gardée si je n'ai rien changé)
       return true; }catch(e){ console.error(e); return false; } },
-  async loadBanner(id){ if(!this.live) return ''; try{ const d=await this.db.collection('banners').doc(this.toUid(id)).get(); return d.exists?String(d.data().src||''):''; }catch(e){ return ''; } },
+  async loadBanner(id){ if(!this.live) return ''; try{ const g=/^g:(.+)$/.exec(id), d=await (g?this.gBan(g[1]):this.db.collection('banners').doc(this.toUid(id))).get(); return d.exists?String(d.data().src||''):''; }catch(e){ return ''; } },
   // Les images sont-elles acceptées ? Seulement si la règle « banners » est publiée dans Firebase : sinon le bouton « Importer une image » reste caché.
   async canBanner(){ if(!AUTH_LIVE) return true; if(!this.live&&!(await this.ready())) return false; if(!this.uid()) return false; if(this._ban==null) this._ban=await this.db.collection('banners').doc(this.uid()).get().then(()=>true,()=>null); return !!this._ban; },
+  // v86 — La bannière d'une communauté (Horizon, js/horizon.js) : son choix est dans le groupe, son image à part (groups/{id}/banner/image). Le créateur seulement.
+  gBan(id){ return this.db.collection('groups').doc(id).collection('banner').doc('image'); },
+  async canGroupBanner(id){ if(!AUTH_LIVE) return true; if(!this.live&&!(await this.ready())) return false; return this.gBan(id).get().then(()=>true,()=>false); },   // la règle est-elle publiée ?
+  async saveGroupBanner(id,b,src,deco){ const vieux=(banOf(gById(id))||{}).v; if(src&&AUTH_LIVE){ if(!this.live&&!(await this.ready())) return false; try{ await this.gBan(id).set({src,at:b.v}); }catch(e){ console.error(e); return false; } }
+    if(src) BAN_IMG['g:'+id+':'+b.v]=src;
+    const ok=await this._gUpdate(id,F=>({ban:b||F.delete(),...(deco?{deco}:{})}),g=>{ if(b) g.ban=b; else delete g.ban; if(deco) g.deco=deco; });
+    if(ok&&!src&&vieux&&!(b&&b.v)&&this.live) this.gBan(id).delete().catch(e=>console.error(e));   // l'ancienne image ne sert plus
+    return ok; },
   async setDispo(d){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live||!this.uid()) return; try{ await this.db.collection('profiles').doc(this.uid()).update({dispo:d||null}); }catch(e){ console.error(e); toast('Statut non enregistré en ligne'); } },
   async refreshPlayers(){ if(!this.live||!this.uid()||!S.me||!S.me.dob) return false; if(this._refreshing||(this._lastPlayers&&Date.now()-this._lastPlayers<180000)) return false; this._lastPlayers=Date.now(); this._refreshing=true;
     try{ const uid=this.uid(); const ps=await this.db.collection('profiles').where('hidden','==',false).limit(300).get();   // v7 — tous les âges
@@ -450,7 +459,7 @@ const DB = {
       if(data.done) drop();
     }catch(e){ console.error(e); } }, // garder le lien si le réseau est coupé
   readInventory(x){
-    S.owned={pack:!!x.pack,themes:Array.isArray(x.themes)?x.themes:[],plates:Array.isArray(x.plates)?x.plates:[],referral:x.referral||null};
+    S.owned={pack:!!x.pack,themes:Array.isArray(x.themes)?x.themes:[],plates:Array.isArray(x.plates)?x.plates:[],referral:x.referral||null,horizon:Array.isArray(x.horizon)?x.horizon:[]};
   },
   async loadPurchases(){
     const uid=this.uid(); if(!this.live||!uid) return;
@@ -494,6 +503,7 @@ const DB = {
   async adminHide(id,hidden){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; try{ await this.db.collection('profiles').doc(id).update({hidden}); return true; }catch(e){ console.error(e); return false; } },
   async adminBan(id,banned){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; try{ await this.db.collection('profiles').doc(id).update({banned,hidden:banned}); return true; }catch(e){ console.error(e); return false; } },
   async adminBanner(id){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; try{ await this.db.collection('banners').doc(id).delete(); return true; }catch(e){ console.error(e); return false; } },   // v83 — l'image s'en va, la couleur reste
+  async adminGroupBanner(id){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; try{ await this.gBan(id).delete(); return true; }catch(e){ console.error(e); return false; } },   // v86 — pareil, pour une communauté
   // v9 — suspension : date de fin en millisecondes (0 = levée)
   async adminSuspend(id,until){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; try{ await this.db.collection('profiles').doc(id).update({suspendedUntil:Math.max(0,Math.round(+until||0))}); return true; }catch(e){ console.error(e); return false; } },
   // Modération : les comptes bannis, masqués ou suspendus (les bannis et masqués ne sont pas dans la liste des 300 profils visibles)
