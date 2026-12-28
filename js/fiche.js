@@ -139,7 +139,7 @@ let ficheEcoute;
     if(!g.on){ if(Math.hypot(dx,dy)<4) return; if(dy<=0||Math.abs(dx)>dy||!(g.poi||PAN.scrollTop<=0)){ g=null; return; }   // vers le haut, de côté, ou la fiche a défilé : on laisse faire
       g.on=true; NAVX.drag=true; g.y0=fichePrend(); g.y=t.clientY; }
     if(e.cancelable) e.preventDefault(); g.dy=Math.max(0,g.y0+t.clientY-g.y); PAN.style.transform=`translate3d(0,${g.dy}px,0)`; ficheDim(g.dy); g.pts.push([e.timeStamp,t.clientY]); if(g.pts.length>6) g.pts.shift(); };
-  const fin=e=>{ const k=g; g=null; if(!k||!k.on) return; const a=k.pts[0], b=k.pts[k.pts.length-1], v=(b[1]-a[1])/Math.max(1,b[0]-a[0]);
+  const fin=e=>{ const k=g; g=null; if(!k||!k.on) return; const v=elanDoigt(k.pts);
     if(e.type==='touchend'&&(k.dy>innerHeight*.24||(v>.45&&k.dy>24))) ficheFerme('',k.dy,v); else ficheReste(k.dy); };
   PAN.addEventListener('touchstart',e=>{ g=null; if(e.touches.length!==1||!ficheLa()||NAVX.leaving||dlg.open||e.target.closest('textarea,input')) return;
     const t=e.touches[0]; g={x:t.clientX,y:t.clientY,poi:!!e.target.closest('.f-haut'),on:false,dy:0,y0:0,pts:[[e.timeStamp,t.clientY]]}; },{passive:true});

@@ -233,7 +233,7 @@ function navLeave(c,x,v){ NAVX.drag=false; NAVX.leaving=true; const W=innerWidth
     const x=Math.max(0,d.base+e.clientX-d.x0); d.cur=x; d.c.style.transform=`translate3d(${x}px,0,0)`; navDim(x);
     d.pts.push([e.timeStamp,e.clientX]); if(d.pts.length>6) d.pts.shift(); },{passive:true});
   const end=e=>{ if(!d||e.pointerId!==d.id) return; const g=d; d=null; if(!g.on) return; NAVX.eat=Date.now();
-    const a=g.pts[0], b=g.pts[g.pts.length-1], v=(b[1]-a[1])/Math.max(1,b[0]-a[0]), W=innerWidth;
+    const v=elanDoigt(g.pts), W=innerWidth;
     if(e.type!=='pointercancel'&&(g.cur>W*.33||(v>.4&&g.cur>24))) navLeave(g.c,g.cur,v); else navSettle(g.c,g.cur); };
   document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
   document.addEventListener('click',e=>{

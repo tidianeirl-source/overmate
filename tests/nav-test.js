@@ -17,11 +17,12 @@ async function setup(o, skin = 'defaut') {
 const etat = () => { const c = document.querySelector('.chat-page'), u = document.getElementById('nav-under'); return { hash: location.hash, chat: !!c, x: c ? Math.round(new DOMMatrixReadOnly(getComputedStyle(c).transform === 'none' ? 'matrix(1,0,0,1,0,0)' : getComputedStyle(c).transform).m41) : null, under: !!u, underVis: u ? getComputedStyle(u).visibility : null, underList: !!(u && u.querySelector('.dm-list-page,.g-home,.home,.dm-shell,.n-sal')), y: Math.round(pgY()), busy: navBusy() }; }, st = page => page.evaluate(etat);
 // v78 — l'état à la première image où la conversation glisse (avant : à un moment fixe après l'appui, qui tombait parfois avant le départ ou après l'arrivée)
 const enRoute = async page => { await page.evaluate('window.__etat = ' + etat); return page.evaluate(() => { window.__route = new Promise(ok => { const t0 = performance.now(), f = () => { const e = window.__etat(); if ((e.chat && e.x > 10 && e.x < innerWidth) || performance.now() - t0 > 3000) ok(e); else requestAnimationFrame(f); }; f(); }); }); };
-async function swipe(page, cdp, x0, x1, y, steps = 14, pause = 16, hold = false) {
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
-  for (let k = 1; k <= steps; k++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * k / steps, y }] }); await page.waitForTimeout(pause); }
+// v87 — chaque mouvement porte son heure exacte : le geste a la même vitesse sur un ordinateur lent. « pose » : le doigt reste posé avant de partir
+async function swipe(page, cdp, x0, x1, y, steps = 14, pause = 16, hold = false, pose = 0) { let t = Date.now(); const T = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, timestamp: t / 1000, touchPoints: x == null ? [] : [{ x, y }] });
+  await T('touchStart', x0); if (pose) await page.waitForTimeout(pose); t += pose;
+  for (let k = 1; k <= steps; k++) { t += pause; await T('touchMove', x0 + (x1 - x0) * k / steps); await page.waitForTimeout(pause); }
   if (hold) return;
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  t += pause; await T('touchEnd');
 }
 (async () => {
   for (const skin of (process.env.SKINS || 'defaut,sombre').split(',')) {
@@ -68,18 +69,22 @@ async function swipe(page, cdp, x0, x1, y, steps = 14, pause = 16, hold = false)
     await swipe(page, cdp, 60, 150, 420, 4, 8); await page.waitForTimeout(700);
     const fl = await st(page);
     ok(`${skin} · geste rapide (90 px) : retour aussi`, fl.hash === '#/messages' && !fl.under, fl);
+    await page.evaluate(() => { location.hash = '#/messages/a05'; }); await page.waitForTimeout(700);
+    await swipe(page, cdp, 60, 160, 420, 5, 16, false, 350); await page.waitForTimeout(700);
+    const hs = await st(page);
+    ok(`${skin} · le doigt hésite, puis donne un petit coup (100 px) : retour aussi`, hs.hash === '#/messages' && !hs.under, hs); await nav(page, 'messages', 500);
     // le bouton ‹ : même sortie animée
     await page.evaluate(() => { location.hash = '#/messages/a04'; }); await page.waitForTimeout(700);
     await page.evaluate(() => document.querySelector('.chat-page .chat-head .back').click()); await page.waitForTimeout(150);
     const bt = await st(page); await page.waitForTimeout(600); const bt2 = await st(page);
     ok(`${skin} · bouton ‹ : la conversation sort par la droite, puis la liste`, bt.chat && bt.x > 20 && bt.underVis === 'visible' && bt2.hash === '#/messages' && !bt2.under, { bt, bt2 });
-    // la rattraper en plein vol : toucher pendant qu'elle arrive
-    await page.evaluate(() => document.querySelector('#sn-list a.n-m[href="#/messages/a06"]').click()); await page.waitForTimeout(60);
+    // la rattraper en plein vol : toucher pendant qu'elle arrive (v87 : elle est presque arrêtée à mi-chemin, sinon un ordinateur lent la touche une fois posée)
+    const vol = await page.evaluate(() => new Promise(ok => { document.querySelector('#sn-list a.n-m[href="#/messages/a06"]').click(); const t0 = performance.now(), f = () => { const e = window.__etat(); if (NAVX.anim && e.chat && e.x > 10 && e.x < 130) { NAVX.anim.playbackRate = .01; ok(e.x); } else if (performance.now() - t0 > 3000) ok(null); else requestAnimationFrame(f); }; f(); }));
     await swipe(page, cdp, 200, 230, 420, 3, 16, true); await page.waitForTimeout(40);
     const caught = await st(page);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(600);
     const after = await st(page);
-    ok(`${skin} · rattrapée en plein vol : elle reste sous le doigt, puis se pose`, caught.x > 30 && after.hash === '#/messages/a06' && after.x === 0 || after.hash === '#/messages', { caught, after });
+    ok(`${skin} · rattrapée en plein vol : elle reste sous le doigt, puis se pose`, vol > 10 && caught.x > vol + 5 && (after.hash === '#/messages/a06' && after.x === 0 || after.hash === '#/messages'), { vol, caught, after });
     // v68 — groupe : sa photo dans la colonne ouvre sa page (salons et membres) ; un salon ouvre la discussion, qui arrive par la droite
     await nav(page, 'messages', 800);
     await page.evaluate(() => document.querySelector('#sr-groups a[href="#/salons/g1"]').click()); await page.waitForTimeout(700);

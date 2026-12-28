@@ -50,7 +50,7 @@ function banNom(p){ const b=banOf(p); if(!b) return 'La couleur de ta photo'; if
 
 /* ---- Choisir ma bannière ----
    Une feuille : l'aperçu, mon image, les dessins, les couleurs. Le bouton « Importer une image » n'apparaît que si la base accepte les images (règle « banners » publiée dans Firebase).
-   c : ce dont on change la bannière. Sans lui, c'est mon profil ; avec lui, une communauté (hzBanniere, dans js/horizon.js), qui peut ajouter une partie à la feuille (plus, branche, dessine). */
+   c : ce dont on change la bannière. Sans lui, c'est mon profil ; avec lui, une communauté (hyBanniere, dans js/hype.js), qui peut ajouter une partie à la feuille (plus, branche, dessine). */
 function setBan(after,c){ if(!S.me) return; c=c||{ titre:'Ta bannière', ban:banOf(S.me), p:ban=>({...publicMe(),ban}), av:n=>avatar(S.me,n), auto:'La couleur de ta photo', photo:1, mineur:ageGroup(S.me)==='minor',
     image:()=>DB.canBanner(), garde:(n,src)=>DB.saveBanner(n,src).then(ok=>{ if(ok){ if(n) S.me.ban=n; else delete S.me.ban; if(src) BAN_IMG['me:'+n.v]=src; if(S.auth) S.profiles[S.auth.uid]=S.me; save(); } return ok; }) };
   const me=()=>c.p(ban); let ban=c.ban, im=null;   // im : une image choisie, pas encore enregistrée { url, w, h, x, y, t } (x et y : le cadrage, en %)

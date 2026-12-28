@@ -130,7 +130,7 @@ function groupReportDialog(g){ modal(`<h3>Signaler le groupe ${esc(g.name)}</h3>
     d=>d.querySelector('#rsend').onclick=()=>{ const det=(`[Groupe « ${g.name} » · ${g.id}] `+d.querySelector('#rtxt').value).slice(0,500);
       DB.saveReport({id:g.owner,reason:d.querySelector('[name=rr]:checked').value,details:det,at:Date.now(),status:'open',by:'me',group:g.id}); d.close(); toast('Signalement envoyé'); }); }
 function groupOutDialog(g){ const admin=g.owner===myId();
-  modal(admin?`<h3>Supprimer le groupe ${esc(g.name)} ?</h3><p class="muted">Tu es son créateur : le groupe et tous ses messages seront effacés pour tous les membres. On ne peut pas revenir en arrière.${hzTotal(hzListe(g))?` <b>Les ${hzTotal(hzListe(g))} Horizon offerts par ses membres seront perdus.</b>`:''}</p>
+  modal(admin?`<h3>Supprimer le groupe ${esc(g.name)} ?</h3><p class="muted">Tu es son créateur : le groupe et tous ses messages seront effacés pour tous les membres. On ne peut pas revenir en arrière.${hyTotal(hyListe(g))?` <b>Les ${hyTotal(hyListe(g))} Hype offerts par ses membres seront perdus.</b>`:''}</p>
       <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Annuler</button><button class="btn btn-danger" type="button" id="go-ok">Supprimer le groupe</button></div>`
     :`<h3>Quitter le groupe ${esc(g.name)} ?</h3><p class="muted">Il disparaît de tes messages. Les autres membres restent dans le groupe et gardent ses messages.</p>
       <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Annuler</button><button class="btn btn-danger" type="button" id="go-ok">Quitter le groupe</button></div>`,
