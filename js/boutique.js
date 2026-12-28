@@ -7,12 +7,12 @@
 // api     : adresse du serveur de paiement (Vercel). C'est lui qui dit si le paiement est ouvert (voir payInit) et lui seul qui débloque un achat.
 const SHOP = { enabled:true, api:'https://coopo-paiement.vercel.app/api', region:'europe-west1', currencies:['XOF'] };   // currencies : devises proposées tant que le serveur n'a pas répondu
 // Prix par devise : theme/premium/pack = thèmes · p1..p5 = plaques (couleur, dégradé ou motif, brillant, édition limitée, illustrée) · k4 = toutes les plaques
-// v75 — Le serveur de paiement envoie ses prix (payInit) et ce sont eux qui s'affichent : le prix montré est toujours le prix encaissé. Ceux d'ici ne servent que s'il ne les envoie pas encore.
+// v75 — Le serveur de paiement envoie ses prix (payInit) et ce sont eux qui s'affichent : le prix montré est toujours le prix encaissé. Ceux d'ici servent seulement s'il ne répond pas : les garder pareils que les siens (lib/catalogue.js du serveur).
 const CURRENCIES = {
-  XOF:{ label:'F CFA (BCEAO)', unit:'F CFA', theme:1500,  premium:3000,  pack:7500,  p1:500, p2:800, p3:1000, p4:2000, p5:1500, k4:6000, countries:['CI','SN','ML','BF','BJ','TG','NE'] },
-  XAF:{ label:'F CFA (BEAC)',  unit:'F CFA', theme:1500,  premium:3000,  pack:7500,  p1:500, p2:800, p3:1000, p4:2000, p5:1500, k4:6000, countries:['CM','GA','CG'] },
-  GNF:{ label:'Franc guinéen', unit:'GNF',   theme:21000, premium:42000, pack:105000, p1:7000, p2:11000, p3:14000, p4:28000, p5:21000, k4:84000, countries:['GN'] },
-  CDF:{ label:'Franc congolais', unit:'FC',  theme:7500, premium:15000,  pack:37500, p1:2500, p2:4000, p3:5000, p4:10000, p5:7500, k4:30000, countries:['CD'] },
+  XOF:{ label:'F CFA (BCEAO)', unit:'F CFA', theme:2000,  premium:3000,  pack:9000,  p1:500, p2:800, p3:1000, p4:5000, p5:1500, k4:6000, countries:['CI','SN','ML','BF','BJ','TG','NE'] },
+  XAF:{ label:'F CFA (BEAC)',  unit:'F CFA', theme:2000,  premium:3000,  pack:9000,  p1:500, p2:800, p3:1000, p4:5000, p5:1500, k4:6000, countries:['CM','GA','CG'] },
+  GNF:{ label:'Franc guinéen', unit:'GNF',   theme:28000, premium:42000, pack:126000, p1:7000, p2:11000, p3:14000, p4:70000, p5:21000, k4:84000, countries:['GN'] },
+  CDF:{ label:'Franc congolais', unit:'FC',  theme:10000, premium:15000, pack:45000, p1:2500, p2:4000, p3:5000, p4:25000, p5:7500, k4:30000, countries:['CD'] },
 };
 const curOK = c => !SHOP.currencies || SHOP.currencies.includes(c);
 function curCode(){
@@ -62,9 +62,9 @@ const PLATES = {
   rubis:{label:'Rubis',cat:'couleur',im:true}, saphir:{label:'Saphir',cat:'couleur',im:true}, emeraude:{label:'Émeraude',cat:'couleur',im:true}, onyx:{label:'Onyx',cat:'couleur',im:true},
   aurore:{label:'Sunset',cat:'degrade',im:true,tag:'Populaire'}, lagune:{label:'Lagune',cat:'degrade',im:true},
   pixel:{label:'Pixel',cat:'gaming',tag:'Populaire'},
-  holo:{label:'Holo',cat:'brillant',im:true,tag:'De retour',soon:true},
+  holo:{label:'Holo',cat:'brillant',im:true,tag:'De retour'},
   // 23 novembre 2026 — d'après des motifs choisis par Aki (dessins originaux) : des carpes koï, des nuages porte-bonheur
-  koi:{label:'Koï',cat:'illustre',im:true,tag:'Nouveau',soon:true}, nuages:{label:'Nuages',cat:'illustre',im:true,tag:'Nouveau',soon:true},
+  koi:{label:'Koï',cat:'illustre',im:true,tag:'Nouveau'}, nuages:{label:'Nuages',cat:'illustre',im:true,tag:'Nouveau'},
   galaxie:{label:'Galaxie',cat:'rare',im:true}, foudre:{label:'Foudre',cat:'rare',im:true},
   // Retirées (voir RETIRED_PLATES) : elles restent ici pour les joueurs qui les ont
   ambre:{label:'Ambre',cat:'couleur'}, braise:{label:'Braise',cat:'degrade'}, neon:{label:'Néon',cat:'degrade'}, manette:{label:'Manette',cat:'gaming'}, circuit:{label:'Circuit',cat:'gaming'}, damier:{label:'Damier',cat:'gaming'},
@@ -83,7 +83,7 @@ const rareOpen = () => Date.now() < Date.parse(RARE_UNTIL+'T23:59:59Z');
 const RETIRED_PLATES=['or','chrome','braise','souvenir', 'ambre','neon','manette','circuit','damier','coquelicots','bouffon','dragon','soleil','flamme10','flamme30','flamme100','flamme365'];
 const platesIn = cat => Object.keys(PLATES).filter(k=>PLATES[k].cat===cat&&!RETIRED_PLATES.includes(k));
 const platesSoon = () => Object.keys(PLATES).filter(k=>PLATES[k].soon);   // plaques en préparation : pas encore en vente
-const PPACKS={ plaques:{label:'Toutes les plaques',price:'k4',tag:'Populaire',soon:true} };   // v75 — un seul pack ; « soon » : comme une plaque, il attend que le serveur le vende avec ce contenu
+const PPACKS={ plaques:{label:'Toutes les plaques',price:'k4',tag:'Populaire'} };   // un seul pack (depuis la version 75)
 const ppackItems = k => PPACKS[k] ? ['couleur','degrade','gaming','brillant','illustre'].flatMap(platesIn) : [];   // tout, sauf les éditions limitées
 const platePrice = (id,cur=curCode()) => { const k=PLATE_PRIX[PLATES[id].cat]; return k?price(k,cur):0; };
 const plateOf = p => { const id=p&&p.plate; return id&&PLATES[id]?id:''; };

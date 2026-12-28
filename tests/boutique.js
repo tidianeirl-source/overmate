@@ -1,13 +1,15 @@
-// Version 75 — La boutique des plaques (choix d'Aki) : douze nouveaux dessins en images, treize plaques retirées, un seul pack, et les prix envoyés par le serveur de paiement.
+// Versions 75 et 76 — La boutique des plaques (choix d'Aki) : douze nouveaux dessins en images, treize plaques retirées, un seul pack, et les prix envoyés par le serveur de paiement.
 // Le plus important : un joueur qui a une plaque retirée la garde, et le prix affiché est toujours celui que le serveur encaisse. Tout est joué avec de vrais appuis.
 const { launch, seed, open, nav, mkSeed, overflow } = require('./lib');
 let ko = 0; const L = []; const ok = (c, m, x) => { if (!c) ko++; L.push((c ? '✓ ' : '✗ ') + m + (c ? '' : ' → ' + JSON.stringify(x))); };
 const TEL = { width: 360, height: 740, mobile: true, touch: true, motion: true }, PC = { width: 1280, height: 800, motion: true };
 const RETIREES = ['Ambre', 'Braise', 'Néon', 'Manette', 'Circuit', 'Damier', 'Or', 'Chrome', 'Dragon', 'Coquelicots', 'Bouffon', 'Soleil rouge', 'Étincelle', 'Brasier', 'Fournaise', 'Flamme éternelle', 'Souvenir Awalé'];
-// ce que répond le serveur de paiement : l'ancien (il ne parle pas des prix) et le nouveau
+// ce que répond le serveur de paiement : muet (il ne parle pas des prix), ou normal
 const DEV = ['XOF', 'XAF', 'GNF', 'CDF'], CFA = { theme: 2000, premium: 3000, pack: 9000, p1: 500, p2: 800, p3: 1000, p4: 5000, p5: 1500, k4: 6000 };
-const ANCIEN = { mode: 'live', label: '', currencies: DEV };
-const NOUVEAU = { ...ANCIEN, prices: { XOF: CFA, XAF: CFA, GNF: { ...CFA, theme: 28000, p1: 7000 }, CDF: { ...CFA, theme: 10000, p1: 2500 } }, plates: ['rubis', 'saphir', 'emeraude', 'onyx', 'aurore', 'lagune', 'pixel', 'holo', 'koi', 'nuages', 'galaxie', 'foudre'], packs: ['plaques'] };
+const MUET = { mode: 'live', label: '', currencies: DEV };
+// v76 — ses vrais prix (décembre 2026) : le site garde les mêmes, pour le jour où il ne répond pas. Ordre : thème, premium, tous les thèmes, p1 à p5, toutes les plaques.
+const PRIX = { XOF: '2000,3000,9000,500,800,1000,5000,1500,6000', XAF: '2000,3000,9000,500,800,1000,5000,1500,6000', GNF: '28000,42000,126000,7000,11000,14000,70000,21000,84000', CDF: '10000,15000,45000,2500,4000,5000,25000,7500,30000' };
+const NOUVEAU = { ...MUET, prices: { XOF: CFA, XAF: CFA, GNF: { ...CFA, theme: 28000, p1: 7000 }, CDF: { ...CFA, theme: 10000, p1: 2500 } }, plates: ['rubis', 'saphir', 'emeraude', 'onyx', 'aurore', 'lagune', 'pixel', 'holo', 'koi', 'nuages', 'galaxie', 'foudre'], packs: ['plaques'] };
 const serveur = (cfg, acheter) => (u, req) => /config/.test(u.pathname) ? { json: cfg } : /createPayment/.test(u.pathname) && acheter ? acheter(JSON.parse(req.postData())) : { json: {} };
 const mk = f => { const sd = mkSeed(); const db = sd.db, now = Date.now(); db['requests/a05_a01'] = { from: 'a05', to: 'a01', participants: ['a05', 'a01'], status: 'accepted', at: now - 9e7 }; db['chats/a01_a05/messages/m0'] = { from: 'a05', text: 'Salut !', at: now - 6e4 }; for (const k in db) if (k.startsWith('profiles/')) delete db[k].plate; if (f) f(db); return sd; };
 async function entre(o, f, qui = 'a01') { const r = await launch(o), sd = mk(f); r.images = []; r.page.on('request', q => { const m = q.url().match(/\/plaques\/(\w+)\.(webp|avif)/); if (m) r.images.push(m[1] + '.' + m[2]); }); await seed(r.page, sd.db, sd.users); await open(r.page, '', 300); await r.page.evaluate(q => window.__mock.signIn(q + '@test.ci'), qui);
@@ -20,15 +22,25 @@ const lit = s => +String(s).replace(/\D/g, '');
 const anime = (page, sel) => page.evaluate(s => { const i = document.querySelector(s + ' > .plq > i'); if (!i) return null; const c = getComputedStyle(i, '::after'); return { fixe: (getComputedStyle(i).backgroundImage.match(/plaques\/(\w+)\.webp/) || [])[1] || '', bouge: /\.avif/.test(c.backgroundImage), vue: +c.opacity }; }, sel);
 
 const ESSAIS = [
-  ['ancien serveur', { ...TEL, pay: serveur(ANCIEN) }, null, async (page, n) => {
+  ['serveur muet', { ...TEL, pay: serveur(MUET) }, null, async (page, n) => {
     await nav(page, 'boutique/plaques', 900); let c = await cartes(page); const noms = Object.keys(c.prix);
     ok(noms.length === 13 && !noms.some(x => RETIREES.includes(x)), `${n} : la boutique montre les 13 plaques gardées, aucune des retirées`, noms);
-    ok(c.rayons.join() === 'Offerte,Couleurs,Décors animés,Édition limitée,Bientôt', `${n} : les rayons`, c.rayons);
-    ok(lit(c.prix.Rubis) === 500 && lit(c.prix.Sunset) === 800 && lit(c.prix.Galaxie) === 2000, `${n} : tant que le serveur n'envoie pas ses prix, on garde ceux qu'il encaisse`, c.prix);
-    ok(['Holo', 'Koï', 'Nuages'].every(k => c.prix[k] === '-'), `${n} : Holo, Koï et Nuages attendent, sans bouton d'achat`, c.prix);
-    await appuie(page, '[data-shop-prev="plate:koi"]'); const a = await page.evaluate(() => ({ ouvert: document.getElementById('dlg').open, achat: !!document.querySelector('#dlg [data-shop-buy]'), texte: document.getElementById('dlg').innerText, bannieres: document.querySelectorAll('#dlg .plq-im').length })); ok(a.ouvert && !a.achat && /pas encore en vente/.test(a.texte) && a.bannieres === 2, `${n} : on peut regarder l'aperçu de Koï, pas l'acheter`, a); await page.screenshot({ path: 'shots/boutique-apercu.png' }); await page.evaluate(() => document.getElementById('dlg').close());
-    await nav(page, 'boutique/packs', 600); c = await cartes(page); ok(Object.keys(c.prix).join() === 'Tous les thèmes' && lit(c.prix['Tous les thèmes']) === 7500, `${n} : pas de pack de plaques (il n'aurait pas le bon contenu)`, c.prix);
+    ok(c.rayons.join() === 'Offerte,Couleurs,Décors animés,Édition limitée', `${n} : les rayons, et rien sous « Bientôt »`, c.rayons);
+    ok(lit(c.prix.Rubis) === 500 && lit(c.prix.Sunset) === 800 && lit(c.prix.Holo) === 1000 && lit(c.prix['Koï']) === 1500 && lit(c.prix.Nuages) === 1500 && lit(c.prix.Galaxie) === 5000, `${n} : les prix choisis par Aki, avec Holo, Koï et Nuages en vente`, c.prix);
+    const P = await page.evaluate(() => Object.fromEntries(Object.entries(CURRENCIES).map(([k, v]) => [k, ['theme', 'premium', 'pack', 'p1', 'p2', 'p3', 'p4', 'p5', 'k4'].map(x => v[x]).join()]))); ok(JSON.stringify(P) === JSON.stringify(PRIX), `${n} : les prix gardés dans le site sont ceux du serveur, dans les quatre devises`, P);
+    await nav(page, 'boutique/packs', 600); c = await cartes(page); ok(Object.keys(c.prix).join() === 'Tous les thèmes,Toutes les plaques' && lit(c.prix['Tous les thèmes']) === 9000 && lit(c.prix['Toutes les plaques']) === 6000, `${n} : les deux packs`, c.prix);
     const o = await overflow(page); ok(!o.bad.length, `${n} : rien ne dépasse`, o);
+  }],
+  // la prochaine plaque ajoutée avec « soon:true » : on la regarde, on ne l'achète pas, puis elle passe en vente toute seule
+  ['plaque en préparation', { ...TEL, pay: serveur(MUET) }, null, async (page, n) => {
+    await page.evaluate(() => { PLATES.koi.soon = true; }); await nav(page, 'boutique/plaques', 900); let c = await cartes(page); ok(c.rayons.join() === 'Offerte,Couleurs,Décors animés,Édition limitée,Bientôt' && c.prix['Koï'] === '-' && lit(c.prix.Nuages) === 1500, `${n} : elle attend sous « Bientôt », sans bouton d'achat`, c);
+    await appuie(page, '[data-shop-prev="plate:koi"]'); const a = await page.evaluate(() => ({ ouvert: document.getElementById('dlg').open, achat: !!document.querySelector('#dlg [data-shop-buy]'), texte: document.getElementById('dlg').innerText, bannieres: document.querySelectorAll('#dlg .plq-im').length })); ok(a.ouvert && !a.achat && /pas encore en vente/.test(a.texte) && a.bannieres === 2, `${n} : on peut regarder l'aperçu, pas l'acheter`, a); await page.screenshot({ path: 'shots/boutique-apercu.png' }); await page.evaluate(() => document.getElementById('dlg').close());
+    await page.evaluate(() => payCatalogue({ plates: ['koi'] })); await nav(page, 'boutique', 400); await nav(page, 'boutique/plaques', 700); c = await cartes(page); ok(c.rayons.length === 4 && lit(c.prix['Koï']) === 1500, `${n} : elle passe en vente quand le serveur dit qu'il la vend`, c);
+  }],
+  // les prix du site et du serveur sont pareils aujourd'hui : ici le serveur en a changé trois, c'est lui qui gagne
+  ['prix changés', { ...TEL, pay: (u, req) => serveur({ ...NOUVEAU, prices: { XOF: { ...CFA, theme: 2500, p1: 650, k4: 6500 } } }, d => { changes.push(d); return { json: { url: '#/boutique/plaques' } }; })(u, req) }, null, async (page, n) => {
+    await nav(page, 'boutique/plaques', 900); const a = (await cartes(page)).prix; await nav(page, 'boutique', 500); const b = (await cartes(page)).prix; await nav(page, 'boutique/packs', 500); const k = (await cartes(page)).prix; ok(lit(a.Rubis) === 650 && lit(a.Sunset) === 800 && lit(b['Samouraï']) === 2500 && lit(k['Toutes les plaques']) === 6500, `${n} : le prix du serveur passe devant celui du site`, { a, b, k });
+    await nav(page, 'boutique/plaques', 500); await appuie(page, '[data-shop-buy="plate:rubis"]'); await appuie(page, '#buy-go'); ok(changes.length === 1 && changes[0].price === 650, `${n} : et c'est lui qui part avec la commande`, changes);
   }],
   ['nouveau serveur', { ...TEL, pay: (u, req) => serveur(NOUVEAU, d => { demandes.push(d); return d.item === 'plate:koi' ? { status: 409, json: { error: 'Le prix a changé : recharge Coopô pour voir le nouveau prix.' } } : { json: { url: '#/boutique/plaques' } }; })(u, req) }, null, async (page, n, r) => {
     await nav(page, 'boutique/plaques', 900); let c = await cartes(page);
@@ -41,7 +53,7 @@ const ESSAIS = [
     await nav(page, 'boutique', 500); c = await cartes(page); ok(lit(c.prix['Samouraï']) === 2000 && lit(c.prix['Lo-fi']) === 2000, `${n} : les thèmes ont son prix aussi`, c.prix);
     await page.selectOption('#shop-cur', 'GNF'); await page.waitForTimeout(500); c = await cartes(page); ok(lit(c.prix['Samouraï']) === 28000, `${n} : dans une autre devise aussi`, c.prix);
   }],
-  ['serveur bizarre', { ...TEL, pay: serveur({ ...ANCIEN, prices: { XOF: { p1: 0, p2: -5, p4: '1', k9: 12, theme: 1.5 }, EUR: { p1: 1 } }, plates: ['inconnue', 'dragon'], packs: 'plaques' }) }, null, async (page, n) => { await nav(page, 'boutique/plaques', 900); const c = await cartes(page); ok(lit(c.prix.Rubis) === 500 && lit(c.prix.Sunset) === 800 && lit(c.prix.Galaxie) === 2000 && !c.prix.Dragon && c.prix.Holo === '-', `${n} : un prix qui n'a pas de sens est ignoré, une plaque retirée ne revient pas`, c); }],
+  ['serveur bizarre', { ...TEL, pay: serveur({ ...MUET, prices: { XOF: { p1: 0, p2: -5, p4: '1', k9: 12, theme: 1.5 }, EUR: { p1: 1 } }, plates: ['inconnue', 'dragon'], packs: 'plaques' }) }, null, async (page, n) => { await nav(page, 'boutique/plaques', 900); const c = await cartes(page); ok(lit(c.prix.Rubis) === 500 && lit(c.prix.Sunset) === 800 && lit(c.prix.Galaxie) === 5000 && lit(c.prix.Holo) === 1000 && !c.prix.Dragon, `${n} : un prix qui n'a pas de sens est ignoré, une plaque retirée ne revient pas`, c); }],
   ['plaques retirées', { ...TEL, pay: serveur(NOUVEAU) }, db => { db['purchases/a01'] = { themes: [], plates: ['dragon', 'neon', 'rubis'] }; db['rewards/a01'] = { plates: ['flamme30'] }; db['profiles/a01'].plate = 'dragon'; db['profiles/a05'].plate = 'flamme100'; }, async (page, n) => {
     ok(await page.evaluate(() => S.me.plate === 'dragon' && !!document.querySelector('#cq-moi .pq-dragon')), `${n} : celle que je porte est toujours là`, 0);
     await nav(page, 'inventaire', 700); let c = await cartes(page); ok(['Classique', 'Rubis', 'Dragon', 'Néon', 'Brasier'].every(k => k in c.prix) && Object.keys(c.prix).length === 7, `${n} : achetées ou gagnées, elles sont dans mon inventaire`, Object.keys(c.prix));
@@ -70,7 +82,7 @@ const ESSAIS = [
     await nav(page, 'matchs', 900); const sel = '.n-l[href="#/joueur/a05"]'; if (await page.locator(sel).count()) { await page.mouse.move(5, 5); r.images.length = 0; await page.locator(sel).first().hover(); await page.waitForTimeout(700); const a = await anime(page, sel); ok(a && a.fixe === 'galaxie' && a.bouge, `${n} : la plaque d'une ligne bouge quand la souris passe dessus`, a); }
   }],
 ];
-const demandes = [];
+const demandes = [], changes = [];
 (async () => { require('fs').mkdirSync('shots', { recursive: true });
   const un = async ([n, o, f, essai, qui]) => { let r; try { r = await entre(o, f, qui); await essai(r.page, n, r); ok(!r.log.errors.length, `${n} : aucune erreur`, r.log.errors); } catch (e) { ok(false, `${n} : l'essai va au bout`, String(e.message).split('\n')[0]); } finally { if (r) await r.browser.close(); } };
   const q = ESSAIS.filter(e => !process.argv[2] || e[0].includes(process.argv[2])); await Promise.all(Array.from({ length: 5 }, async () => { while (q.length) await un(q.shift()); }));
