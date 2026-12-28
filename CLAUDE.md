@@ -88,6 +88,12 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
   - Le petit tableau de chaque partie et de chaque backend se remplit tout seul aussi. Aki peut y ajouter une ligne avec « + Nouveau ».
   - Quand un backend change (rôle, prix, limite), corriger sa note. Un nouveau backend : une note dans `Backends/`, un lien dans `Backends.md` et dans les parties qui s'en servent.
   - Les couleurs sont dans `.obsidian/graph.json`. Une copie est sur le PC d'Aki, dans `Documents/Projets Web & Code/Coopo/Graphe en couleurs/` : ne la remettre que si le graphe est fermé dans Obsidian.
+- **Le lien direct avec Obsidian** (depuis le 28 décembre 2026) : le plugin officiel « obsidian » de Claude, et « Interface en ligne de commande » allumée dans les paramètres d'Obsidian. Il faut être sur le PC d'Aki, avec Obsidian ouvert. La commande est `obsidian` ; si elle est introuvable, `%LOCALAPPDATA%\Programs\Obsidian\Obsidian.com`. Elle ne signale pas ses échecs par un code d'erreur : lire sa réponse.
+  - Lire : `obsidian base:query path="Coopô/Tableau.base" view="À toi de jouer" format=md` ; liens cassés : `obsidian unresolved total` (doit rester à 0).
+  - Montrer : `obsidian open path="Coopô/Tableau.base" newtab` ; le graphe : `obsidian command id=graph:open` (il remplace la page de l'onglet ouvert : en ouvrir un nouveau avant) ; une image pour Aki : `obsidian dev:screenshot path=…`, à regarder avant de l'envoyer.
+  - Retrouver une ancienne version d'une note : `obsidian history path=…`, puis `history:read`.
+  - `rename` et `move` posent une question sur l'écran d'Aki et attendent sa réponse : le prévenir avant.
+  - Jamais sans son oui : `delete`, `eval`, un module complémentaire (`plugin:install`), Sync ou Publish.
 - **Relire une note juste avant de la changer** : Aki a pu la modifier. Écrire les notes une par une, avec une petite pause (50 ms) : au-delà d'une douzaine d'un coup, Obsidian en rate. Ne rien toucher d'autre dans le coffre. Jamais de secret, d'e-mail ni de donnée d'un joueur.
 - Les feuilles « Dépenses » et « Sites utilisés » de l'ancien tableau n'ont jamais été retrouvées : ne rien inventer.
 - Si tu ne peux pas ouvrir le carnet d'ici, dis-le à Aki et donne-lui, à la fin, les lignes à ajouter.
