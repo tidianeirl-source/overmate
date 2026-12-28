@@ -113,9 +113,9 @@ function platePreview(id){ const pl=PLATES[id]; if(!pl) return; const me={...pub
   const act = own ? (on?`<button class="btn" data-use-plate="" data-close>Retirer</button>`:`<button class="btn btn-ac" data-use-plate="${id}" data-close>Équiper</button>`)
     : pl.soon||pl.cat==='recompense'||(pl.cat==='rare'&&!rareOpen()) ? '' : `<button class="btn btn-ac" data-shop-buy="plate:${id}">${money(platePrice(id))}</button>`;
   modal(`<h3>Plaque ${esc(pl.label)}</h3><p class="muted">Voilà ce que les autres joueurs verront.</p>
-    <div class="np-prev"><div class="np-prev-pf">${pBanniere(me)}<div class="np-prev-id">${avatar(me,64)}<div><b class="np-prev-name">${esc(me.name)}</b><span class="muted">Sur ton profil</span></div></div></div>
-      <div class="np-prev-row${plqOn(me,1)}">${plq(me)}${avatar(me,40)}<div><b>${esc(me.name)}</b><span class="muted">Conversations, Matchs, groupes</span></div></div></div>
-    <p class="muted" style="margin-top:10px;font-size:13px">Dans leur liste de messages, elle ne se montre que sur la conversation ouverte.</p>
+    <div class="np-prev"><div class="np-prev-conv"><div class="np-prev-tete${plqOn(me,1)}">${plq(me)}<i>${NI.retour}</i>${avatar(me,32)}<b>${esc(me.name)}</b><i>${NI.tel}</i></div><p class="muted">Tout en haut de tes conversations</p></div>
+      <div class="np-prev-row${plqOn(me,1)}">${plq(me)}${avatar(me,40)}<div><b>${esc(me.name)}</b><span class="muted">Matchs et groupes</span></div></div></div>
+    <p class="muted" style="margin-top:10px;font-size:13px">Dans leur liste de messages, elle ne se montre que sur la conversation ouverte. Sur ton profil, un bouton permet de la voir.</p>
     ${pl.soon&&!own?'<p class="hint">Cette plaque est en préparation : elle n\'est pas encore en vente.</p>':''}
     <div class="dlg-actions"><button class="btn btn-ghost" data-close>Fermer</button>${act}</div>`); }
 
@@ -195,7 +195,7 @@ function viewShop(tab){
   const many=AUTH_LIVE&&(SHOP.currencies||Object.keys(CURRENCIES)).length>1;
   let body='';
   if(tab==='themes') body=`<div class="shop-grid">${Object.keys(SKINS).map(themeCard).join('')}</div>`;
-  else if(tab==='plaques') body=`<section class="shop-sec"><h3>Offerte</h3><p class="muted">Une plaque, c'est un bandeau décoré derrière ton pseudo : sur ton profil, dans les groupes et en haut de tes conversations.</p><div class="shop-grid shop-grid-np">${plateCard('base')}</div></section>`
+  else if(tab==='plaques') body=`<section class="shop-sec"><h3>Offerte</h3><p class="muted">Une plaque, c'est un bandeau décoré derrière ton pseudo : tout en haut de tes conversations, dans les Matchs et dans les groupes.</p><div class="shop-grid shop-grid-np">${plateCard('base')}</div></section>`
     + PLATE_RAYONS.map(([titre,cats,phrase])=>{ const L=cats.flatMap(platesIn).filter(x=>!PLATES[x].soon); return L.length?`<section class="shop-sec${cats[0]==='rare'?' shop-sec-rare':''}"><h3>${titre}</h3><p class="muted">${phrase}</p><div class="shop-grid shop-grid-np">${L.map(plateCard).join('')}</div></section>`:''; }).join('')
     + (platesSoon().length?`<section class="shop-sec"><h3>Bientôt</h3><p class="muted">Des plaques en préparation. Tu peux déjà regarder l'aperçu.</p><div class="shop-grid shop-grid-np">${platesSoon().map(plateCard).join('')}</div></section>`:'');
   else if(tab==='packs') body=`<div class="shop-grid shop-grid-wide">${['pack',...Object.keys(PPACKS).filter(k=>!PPACKS[k].soon).map(k=>'ppack:'+k)].map(packCard).join('')}</div>`;

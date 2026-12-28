@@ -27,7 +27,7 @@ function boot(wins = []) {
   b = boot(); await b.push(ring); await b.push({ data: { ...ring.data, step: 'end', missed: '0' } });
   ok(!b.shown[0].open && b.shown.length === 1, 'refusé par le mate : la sonnerie disparaît, sans « Appel manqué »', b.shown.map(x => [x.title, x.open]));
   b = boot(); await b.push({ data: { ...ring.data, kind: 'video', name: '' } });
-  ok(b.shown[0] && b.shown[0].title === 'Appel vidéo de Ton mate', 'appel vidéo, pseudo absent : « Appel vidéo de Ton mate »', b.shown[0] && b.shown[0].title);
+  ok(b.shown[0] && b.shown[0].title === 'Appel vocal de Ton mate', 'appel lancé en vidéo par une ancienne version, pseudo absent : « Appel vocal de Ton mate »', b.shown[0] && b.shown[0].title);
   b = boot([{ visibilityState: 'visible' }]); await b.push(ring);
   ok(b.shown.length === 0, 'Coopô est à l\'écran : pas de notification (la page sonne déjà)', b.shown.length);
   b = boot([{ visibilityState: 'hidden' }]); await b.push(ring);

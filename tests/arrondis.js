@@ -20,7 +20,7 @@ const SWEEP = () => {
     if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
     const v = px(e); if (v.pct !== undefined || !v.px) continue;
     if (e.closest('.plq, .plq-chip, svg, canvas, #world, #koi, #world-top, .art, .fx, #fx, .orbs, .p-av, .mp-av, .n-gc-av, .cf-pill, .set-pc-msg')) continue;   // plaques (dessins), décors
-    if (v.px && e.matches('.btn,.n-pil,.n-f,.chip,.cq-pf,.n-carte-l,.n-suite')) continue;   // les pilules voulues
+    if (v.px && e.matches('.btn,.n-pil,.n-f,.chip,.cq-pf,.n-carte-l,.n-suite,.p-ban-b')) continue;   // les pilules voulues (v83 : « Bannière », sur mon profil, est un bouton comme les autres)
     const name = (e.tagName.toLowerCase() + '.' + [...e.classList].join('.')).slice(0, 60);
     const pill = v.px >= Math.min(r.width, r.height) / 2 - 0.5;
     if (pill) { if (r.width > r.height * 1.6 && r.height >= 26 && !e.matches(ROND)) pills.push(name + ' ' + Math.round(r.width) + '×' + Math.round(r.height)); }
@@ -51,6 +51,8 @@ const mk = () => { const sd = mkSeed(), db = sd.db, now = Date.now();
     ok(`${dev} : les ${SKINS.length} thèmes ont exactement les mêmes coins ; cartes, fenêtres et panneau à 22 px au plus`, new Set(sans).size === 1 && ['card', 'hero', 'panel', 'dlg', 'frame', 'search'].every(k => tok[0][k] >= 0 && tok[0][k] <= 22), tok);
     const un = await ev(() => { const h = document.documentElement; h.style.setProperty('--n-pil', '9px'); const r = [...document.querySelectorAll('.btn,.chip,.n-pil,.n-f')].filter(e => e.getClientRects().length && !e.matches('.n-h-act')).map(e => getComputedStyle(e).borderTopLeftRadius); h.style.removeProperty('--n-pil'); return [...new Set(r)]; });
     ok(`${dev} : un seul réglage (--n-pil) change tous les boutons longs et les filtres`, un.join() === '9px', un);
+    await nav(page, 'profil', 900); const bb = await ev(() => { const h = document.documentElement; h.style.setProperty('--n-pil', '9px'); const e = document.querySelector('#app .p-ban-b'), v = e ? getComputedStyle(e).borderTopLeftRadius : 'absent'; h.style.removeProperty('--n-pil'); return v; });
+    ok(`${dev} : le bouton « Bannière » suit ce réglage lui aussi`, bb === '9px', bb);
     // ---- 2 : le balayage des pages
     for (const s of ['defaut', 'sombre']) {
       const bad = [];

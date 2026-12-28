@@ -20,7 +20,7 @@ const CONFIG = {
   // Âge minimum pour utiliser le site
   minAge: 13,
   // Protection des mineurs : tout le monde se voit (separateMinors: false). Entre un adulte et un 13-17 ans,
-  // c'est le 13-17 ans qui envoie la demande de mate ; messages écrits, vocaux et appels vocaux oui, appels vidéo et photos non.
+  // c'est le 13-17 ans qui envoie la demande de mate ; messages écrits, vocaux et appels vocaux oui, photos non.
   // (separateMinors: true remettrait les deux groupes séparés dans le site, mais les règles Firestore v7 restent celles des âges réunis.)
   adultAge: 18, separateMinors: false,
 };
@@ -143,7 +143,7 @@ const tierTx = p => p>=80?'var(--hi-tx)':p>=60?'var(--mid-tx)':p>=40?'var(--warm
 const signale = e => { setTimeout(()=>{ throw e; }); };
 const protege = f => { try{ f(); }catch(e){ signale(e); } };
 const KEY='matematch.v1';
-const fresh = () => ({ skin:'defaut', auth:null, profiles:{}, accounts:{}, dobs:{}, requests:[], notifs:[], chats:{}, squads:[], joined:[], ratings:{}, unread:{}, hidden:[], banned:[], sort:'compat', me:null, mates:[], blocked:[], reports:[], weights:null,
+const fresh = () => ({ skin:'defaut', auth:null, profiles:{}, accounts:{}, dobs:{}, requests:[], notifs:[], chats:{}, squads:[], joined:[], ratings:{}, unread:{}, hidden:[], banned:[], sort:'compat', me:null, mates:[], blocked:[], reports:[], weights:null, notes:{}, notesDue:'',
   privacy:{ tags:true, online:true } });
 // v80 — la mémoire de l'appareil est vérifiée ici, une fois pour toutes : ce qui n'a pas la forme prévue dans fresh() repart de zéro, une ligne vide s'en va (tout revient de Firebase). Le reste est gardé tel quel.
 let S = (()=>{ const f=fresh(); try{ const s={...f,...JSON.parse(localStorage.getItem(KEY))};

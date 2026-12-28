@@ -33,6 +33,8 @@ const DB = {
       const prevMe=S.me||{};
       if(prof.exists){ const pd=prof.data(), pv=priv.exists?priv.data():{};
         S.me=normP({...pd,id:'me',dob:pv.dob||''}); if(S.me._langLost){ delete S.me._langLost; S.langAsk=true; }   // une de ses langues a été retirée de la liste : on lui proposera d'en choisir une autre
+        if(pv.notes&&typeof pv.notes==='object'&&!Array.isArray(pv.notes)){ const ici=mesNotes(); S.notes[uid]=S.notesDue===uid?{...pv.notes,...ici}:pv.notes; } if(S.notesDue===uid) setTimeout(()=>this.saveNotes(),0);   // v83 — mes notes sur les joueurs ; celles écrites ici sans réseau partent maintenant
+        if(!+pd.createdAt){ let t=0; try{ t=Date.parse(firebase.auth().currentUser.metadata.creationTime)||0; }catch(e){} if(t){ S.me.createdAt=t; db.collection('profiles').doc(uid).update({createdAt:t}).catch(()=>{}); } }   // v83 — « Sur Coopô depuis… » : la date du compte, écrite une seule fois
         if(Array.isArray(pv.pins)) S.pins=pv.pins.filter(x=>typeof x==='string').slice(0,PIN_MAX);   // v15 — mates épinglés
         if(pv.tags&&typeof pv.tags==='object') S.me.tags=pv.tags;   // pseudos en jeu : la copie privée fait foi (la copie publique est vide quand ils sont masqués)
         if(pd.privacy&&typeof pd.privacy==='object') ['tags','online'].forEach(k=>{ if(typeof pd.privacy[k]==='boolean') S.privacy[k]=pd.privacy[k]; });   // confidentialité : les réglages du compte, sur tous les appareils
@@ -137,7 +139,7 @@ const DB = {
       try{ await db.collection('usernames').doc(lower).set({uid}); }   // en premier : si le pseudo appartient à un autre compte, rien d'autre n'est écrit
       catch(e){ if(String(e&&e.code).includes('permission')){ this._saveErr='name'; return false; } throw e; }
       await db.collection('private').doc(uid).set({dob,tags:me.tags||{},updatedAt:Date.now()},{mergeFields:['dob','tags','updatedAt']});
-      const {banned,hidden,rejoue,moderator,dispo,skin,discord,discordPublic,whatsapp,socials,suspendedUntil,...safe}=pub;   // champs de la modération : jamais renvoyés par le joueur
+      const {banned,hidden,rejoue,moderator,dispo,skin,ban,createdAt,discord,discordPublic,whatsapp,socials,suspendedUntil,...safe}=pub;   // champs de la modération : jamais renvoyés par le joueur (et la bannière a son propre enregistrement)
       const data={...safe,tags:publicTags(me),nameLower:lower,ageGroup:ageGroup(me),privacy:{tags:!!S.privacy.tags,online:!!S.privacy.online},online:!!S.privacy.online,lastSeen:S.privacy.online?Date.now():0,updatedAt:Date.now()};
       if(ageGroup(me)==='minor') await this.syncGameTags(me.tags||{});   // v7 — les pseudos en jeu d'un 13-17 ans sont rangés à part
       if(renamed) data.nameAt=Date.now(); else if(lastName) data.nameAt=lastName; else delete data.nameAt;
@@ -356,6 +358,7 @@ const DB = {
     try{ await this.msgRef(kind,owner,mid).update({['re.'+k]:emo||firebase.firestore.FieldValue.delete()}); }
     catch(e){ console.error(e); apply(before); toast("La réaction n'est pas partie, réessaie."); } },
   // v15 — mates épinglés : dans la partie privée du compte
+  async saveNotes(){ if(!this.live||!this.uid()) return; const n=mesNotes(), j=JSON.stringify(n); try{ await this.db.collection('private').doc(this.uid()).update({notes:n}); if(JSON.stringify(mesNotes())===j){ S.notesDue=''; save(); } }catch(e){ console.error(e); } },
   async savePins(){ if(!this.live||!this.uid()) return; try{ await this.db.collection('private').doc(this.uid()).update({pins:pins().slice(0,PIN_MAX)}); }catch(e){ console.error(e); } },
   // v15 — « Vu » et « écrit… » (voir plus haut). kind : 'c' conversation privée, 'g' groupe. cb(chg) : chg = un « Vu » a bougé.
   metaCol(kind,id){ return (kind==='g'?this.db.collection('groups').doc(id):this.db.collection('chats').doc(this.pairId(id))).collection('meta'); },
@@ -413,6 +416,15 @@ const DB = {
   // Plaque équipée : visible par les autres joueurs (les règles Firestore vérifient qu'elle est bien à ce joueur)
   savePlate(id){ if(!this.live&&AUTH_LIVE){ this.ready().then(ok=>{ if(ok) this.savePlate(id); }); return; } if(!this.live||!this.uid()||!S.me) return;
     this.db.collection('profiles').doc(this.uid()).update({plate:id||''}).catch(e=>{ console.error(e); toast("La plaque n'a pas pu être enregistrée en ligne."); }); },
+  // v83 — Bannières : le profil garde une couleur, un dessin, ou la date de l'image ; l'image elle-même est à part (banners/{uid}), lue seulement quand on ouvre un profil
+  async saveBanner(b,src){ if(!this.live){ if(!AUTH_LIVE) return true; if(!(await this.ready())) return false; } if(!this.uid()) return false; const uid=this.uid(), db=this.db;
+    try{ if(src) await db.collection('banners').doc(uid).set({src,at:b.v});
+      await db.collection('profiles').doc(uid).update({ban:b||firebase.firestore.FieldValue.delete()});
+      if(!src&&(banOf(S.me)||{}).v) db.collection('banners').doc(uid).delete().catch(e=>console.error(e));   // mon ancienne image ne sert plus
+      return true; }catch(e){ console.error(e); return false; } },
+  async loadBanner(id){ if(!this.live) return ''; try{ const d=await this.db.collection('banners').doc(this.toUid(id)).get(); return d.exists?String(d.data().src||''):''; }catch(e){ return ''; } },
+  // Les images sont-elles acceptées ? Seulement si la règle « banners » est publiée dans Firebase : sinon le bouton « Importer une image » reste caché.
+  async canBanner(){ if(!AUTH_LIVE) return true; if(!this.live&&!(await this.ready())) return false; if(!this.uid()) return false; if(this._ban==null) this._ban=await this.db.collection('banners').doc(this.uid()).get().then(()=>true,()=>null); return !!this._ban; },
   async setDispo(d){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live||!this.uid()) return; try{ await this.db.collection('profiles').doc(this.uid()).update({dispo:d||null}); }catch(e){ console.error(e); toast('Statut non enregistré en ligne'); } },
   async refreshPlayers(){ if(!this.live||!this.uid()||!S.me||!S.me.dob) return false; if(this._refreshing||(this._lastPlayers&&Date.now()-this._lastPlayers<180000)) return false; this._lastPlayers=Date.now(); this._refreshing=true;
     try{ const uid=this.uid(); const ps=await this.db.collection('profiles').where('hidden','==',false).limit(300).get();   // v7 — tous les âges
@@ -464,6 +476,7 @@ const DB = {
         ...GROUPS.filter(g=>g.owner!==uid&&g.members.includes(uid)).map(g=>quiet(db.collection('groups').doc(g.id).update({members:F.arrayRemove(uid),mods:F.arrayRemove(uid)}))),
         quiet(db.collection('streaks').where('members','array-contains',uid).get().then(q=>Promise.all(q.docs.map(x=>x.ref.delete())))),
         quiet(db.collection('gametags').doc(uid).delete()),   // v7 — pseudos en jeu rangés à part (13-17 ans)
+        quiet(db.collection('banners').doc(uid).delete()),   // v83 — ma bannière importée
         ...ANNONCES.filter(a=>a.by===uid).map(a=>quiet(db.collection('boards').doc(a.ageGroup).collection('annonces').doc(a.id).delete())),
         ...ANNONCES.filter(a=>a.by!==uid&&(a.replies||[]).includes(uid)).map(a=>quiet(db.collection('boards').doc(a.ageGroup).collection('annonces').doc(a.id).update({replies:F.arrayRemove(uid)}))),
         ...TOURNOIS.filter(t=>(t.players||[]).includes(uid)).map(t=>{ const u={players:F.arrayRemove(uid)}; u['entries.'+uid]=F.delete(); return quiet(db.collection('boards').doc(t.ageGroup).collection('tournois').doc(t.id).update(u)); }) ]);
@@ -475,6 +488,7 @@ const DB = {
     }catch(e){ console.error(e); return false; } },
   async adminHide(id,hidden){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; try{ await this.db.collection('profiles').doc(id).update({hidden}); return true; }catch(e){ console.error(e); return false; } },
   async adminBan(id,banned){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; try{ await this.db.collection('profiles').doc(id).update({banned,hidden:banned}); return true; }catch(e){ console.error(e); return false; } },
+  async adminBanner(id){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; try{ await this.db.collection('banners').doc(id).delete(); return true; }catch(e){ console.error(e); return false; } },   // v83 — l'image s'en va, la couleur reste
   // v9 — suspension : date de fin en millisecondes (0 = levée)
   async adminSuspend(id,until){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; try{ await this.db.collection('profiles').doc(id).update({suspendedUntil:Math.max(0,Math.round(+until||0))}); return true; }catch(e){ console.error(e); return false; } },
   // Modération : les comptes bannis, masqués ou suspendus (les bannis et masqués ne sont pas dans la liste des 300 profils visibles)

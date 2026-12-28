@@ -10,7 +10,7 @@
    ========================================================= */
 const myGroupNow = () => S.me&&S.me.dob ? ageGroup(S.me) : 'adult';
 // v7 — âges réunis : tout le monde se voit. Entre un adulte et un 13-17 ans, c'est le 13-17 ans qui envoie la demande de mate ;
-// messages écrits, vocaux et appels vocaux oui ; appels vidéo et photos non (les règles Firestore le vérifient aussi).
+// messages écrits, vocaux et appels vocaux oui ; photos non (les règles Firestore le vérifient aussi).
 const minorP = p => !!p && ageGroup(p)==='minor';
 const crossAge = p => !!p && ageGroup(p)!==myGroupNow();
 const canAsk = p => !crossAge(p) || myGroupNow()==='minor';   // un adulte n'envoie pas de demande à un 13-17 ans

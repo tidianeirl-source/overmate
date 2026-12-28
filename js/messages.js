@@ -5,8 +5,8 @@
 /* ---- Messages privés (entre mates uniquement) ---- */
 // Dernier message connu d'une conversation : le dernier message chargé ou, s'il est plus récent, celui annoncé par une notification
 function lastMsg(id){ const ca=clearedAt(id), m=(S.chats[id]||[]).filter(x=>!ca||(x.at||0)>ca).slice(-1)[0]||null, n=S.notifs.filter(x=>x.type==='message'&&x.from===id&&(!ca||(x.at||0)>ca)).sort((a,b)=>(b.at||0)-(a.at||0))[0];
-  if(n&&(!m||(n.at||0)>(m.at||0))){ const t=String(n.text||''), i=t.indexOf(' : '); return {from:id,text:i>=0?t.slice(i+3):t,at:n.at||0}; }
-  return m&&m.del ? {...m,text:MSG_DEL_TEXT} : m; }
+  if(n&&(!m||(n.at||0)>(m.at||0))){ const t=sansVideo(n.text), i=t.indexOf(' : '); return {from:id,text:i>=0?t.slice(i+3):t,at:n.at||0}; }
+  return m&&m.del ? {...m,text:MSG_DEL_TEXT} : m&&m.call ? {...m,text:callText(m.call)} : m; }
 /* v68 — Une conversation dans la liste (téléphone) ou la colonne (ordinateur) : photo, pseudo, dernier message, heure. key = 'c:<joueur>', la conversation ouverte
    v74 — la plaque d'un mate ne se montre pas dans la liste : elle apparaît quand on ouvre sa conversation, sur sa ligne (ordinateur) et en haut de la conversation (partout) */
 const mTri = () => { const at=p=>(lastMsg(p.id)||{}).at||0; return pinSort(matesList().sort((a,b)=>at(b)-at(a))); };   // le plus récent en haut, les mates épinglés d'abord
@@ -67,11 +67,12 @@ function viewMessages(id){
     if(need.length) DB.peekSeen(need).then(ids=>{ if(location.hash!=='#/messages') return; (ids||[]).forEach(i=>{ const lm=lastMsg(i), st=document.querySelector(`#sn-list .n-m[href="#/messages/${CSS.escape(i)}"] .n-toi`);
       if(st&&lm&&seenOf(i)>=lm.at) st.innerHTML=NI.vu+'<span class="sr-only">Vu : </span>'; }); }); }
 }
+// v83 — le haut d'une discussion, façon Root : la plaque du mate en est le fond, d'un bord à l'autre. Sur téléphone, son statut est sur son profil (un appui sur son pseudo) ; ici il reste pour les lecteurs d'écran.
 function viewChat(id){ EDIT=null; chatMotif();
   const p=visible().find(x=>x.id===id);
   if(!p||!isMate(id)){ app.innerHTML=`<div class="wrap page"><div class="empty"><h3>Vous n'êtes pas encore mates</h3><p class="muted">Les messages s'ouvrent une fois la demande de mate acceptée.</p><a class="btn" href="#/messages">Retour aux messages</a></div></div>`; return; }
   S.unread[id]=0; { const seen=S.notifs.filter(n=>!n.read&&n.type==='message'&&n.from===id); seen.forEach(n=>n.read=true); DB.markRead(seen.map(n=>n.id)); } save(); renderNotifBadge();
-  app.innerHTML=`<div class="dm-shell">${dmSide('c:'+id)}<div class="wrap page chat-page"><div class="chat-head">${nRet('#/messages','back')}<a class="chat-who${plqOn(p,1)}" href="#/joueur/${p.id}">${plq(p)}<span class="n-ph">${avatar(p,38)}${isOnline(p)?'<i></i>':''}</span><div><b><span>${esc(p.name)}</span>${modBadge(p)}</b><span class="muted">${dispoActive(p)?`Dispo · ${esc(p.dispo.game||'tous les jeux')}`:pStatus(p)?esc(pStatus(p)):isOnline(p)?'En ligne':esc(seenTxt(p)||'Hors ligne')}</span></div></a>${callBtns(p)}</div>
+  app.innerHTML=`<div class="dm-shell">${dmSide('c:'+id)}<div class="wrap page chat-page"><div class="chat-head${plqOn(p,1)}">${plq(p)}${nRet('#/messages','back')}<a class="chat-who" href="#/joueur/${p.id}" title="Voir le profil"><span class="n-ph">${avatar(p,30)}${isOnline(p)?'<i></i>':''}</span><div><b><span>${esc(p.name)}</span>${modBadge(p)}<i class="n-chev">${NI.bas}</i></b><span class="muted">${dispoActive(p)?`Dispo · ${esc(p.dispo.game||'tous les jeux')}`:pStatus(p)?esc(pStatus(p)):isOnline(p)?'En ligne':esc(seenTxt(p)||'Hors ligne')}</span></div></a>${callBtns()}</div>
     <p class="flame-hint" id="flame-hint"></p>
     ${crossAge(p)?`<p class="age-safe" role="note">${SHIELD_SVG}<span>Ne partage jamais ton adresse, ton école ni ton numéro. Quelque chose te gêne&nbsp;? <button class="linkbtn" type="button" data-age-report>Signaler</button></span></p>`:''}
     <div class="chat-box" id="chatbox"></div>${typingHTML()}${qrHTML()}
@@ -87,7 +88,7 @@ function viewChat(id){ EDIT=null; chatMotif();
   renderChat(id);
   // Photos : réduites sur l'appareil, puis envoyées une par une comme des messages (jamais à un 13-17 ans)
   photoWire(ph=>{ if(minorP(p)) return; const pid=newId(); PHOTOS[pid]=ph.data; return sendC({from:'me',text:PHOTO_TEXT,photo:{id:pid,w:ph.w,h:ph.h}}); });
-  document.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>startCall(id,b.dataset.call));
+  document.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>startCall(id));
   // Message vocal : enregistré puis envoyé comme un message (2 minutes au plus)
   document.getElementById('micbtn')?.addEventListener('click',()=>recordVoice(v=>{ const vid=newId();
     VOICES[vid]=v.data; sendC({from:'me',text:VOICE_TEXT,voice:{id:vid,dur:v.dur,...(v.w?{w:v.w}:{})}}); }));
@@ -132,31 +133,33 @@ function seenMark(kind,id){ const me=kind==='g'?myId():'me', msgs=kind==='g'?(GM
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ typingSend(''); return; } const h=chatHere(); if(h) seenMark(h[0],h[1]);
   if(CALL&&CALL.mix) sndCtx(); });   // appel à plusieurs : au retour sur Coopô, le mélange des voix reprend s'il s'était mis en veille
 /* ---- v16 — Historique des appels ----
-   1) Dans la conversation : à la fin d'un appel, celui qui a appelé laisse une ligne (un message avec call = { k: 'audio'|'video', s: résultat, d: durée en secondes }).
+   1) Dans la conversation : à la fin d'un appel, celui qui a appelé laisse une ligne (un message avec call = { k: 'audio', s: résultat, d: durée en secondes }).
       Les deux mates la voient, sur tous leurs appareils : « Appel vocal · 3 min 12 s », « Appel manqué »…
-   2) Dans Messages, le bouton téléphone ouvre la liste des derniers appels passés, reçus et manqués (gardée sur cet appareil, 60 au plus). */
+   2) Dans Messages, le bouton téléphone ouvre la liste des derniers appels passés, reçus et manqués (gardée sur cet appareil, 60 au plus).
+   v83 — les appels vidéo n'existent plus. Les anciennes lignes (k: 'video') restent dans la base, sans rien changer : elles s'affichent « Appel ». */
 const CALL_ST=['ok','missed','refused','busy','fail'], CALL_LOG_MAX=60;
 const callDur = d => d>=3600 ? `${Math.floor(d/3600)} h ${Math.floor(d%3600/60)} min` : d>=60 ? `${Math.floor(d/60)} min ${String(d%60).padStart(2,'0')} s` : `${d} s`;
 // ce que dit une ligne d'appel : mine = c'est moi qui ai appelé
 const callWord = (c,mine) => c.s==='ok' ? callDur(c.d) : c.s==='refused' ? (mine?'Refusé':'Tu as refusé') : c.s==='busy' ? (mine?'Déjà en appel':'Manqué (tu étais en appel)') : c.s==='fail' ? 'Connexion impossible' : (mine?'Pas de réponse':'Manqué');
 const callBad = (c,mine) => c.s==='fail' || (!mine && (c.s==='missed'||c.s==='busy'));
-function callLineHTML(c,mine){ const vid=c.k==='video';
-  return `<span class="call-line${callBad(c,mine)?' bad':''}"><i aria-hidden="true">${vid?CAM_SVG:PHONE_SVG}</i><span><b>${vid?'Appel vidéo':'Appel vocal'}</b><small>${callWord(c,mine)}</small></span></span>`; }
-const callText = c => (c.k==='video'?'📹 Appel vidéo':'📞 Appel vocal')+(c.s==='ok'?'':c.s==='refused'?' refusé':c.s==='fail'?' (connexion impossible)':' manqué');
+function callLineHTML(c,mine){
+  return `<span class="call-line${callBad(c,mine)?' bad':''}"><i aria-hidden="true">${PHONE_SVG}</i><span><b>${c.k==='video'?'Appel':'Appel vocal'}</b><small>${callWord(c,mine)}</small></span></span>`; }
+const sansVideo = t => String(t||'').replace('📹 Appel vidéo','📞 Appel');   // l'annonce d'un ancien appel vidéo, déjà enregistrée
+const callText = c => (c.k==='video'?'📞 Appel':'📞 Appel vocal')+(c.s==='ok'?'':c.s==='refused'?' refusé':c.s==='fail'?' (connexion impossible)':' manqué');
 // Fin d'un lien d'appel : on le note sur l'appareil, et celui qui a appelé laisse la ligne dans la conversation
-function callDone(c,L,why){ if(!L||L.logged||!L.id) return; L.logged=true; const out=!(L===c&&c.role==='in'), kind=L===c?c.kind:'audio';
+function callDone(c,L,why){ if(!L||L.logged||!L.id) return; L.logged=true; const out=!(L===c&&c.role==='in');
   const d=L.tA?Math.max(1,Math.round((Date.now()-L.tA)/1000)):0;
   const st=L.tA?'ok':why==='refused'?'refused':why==='busy'?'busy':why==='fail'?'fail':'missed';
   if((out&&!L.sent)||why==='elsewhere') return;   // l'appel n'est jamais parti (micro refusé…), ou il a été pris sur un autre appareil
-  (S.callLog=Array.isArray(S.callLog)?S.callLog:[]).unshift({id:L.id,k:kind,o:out?1:0,s:st,d,at:Date.now()}); S.callLog=S.callLog.slice(0,CALL_LOG_MAX); save();
+  (S.callLog=Array.isArray(S.callLog)?S.callLog:[]).unshift({id:L.id,k:'audio',o:out?1:0,s:st,d,at:Date.now()}); S.callLog=S.callLog.slice(0,CALL_LOG_MAX); save();
   if(!out||!L.sent||!AUTH_LIVE||!isMate(L.id)) return;
-  const id=L.id, m={from:'me',text:callText({k:kind,s:st}),call:{k:kind,s:st,d}}, here=()=>location.hash==='#/messages/'+id;
+  const id=L.id, m={from:'me',text:callText({k:'audio',s:st}),call:{k:'audio',s:st,d}}, here=()=>location.hash==='#/messages/'+id;
   DB.queueSend(async()=>{ m.at=Date.now(); (S.chats[id]||(S.chats[id]=[])).push(m); save(); if(here()) renderChat(id); await DB.sendMessage(id,m); if(here()) renderChat(id); else dmRefresh(); }); }
 const CALLS_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M15 3.5V8h4.5M15 8l5.5-5.5"/></svg>';
 function callsModal(){ const log=(Array.isArray(S.callLog)?S.callLog:[]).filter(x=>x&&x.id&&!S.blocked.includes(x.id));
   modal(`<h3>Appels</h3><p class="muted">Tes derniers appels passés, reçus et manqués sur cet appareil.</p>
     ${log.length?`<div class="cl-list">${log.map(x=>{ const p=PLAYERS.find(y=>y.id===x.id)||S.profiles[x.id]||{id:x.id,name:'Un joueur'}, mine=!!x.o, c={k:x.k,s:x.s,d:+x.d||0}, bad=callBad(c,mine);
-      return `<a class="cl-row${bad?' bad':''}" href="#/messages/${esc(x.id)}" data-close>${avatar(p,44)}<div><b>${esc(p.name||'Un joueur')}</b><span>${mine?'↗ Passé':'↙ Reçu'}${x.k==='video'?' · vidéo':''} · ${callWord(c,mine)}</span></div><time>${shortAgo(x.at)}</time></a>`; }).join('')}</div>`
+      return `<a class="cl-row${bad?' bad':''}" href="#/messages/${esc(x.id)}" data-close>${avatar(p,44)}<div><b>${esc(p.name||'Un joueur')}</b><span>${mine?'↗ Passé':'↙ Reçu'} · ${callWord(c,mine)}</span></div><time>${shortAgo(x.at)}</time></a>`; }).join('')}</div>`
       :'<p class="muted" style="margin-top:14px">Aucun appel pour le moment. Ouvre une conversation et appuie sur le téléphone pour appeler un mate.</p>'}
     <div class="dlg-actions">${log.length?'<button class="btn btn-ghost" type="button" id="cl-clear">Vider la liste</button>':''}<button class="btn" type="button" data-close>Fermer</button></div>`,
     d=>d.querySelector('#cl-clear')?.addEventListener('click',ev=>{ const b=ev.currentTarget; if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='Confirmer : vider'; return; } S.callLog=[]; save(); d.close(); toast('Liste des appels vidée'); })); }
@@ -173,7 +176,7 @@ function mateSide(p){ if(!p||!S.me) return '';
   const c=compat(S.me,p), f=flameState(p.id), st=pStatus(p), bio=pBio(p), pg=playGame(p), on=isOnline(p);
   const groups=GROUPS.filter(g=>gIn(g)&&g.members.includes(p.id)).slice(0,6);
   const sec=(t,b)=>`<section class="mp-sec"><h4>${t}</h4>${b}</section>`;
-  return `<aside class="mp-side" aria-label="Profil de ${esc(p.name)}">
+  return `<aside class="mp-side pf" aria-label="Profil de ${esc(p.name)}" ${banAttrs(p)}>
     ${pBanniere(p)}
     <div class="mp-head"><span class="mp-av">${avatar(p,80)}${on?'<i class="mp-on" title="En ligne"></i>':''}</span>
       ${st?`<div class="mp-bubble" title="Statut de ${esc(p.name)}">${esc(st)}</div>`:''}</div>

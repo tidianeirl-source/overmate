@@ -234,7 +234,7 @@ function notifLink(n){ return n.type==='message'?'#/messages/'+n.from : n.type==
    Sur ordinateur, la cloche ouvre la même page dans le panneau. Un second appui sur la cloche revient en arrière. */
 const NF_T=[['','Toutes'],['demandes','Demandes'],['messages','Messages'],['groupes','Groupes'],['parties','Parties']];
 const nfKind = n => n.type==='message'||n.type==='flame'?'messages':n.type==='group'?'groupes':n.type==='squad'||n.type==='annonce'?'parties':'demandes';
-const nfText = (n,p) => { const t=String(n.text||'').replace(/ ([?!:;»])/g,'\u00a0$1'), nm=p&&p.name;   // l'espace avant « ? » ne se coupe pas en fin de ligne
+const nfText = (n,p) => { const t=sansVideo(n.text).replace(/ ([?!:;»])/g,'\u00a0$1'), nm=p&&p.name;   // l'espace avant « ? » ne se coupe pas en fin de ligne
   return nm&&t.startsWith(nm)?`<b>${esc(nm)}</b>${esc(t.slice(nm.length))}`:esc(t); };
 function viewNotifs(tab){ if(dataPending()) return loadingView('Notifications'); if(!S.me) return needProfile('Notifications');
   tab=NF_T.some(t=>t[0]===tab)?tab||'':''; const pend=pendingReceived(), pf=pendFrom(), rows=S.notifs.filter(n=>!dupReq(n,pf)), inv=gInvites();

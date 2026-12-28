@@ -1,4 +1,4 @@
-// Âges réunis (v7) : un adulte et un 13-17 ans se voient ; c'est le jeune qui demande ; pas de vidéo ni de photo entre eux.
+// Âges réunis (v7) : un adulte et un 13-17 ans se voient ; c'est le jeune qui demande ; appel vocal possible, pas de photo entre eux. (v83 : l'appel vidéo n'existe plus pour personne.)
 const { launch, seed, open, nav, overflow, mkSeed } = require('./lib');
 const W = +(process.env.W || 360), H = +(process.env.H || 740), SHOT = process.env.SHOT || '';
 (async () => {
@@ -49,15 +49,16 @@ const W = +(process.env.W || 360), H = +(process.env.H || 740), SHOT = process.e
     if (has) { await page.click('#accept'); await page.waitForTimeout(500); } const st = await ev(() => (window.__mock.db['requests/k03_a01'] || {}).status); check(st === 'accepted', 'demande acceptée (' + st + ')');
     const nt = await ev(() => Object.keys(window.__mock.db).filter(k => k.startsWith('notifications/k03/items/')).length); check(nt >= 1, 'le jeune est prévenu'); }, 700);
   await step('adulte : conversation avec un 13-17 ans', async () => { await nav(page, 'messages/k01', 800);
-    const r = await ev(() => ({ audio: !!document.querySelector('[data-call="audio"]'), video: !!document.querySelector('[data-call="video"]'), photo: !!document.getElementById('photobtn'), mic: !!document.getElementById('micbtn') }));
-    out.push('   boutons : ' + JSON.stringify(r)); check(!r.video, 'pas de bouton appel vidéo'); check(!r.photo, 'pas de bouton photo'); });
+    const r = await ev(() => ({ appels: [...document.querySelectorAll('#app .chat-head [data-call]')].map(b => b.dataset.call).join(), photo: !!document.getElementById('photobtn'), mic: !!document.getElementById('micbtn') }));
+    out.push('   boutons : ' + JSON.stringify(r)); check(r.appels === 'audio', 'un seul bouton d\'appel : la voix'); check(!r.photo, 'pas de bouton photo'); });
   await step('adulte : numéro de téléphone bloqué vers un 13-17 ans', async () => { const n0 = await ev(() => Object.keys(window.__mock.db).filter(k => k.startsWith('chats/a01_k01/messages/')).length);
     await page.fill('#chatin', 'Appelle-moi au 07 07 12 34 56'); await page.click('#chatform button[type=submit]'); await page.waitForTimeout(500);
     const n1 = await ev(() => Object.keys(window.__mock.db).filter(k => k.startsWith('chats/a01_k01/messages/')).length); check(n1 === n0, 'le message avec numéro n\'est pas parti'); check(/13-17 ans/.test(await toastTxt()), 'message : ' + await toastTxt());
     await page.fill('#chatin', 'Ok pour ce soir, on se retrouve en jeu'); await page.click('#chatform button[type=submit]'); await page.waitForTimeout(600);
     const n2 = await ev(() => Object.keys(window.__mock.db).filter(k => k.startsWith('chats/a01_k01/messages/')).length); check(n2 === n0 + 1, 'un message normal part'); }, 600);
-  await step('adulte : appel vidéo forcé refusé', async () => { await ev(() => startCall('k01', 'video')); await page.waitForTimeout(400); const c = await ev(() => ({ call: !!window.__mock.db['calls/a01_k01'], ov: !!document.getElementById('call-ov'), t: document.getElementById('toast').textContent }));
-    check(!c.call && !c.ov, 'aucun appel vidéo lancé'); check(/vocaux/.test(c.t), 'message : ' + c.t); });
+  // v83 — plus d'appel vidéo : même demandé de force, seul le micro est ouvert (ici le navigateur refuse le micro, l'appel s'arrête donc tout de suite)
+  await step('adulte : un appel demandé en vidéo n\'ouvre que le micro', async () => { const c = await ev(async () => { const L = [], vrai = navigator.mediaDevices.getUserMedia; navigator.mediaDevices.getUserMedia = async x => { L.push(JSON.stringify(x)); throw new DOMException('non', 'NotAllowedError'); }; try { await startCall('k01', 'video'); } finally { navigator.mediaDevices.getUserMedia = vrai; } return { L, call: !!window.__mock.db['calls/a01_k01'], ov: !!document.getElementById('call-ov'), t: document.getElementById('toast').textContent }; });
+    check(c.L.join() === '{"audio":true}', 'le micro seulement, jamais la caméra : ' + c.L); check(!c.call && !c.ov && /micro/.test(c.t) && !/caméra/.test(c.t), 'message : ' + c.t); });
   await step('adulte : profil d\'un mate 13-17 ans', async () => { await nav(page, 'joueur/k01', 700); const r = await ev(() => ({ msg: !!document.querySelector('a[href="#/messages/k01"]'), tag: document.getElementById('pp-games').textContent }));
     check(r.msg, 'bouton « Envoyer un message » (mates)'); out.push('   jeux : ' + r.tag.slice(0, 120)); });
   await step('adulte : annonce d\'un 13-17 ans', async () => { await nav(page, 'groupes/annonces', 700); const has = await ev(() => !!document.querySelector('[data-an-join="an3"]')); check(has, 'l\'annonce du jeune est visible');
@@ -90,8 +91,8 @@ const W = +(process.env.W || 360), H = +(process.env.H || 740), SHOT = process.e
   await step('13-17 : les adultes sont visibles', async () => { const r = await ev(() => visible().filter(p => p.ageGroup === 'adult').length); check(r >= 30, `adultes visibles (${r})`); });
   await step('13-17 : profil d\'un adulte → demande possible', async () => { await nav(page, 'joueur/a05', 600); const b = await ev(() => !!document.getElementById('mate')); check(b, 'bouton « Envoyer une demande de mate »');
     if (b) { await page.click('#mate'); await page.waitForTimeout(700); } const r = await ev(() => window.__mock.db['requests/k01_a05']); check(r && r.status === 'pending', 'demande 13-17 ans → adulte enregistrée'); }, 500);
-  await step('13-17 : conversation avec son mate adulte', async () => { await nav(page, 'messages/a01', 800); const r = await ev(() => ({ audio: !!document.querySelector('[data-call="audio"]'), video: !!document.querySelector('[data-call="video"]'), photo: !!document.getElementById('photobtn'), msgs: document.querySelectorAll('#chatbox .bubble').length }));
-    out.push('   ' + JSON.stringify(r)); check(!r.video, 'pas de bouton appel vidéo'); check(!r.photo, 'pas de bouton photo'); check(r.msgs >= 2, 'les messages s\'affichent'); });
+  await step('13-17 : conversation avec son mate adulte', async () => { await nav(page, 'messages/a01', 800); const r = await ev(() => ({ appels: [...document.querySelectorAll('#app .chat-head [data-call]')].map(b => b.dataset.call).join(), photo: !!document.getElementById('photobtn'), msgs: document.querySelectorAll('#chatbox .bubble').length }));
+    out.push('   ' + JSON.stringify(r)); check(r.appels === 'audio', 'un seul bouton d\'appel : la voix'); check(!r.photo, 'pas de bouton photo'); check(r.msgs >= 2, 'les messages s\'affichent'); });
   await step('13-17 : profil d\'un autre 13-17 ans (pseudo rangé à part)', async () => { await nav(page, 'joueur/k05', 900); const t = await ev(() => document.getElementById('pp-games').textContent); check(/Mini5_ig/.test(t), 'pseudo en jeu visible entre 13-17 ans : ' + t.slice(0, 80)); }, 300);
   await step('13-17 : tournoi ouvert à tous', async () => { await nav(page, 'groupes/tournois', 700); const j = await ev(() => !!document.querySelector('[data-to-join="t1"]')); check(j, 'peut s\'inscrire au tournoi « Tout le monde »');
     if (j) { await page.click('[data-to-join="t1"]'); await page.waitForTimeout(400); if (await ev(() => !!document.getElementById('to-ig'))) { await page.fill('#to-ig', 'MiniFF'); await page.click('#to-ok'); } await page.waitForTimeout(900); }

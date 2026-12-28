@@ -113,7 +113,7 @@ function dessinePage(){
     const lg=app.querySelector('.wrap.page.legal'); if(lg && !lg.querySelector(':scope > .sheet')){ const kids=[...lg.children].filter(c=>!c.matches('.back,.page-head'));
       if(kids.length && kids.some(c=>!c.matches('.panel'))){ const sh=document.createElement('div'); sh.className='sheet'; kids[0].before(sh); kids.forEach(k=>sh.appendChild(k)); } } }
   protege(()=>cqPage(views[name]?name:'accueil',arg));   // v68 — la colonne reste ou s'en va (téléphone), et le haut de la page prend la forme commune
-  protege(()=>renderNav(views[name]?name:'accueil'));   // v80 — même sans menus, la page doit apparaître
+  protege(()=>renderNav(name==='joueur'&&NAVX.from?NAVX.from.split('/')[1]:views[name]?name:'accueil'));   // v80 — même sans menus, la page doit apparaître ; sous une fiche, l'onglet de la page d'avant reste choisi
   pgTo(0);
   const prevH=NAVX.prev, slid=navAfter(navH);   // v18 — entrée dans une conversation, ou retour en glissant : pas d'autre animation de page
   // v19 — pas d'animation de page non plus quand la même page se redessine (nouvelles données), ni d'une conversation à l'autre (Messages, Groupes)
@@ -155,34 +155,40 @@ function navFreeze(el){ const r=el.getBoundingClientRect(), k=el.cloneNode(true)
   [['position','fixed'],['left',r.left+'px'],['top',r.top+'px'],['width',r.width+'px'],['right','auto'],['bottom','auto'],['margin','0']].forEach(([p,v])=>k.style.setProperty(p,v,'important'));
   return k; }
 // La page qu'on quitte passe dessous, telle quelle (elle n'est pas redessinée : même défilement, mêmes affiches)
-function navCapture(from){ navDrop();
+// fiche : elle va passer sous la fiche d'un joueur, qui est le panneau lui-même ; elle se range donc à côté du panneau, et non dedans
+function navCapture(from,fiche){ navDrop();
   const kids=[...app.childNodes]; if(!kids.length) return;
   const y=pgY(), ar=app.getBoundingClientRect(), fr=PAN.getBoundingClientRect(), sc=[];   // lus avant de déplacer la page (sans elle, le panneau ne défile plus)
   app.querySelectorAll('*').forEach(el=>{ if(el.scrollLeft||el.scrollTop) sc.push([el,el.scrollLeft,el.scrollTop]); });
   const fixed=[document.getElementById('cq-moi')].filter(el=>el&&getComputedStyle(el).display!=='none').map(navFreeze);   // mon profil et la cloche, posés sur le panneau : copiés tels quels
   const u=document.createElement('div'); u.id='nav-under'; u.setAttribute('aria-hidden','true'); u.inert=true; if(document.body.classList.contains('cq-plein')) u.className='plein';
   const box=document.createElement('div'); box.className='nav-page'; box.style.cssText=`left:${ar.left-fr.left-PAN.clientLeft}px;top:${ar.top-fr.top-PAN.clientTop}px;width:${ar.width}px`;
-  kids.forEach(n=>box.appendChild(n)); u.appendChild(box); fixed.forEach(k=>u.appendChild(k));
+  if(document.body.classList.contains('cq-fiche')) box.style.cssText=`${PAN.getAttribute('style')||''};left:0;top:${fr.top}px;width:100%;bottom:0`, box.className+=' de-fiche';   // une fiche passe sous une conversation : elle garde sa forme de feuille
+  kids.forEach(n=>box.appendChild(n)); u.appendChild(box); fixed.forEach(k=>u.appendChild(k)); if(fiche){ u.classList.add('fiche','on'); navSansId(u); }
   u.insertAdjacentHTML('beforeend','<i class="nav-dim"></i>');
-  PAN.appendChild(u);
+  (fiche?document.body:PAN).appendChild(u); if(box.matches('.de-fiche')) box.scrollTop=y;
   sc.forEach(([el,l,t])=>{ el.scrollLeft=l; el.scrollTop=t; });
   Object.assign(NAVX,{ under:u, from, y, w:innerWidth }); }
+// Deux pages à l'écran : les repères (id) de celle qu'on quitte s'en vont, pour que le code ne trouve jamais que ceux de la nouvelle (les dessins gardent les leurs)
+function navSansId(u){ u.querySelectorAll('[id]').forEach(el=>{ if(!el.closest('svg')) el.removeAttribute('id'); }); }
 function navDrop(){ if(NAVX.anim){ try{ NAVX.anim.cancel(); }catch(e){} NAVX.anim=null; } if(NAVX.under) NAVX.under.remove(); NAVX.under=null; NAVX.from=''; }
 // route() : juste avant d'afficher la nouvelle page
 function navBefore(hash){ const prev=NAVX.prev; NAVX.push=false;
   if(hash===prev) return;   // la même page se redessine (nouvelles données) : rien ne change
-  const avance=FIL.avant[FIL.avant.length-1]===prev;   // v72 — on avance ; en revenant dans une conversation, la page qu'on quitte n'est pas celle d'avant
-  if(chatHash(hash)&&navPhone()&&prev&&avance&&!chatHash(prev)&&app.firstChild&&!app.querySelector('[aria-busy="true"]')){ navCapture(prev); NAVX.push=!!NAVX.under; }
-  else if(chatHash(hash)) navDrop(); }
+  const avance=FIL.avant[FIL.avant.length-1]===prev, fiche=ficheHash(hash);   // v72 — on avance ; en revenant dans une conversation, la page qu'on quitte n'est pas celle d'avant
+  if(ficheHash(prev)&&!avance) ficheDescend();   // v83 — on revient d'une fiche : elle descend
+  if(!fiche&&!chatHash(hash)) return;
+  if(navPhone()&&prev&&avance&&!(fiche?ficheHash:chatHash)(prev)&&app.firstChild&&!app.querySelector('[aria-busy="true"]')){ navCapture(prev,fiche); NAVX.push=!!NAVX.under; }
+  else navDrop(); }
 // route() : la nouvelle page est affichée. Vrai si un glissement s'en est chargé (pas d'autre animation de page)
 function navAfter(hash){ const prev=NAVX.prev; NAVX.prev=hash;
   if(hash===prev) return false;
-  if(chatHash(hash)){ if(!NAVX.push) return false; NAVX.push=false; return navSlideIn(); }
-  const slid=NAVX.back; NAVX.back=false; NAVX.leaving=false;
-  if(!NAVX.under) return false;
-  const again=NAVX.from===hash, y=NAVX.y; navDrop();
-  if(again) pgTo(y);   // retour sur la page d'avant : au même endroit
-  return again&&slid; }
+  if(NAVX.push){ NAVX.push=false; return chatHash(hash)?navSlideIn():ficheMonte(); }
+  const slid=NAVX.back; NAVX.back=false; NAVX.leaving=false; let again=false;
+  if(NAVX.under&&!chatHash(hash)){ again=NAVX.from===hash; const y=NAVX.y; navDrop();
+    if(again) pgTo(y); }   // retour sur la page d'avant : au même endroit
+  if(NAVX.under&&slid) navDrop();
+  return slid==='bas'||(slid&&(again||chatHash(hash))); }
 const navX = c => { const t=getComputedStyle(c).transform; if(!t||t==='none') return 0; try{ return new DOMMatrixReadOnly(t).m41; }catch(e){ return 0; } };
 const navDimEl = () => NAVX.under&&NAVX.under.querySelector('.nav-dim');
 function navDim(x){ const d=navDimEl(); if(d) d.style.opacity=String(Math.max(0,1-x/innerWidth)); }

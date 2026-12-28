@@ -10,7 +10,6 @@
 .plq-im > .plq, .plq-im:hover > .plq{ background:var(--pa); filter:none; }
 .plq-im > .plq::before{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); }
 .plq-on.plq-im > .plq::after{ background:linear-gradient(90deg,var(--pa) 12%,transparent 80%); opacity:var(--pvo,.82); transform:none; animation:none; }   /* le voile sous le pseudo */
-.p-ban.plq-on.plq-im > .plq::after{ opacity:0; }   /* bannière d'un profil : pas de texte dessus, pas de voile */
 .plq-on.plq-im > .plq > i{ aspect-ratio:16/3; max-width:none !important; -webkit-mask-image:none !important; mask-image:none !important; }
 @supports not (aspect-ratio:1){ .plq-on.plq-im > .plq > i{ width:100%; } }
 .plq-im > .plq > i::before{ content:none; }

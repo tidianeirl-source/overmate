@@ -1,6 +1,6 @@
 # Coopô
 
-Le site pour trouver des mates de jeu : des joueurs compatibles, des messages et des groupes, des appels vocaux et vidéo, des annonces et des tournois.
+Le site pour trouver des mates de jeu : des joueurs compatibles, des messages et des groupes, des appels vocaux, des annonces et des tournois.
 En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les comptes et les données sont dans Firebase (projet `overmate-1db74`).
 
 ## Les fichiers
@@ -12,7 +12,9 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/base.js` | Configuration, données de démo, moteur de compatibilité, état local (`S`, `save`), composants d'affichage (`avatar`, `toast`, fenêtres). `protege(f)` : lance f sans jamais arrêter la suite, l'erreur reste dans la console. |
 | `js/navigation.js` | `route()` qui affiche chaque page (une page qui plante laisse sa place à un message, les menus et les messages continuent), glissement du doigt pour revenir en arrière, animations après affichage. |
 | `js/coque.js` | Ce qui entoure les pages : la colonne de gauche (téléphone) ou les onglets du haut (ordinateur), le profil et la cloche en bas, les menus de la fusée et du « + », le haut des pages, la page des notifications. |
-| `js/pages.js` | Profil, matchs, recherche, page d'un joueur, réglages (`viewSettings` : une rubrique par adresse `#/parametres/<rubrique>`). |
+| `js/bannieres.js` | La bannière d'un profil (un dessin, une couleur ou une image du joueur), la couleur de sa fiche, et la feuille « Ta bannière » pour choisir la sienne (`setBan`). |
+| `js/pages.js` | Mon profil, matchs, recherche, réglages (`viewSettings` : une rubrique par adresse `#/parametres/<rubrique>`). |
+| `js/fiche.js` | La fiche d'un joueur (`#/joueur/<id>`) : tout son profil, mes notes, sa plaque, les actions. Sur téléphone, une feuille qui monte du bas et qu'on tire pour la fermer. |
 | `js/accueil.js` | L'accueil, « le lobby » (`#/accueil`) : mes cartes, celle que je touche remplit la scène, « Je suis dispo » ; dessous, ce qui m'attend, des joueurs, mes groupes, le tournoi et « À la une ». Il suit en direct (`lbMaj`). |
 | `js/themes.js` | Illustrations, effets animés, décor derrière l'appli, thème Lotus (carpes koï). |
 | `js/boutique.js` | Boutique, paiement, inventaire, retour de paiement. |
@@ -22,7 +24,7 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/mates.js` | Langues, rangs des jeux, demandes de mate, mates épinglés, notifications. |
 | `js/cherche.js` | « Chercher un mate » (`#/chercher`) : les cartes des joueurs se retournent, la dernière est celle du meilleur mate. |
 | `js/messages.js` | Messages privés, « Vu » et « écrit… », historique des appels. |
-| `js/appels.js` | Appels vocaux et vidéo, sonnerie, haut-parleur. |
+| `js/appels.js` | Appels vocaux, sonnerie, haut-parleur. |
 | `js/medias.js` | Photos, stickers, messages vocaux, modifier ou supprimer un message, réactions. |
 | `js/sessions-flammes.js` | Sessions d'un soir, flammes des mates. |
 | `js/groupes.js` | Groupes : création, invitations, discussion. |
@@ -33,6 +35,8 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `sw.js` | Service worker : le site s'ouvre vite, marche hors connexion et se met à jour tout seul ; notifications d'appel. |
 | `manifest.webmanifest`, `icons/` | L'appli installable (nom, icônes). |
 | `plaques/` | Les images de douze plaques nominatives : `<nom>.webp` (fixe) et `<nom>.avif` (animée). |
+| `bannieres/` | Les douze dessins de bannières (`<nom>.webp`, trois fois plus larges que hauts) et leurs vignettes. |
+| `atelier/bannieres/` | L'atelier qui dessine les images de `bannieres/`. |
 | `atelier/plaques/` | Outils (Python) qui fabriquent les styles des plaques dans `index.html`. |
 | `atelier/plaques-images/` | L'atelier qui dessine les images de `plaques/` (petites scènes en 3D). |
 
@@ -44,7 +48,7 @@ Les fichiers de `js/` sont des scripts classiques, pas des modules : `index.html
 
 Changer le numéro de version au même endroit dans les deux fichiers :
 
-- `sw.js` : `const V = 81;`
-- `index.html` : le `?v=81` de chaque balise `<script src="js/…">`, et des `<link rel="preload">` qui préparent ces mêmes fichiers
+- `sw.js` : `const V = 83;`
+- `index.html` : le `?v=83` de chaque balise `<script src="js/…">`, et des `<link rel="preload">` qui préparent ces mêmes fichiers
 
 Ainsi, la page et son code vont toujours ensemble : jamais une page neuve avec un vieux fichier gardé en cache.

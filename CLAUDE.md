@@ -23,13 +23,13 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 
 ## Le projet
 
-- **Coopô** : le site pour trouver des mates de jeu (gamers africains francophones). Profils et compatibilité, messages, groupes, appels vocaux et vidéo, annonces, tournois, boutique (thèmes et plaques), flammes.
+- **Coopô** : le site pour trouver des mates de jeu (gamers africains francophones). Profils et compatibilité, messages, groupes, appels vocaux, annonces, tournois, boutique (thèmes et plaques), flammes.
 - **En ligne** : https://tidianeirl-source.github.io/overmate/ (GitHub Pages, branche `main`, publié tout seul après chaque fusion).
 - **Dépôt** : `tidianeirl-source/overmate`. Il est **public** : n'y mets jamais de secret ni de donnée personnelle.
 - **Comptes et base de données** : Firebase, projet `overmate-1db74`, formule gratuite Spark (donc pas de Cloud Functions). Les règles Firestore sont en ligne dans Firebase : lis-les avant d'y toucher, valide-les avant de les publier, et ne retire jamais un accès dont un vrai compte a besoin.
 - **Paiements** : serveur sur Vercel (projet `coopo-paiement`, dépôt privé `tidianeirl-source/coopo-paiement`), prestataire SasPay. Ce sont de **vrais paiements**. Les prix et les articles en vente sont dans `lib/catalogue.js` ; le site les reçoit de ce serveur. Avant d'y toucher : `node tests/commandes.js` (fausse base, aucun vrai paiement).
 - **Appels** : relais Cloudflare.
-- **Âges** : 13 ans minimum. Adultes et 13-17 ans se voient et se parlent, mais pas d'appel vidéo entre un adulte et un 13-17 ans.
+- **Âges** : 13 ans minimum. Adultes et 13-17 ans se voient et se parlent, appels vocaux compris. Il n'y a plus d'appel vidéo sur Coopô, pour personne (choix d'Aki, 28 décembre 2026).
 - **Thèmes par défaut** (Coopô clair et Sombre) : couleurs unies, sans décor dessiné ; le clair est en noir et blanc. Aki n'aime pas le violet.
 - Le rôle de chaque fichier et l'ordre de chargement du code sont dans `README.md`.
 
@@ -38,7 +38,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 1. Pars de `main` à jour (`git pull`), puis crée une branche. Claude et GPT travaillent parfois en même temps : fais ton changement dans un dossier à part (`git worktree add`), jamais dans celui d'Aki, et refais `git fetch` juste avant de fusionner. Si `main` a avancé entre-temps, garde ce que l'autre a fait et prends le numéro de version suivant.
 2. **Avant de changer quoi que ce soit**, lance les vérifications sur `main` : `node tests/tout.js avant`.
 3. Fais le changement, et seulement lui.
-4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` et de chaque `<link rel="preload">` dans `index.html`. Il est à **81** : la prochaine mise en ligne sera 82. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
+4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` et de chaque `<link rel="preload">` dans `index.html`. Il est à **83** : la prochaine mise en ligne sera 84. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
 5. Relance `node tests/tout.js apres`, puis `node tests/comparer.js avant apres`. Tout doit être « même », sauf ce que tu as voulu changer. Si une ancienne vérification n'a plus de sens, adapte-la et dis pourquoi dans la PR.
 6. Regarde le résultat pour de vrai, avec des captures : téléphone (360 px de large) et ordinateur (1280 px), dans les thèmes Coopô et Sombre.
 7. Ouvre la PR en français (ce qui change, comment c'est vérifié), fusionne-la, puis vérifie que GitHub Pages a bien publié et que le site en ligne sert la nouvelle version.
@@ -46,7 +46,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 
 ## Les vérifications (dossier `tests/`)
 
-- 60 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
+- 63 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
 - Il faut Node.js et Playwright : `npm install playwright` puis `npx playwright install chromium` (une seule fois).
 - Le mode d'emploi est dans `tests/README.md`.
 
@@ -100,6 +100,15 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 
 ## Où on en est (28 décembre 2026)
 
+- **Version 83 (28 décembre) : la fiche d'un joueur façon Root, de vraies bannières, la plaque sur tout le haut des discussions, et plus d'appel vidéo** (quatre demandes d'Aki, avec une vidéo de Root : « Quand on rentre dans le profil de la personne ça doit ressembler à ça, mais adapté à Coopô », « retirer complètement les appels vidéo », « mettre des bannières à notre profil au lieu de mettre l'effet de la plaque nominative », « que l'effet de la plaque nominative prenne tout le long de cet endroit »).
+  - **La fiche** (`js/fiche.js`, `viewPlayer`) : sur téléphone, c'est le panneau (`PAN`) qui devient une feuille (`body.cq-fiche`) ; la page d'avant reste dessous (`#nav-under.fiche`, à côté du panneau et non dedans). On la ferme par la croix, le doigt vers le bas, Échap ou le retour du téléphone : `ficheMonte`, `ficheFerme`, `ficheDescend`. Elle prend la couleur de la bannière ; la classe `pf` y redonne tous les jetons de couleur (texte toujours blanc, dans tous les thèmes). Sur ordinateur, une carte à deux colonnes.
+  - Dedans : les notes (200 caractères, 200 joueurs ; sur l'appareil et dans `private/{uid}.notes`), « Voir sa plaque », les actions en bas, « Sur Coopô depuis le… » (`createdAt`, écrit une seule fois dans le profil).
+  - **Les bannières** (`js/bannieres.js`) : le profil garde `ban` = `{m:'ville'}` (un des douze dessins de `bannieres/`), `{c:212}` (une couleur), `{v:date,h:teinte}` (une image du joueur) ou rien (la couleur de la photo). Nouveau dessin : `atelier/bannieres/LISEZ-MOI.md`. Un dessin qui change : augmenter `BAN_VER`.
+  - **L'image d'un joueur** est à part, dans `banners/{uid}` (90 000 caractères au plus). Le bouton « Importer une image » reste caché tant que la règle Firebase `banners` n'est pas publiée (`DB.canBanner`) : voir la ligne « Bannières » du carnet. Un modérateur peut retirer l'image depuis la fiche du joueur.
+  - **Le haut d'une discussion** : la plaque est sur toute la barre (`.chat-head.plq-on`), plus seulement derrière le pseudo. Sur téléphone, le statut n'y est plus écrit.
+  - **Les appels** : la voix seulement. Un mate qui a encore l'ancienne version peut lancer un appel vidéo : il devient vocal (`sansImage`). Les anciennes lignes de l'historique (`k:'video'`) restent dans la base, écrites « Appel ».
+  - Vérifications : `tests/fiche.js` et `tests/bannieres.js` (nouvelles), `tests/appels.js`, `tests/ages.js`, `tests/plaques.js` ; elles échouent sur la version 82.
+- **Version 82 (28 décembre, faite par GPT) : le parrainage offre un seul thème, au choix du parrain.** Quand le premier ami invité a un compte vérifié, le parrain choisit un thème gratuit, une seule fois (réglages, accueil, profil ou inventaire). Rien pour l'invité. Les anciens cadeaux et les achats sont gardés. Le serveur décide (`/api/referral` dans `coopo-paiement`) ; le site écoute `purchases/{uid}`. Code : `refGift`, `refReady`, `refSection` dans `js/appareil.js`. Vérification : `tests/parrainage.js`.
 - **Version 81 (28 décembre) : la colonne de gauche et le bas de l'écran plus fins, sur téléphone** (« J'ai l'impression que l'interface de gauche est un peu plus épaisse sur Coopô que sur Discord et Root, c'est visible même en bas »).
   - Les tailles de Root, mesurées sur les deux captures d'Aki mises à la même échelle : colonne 64 points (72 avant), cases 42 (48), fusée, « + », cloche et profil 52 (56), ma photo 36 (40), pastilles 18 (20). La page gagne 8 points de large.
   - Les cases sont plus petites, mais le doigt garde toute la largeur de la colonne, sans trou entre deux cases (`.cq-t::before`). L'ordinateur n'a pas changé.
