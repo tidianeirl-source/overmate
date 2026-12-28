@@ -81,12 +81,13 @@ const DB = {
           if(ch.type==='added'&&!ex){ const from=this.fromUid(n.from), open=n.type==='message'&&location.hash==='#/messages/'+from;
             S.notifs.push({...n,id:ch.doc.id,from,read:!!n.read||open}); if(open&&!n.read) this.markRead([ch.doc.id]);   // conversation ouverte : lu tout de suite
             if(!n.read&&n.type==='message'&&!open) S.unread[from]=(S.unread[from]||0)+1;   // message non lu : pastille sur la conversation
+            { const p=n.type==='message'&&PLAYERS.find(x=>x.id===from), at=+n.at||0; if(p&&p.lastSeen&&at>p.lastSeen&&at<=Date.now()) p.lastSeen=at; }   // v78 — il vient d'écrire : « Vu il y a… » suit, sans rien relire (statut masqué : lastSeen vaut 0, on n'y touche pas)
             if(this._notifReady&&!n.read){ if(!(n.type==='message'&&rowMuted('c',from))) deviceNotify(n); if(n.type==='group') gNew=true; } }   // v25 — pas de notification du téléphone pour une conversation en sourdine
           else if(ch.type==='modified'&&ex&&n.read) ex.read=true; });   // lu sur un autre appareil
         // nouvelle invitation dans un groupe : on recharge les groupes pour la pastille (le « + » de la colonne sur ordinateur, Messages sur téléphone)
-        if(gNew) this.loadGroups(true).then(ch=>{ if(!ch) return; renderNotifBadge(); railGroupsRefresh(); if(location.hash==='#/groupe'&&!(dlg&&dlg.open)) viewGroupsHome(); else snRefresh(); }).catch(()=>{});
+        if(gNew) this.loadGroups(true).then(ch=>{ if(!ch) return; renderNotifBadge(); railGroupsRefresh(); if(location.hash==='#/groupe'&&!(dlg&&dlg.open)) viewGroupsHome(); else snRefresh(); lbMaj(); }).catch(()=>{});
         this._notifReady=true;
-        S.notifs.sort((a,b)=>(b.at||0)-(a.at||0)); S.notifs=S.notifs.slice(0,60); save(); renderNotifBadge(); },lerr));
+        S.notifs.sort((a,b)=>(b.at||0)-(a.at||0)); S.notifs=S.notifs.slice(0,60); save(); renderNotifBadge(); lbMaj(); },lerr));   // v78 — l'accueil suit : un message arrive, sa ligne et sa pastille se montrent
       // Demandes de mate, dans les deux sens : une demande acceptée par l'autre joueur apparaît tout de suite chez celui qui l'a envoyée
       this._unsub.push(db.collection('requests').where('participants','array-contains',uid).onSnapshot(snap=>{ let chg=false; const fresh=[];
         snap.docChanges().forEach(ch=>{ const r=ch.doc.data(); if(!r) return; const from=this.fromUid(r.from), to=this.fromUid(r.to);
@@ -104,7 +105,7 @@ const DB = {
         snap.docChanges().forEach(ch=>{ const s=ch.doc.data()||{}, other=(s.members||[]).find(x=>x!==uid); if(!other) return;
           if(ch.type==='removed'){ delete S.streaks[other]; return; } S.streaks[other]={last:s.last||{},both:+s.both||0,count:+s.count||0}; flameMilestone(other); });
         this._streakReady=true; save(); flameCheck();
-        if(location.hash==='#/messages') refreshAfterData(); else { const m=/^#\/messages\/(.+)$/.exec(location.hash); if(m) renderChat(m[1]); } },lerr));
+        lbMaj(); if(location.hash==='#/messages') refreshAfterData(); else { const m=/^#\/messages\/(.+)$/.exec(location.hash); if(m) renderChat(m[1]); } },lerr));
       save(); this.setPresence(true); clearInterval(this._hb); this._hb=setInterval(()=>{ if(!document.hidden) this.setPresence(true); },120000);   // toutes les 2 min, seulement si la page est affichée
       this.applyReferral();   // parrainage en attente (e-mail vérifié depuis la dernière visite)
       setTimeout(pushRefresh,4000);   // v14 — adresse « push » de cet appareil tenue à jour
