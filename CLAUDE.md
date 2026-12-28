@@ -30,7 +30,8 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
   - **Les règles en ligne** : « v16 », publiées le 28 décembre 2026. Une copie de chaque version est sur le PC d'Aki, dans `Documents/Projets Web & Code/Coopo/Règles Firebase/` (jamais dans ce dépôt, qui est public).
   - **« v17 » (Hype) est écrite, mais pas publiée** : elle est dans le même dossier et attend le oui d'Aki.
   - **Pour les changer** : seulement après le oui d'Aki, et seulement la règle acceptée. Aki se connecte à la console Firebase dans le navigateur de Claude (jamais de mot de passe tapé par Claude ou Codex). Garder d'abord une copie, ajouter seulement les lignes prévues, puis essayer dans « Espace de test dédié aux règles » : il lit la vraie base mais n'y écrit rien. Essayer ce qui doit passer et ce qui doit être refusé. Après « Publier », recharger la page et comparer avec le texte prévu. L'historique de la console permet de revenir en arrière.
-- **Paiements** : serveur sur Vercel (projet `coopo-paiement`, dépôt privé `tidianeirl-source/coopo-paiement`), prestataire SasPay. Ce sont de **vrais paiements**. Les prix et les articles en vente sont dans `lib/catalogue.js` ; le site les reçoit de ce serveur. Avant d'y toucher : `node tests/commandes.js` (fausse base, aucun vrai paiement).
+- **Paiements** : serveur sur Vercel (projet `coopo-paiement`, dépôt privé `tidianeirl-source/coopo-paiement`), prestataire SasPay. Ce sont de **vrais paiements**. Les prix et les articles en vente sont dans `lib/catalogue.js` ; le site les reçoit de ce serveur. Avant d'y toucher : `node tests/commandes.js` (fausse base, aucun vrai paiement, aucun e-mail).
+- **E-mails** : une adresse Gmail pour Coopô, créée par Aki (500 par jour). Son adresse et son code ne sont que dans Vercel (`GMAIL_ADRESSE`, `GMAIL_CODE`) : ne les écrire nulle part, et ne jamais envoyer d'e-mail soi-même. Voir la version 88.
 - **Appels** : relais Cloudflare.
 - **Âges** : 13 ans minimum. Adultes et 13-17 ans se voient et se parlent, appels vocaux compris. Il n'y a plus d'appel vidéo sur Coopô, pour personne (choix d'Aki, 28 décembre 2026).
 - **Thèmes par défaut** (Coopô clair et Sombre) : couleurs unies, sans décor dessiné ; le clair est en noir et blanc. Aki n'aime pas le violet.
@@ -41,7 +42,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 1. Pars de `main` à jour (`git pull`), puis crée une branche. Claude et GPT travaillent parfois en même temps : fais ton changement dans un dossier à part (`git worktree add`), jamais dans celui d'Aki, et refais `git fetch` juste avant de fusionner. Si `main` a avancé entre-temps, garde ce que l'autre a fait et prends le numéro de version suivant.
 2. **Avant de changer quoi que ce soit**, lance les vérifications sur `main` : `node tests/tout.js avant`.
 3. Fais le changement, et seulement lui.
-4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` et de chaque `<link rel="preload">` dans `index.html`. Il est à **87** : la prochaine mise en ligne sera 88. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
+4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` et de chaque `<link rel="preload">` dans `index.html`. Il est à **88** : la prochaine mise en ligne sera 89. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
 5. Relance `node tests/tout.js apres`, puis `node tests/comparer.js avant apres`. Tout doit être « même », sauf ce que tu as voulu changer. Si une ancienne vérification n'a plus de sens, adapte-la et dis pourquoi dans la PR.
 6. Regarde le résultat pour de vrai, avec des captures : téléphone (360 px de large) et ordinateur (1280 px), dans les thèmes Coopô et Sombre.
 7. Ouvre la PR en français (ce qui change, comment c'est vérifié), fusionne-la, puis vérifie que GitHub Pages a bien publié et que le site en ligne sert la nouvelle version.
@@ -49,7 +50,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 
 ## Les vérifications (dossier `tests/`)
 
-- 66 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
+- 67 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
 - Il faut Node.js et Playwright : `npm install playwright` puis `npx playwright install chromium` (une seule fois).
 - Le mode d'emploi est dans `tests/README.md`.
 
@@ -103,6 +104,13 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 
 ## Où on en est (28 décembre 2026)
 
+- **Version 88 (28 décembre) : le ticket par e-mail est prêt, mais fermé** (Aki : « Lorsqu'il y a un paiement, je voudrais qu'on envoie sur l'email de la personne la confirmation du paiement […] bien stylée, bien jolie, avec de petits graphismes et de petites références. Montre moi avant de mettre en ligne » ; il a choisi « Le ticket », et « Une adresse Gmail pour Coopô »). Les joueurs ne voient rien et ne reçoivent rien.
+  - **Sur le serveur** (dépôt `coopo-paiement`) : `lib/ticket.js` (le dessin ; la case « Zone » suit le premier jeu du joueur), `lib/gmail.js` (l'envoi, sans outil extérieur), `lib/mail.js` (quand, à qui, une seule fois ; l'interrupteur `MAIL.ouvert`) et `api/ticket.js`. L'achat est toujours donné avant l'e-mail. Le mode d'emploi est dans son README, « Le ticket par e-mail ».
+  - **Sur le site** (`js/boutique.js`) : quand `/api/config` dit `mail: true`, une case déjà cochée au moment d'acheter, « Recevoir mon ticket par e-mail » (`ticketCase`), seulement si l'adresse du compte est vérifiée. Après le paiement, `ticketPart` demande l'envoi ; s'il rate, le joueur ne voit pas d'erreur.
+  - **L'essai** : Modération › « Le ticket par e-mail » › « M'envoyer un essai ». Un faux ticket part à l'adresse du modérateur, 20 par jour, même quand l'envoi aux joueurs est fermé.
+  - **Les images** sont dans `emails/v1/` (atelier : `atelier/emails/`). Ne jamais les renommer ni les effacer : les tickets déjà reçus vont les chercher là. Une nouvelle plaque ou un nouveau thème a besoin de la sienne.
+  - **Pour l'ouvrir** : 1. Aki crée l'adresse Gmail et met les deux valeurs dans Vercel ; 2. il s'envoie un essai et dit oui ; 3. `ouvert: true` dans `lib/mail.js` du serveur. Rien à changer sur le site : la case apparaît toute seule.
+  - Vérifications : `tests/ticket.js` (nouvelle) et `tests/commandes.js` du serveur. Pas encore essayé dans une vraie boîte mail.
 - **Version 87 (28 décembre) : les bons noms, Hype et Horizon** (Aki : « Horizon, c'est le nom de l'abonnement, comme nitro. Et Hype ça remplace le boost des serveurs dans Discord »).
   - **Hype** = le « boost » des communautés, prêt depuis la version 86 et toujours fermé. Un Hype, deux Hype. Le code, le champ du groupe, l'article (`hype:<groupe>:<combien>`), le prix, la règle « v17 » et le serveur ont tous changé de nom : personne n'en avait encore acheté, il n'y avait rien à déplacer. Icône : une flèche qui monte, avec des éclats (`HY_SVG`).
   - **Horizon** = l'abonnement des joueurs, comme Nitro sur Discord. Il n'existe pas encore : prix, durée et avantages à choisir par Aki (ligne 17). Ne plus écrire « Horizon » pour les communautés. Le soleil à l'horizon dessiné pour la version 86 (`HZ_SVG`, dans l'ancien `js/horizon.js`) l'attend dans l'historique du dépôt.
