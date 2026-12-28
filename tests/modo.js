@@ -29,11 +29,12 @@ const W = +(process.env.W || 360), H = +(process.env.H || 740), SHOT = process.e
   await signIn('a02');
 
   await step('modérateur : profil d\'un mate', async () => { await nav(page, 'joueur/a03', 800);
-    const r = await ev(() => { const side = document.querySelector('.pp-cta'); const btns = [...side.querySelectorAll(':scope > .btn')].map(b => b.getAttribute('aria-label') || b.textContent.trim());
-      return { btns, un: !!document.querySelector('#unmate.btn'), linkUn: !!document.querySelector('.safety #unmate'), mod: !!document.querySelector('.mod-box') }; });
+    // v83 — sur la nouvelle fiche, « Retirer des mates » est la première ligne des « Actions » (une vraie ligne à toucher, écrite en entier)
+    const r = await ev(() => { const btns = [...document.querySelectorAll('#app .f-actes button')].map(b => b.textContent.trim()), u = document.querySelector('#app #unmate'), b = u && u.getBoundingClientRect();
+      return { btns, h: b ? Math.round(b.height) : 0, l: b ? Math.round(b.width) : 0, n: document.querySelectorAll('#unmate').length, mod: !!document.querySelector('.mod-box') }; });
     out.push('   boutons : ' + r.btns.join(' | '));
-    check(r.un && r.btns.indexOf('Retirer des mates') === r.btns.indexOf('Écrire') + 1, '« Retirer des mates » est un bouton, juste à côté de « Écrire »');
-    check(!r.linkUn, 'plus de petit lien en double'); check(r.mod, 'panneau de modération (le mate n\'est pas modérateur)'); });
+    check(r.btns[0] === 'Retirer des mates' && r.h >= 44 && r.l >= 250, '« Retirer des mates » est un vrai bouton, en premier dans les Actions (' + r.l + ' × ' + r.h + ')');
+    check(r.n === 1, 'il n\'y est qu\'une fois'); check(r.mod, 'panneau de modération (le mate n\'est pas modérateur)'); });
 
   await step('modérateur : panneau sur un joueur', async () => { await nav(page, 'joueur/a06', 800);
     const r = await ev(() => { const m = document.querySelector('.mod-box'); return m && { state: m.querySelector('.mod-state').textContent, susp: [...m.querySelectorAll('[data-mod="susp"]')].map(b => b.dataset.days), hide: !!m.querySelector('[data-mod="hide"]'), ban: !!m.querySelector('[data-mod="ban"]') }; });

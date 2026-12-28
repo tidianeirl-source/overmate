@@ -42,9 +42,7 @@ const LB_T={};   // la teinte de chaque photo, lue une seule fois
 function lbTeinte(p){ const src=p.avatar&&p.avatar.src; if(!src) return pTeinte(p);
   const k=src.length+src.slice(-48); if(LB_T[k]!=null) return LB_T[k]; LB_T[k]=pTeinte(p);
   const i=new Image(); i.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=c.height=16; const x=c.getContext('2d'); x.drawImage(i,0,0,16,16);
-    const d=x.getImageData(0,0,16,16).data, B=Array(24).fill(0);   // 24 familles de couleurs : la plus présente gagne, le gris ne compte pas
-    for(let j=0;j<d.length;j+=4){ const r=d[j]/255, g=d[j+1]/255, b=d[j+2]/255, M=Math.max(r,g,b), C=M-Math.min(r,g,b); if(C<.14) continue; const h=((M===r?((g-b)/C)%6:M===g?(b-r)/C+2:(r-g)/C+4)*60+360)%360; B[Math.floor(h/15)%24]+=C; }
-    const n=B.indexOf(Math.max(...B)); if(B[n]<=2) return; const h=n*15+7; LB_T[k]=h>238&&h<332?(h<290?212:348):h; const s=app.querySelector('.lb'); if(s&&LB.p===p){ s.style.setProperty('--c',lbCouleur(p)); lbVoir(); } }catch(e){} }; i.src=src;
+    const h=teinteDe(x.getImageData(0,0,16,16).data); if(h==null) return; LB_T[k]=h; banTeintes(p,h); const s=app.querySelector('.lb'); if(s&&LB.p===p){ s.style.setProperty('--c',lbCouleur(p)); lbVoir(); } }catch(e){} }; i.src=src;
   return LB_T[k]; }
 
 function lbCarte(x,ici){ const p=x.p, moi=x.k==='toi', r=moi?(dispoActive(S.me)?2:0):lbOn(p), nom=esc(moi?'Toi':p.name);
@@ -102,13 +100,14 @@ function lbUne(){ const L=[], sk=S.skin, neuf=j=>Date.now()<Date.parse(j+'T23:59
   if(nt) L.push({ic:NI.cloche,t:'Active les notifications',s:'Même quand Coopô est fermée',a:'href="#/parametres/notifications"'});
   if(!Object.values(S.me.tags||{}).some(Boolean)) L.push({ic:NI.carte,t:'Ajoute tes pseudos en jeu',s:'Tes mates te retrouvent',a:'href="#/profil/modifier"'});
   annoncesAll().filter(a=>!isMine(a)).slice(0,1).forEach(a=>{ const p=PLAYERS.find(x=>x.id===a.by), n=+a.need||1; L.push({ic:NI.annonce,t:`${esc(p?p.name:a.byName||'Un joueur')} cherche ${n} joueur${n>1?'s':''}`,s:esc(a.game),a:'href="#/groupes/annonces"'}); });
+  if(neuf('2027-01-31')&&!banOf(S.me)) L.push({ic:IMG_SVG,t:'Mets une bannière à ton profil',s:'12 dessins, 9 couleurs',a:'data-ban-choix'});
   if(neuf('2027-01-31')) L.push({plq:'lagune',t:'Les plaques changent de look',s:'De petits décors qui bougent',a:'href="#/boutique/plaques"'});
   if(refReady()) L.unshift({ic:NI.cadeau,t:'Choisis ton thème gratuit',s:'Ton ami a rejoint Coopô',a:'href="#/parametres/parrainage"'});
   else if(refAvailable()) L.push({ic:NI.cadeau,t:'Invite un ami',s:'Un thème au choix, une seule fois',a:'data-ref-share'});
   if(canCall()&&neuf('2027-01-31')) L.push({ic:NI.tel,t:"Appelle jusqu'à 4 mates",s:'Touche « Ajouter » en appel',a:'href="#/messages"'});
   if(neuf('2027-01-15')) L.push({ic:'<i class="lb-bw"></i>',t:sk==='defaut'?'Essaie le thème Sombre':sk==='sombre'?'Repasse en clair':'Coopô en noir et blanc',s:sk==='defaut'||sk==='sombre'?'Un appui pour changer':'Voir mes thèmes',a:sk==='defaut'?'data-use-skin="sombre"':sk==='sombre'?'data-use-skin="defaut"':'href="#/inventaire"'});
   L.push([{ic:NI.annonce,t:'Publie une annonce',s:'« Je cherche 2 joueurs ce soir »',a:'href="#/groupes/annonces"'},{ic:NI.membres,t:'Crée ton groupe',s:'Messages, vocaux et appels',a:'href="#/groupe"'},{ic:PIN_SVG,t:'Épingle tes mates préférés',s:'Garde le doigt sur un mate',a:'href="#/messages"'}][Math.floor(Date.now()/864e5)%3]);
-  return L.slice(0,navPhone()?6:4).map(x=>{ const b=x.a.startsWith('href')?'a':'button', P=x.plq?{plate:x.plq}:null; return `<${b}${b==='a'?'':' type="button"'} class="lb-u${P?plqOn(P):''}" ${x.a}>${P?plq(P):`<i class="lb-ui">${x.ic}</i>`}<span><b>${x.t}</b><small>${x.s}</small></span></${b}>`; }).join(''); }
+  return L.slice(0,navPhone()?7:4).map(x=>{ const b=x.a.startsWith('href')?'a':'button', P=x.plq?{plate:x.plq}:null; return `<${b}${b==='a'?'':' type="button"'} class="lb-u${P?plqOn(P):''}" ${x.a}>${P?plq(P):`<i class="lb-ui">${x.ic}</i>`}<span><b>${x.t}</b><small>${x.s}</small></span></${b}>`; }).join(''); }
 
 function lbSous(L,P,W){ const pc=!navPhone(), F=pc?lbFlammes().slice(0,3):[], C=W.length?[]:mTri().filter(p=>lastMsg(p.id)).slice(0,pc?5:3), G=gPinSort(gMine()).slice(0,6), T=lbTournoi();
   const R0=P.filter(p=>!L.some(x=>x.id===p.id)||LB.dem.has(p.id)), R=(R0.length>2?R0:P).slice(0,pc&&(W.length||C.length)?6:8);   // d'abord ceux qui ne sont pas déjà sur la scène
@@ -163,7 +162,7 @@ const LB_FAIT={
   oui:id=>{ answerRequest(id,true); lbDessine(); },
   non:id=>{ LB.non.add(id); LB.vu=''; answerRequest(id,false); lbDessine(); },
   duo:id=>{ const p=PLAYERS.find(x=>x.id===id); if(!p||!canAsk(p)||reqWith(id)) return; LB.dem.add(id); sendRequest(p); lbDessine(); },
-  appel:id=>startCall(id,'audio')
+  appel:id=>startCall(id)
 };
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.home [data-lb]'); if(!b) return; const [quoi,id]=b.dataset.lb.split(':'); LB_FAIT[quoi](id); });
 document.addEventListener('change',e=>{ const s=e.target; if(!s.matches||!s.matches('[data-lb-jeu]')) return; LB.jeu=s.value; let clavier=false; try{ clavier=s.matches(':focus-visible'); }catch(er){} if(!clavier) s.blur(); });   // choisi au doigt ou à la souris : la page peut de nouveau se mettre à jour

@@ -1,21 +1,20 @@
 /* Coopô — js/appels.js
-   Appels vocaux et vidéo (à deux et à plusieurs), sonnerie, haut-parleur.
+   Appels vocaux (à deux et à plusieurs), sonnerie, haut-parleur.
    Les fichiers de js/ sont chargés l'un après l'autre par index.html, dans l'ordre de la liste qui s'y trouve.
    Ce sont des scripts classiques (pas des modules) : ce que chacun déclare est partagé avec tous les autres. */
-/* ---- Appels vocaux et vidéo ----
-   Deux mates s'appellent directement, de téléphone à téléphone (WebRTC). Le son et l'image ne passent pas par Coopô.
+/* ---- Appels vocaux ----
+   Deux mates s'appellent directement, de téléphone à téléphone (WebRTC). Le son ne passe pas par Coopô.
+   v83 — il n'y a plus d'appel vidéo (choix d'Aki). Un joueur qui a encore une ancienne version ouverte peut en lancer un : on lui répond en vocal, sans caméra (acceptCall).
    Pour se trouver, les deux téléphones s'échangent leurs réglages dans calls/{paire} :
-     { parts, from, to, kind:'audio'|'video', status:'ringing'|'active'|'ended', offer, answer, at, why, endedBy }
+     { parts, from, to, kind:'audio', status:'ringing'|'active'|'ended', offer, answer, at, why, endedBy }
    Un relais (réglé sur le serveur, page /turn) aide quand les deux réseaux ne se voient pas directement.
    Limite : l'appel ne sonne que si le mate a Coopô ouvert. */
 const CALL_RING_S=50;   // v14 — 50 s (avant 40) : le temps d'ouvrir Coopô depuis la notification
-let CALL=null;   // l'appel en cours : { id, pair, role:'out'|'in', kind, at, status, pc, stream, remote, ... }
+let CALL=null;   // l'appel en cours : { id, pair, role:'out'|'in', at, status, pc, stream, remote, ... }
 const canCall = () => !!(window.RTCPeerConnection&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 const PHONE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';
-const CAM_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg>';
 const HANG_SVG=PHONE_SVG.replace('<svg ','<svg style="transform:rotate(135deg)" ');
-// v7 — entre un adulte et un 13-17 ans : appel vocal seulement (pas de bouton vidéo)
-const callBtns = p => canCall()&&AUTH_LIVE ? `<div class="chat-calls"><button class="btn call-btn" type="button" data-call="audio" aria-label="Appel vocal" title="Appel vocal">${PHONE_SVG}</button>${p&&crossAge(p)?'':`<button class="btn call-btn" type="button" data-call="video" aria-label="Appel vidéo" title="Appel vidéo">${CAM_SVG}</button>`}</div>` : '';
+const callBtns = () => canCall()&&AUTH_LIVE ? `<div class="chat-calls"><button class="btn call-btn" type="button" data-call="audio" aria-label="Appel vocal" title="Appel vocal">${PHONE_SVG}</button></div>` : '';
 // Adresses qui aident les deux téléphones à se trouver. Sans relais réglé, on garde l'aide de base (suffit en Wi-Fi, pas toujours en 4G).
 async function iceServers(){ const base=[{urls:'stun:stun.l.google.com:19302'}];
   try{ if(!SHOP.api) return base; const u=firebase.auth().currentUser; if(!u) return base; const tk=await u.getIdToken();
@@ -24,8 +23,8 @@ async function iceServers(){ const base=[{urls:'stun:stun.l.google.com:19302'}];
   return base; }
 const iceDone = (pc,ms=2500) => new Promise(res=>{ if(pc.iceGatheringState==='complete') return res(); const t=setTimeout(res,ms);
   pc.addEventListener('icegatheringstatechange',()=>{ if(pc.iceGatheringState==='complete'){ clearTimeout(t); res(); } }); });
-const callMedia = kind => navigator.mediaDevices.getUserMedia(kind==='video'?{audio:true,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}}:{audio:true});
-const callMediaErr = (e,kind) => toast(e&&e.name==='NotAllowedError'?`Autorise le micro${kind==='video'?' et la caméra':''} dans ton navigateur pour appeler.`:`Le micro${kind==='video'?' ou la caméra':''} n'est pas disponible sur cet appareil.`,4500);
+const callMedia = () => navigator.mediaDevices.getUserMedia({audio:true});
+const callMediaErr = e => toast(e&&e.name==='NotAllowedError'?'Autorise le micro dans ton navigateur pour appeler.':"Le micro n'est pas disponible sur cet appareil.",4500);
 /* v15 — Appel à plusieurs (vocal, 4 personnes au plus). Pendant un appel vocal, chacun peut ajouter un de ses mates.
    Celui qui ajoute appelle ce mate comme d'habitude (calls/{paire}), sans raccrocher : il a alors un lien avec chacun, et il relie les autres entre eux.
    Chaque mate reçoit sa voix mélangée à celles des autres (jamais la sienne). Rien ne change dans la base : chaque lien est un appel à deux entre mates.
@@ -69,8 +68,8 @@ function dropLink(c,L,why,tell,quiet){ if(CALL!==c||!callLinks(c).includes(L)) r
   rosterSend(c); renderCall(); callAttach(); }
 // Entre un adulte et un 13-17 ans qui ne sont pas forcément mates : pas dans le même appel
 const callAgeClash = (c,p) => callOthers(c).some(x=>{ const g=x.g||callAge(x.id); return g&&g!==ageGroup(p); });
-const callCanAdd = c => !!c&&c.kind==='audio'&&c.status==='active'&&1+callOthers(c).length<CALL_MAX&&!!(window.AudioContext||window.webkitAudioContext);
-async function addToCall(id){ const c=CALL; if(!c||c.kind!=='audio'||c.status!=='active') return;
+const callCanAdd = c => !!c&&c.status==='active'&&1+callOthers(c).length<CALL_MAX&&!!(window.AudioContext||window.webkitAudioContext);
+async function addToCall(id){ const c=CALL; if(!c||c.status!=='active') return;
   if(1+callOthers(c).length>=CALL_MAX){ toast(`${CALL_MAX} personnes au plus dans un appel.`); return; }
   if(callOthers(c).some(x=>x.id===id)) return;
   const p=PLAYERS.find(x=>x.id===id); if(!p||!isMate(id)){ toast("Vous n'êtes pas encore mates."); return; }
@@ -90,34 +89,35 @@ async function addToCall(id){ const c=CALL; if(!c||c.kind!=='audio'||c.status!==
 function callPc(c,servers,L=c){ const pc=L.pc=new RTCPeerConnection({iceServers:servers});
   if(L===c) c.stream.getTracks().forEach(t=>pc.addTrack(t,c.stream)); else pc.addTrack(mixOut(c,L),c.stream);
   try{ L.dc=rosterWire(c,pc,pc.createDataChannel('coopo',{negotiated:true,id:0})); }catch(e){}   // v15 — le petit canal « qui est dans l'appel »
-  pc.ontrack=e=>{ const X=linkOf(c,pc); if(!X) return; X.remote=e.streams[0]||new MediaStream([e.track]); callAttach(); mixSync(c); };
+  pc.ontrack=e=>{ const X=linkOf(c,pc); if(!X||e.track.kind!=='audio') return; X.remote=e.streams[0]||new MediaStream([e.track]); callAttach(); mixSync(c); };
   pc.onconnectionstatechange=()=>{ const X=linkOf(c,pc); if(CALL!==c||!X) return; const st=pc.connectionState;
     if(st==='connected'){ if(X.status!=='active'){ X.status='active'; X.tA=X.tA||Date.now(); c.t0=c.t0||Date.now(); clearTimeout(X.ringT); if(X===c) callRing(false); mixSync(c); rosterSend(c); } X.lost=false; renderCall(); }
     else if(st==='disconnected'){ X.lost=true; renderCall(); }
     else if(st==='failed'){ linkEnd(c,pc,'fail'); } };
   return pc; }
 // Lancer un appel
-async function startCall(id,kind){
+async function startCall(id){
   if(CALL){ toast('Tu es déjà en appel.'); return; }
   if(!canCall()){ toast("Les appels ne sont pas possibles sur ce navigateur."); return; }
   if(!DB.live&&!(await DB.ready())) return;
   if(!isMate(id)){ toast("Vous n'êtes pas encore mates."); return; }
-  if(kind==='video'&&crossAge(PLAYERS.find(x=>x.id===id))){ toast('Entre un adulte et un 13-17 ans, seuls les appels vocaux sont possibles.',3500); return; }   // v7
-  const c=CALL={id,pair:DB.pairId(id),role:'out',kind,at:Date.now(),status:'calling',muted:false,camOff:false}; renderCall();
-  try{ c.stream=await callMedia(kind); }catch(e){ if(CALL===c){ closeCall(); callMediaErr(e,kind); } return; }
+  const c=CALL={id,pair:DB.pairId(id),role:'out',at:Date.now(),status:'calling',muted:false}; renderCall();
+  try{ c.stream=await callMedia(); }catch(e){ if(CALL===c){ closeCall(); callMediaErr(e); } return; }
   if(CALL!==c){ c.stream.getTracks().forEach(t=>t.stop()); return; }
   callAttach();
   try{ const pc=callPc(c,await iceServers()); const offer=await pc.createOffer(); await pc.setLocalDescription(offer); await iceDone(pc); if(CALL!==c) return;
-    const me=DB.uid(); await DB.db.collection('calls').doc(c.pair).set({parts:[me,id].sort(),from:me,to:id,kind,status:'ringing',offer:{type:'offer',sdp:pc.localDescription.sdp},at:c.at});
+    const me=DB.uid(); await DB.db.collection('calls').doc(c.pair).set({parts:[me,id].sort(),from:me,to:id,kind:'audio',status:'ringing',offer:{type:'offer',sdp:pc.localDescription.sdp},at:c.at});
     if(CALL!==c) return; c.sent=true; c.status='ringing'; renderCall(); callRing(true,true); pushCall(c,'ring');   // v14 — fait sonner les appareils du mate, même Coopô fermée
     c.ringT=setTimeout(()=>{ if(CALL===c&&c.status!=='active') endCall('noanswer'); },CALL_RING_S*1000); }
   catch(e){ console.error(e); if(CALL===c){ closeCall(); toast("L'appel n'a pas pu démarrer. Réessaie dans un instant.",3500); } } }
+// v83 — un appel vidéo venu d'une ancienne version : la voix seulement, aucune image n'est envoyée ni reçue
+const sansImage = pc => (pc.getTransceivers?pc.getTransceivers():[]).forEach(t=>{ if(t.receiver&&t.receiver.track&&t.receiver.track.kind==='video') try{ t.direction='inactive'; }catch(e){} });
 // Répondre
 async function acceptCall(){ const c=CALL; if(!c||c.role!=='in'||c.status!=='ringing') return; c.status='connecting'; callRing(false); callNotify(c,'end'); renderCall();
-  try{ c.stream=await callMedia(c.kind); }catch(e){ if(CALL===c){ endCall('refused'); callMediaErr(e,c.kind); } return; }
+  try{ c.stream=await callMedia(); }catch(e){ if(CALL===c){ endCall('refused'); callMediaErr(e); } return; }
   if(CALL!==c){ c.stream.getTracks().forEach(t=>t.stop()); return; }
   callAttach();
-  try{ const pc=callPc(c,await iceServers()); await pc.setRemoteDescription(c.offer); const ans=await pc.createAnswer(); await pc.setLocalDescription(ans); await iceDone(pc); if(CALL!==c) return;
+  try{ const pc=callPc(c,await iceServers()); await pc.setRemoteDescription(c.offer); sansImage(pc); const ans=await pc.createAnswer(); await pc.setLocalDescription(ans); await iceDone(pc); if(CALL!==c) return;
     await DB.db.collection('calls').doc(c.pair).update({status:'active',answer:{type:'answer',sdp:pc.localDescription.sdp}});
     c.ringT=setTimeout(()=>{ if(CALL===c&&c.status!=='active') endCall('fail'); },20000); }
   catch(e){ console.error(e); if(CALL===c) endCall('fail'); } }
@@ -154,8 +154,7 @@ function onCallDoc(pair,d){ if(!d) return; const me=DB.uid(), c=CALL;
   if(d.to!==me||d.status!=='ringing'||Math.abs(Date.now()-d.at)>CALL_RING_S*1000) return;   // pas pour moi, ou trop vieux
   if(c){ if(c.pair!==pair||c.at!==d.at) DB.db.collection('calls').doc(pair).update({status:'ended',why:'busy',endedBy:me}).catch(()=>{}); return; }
   if(!isMate(d.from)||!d.offer) return;
-  if(d.kind==='video'&&crossAge(PLAYERS.find(x=>x.id===d.from))){ DB.db.collection('calls').doc(pair).update({status:'ended',why:'refused',endedBy:me}).catch(()=>{}); return; }   // v7 — pas de vidéo entre âges différents
-  const n=CALL={id:d.from,pair,role:'in',kind:d.kind==='video'?'video':'audio',at:d.at,status:'ringing',offer:d.offer,muted:false,camOff:false};
+  const n=CALL={id:d.from,pair,role:'in',at:d.at,status:'ringing',offer:d.offer,muted:false};
   n.ringT=setTimeout(()=>{ if(CALL===n&&n.status==='ringing') closeCall('Appel manqué.','noanswer'); },Math.max(3000,CALL_RING_S*1000-(Date.now()-d.at)));
   renderCall(); callRing(true); callNotify(n,'ring'); }
 /* ---- v14 — Sons de Coopô : la sonnerie d'un appel qui arrive, et « ça sonne » chez celui qui appelle ----
@@ -194,7 +193,7 @@ async function callNotify(c,step){ try{
   const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(); if(!reg||!reg.showNotification) return;
   const tag='call-'+c.pair, url=location.origin+location.pathname+'#/messages/'+c.id, icon='icons/v4/icon-192.png', badge='icons/v4/badge-96.png';   // badge : la petite silhouette blanche de la barre d'état d'Android
   if(step==='ring'){ if(!document.hidden||(await reg.getNotifications({tag})).length) return;
-    await reg.showNotification(`${c.kind==='video'?'Appel vidéo':'Appel vocal'} de ${callName(c)}`,{body:'Touche pour répondre',tag,renotify:true,requireInteraction:true,vibrate:[400,200,400,200,400],icon,badge,timestamp:c.at,data:{url}}); return; }
+    await reg.showNotification(`Appel vocal de ${callName(c)}`,{body:'Touche pour répondre',tag,renotify:true,requireInteraction:true,vibrate:[400,200,400,200,400],icon,badge,timestamp:c.at,data:{url}}); return; }
   (await reg.getNotifications({tag})).forEach(n=>n.close());
   if(step==='missed'&&document.hidden) await reg.showNotification('Appel manqué',{body:`${callName(c)} a essayé de t'appeler.`,tag:'missed-'+c.pair,icon,badge,timestamp:c.at,data:{url}});
 }catch(e){} }
@@ -207,27 +206,27 @@ async function callOuts(c){ try{ if(c.outs!==undefined||!('setSinkId' in HTMLMed
     const spk=ds.find(d=>/speaker|haut[- ]?parleur/i.test(d.label)), ear=ds.find(d=>/earpiece|receiver|handset|[ée]couteur|iphone/i.test(d.label));
     if(spk&&ear&&CALL===c){ c.outs={spk:spk.deviceId,ear:ear.deviceId}; renderCall(); } }catch(e){ c.outs=null; } }
 function callSink(c){ if(!c.outs||c.spk===undefined) return; const id=c.spk?c.outs.spk:c.outs.ear;
-  document.querySelectorAll('#call-ov audio, #call-ov #call-remote').forEach(el=>{ if(el.sinkId!==id&&el.setSinkId) el.setSinkId(id).catch(()=>{}); }); }
+  document.querySelectorAll('#call-ov audio').forEach(el=>{ if(el.sinkId!==id&&el.setSinkId) el.setSinkId(id).catch(()=>{}); }); }
 // L'écran d'appel (posé par-dessus tout le site : il reste si on change de page)
-function callAttach(){ const c=CALL; if(!c) return; const r=document.getElementById(c.kind==='video'?'call-remote':'call-audio'), l=document.getElementById('call-local');
-  if(r&&c.remote&&r.srcObject!==c.remote){ r.srcObject=c.remote; r.play&&r.play().catch(()=>{}); } if(l&&c.stream&&l.srcObject!==c.stream){ l.srcObject=c.stream; l.play&&l.play().catch(()=>{}); }
+function callAttach(){ const c=CALL; if(!c) return; const r=document.getElementById('call-audio');
+  if(r&&c.remote&&r.srcObject!==c.remote){ r.srcObject=c.remote; r.play&&r.play().catch(()=>{}); }
   document.querySelectorAll('#call-ov audio[data-ca]').forEach(a=>{ const L=(c.extra||[])[+a.dataset.ca]; if(L&&L.remote&&a.srcObject!==L.remote){ a.srcObject=L.remote; a.play&&a.play().catch(()=>{}); } });
   callSink(c); if(c.status==='active'&&c.outs===undefined) callOuts(c); }   // v15 — les mates ajoutés ; v16 — haut-parleur
 function renderCall(){ const c=CALL; if(!c) return; let ov=document.getElementById('call-ov'); if(!ov){ ov=document.createElement('div'); ov.id='call-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); document.body.appendChild(ov); }
-  const p=visible().find(x=>x.id===c.id)||S.profiles[c.id]||{id:c.id,name:'Ton mate'}, live=c.status==='active', video=c.kind==='video';
-  const state=()=>c.lost?'Reconnexion…':live?vTime((Date.now()-c.t0)/1000):c.status==='calling'?'Préparation de l\'appel…':c.status==='connecting'?'Connexion…':c.role==='in'?(video?'Appel vidéo entrant':'Appel vocal entrant'):'Ça sonne…';
+  const p=visible().find(x=>x.id===c.id)||S.profiles[c.id]||{id:c.id,name:'Ton mate'}, live=c.status==='active';
+  const state=()=>c.lost?'Reconnexion…':live?vTime((Date.now()-c.t0)/1000):c.status==='calling'?'Préparation de l\'appel…':c.status==='connecting'?'Connexion…':c.role==='in'?'Appel vocal entrant':'Ça sonne…';
   const b=(act,cls,label,svg)=>`<button class="co-b ${cls}" type="button" data-co="${act}"><i>${svg}</i><span>${label}</span></button>`;
   // v15 — appel à plusieurs : un rond par personne ; « Ajouter » ouvre la liste de mes mates
-  const others=callOthers(c), multi=!video&&others.length>1, who=x=>visible().find(y=>y.id===x.id)||PLAYERS.find(y=>y.id===x.id)||S.profiles[x.id]||{id:x.id,name:x.n||'Un joueur'};
+  const others=callOthers(c), multi=others.length>1, who=x=>visible().find(y=>y.id===x.id)||PLAYERS.find(y=>y.id===x.id)||S.profiles[x.id]||{id:x.id,name:x.n||'Un joueur'};
   const pick=c.picking&&callCanAdd(c) ? matesList().filter(m=>!others.some(x=>x.id===m.id)&&!callAgeClash(c,m)).sort((a,b)=>(isOnline(b)-isOnline(a))||String(a.name).localeCompare(String(b.name),'fr')) : null;
   if(!pick) c.picking=false;
   const hadPick=!!ov.querySelector('.co-pick'), py=hadPick?ov.querySelector('.co-pick-list').scrollTop:0;
-  ov.className=(video?'video':'audio')+(live?' live':''); ov.setAttribute('aria-label',multi?`Appel à ${others.length+1}`:`Appel avec ${p.name||'ton mate'}`);
-  ov.innerHTML=`${video?`<video id="call-remote" autoplay playsinline></video><video id="call-local" autoplay playsinline muted${c.stream?'':' hidden'}></video>`:'<audio id="call-audio" autoplay></audio>'+(c.extra||[]).map((L,i)=>`<audio data-ca="${i}" autoplay></audio>`).join('')}
+  ov.className='audio'+(live?' live':''); ov.setAttribute('aria-label',multi?`Appel à ${others.length+1}`:`Appel avec ${p.name||'ton mate'}`);
+  ov.innerHTML=`${'<audio id="call-audio" autoplay></audio>'+(c.extra||[]).map((L,i)=>`<audio data-ca="${i}" autoplay></audio>`).join('')}
     ${multi?`<div class="co-who multi"><div class="co-grid">${others.map(x=>{ const q=who(x); return `<div class="co-p${x.ring?' ring':''}">${avatar(q,72)}<span>${esc(q.name||'Un joueur')}</span>${x.ring?'<small>Ça sonne…</small>':''}</div>`; }).join('')}</div><div><b>Appel à ${others.length+1}</b><div class="co-state" id="co-state" aria-live="polite">${state()}</div></div></div>`
       :`<div class="co-who">${avatar(p,96)}<div><b>${esc(p.name||'Ton mate')}</b><div class="co-state" id="co-state" aria-live="polite">${state()}</div></div></div>`}
-    <div class="co-btns">${c.role==='in'&&c.status==='ringing' ? b('no','end','Refuser',HANG_SVG)+b('yes','yes','Répondre',video?CAM_SVG:PHONE_SVG)
-      : b('mute',c.muted?'off':'',c.muted?'Micro coupé':'Micro',MIC_SVG)+(video?b('cam',c.camOff?'off':'',c.camOff?'Caméra coupée':'Caméra',CAM_SVG):'')+(c.outs?b('spk',c.spk?'off':'',c.spk?'Haut-parleur activé':'Haut-parleur',SPK_SVG):'')+(callCanAdd(c)?b('add',c.picking?'off':'','Ajouter',ADDMATE_SVG):'')+b('end','end','Raccrocher',HANG_SVG)}</div>
+    <div class="co-btns">${c.role==='in'&&c.status==='ringing' ? b('no','end','Refuser',HANG_SVG)+b('yes','yes','Répondre',PHONE_SVG)
+      : b('mute',c.muted?'off':'',c.muted?'Micro coupé':'Micro',MIC_SVG)+(c.outs?b('spk',c.spk?'off':'',c.spk?'Haut-parleur activé':'Haut-parleur',SPK_SVG):'')+(callCanAdd(c)?b('add',c.picking?'off':'','Ajouter',ADDMATE_SVG):'')+b('end','end','Raccrocher',HANG_SVG)}</div>
     ${pick?`<div class="co-pick" role="dialog" aria-label="Ajouter un mate à l'appel"><div class="co-pick-head"><h3>Ajouter un mate</h3><button type="button" class="co-pick-x" data-co="pickx" aria-label="Fermer la liste">×</button></div>
       <p>${pick.length?`Il reçoit ton appel et rejoint la discussion. ${CALL_MAX} personnes au plus.`:'Aucun autre mate à ajouter pour le moment.'}</p>
       <div class="co-pick-list">${pick.map(m=>`<button type="button" class="co-pick-row" data-co-add="${esc(m.id)}">${avatar(m,40)}<b>${esc(m.name)}</b>${isOnline(m)?'<small>En ligne</small>':''}</button>`).join('')}</div></div>`:''}`;
@@ -237,7 +236,6 @@ function renderCall(){ const c=CALL; if(!c) return; let ov=document.getElementBy
     if(a==='spk'){ c.spk=!c.spk; renderCall(); return; }
     if(a==='add'){ c.picking=!c.picking; renderCall(); return; } if(a==='pickx'){ c.picking=false; renderCall(); ov.querySelector('[data-co="add"]')?.focus(); return; }
     if(a==='yes') acceptCall(); else if(a==='no') endCall('refused'); else if(a==='end') endCall('hangup');
-    else if(a==='mute'){ c.muted=!c.muted; c.stream&&c.stream.getAudioTracks().forEach(t=>t.enabled=!c.muted); renderCall(); }
-    else if(a==='cam'){ c.camOff=!c.camOff; c.stream&&c.stream.getVideoTracks().forEach(t=>t.enabled=!c.camOff); renderCall(); } });
+    else if(a==='mute'){ c.muted=!c.muted; c.stream&&c.stream.getAudioTracks().forEach(t=>t.enabled=!c.muted); renderCall(); } });
   callAttach(); clearInterval(c.tick); c.tick=setInterval(()=>{ const e=document.getElementById('co-state'); if(e&&CALL===c) e.textContent=state(); },1000); }
 window.addEventListener('pagehide',()=>{ if(CALL) endCall('hangup'); });

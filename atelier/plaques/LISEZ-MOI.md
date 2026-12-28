@@ -1,7 +1,8 @@
 # L'atelier des plaques nominatives
 
 Une **plaque nominative**, c'est le bandeau décoré qui s'affiche derrière la ligne d'un joueur
-(sa photo, son pseudo, son statut) et en bannière sur son profil : une couleur de fond, un dessin à droite, et une animation.
+(sa photo, son pseudo, son statut) et sur toute la barre du haut de sa conversation : une couleur de fond, un dessin à droite, et une animation.
+Depuis la version 83, elle n'est plus la bannière du profil : un joueur choisit sa bannière à part (`atelier/bannieres/`), et sa fiche a un bouton « Voir sa plaque ».
 
 Depuis la version 75, il y a deux sortes de plaques :
 
@@ -19,7 +20,7 @@ Ce dossier ne sert pas au site lui-même : il **fabrique la feuille de style** d
 | `dessins.py` | Les dessins des autres plaques, forme par forme (un cercle ici, une flamme là…). |
 | `outils.py` | Les petits outils de dessin réutilisés partout (étoile, éclat, dégradé, courbe…). |
 | `gen.py` | Transforme le tout en feuille de style (`plaques.css`) et fabrique `galerie.html`, une page pour voir les plaques dessinées. |
-| `contexte.css` | Les règles écrites à la main : où la plaque s'affiche (messages, groupes, profil, boutique). |
+| `contexte.css` | Les règles écrites à la main : où la plaque s'affiche (messages, Matchs, groupes, boutique). |
 | `poser.py` | Remet la feuille de style dans `index.html`. |
 
 ## Changer une plaque
@@ -27,7 +28,7 @@ Ce dossier ne sert pas au site lui-même : il **fabrique la feuille de style** d
 1. Modifier sa ligne dans `images.css`, ou son dessin dans `dessins.py` (les couleurs du fond sont `pa` à gauche et `pb` à droite).
 2. Lancer `python3 atelier/plaques/gen.py`, puis `python3 atelier/plaques/poser.py` : la page `index.html` est mise à jour.
    (Sur Windows : `PYTHONUTF8=1 python …`.)
-3. Lancer `tests/coherence.js`, `tests/boutique.js` et `tests/plaques.js`, puis regarder la plaque dans la boutique, sur un profil et dans une conversation.
+3. Lancer `tests/coherence.js`, `tests/boutique.js` et `tests/plaques.js`, puis regarder la plaque dans la boutique, dans les Matchs et en haut d'une conversation.
 
 ## Ajouter une plaque
 

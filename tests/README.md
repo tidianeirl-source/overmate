@@ -22,7 +22,7 @@ node tests/comparer.js avant apres  pour chaque vérification : « même » ou �
 node tests/tout.js essai smoke pc   seulement les vérifications nommées
 ```
 
-Compte environ 15 minutes pour tout. Les journaux sont dans `tests/journaux/`, les captures dans les dossiers `tests/shots…` ; ni les uns ni les autres ne partent sur GitHub.
+Compte environ 15 minutes pour tout (moins de 5 en en lançant huit à la fois). Les journaux sont dans `tests/journaux/`, les captures dans les dossiers `tests/shots…` ; ni les uns ni les autres ne partent sur GitHub.
 
 ## Lire le résultat
 

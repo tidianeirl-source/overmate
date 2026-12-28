@@ -26,8 +26,8 @@ const mk = () => { const sd = mkSeed(), db = sd.db, now = Date.now();
     const bad = await ev(() => (document.querySelector('.chat-head').textContent + ' ' + ((document.querySelector('.mp-side') || {}).textContent || '')));
     ok(`${dev} : un statut ou une bio avec un numéro ou un lien n'est jamais affiché`, !/07 08|exemple\.com/.test(bad), bad.slice(0, 200));
     await nav(page, 'joueur/a03', 1000);
-    const pp = await ev(() => ({ st: (document.querySelector('.pp-status') || {}).textContent, bio: (document.querySelector('.pp-bio p') || {}).textContent }));
-    ok(`${dev} : profil du joueur → statut sous le nom, bio dans « À propos »`, pp.st === 'Je passe exam 😅' && /Sniper sur CoD Mobile/.test(pp.bio || ''), pp);
+    const pp = await ev(() => ({ st: (document.querySelector('.pp-status') || {}).textContent, bio: (document.querySelector('.p-bio') || {}).textContent }));
+    ok(`${dev} : profil du joueur → statut près de la photo, bio sous le nom`, pp.st === 'Je passe exam 😅' && /Sniper sur CoD Mobile/.test(pp.bio || ''), pp);
     // écrire son statut et sa bio
     await nav(page, 'profil/modifier', 1200);
     await page.fill('#f-status', 'Appelle au 0708091011'); await page.fill('#f-bio', 'Ranked le soir'); await ev(() => document.querySelector('#pf button[type=submit]').click()); await page.waitForTimeout(1200);
