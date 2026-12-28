@@ -139,10 +139,16 @@ const tierTx = p => p>=80?'var(--hi-tx)':p>=60?'var(--mid-tx)':p>=40?'var(--warm
 /* =========================================================
    4. ÉTAT LOCAL (prototype) — en production : API + base de données
    ========================================================= */
+/* v80 — Une erreur n'arrête plus le reste : protege(f) lance f et, si elle plante, la suite continue. signale() laisse l'erreur visible dans la console (et pour les vérifications). */
+const signale = e => { setTimeout(()=>{ throw e; }); };
+const protege = f => { try{ f(); }catch(e){ signale(e); } };
 const KEY='matematch.v1';
 const fresh = () => ({ skin:'defaut', auth:null, profiles:{}, accounts:{}, dobs:{}, requests:[], notifs:[], chats:{}, squads:[], joined:[], ratings:{}, unread:{}, hidden:[], banned:[], sort:'compat', me:null, mates:[], blocked:[], reports:[], weights:null,
   privacy:{ tags:true, online:true } });
-let S = (()=>{ try{ const r=localStorage.getItem(KEY); return r ? {...fresh(),...JSON.parse(r)} : fresh(); }catch(e){ return fresh(); } })();
+// v80 — la mémoire de l'appareil est vérifiée ici, une fois pour toutes : ce qui n'a pas la forme prévue dans fresh() repart de zéro, une ligne vide s'en va (tout revient de Firebase). Le reste est gardé tel quel.
+let S = (()=>{ const f=fresh(); try{ const s={...f,...JSON.parse(localStorage.getItem(KEY))};
+  Object.keys(f).forEach(k=>{ const v=s[k], liste=Array.isArray(f[k]); if(liste&&Array.isArray(v)) s[k]=v.filter(x=>x!=null); else if(f[k]&&typeof f[k]==='object'&&(liste||!v||typeof v!=='object'||Array.isArray(v))) s[k]=f[k]; });
+  return s; }catch(e){ return f; } })();
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 const BOOT_SKIN = S.skinOk || S.skin; // dernier thème choisi et affiché (pas un simple aperçu)
 const suspendedP = p => !!p && +p.suspendedUntil>Date.now();   // compte suspendu par la modération (jusqu'à cette date)

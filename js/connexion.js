@@ -38,11 +38,11 @@ async function initAuth(){
     if(!(await DB.init())) throw new Error('Firestore indisponible');
     const wasDown=NET_FAIL; NET_FAIL=false; _authTries=0;
     if(!_authBound){ _authBound=true; firebase.auth().onAuthStateChanged(u=>{
-      if(u) onSignedIn({ uid:u.uid, name:u.displayName||'', email:u.email||'', photo:u.photoURL||'', provider:(u.providerData[0]&&u.providerData[0].providerId==='password')?'password':'google' });
-      else if(S.auth) onSignedOut();
+      protege(()=>{ if(u) onSignedIn({ uid:u.uid, name:u.displayName||'', email:u.email||'', photo:u.photoURL||'', provider:(u.providerData[0]&&u.providerData[0].providerId==='password')?'password':'google' });
+        else if(S.auth) onSignedOut(); });   // v80 — quoi qu'il arrive, la suite se fait : l'écran d'ouverture se retire
       AUTH_SETTLED=true; AUTH_READY_OK(true); splashSync();
     }); }
-    if(wasDown) route(); else renderGoogleButtons();
+    if(wasDown) route(); else protege(()=>renderGoogleButtons());   // v80 — le bouton de Google ne doit pas faire croire à une coupure
   }catch(e){ console.error(e); NET_FAIL=true; _authTries++; route(); splashSync(); _authRetry=setTimeout(initAuth,Math.min(60000,4000*_authTries)); }
   finally{ _authBusy=false; }
 }
@@ -132,7 +132,7 @@ function onSignedIn(u){
   else if(!u.name && S.auth && S.auth.uid===u.uid && S.auth.name) u={...u,name:S.auth.name};   // ne jamais remplacer un nom connu par un nom vide
   const isNewSession = !S.auth || S.auth.uid!==u.uid;
   S.auth = { provider:'google', ...u };
-  if(isNewSession){ const sk=S.skinByUser&&S.skinByUser[u.uid]; S.skinWanted=(sk&&SKINS[sk])?sk:'defaut'; applySkin(S.skinWanted); }   // le thème de CE compte (jamais celui d'un autre compte utilisé sur l'appareil)
+  if(isNewSession){ const sk=S.skinByUser&&S.skinByUser[u.uid]; S.skinWanted=(sk&&SKINS[sk])?sk:'defaut'; protege(()=>applySkin(S.skinWanted)); }   // le thème de CE compte (jamais celui d'un autre compte utilisé sur l'appareil)
   S.me = S.profiles[u.uid] || null;
   save();
   if(isNewSession) DB._loaded=false;   // nouveau compte sur cet appareil : rien n'est chargé tant que ses données ne sont pas arrivées
