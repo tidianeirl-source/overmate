@@ -36,7 +36,7 @@ function viewHelp(){
 }
 function viewLegal(kind){
   const cgu=kind==='cgu';
-  app.innerHTML=`<div class="wrap page legal">${backAuto()}<div class="page-head"><div><h2>${cgu?"Conditions générales d'utilisation":'Politique de confidentialité'}</h2><p>Dernière mise à jour : novembre 2026</p></div></div>
+  app.innerHTML=`<div class="wrap page legal">${backAuto()}<div class="page-head"><div><h2>${cgu?"Conditions générales d'utilisation":'Politique de confidentialité'}</h2><p>Dernière mise à jour : ${cgu?'novembre':'décembre'} 2026</p></div></div>
     ${cgu?`
     <h3>1. Objet</h3><p>Coopô est un service de mise en relation entre joueurs de jeux vidéo, édité depuis la Côte d'Ivoire par Konate Tidiane. En créant un compte, tu acceptes les présentes conditions.</p>
     <h3>2. Âge minimum</h3><p>Le service est réservé aux personnes âgées d'au moins ${CONFIG.minAge} ans. Entre un adulte et un utilisateur de ${CONFIG.minAge} à ${CONFIG.adultAge-1} ans, seul ce dernier peut envoyer une demande de mate ; l'envoi de photos n'est pas possible entre eux, et les numéros de téléphone sont bloqués dans leurs conversations. Toute fausse déclaration d'âge entraîne la suppression du compte.</p>
@@ -54,7 +54,7 @@ function viewLegal(kind){
     <h3>4. Hébergement</h3><p>Les données sont stockées sur Firebase, un service de Google Cloud. Elles sont protégées par des règles d'accès : ton e-mail et ta date de naissance ne sont lisibles que par toi et par la modération.</p>
     <h3>5. Conservation</h3><p>Les données sont conservées tant que le compte existe, puis supprimées. Les messages que tu as envoyés restent visibles par les mates qui les ont reçus. Les signalements peuvent être conservés anonymisés pour la sécurité du service.</p>
     <h3>6. Tes droits</h3><p>Tu peux consulter, modifier et supprimer tes données depuis ton compte, ou en nous écrivant via le formulaire <a href="#/contact">Nous écrire</a>. Les utilisateurs mineurs peuvent exercer ces droits avec un parent ou tuteur. En Côte d'Ivoire, tu peux aussi saisir l'ARTCI, l'autorité chargée de la protection des données personnelles.</p>
-    <h3>7. Paiements</h3><p>Les paiements sont traités par SasPay (Mobile Money ou carte bancaire). Pour un achat, Coopô transmet à SasPay ton adresse e-mail (pour ton reçu), ton pseudo, ton pays, l'objet acheté et son prix ; rien d'autre. Coopô ne reçoit ni ton numéro de carte ni ton code Mobile Money ; nous conservons uniquement la référence de la transaction, l'article acheté, le montant et son statut.</p>
+    <h3>7. Paiements</h3><p>Les paiements sont traités par SasPay (Mobile Money ou carte bancaire). Pour un achat, Coopô transmet à SasPay ton adresse e-mail (pour ton reçu), ton pseudo, ton pays, l'objet acheté et son prix ; rien d'autre. Coopô ne reçoit ni ton numéro de carte ni ton code Mobile Money ; nous conservons uniquement la référence de la transaction, l'article acheté, le montant et son statut. Si tu gardes la case « Recevoir mon ticket par e-mail » au moment de payer, Coopô t'écrit une seule fois, à l'adresse de ton compte, avec Gmail, le service d'e-mail de Google. Ce message contient ton pseudo, l'article, le prix, la date, la référence et un clin d'œil à ton jeu.</p>
     <h3>8. Cookies</h3><p>Le site utilise uniquement le stockage nécessaire au fonctionnement (session, thème choisi). Pas de cookies publicitaires ni de mesure d'audience. Pour afficher le site plus vite, une copie des données que tu as déjà consultées (liste des joueurs, messages) est gardée dans ton navigateur ; elle est effacée quand tu te déconnectes ou quand tu vides les données du site. Le détail est dans la <a href="#/cookies">politique de cookies</a>.</p>
     <h3>9. Sécurité</h3><p>Les échanges avec le site sont chiffrés (HTTPS). Les mots de passe sont gérés par Firebase Authentication : nous ne les voyons jamais. L'accès aux données est limité par des règles côté serveur, et seule l'équipe de modération peut consulter les signalements. Aucun système n'est infaillible : choisis un mot de passe unique, vérifie ton adresse e-mail et ne partage jamais tes identifiants. Dans les messages, les numéros de téléphone sont bloqués pour les 13-17 ans et dans les conversations avec eux et un avertissement s'affiche sur les liens reçus.</p>
     <h3>10. Modifications</h3><p>Cette politique peut évoluer avec le site. La date de mise à jour est indiquée en haut de la page et tu seras informé des changements importants.</p>`}
@@ -263,6 +263,9 @@ function viewAdmin(){
     ${HY.ouvert?'':`<h3 class="on-world adm-h">Hype</h3>
     <section class="panel admin-row"><div class="admin-head"><div><b>Pas encore en vente</b><span class="muted">Les joueurs ne voient rien. Toi, tu peux regarder ce que les trois niveaux donneront.</span></div>
       <div class="nact"><button class="btn btn-sm" type="button" id="hy-voir">Voir l'aperçu</button></div></div></section>`}
+    ${AUTH_LIVE&&SHOP.api?`<h3 class="on-world adm-h">Le ticket par e-mail</h3>
+    <section class="panel admin-row"><div class="admin-head"><div><b>Voir ce qu'un joueur reçoit</b><span class="muted">C'est l'e-mail qui part quand un achat est payé. Ton essai part à l'adresse de ton compte : rien n'est acheté, rien n'est débité.<span id="tk-etat"></span></span></div></div>
+      <div class="tk-essai"><div class="field"><label for="tk-article">Article</label><select id="tk-article">${ticketArticles()}</select></div><button class="btn btn-sm" id="tk-go" type="button">M'envoyer un essai</button></div><p class="muted" id="tk-out" role="status"></p></section>`:''}
     <h3 class="on-world adm-h">Signalements</h3>
     ${AUTH_LIVE&&SHOP.api?`<section class="panel admin-row"><div class="admin-head"><div><b>Anciens pseudos d'autres réseaux</b><span class="muted">Efface de la base les pseudos Discord, WhatsApp, Snapchat… de tous les joueurs, même ceux qui ne se sont pas reconnectés. Les comptes, les profils et les achats ne sont pas touchés.</span></div>
       <div class="nact"><button class="btn btn-sm" id="purge-go">Tout effacer</button></div></div><p class="muted" id="purge-out" role="status"></p></section>`:''}
@@ -290,6 +293,11 @@ function viewAdmin(){
     res.innerHTML=hits.map(p=>`<a class="adm-hit" href="#/joueur/${esc(p.id)}">${avatar(p,36)}<span><b>${esc(p.name)}${modBadge(p)}</b><small class="muted">${isMod(p)?'Modérateur':modState(p).txt}</small></span></a>`).join('')
       || (t.length<2?'':'<p class="muted">Aucun joueur à ce nom.</p>'); };
   document.getElementById('hy-voir')?.addEventListener('click',hyApercu);
+  const tk=document.getElementById('tk-go'), tkDit=t=>{ const e=document.getElementById('tk-out'); if(e) e.textContent=t; };   // la page peut s'être redessinée entre-temps
+  if(tk){ payInit().then(()=>{ const e=document.getElementById('tk-etat'); if(e&&PAY.loaded&&!PAY.mail) e.textContent=' Pour l\'instant, les joueurs n\'en reçoivent pas.'; });
+    tk.onclick=async()=>{ tk.disabled=true; tkDit('Envoi en cours…');
+      try{ if(!(DB.live&&DB.fns)) await DB.ready(); await DB.fns.httpsCallable('ticket')({essai:document.getElementById('tk-article').value}); tkDit('C\'est parti ! Regarde ta boîte mail, et les spams aussi.'); }
+      catch(e){ tkDit((e&&e.message)||'L\'essai n\'est pas parti. Réessaie.'); } tk.disabled=false; }; }
   app.querySelectorAll('[data-sanc]').forEach(b=>b.onclick=()=>{ const p=PLAYERS.find(x=>x.id===b.dataset.id); if(p) modAction(p,b.dataset.sanc,0,()=>{ if(location.hash==='#/moderation') viewAdmin(); }); });
   app.querySelectorAll('[data-cdone]').forEach(b=>b.onclick=async()=>{ b.disabled=true; const v=b.dataset.v==='1';
     if(await DB.setContactDone(b.dataset.cdone,v)){ const m=(ADM.msgs||[]).find(x=>x.id===b.dataset.cdone); if(m) m.status=v?'done':'open'; const y=pgY(); viewAdmin(); pgTo(y); }

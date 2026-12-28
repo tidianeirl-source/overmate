@@ -38,6 +38,8 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `plaques/` | Les images de douze plaques nominatives : `<nom>.webp` (fixe) et `<nom>.avif` (animée). |
 | `bannieres/` | Les douze dessins de bannières (`<nom>.webp`, trois fois plus larges que hauts) et leurs vignettes. |
 | `atelier/bannieres/` | L'atelier qui dessine les images de `bannieres/`. |
+| `emails/` | Les images du ticket envoyé par e-mail après un achat (`emails/v1/`). **Ne jamais les renommer ni les effacer** : les tickets déjà reçus vont les chercher là. |
+| `atelier/emails/` | L'atelier qui fabrique les images de `emails/`. |
 | `atelier/plaques/` | Outils (Python) qui fabriquent les styles des plaques dans `index.html`. |
 | `atelier/plaques-images/` | L'atelier qui dessine les images de `plaques/` (petites scènes en 3D). |
 

@@ -120,12 +120,13 @@ function platePreview(id){ const pl=PLATES[id]; if(!pl) return; const me={...pub
     <div class="dlg-actions"><button class="btn btn-ghost" data-close>Fermer</button>${act}</div>`); }
 
 /* ---- Paiement : le serveur dit s'il est ouvert (mode « test » = faux paiements, réservés aux modérateurs) ---- */
-const PAY={ mode:'off', label:'', loaded:false };
+const PAY={ mode:'off', label:'', loaded:false, mail:false };   // mail : après un achat, le serveur envoie un ticket par e-mail
 // v75 — Le serveur envoie aussi ses prix et ce qu'il vend : le prix affiché est celui qui sera encaissé, et une plaque (ou le pack) « Bientôt » passe en vente dès qu'il la connaît.
 function payCatalogue(j){
   for(const [c,P] of Object.entries(j.prices||{})) if(CURRENCIES[c]) for(const k of ['theme','premium','pack','p1','p2','p3','p4','p5','k4','hype']) if(Number.isInteger(P[k])&&P[k]>0) CURRENCIES[c][k]=P[k];
   for(const [L,ids] of [[PLATES,j.plates],[PPACKS,j.packs]]) if(Array.isArray(ids)) ids.forEach(id=>{ if(L[id]) delete L[id].soon; });
-  const h=j.hype; HY.vente=!!h&&typeof h==='object'; if(HY.vente) for(const k of ['jours','max']) if(Number.isInteger(h[k])&&h[k]>0) HY[k]=h[k]; }   // Hype : en vente ou non (js/hype.js)
+  const h=j.hype; HY.vente=!!h&&typeof h==='object'; if(HY.vente) for(const k of ['jours','max']) if(Number.isInteger(h[k])&&h[k]>0) HY[k]=h[k];   // Hype : en vente ou non (js/hype.js)
+  PAY.mail=j.mail===true; }
 async function payInit(){ if(PAY.loaded||PAY._busy||!SHOP.api||!AUTH_LIVE) return; PAY._busy=true;
   try{ const r=await fetch(SHOP.api.replace(/\/$/,'')+'/config'); if(r.ok){ const j=await r.json();
       if(j&&(j.mode==='test'||j.mode==='live')){ PAY.mode=j.mode; PAY.label=String(j.label||'').slice(0,60);
@@ -142,6 +143,10 @@ function itemInfo(item,cur=curCode()){ const [k,id,nb]=String(item).split(':');
   if(k==='plate'&&PLATES[id]&&platePrice(id,cur)) return {title:'Plaque '+PLATES[id].label,desc:'Un bandeau animé derrière ton pseudo, visible par tous les joueurs.',price:platePrice(id,cur)};
   if(k==='ppack'&&PPACKS[id]) return {title:PPACKS[id].label,desc:`${ppackItems(id).length} plaques : ${ppackItems(id).map(x=>PLATES[x].label).join(', ')}.`,price:price(PPACKS[id].price,cur)};
   return null; }
+// v88 — Le ticket par e-mail. Une case déjà cochée, que le joueur peut décocher ; rien tant que le serveur n'en envoie pas, ni à une adresse pas encore vérifiée (on écrirait peut-être à quelqu'un d'autre).
+const mailVerifie = () => { try{ const u=firebase.auth().currentUser; return !!(u&&u.email&&u.emailVerified); }catch(e){ return false; } };
+const ticketCase = () => !PAY.mail?'':mailVerifie()?`<label class="buy-consent"><input type="checkbox" id="buy-ticket" checked><span>Recevoir mon ticket par e-mail<small>Il part à l'adresse de ton compte, avec Gmail.</small></span></label>`
+  :`<p class="muted buy-note">Pour recevoir un ticket par e-mail, vérifie d'abord ton adresse dans tes <a href="#/parametres/compte" data-close>réglages</a>.</p>`;
 function buy(item){ const inf=itemInfo(item); if(!inf) return;
   const head=`<h3>${esc(inf.title)}</h3><p class="muted">${esc(inf.desc)}</p>`, close='<div class="dlg-actions"><button class="btn" data-close>Fermer</button></div>';
   if(!AUTH_LIVE){ modal(head+'<p class="muted">En démonstration, tout est déjà débloqué.</p>'+close); return; }
@@ -152,15 +157,16 @@ function buy(item){ const inf=itemInfo(item); if(!inf) return;
     ${many?`<div class="field buy-cur"><label for="buy-cur">Devise</label><select id="buy-cur">${Object.entries(CURRENCIES).filter(([k])=>curOK(k)).map(([k,v])=>`<option value="${k}" ${k===cur?'selected':''}>${v.label} (${k})</option>`).join('')}</select></div>`:''}
     <div class="buy-line"><span>À payer</span><strong id="buy-price">${money(inf.price,cur)}</strong></div>
     ${minor?`<label class="buy-consent"><input type="checkbox" id="buy-parent"> Un parent ou tuteur est d'accord avec cet achat.</label>`:''}
+    ${ticketCase()}
     <p class="muted buy-note">${PAY.mode==='test'?'Tu vas arriver sur une page de faux paiement.':`Paiement sécurisé${PAY.label?' par '+esc(PAY.label):''}.`} ${item.startsWith('hype:')?'Un Hype reste à la communauté.':'L\'achat est lié à ton compte.'} <a href="#/remboursement" data-close>Politique de remboursement</a>.</p>
     <p class="ferr" id="buy-err" role="alert"></p>
     <div class="dlg-actions"><button class="btn btn-ghost" data-close>Annuler</button><button class="btn btn-ac" id="buy-go">Payer</button></div>`, d=>{
     const sel=d.querySelector('#buy-cur'); if(sel) sel.onchange=()=>{ cur=sel.value; S.currency=cur; save(); d.querySelector('#buy-price').textContent=money(itemInfo(item,cur).price,cur); };
-    d.querySelector('#buy-go').onclick=async ev=>{ const b=ev.currentTarget, err=d.querySelector('#buy-err'), pc=d.querySelector('#buy-parent');
+    d.querySelector('#buy-go').onclick=async ev=>{ const b=ev.currentTarget, err=d.querySelector('#buy-err'), pc=d.querySelector('#buy-parent'), tk=d.querySelector('#buy-ticket');
       if(minor && !(pc&&pc.checked)){ err.textContent='Coche la case pour confirmer l\'accord de ton parent ou tuteur.'; return; }
       if(!(DB.live&&DB.fns)){ err.textContent='Le serveur de paiement n\'est pas prêt. Réessaie dans un instant.'; return; }
       b.disabled=true; b.textContent='Redirection…'; err.textContent='';
-      try{ const r=await DB.fns.httpsCallable('createPayment')({item,currency:cur,price:itemInfo(item,cur).price,parentConsent:!!(pc&&pc.checked)}); const u=String((r.data&&r.data.url)||'');
+      try{ const r=await DB.fns.httpsCallable('createPayment')({item,currency:cur,price:itemInfo(item,cur).price,parentConsent:!!(pc&&pc.checked),...(tk&&tk.checked?{ticket:true}:{})}); const u=String((r.data&&r.data.url)||'');
         if(u.startsWith('#/')){ d.close(); location.hash=u; } else if(/^https:\/\//.test(u)) location.href=u; else throw new Error('Le paiement n\'a pas pu démarrer.'); }
       catch(e){ err.textContent=(e&&e.message)||'Le paiement n\'a pas pu démarrer.'; b.disabled=false; b.textContent='Payer'; } }; }); }
 
@@ -230,6 +236,13 @@ document.addEventListener('click',e=>{ const t=e.target;
   if(t.closest('.skin-btn')){ location.hash='#/boutique'; } });
 
 /* ---- Retour de paiement ---- */
+// v88 — Demande au serveur d'envoyer le ticket. L'achat est déjà affiché : s'il n'y a pas de ticket (case décochée, envoi fermé) ou si ça rate, on ne dit rien, et le serveur réessaie tout seul plus tard.
+const TICKET_DIT={ sent:'Ton ticket est parti par e-mail. S\'il n\'est pas dans ta boîte, regarde dans les spams.', todo:'Ton ticket arrivera par e-mail un peu plus tard.' }; TICKET_DIT.sending=TICKET_DIT.sent;
+async function ticketPart(tx){ const boite=app.querySelector('.empty'); let etat=''; try{ etat=(await DB.fns.httpsCallable('ticket')({tx})).data.mail; }catch(e){}
+  if(boite&&boite.isConnected&&typeof TICKET_DIT[etat]==='string') boite.insertAdjacentHTML('beforeend',`<p class="muted tk-dit" role="status">${TICKET_DIT[etat]}</p>`); }
+// Modération : les articles dont on peut s'envoyer un faux ticket
+const ticketArticles = () => [['Plaques',PLATE_RAYONS.flatMap(r=>r[1]).flatMap(platesIn).filter(k=>!PLATES[k].soon&&(PLATES[k].cat!=='rare'||rareOpen())).map(k=>'plate:'+k)],['Thèmes',PAID_SKINS.map(k=>'theme:'+k)],['Packs',['pack',...Object.keys(PPACKS).filter(k=>!PPACKS[k].soon).map(k=>'ppack:'+k)]]]
+  .map(([titre,L])=>`<optgroup label="${titre}">${L.map(x=>`<option value="${x}">${esc(itemInfo(x).title)}</option>`).join('')}</optgroup>`).join('');
 function viewPayment(tx){
   const box=(h,p,act='')=>`<div class="wrap page n-page">${nHaut('Paiement',{ret:'#/boutique'})}<div class="n-corps"><div class="empty"><h3>${h}</h3><p class="muted">${p}</p>${act}</div></div></div>`;   // v72 — toujours une flèche : on n'est jamais coincé ici
   if(!tx){ app.innerHTML=box('Paiement interrompu','Aucun montant n\'a été débité. Tu peux réessayer depuis la boutique.','<a class="btn" href="#/boutique">Retour à la boutique</a>'); return; }
@@ -242,11 +255,11 @@ function viewPayment(tx){
     try{ const r=(await DB.fns.httpsCallable('checkPayment')({tx})).data;
       const hy=String(r.item||'').startsWith('hype:')?String(r.item).split(':'):null;
       if(hy&&r.status==='paid'){ await Promise.all([DB.loadPurchases(),DB.loadGroups(true)]); const g=gById(hy[1]), n=+hy[2]||1, niv=g?hyNiv(g):0;
-        app.innerHTML=box('Merci !',`${n>1?`Tes ${n} Hype font monter`:'Ton Hype fait monter'} ${g?`«\u00a0${esc(g.name)}\u00a0»`:'ta communauté'} pendant ${HY.jours} jours.${niv?` Elle est au niveau ${niv}.`:''}`,g?`<a class="btn btn-ac" href="${gHref(g.id)}">Voir ma communauté</a>`:''); return; }
+        app.innerHTML=box('Merci !',`${n>1?`Tes ${n} Hype font monter`:'Ton Hype fait monter'} ${g?`«\u00a0${esc(g.name)}\u00a0»`:'ta communauté'} pendant ${HY.jours} jours.${niv?` Elle est au niveau ${niv}.`:''}`,g?`<a class="btn btn-ac" href="${gHref(g.id)}">Voir ma communauté</a>`:''); ticketPart(tx); return; }
       if(hy&&r.status==='review'){ app.innerHTML=box('Paiement en vérification','Ton paiement est arrivé, mais la communauté n\'existe peut-être plus : rien ne lui a été donné. Écris-nous via «\u00a0Nous écrire\u00a0» avec la référence '+esc(tx)+', et on te rembourse.'); return; }
       if(r.status==='paid'){ await DB.loadPurchases(); const item=String(r.item||''), [k,id]=item.split(':'), inf=itemInfo(item);
         if(k==='theme'&&SKINS[id]){ applySkin(id,true); DB.saveSkin(id); } else if(k==='plate'&&PLATES[id]&&ownsPlate(id)) setPlate(id);
-        app.innerHTML=box('Merci, c\'est débloqué !', k==='theme'?`Le thème ${esc(SKINS[id]?.label||id)} est à toi et vient d'être activé.`:k==='plate'?`La plaque ${esc(PLATES[id]?.label||id)} est à toi et vient d'être équipée.`:`${esc(inf?inf.title:'Ton achat')} : tout est à toi. Retrouve-le dans ton inventaire.`,'<a class="btn btn-ac" href="#/inventaire">Voir mon inventaire</a>'); return; }
+        app.innerHTML=box('Merci, c\'est débloqué !', k==='theme'?`Le thème ${esc(SKINS[id]?.label||id)} est à toi et vient d'être activé.`:k==='plate'?`La plaque ${esc(PLATES[id]?.label||id)} est à toi et vient d'être équipée.`:`${esc(inf?inf.title:'Ton achat')} : tout est à toi. Retrouve-le dans ton inventaire.`,'<a class="btn btn-ac" href="#/inventaire">Voir mon inventaire</a>'); ticketPart(tx); return; }
       if(r.status==='failed'){ app.innerHTML=box('Paiement non abouti','Le paiement a été refusé ou annulé. Rien n\'a été débloqué et rien n\'a été débité.','<a class="btn" href="#/boutique">Retour à la boutique</a>'); return; }
       if(r.status==='review'){ app.innerHTML=box('Paiement en vérification','Le montant reçu ne correspond pas au prix. La modération va vérifier : écris-nous via « Nous écrire » avec la référence '+esc(tx)+'.'); return; }
       if(tries++<8) return setTimeout(check,5000);
