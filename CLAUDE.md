@@ -38,7 +38,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 1. Pars de `main` à jour (`git pull`), puis crée une branche. Claude et GPT travaillent parfois en même temps : fais ton changement dans un dossier à part (`git worktree add`), jamais dans celui d'Aki, et refais `git fetch` juste avant de fusionner. Si `main` a avancé entre-temps, garde ce que l'autre a fait et prends le numéro de version suivant.
 2. **Avant de changer quoi que ce soit**, lance les vérifications sur `main` : `node tests/tout.js avant`.
 3. Fais le changement, et seulement lui.
-4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` et de chaque `<link rel="preload">` dans `index.html`. Il est à **80** : la prochaine mise en ligne sera 81. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
+4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` et de chaque `<link rel="preload">` dans `index.html`. Il est à **81** : la prochaine mise en ligne sera 82. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
 5. Relance `node tests/tout.js apres`, puis `node tests/comparer.js avant apres`. Tout doit être « même », sauf ce que tu as voulu changer. Si une ancienne vérification n'a plus de sens, adapte-la et dis pourquoi dans la PR.
 6. Regarde le résultat pour de vrai, avec des captures : téléphone (360 px de large) et ordinateur (1280 px), dans les thèmes Coopô et Sombre.
 7. Ouvre la PR en français (ce qui change, comment c'est vérifié), fusionne-la, puis vérifie que GitHub Pages a bien publié et que le site en ligne sert la nouvelle version.
@@ -46,7 +46,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 
 ## Les vérifications (dossier `tests/`)
 
-- 59 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
+- 60 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
 - Il faut Node.js et Playwright : `npm install playwright` puis `npx playwright install chromium` (une seule fois).
 - Le mode d'emploi est dans `tests/README.md`.
 
@@ -100,6 +100,10 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 
 ## Où on en est (28 décembre 2026)
 
+- **Version 81 (28 décembre) : la colonne de gauche et le bas de l'écran plus fins, sur téléphone** (« J'ai l'impression que l'interface de gauche est un peu plus épaisse sur Coopô que sur Discord et Root, c'est visible même en bas »).
+  - Les tailles de Root, mesurées sur les deux captures d'Aki mises à la même échelle : colonne 64 points (72 avant), cases 42 (48), fusée, « + », cloche et profil 52 (56), ma photo 36 (40), pastilles 18 (20). La page gagne 8 points de large.
+  - Les cases sont plus petites, mais le doigt garde toute la largeur de la colonne, sans trou entre deux cases (`.cq-t::before`). L'ordinateur n'a pas changé.
+  - Vérification : `tests/colonne.js`, avec de vrais appuis ; elle échoue sur la version 80.
 - **Version 80 (28 décembre) : le démarrage est protégé** (« ajoute la protection du démarrage de coopô »). Avant, une page qui plantait à l'ouverture, ou un seul fichier de `js/` qui n'arrivait pas, laissait Coopô vide : ni menus, ni messages.
   - **Une page qui plante** : `route()` ne s'arrête plus. La page qui n'a rien pu dessiner laisse sa place à « Cette page n'a pas pu s'afficher » et à « Réessayer » ; les menus, la connexion et les messages continuent. Si les données du joueur arrivent encore, il voit l'écran d'attente, et la page se redessine avec elles.
   - **Dans le code** : `protege(f)` (`js/base.js`) lance f sans arrêter la suite, et l'erreur reste dans la console (`signale`) : les vérifications la voient. Ne pas la cacher dans un `catch` vide. Un affichage appelé au milieu d'un chargement de données (`loadAll`, `onSignedIn`) passe par `protege`.

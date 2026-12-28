@@ -30,7 +30,7 @@ const images = page => page.evaluate(() => document.querySelector('#cq-moi').get
 const ESSAIS = [
   ['téléphone', TEL, async (page, n) => {
     await appuie(page, '#coque [data-nav="messages"]'); await attend(page, '#/messages'); let l = await liste(page); ok(l.n === 5 && !l.avec.length, `${n} : dans la liste des messages, aucune plaque`, l);
-    let m = await moi(page); ok(m.pq === 'foudre' && m.plq === 1 && m.dessin > 60 && m.h === 56, `${n} : ma plaque est dans mon profil, en bas`, m); ok(m.halo !== 'none' && m.c === 'rgb(255, 255, 255)', `${n} : mon statut se lit sur ma plaque`, m);
+    let m = await moi(page); ok(m.pq === 'foudre' && m.plq === 1 && m.dessin > 60 && m.h === 52, `${n} : ma plaque est dans mon profil, en bas`, m); ok(m.halo !== 'none' && m.c === 'rgb(255, 255, 255)', `${n} : mon statut se lit sur ma plaque`, m);
     await appuie(page, '#sn-list a[href="#/messages/a02"]'); await attend(page, '#/messages/a02'); let t = await tete(page); ok(t && t.pq === 'foudre', `${n} : la plaque du mate est en haut de sa conversation`, t); await page.screenshot({ path: 'shots/plaques-tel-conversation.png' });
     await appuie(page, '.chat-head .back'); await attend(page, '#/messages'); await page.waitForTimeout(300); l = await liste(page); ok(l.n === 5 && !l.avec.length, `${n} : de retour dans la liste, toujours aucune plaque`, l); await page.screenshot({ path: 'shots/plaques-tel-liste.png' });
     await appuie(page, '#sn-list a[href="#/messages/a04"]'); await attend(page, '#/messages/a04'); t = await tete(page); ok(t && t.pq === 'nuages' && t.nom && t.statut && t.points[0] && t.points[1], `${n} : un long pseudo et un long statut finissent par « … », sans sortir de la plaque`, t); ok(t && t.halo !== 'none', `${n} : le pseudo se lit sur le dessin de la plaque`, t);
@@ -57,7 +57,7 @@ const ESSAIS = [
     ok(!(await images(page)).length, n + ' : Pixel reste fixe lorsque les animations de la plaque sont coupées', 0);
     await nav(page, 'parametres/apparence', 600); await toggle.check(); await nav(page, 'messages', 600);
     a = await images(page); ok(a.length && a.every(x => x === 'running'), n + ' : Pixel repart', a);
-    await nav(page, 'inventaire', 600); await appuie(page, '.inv-acts [data-use-plate=""]'); await page.waitForTimeout(500); await nav(page, 'messages', 600); m = await moi(page); ok(m.vu && !m.pq && !m.plq && m.h === 56, `${n} : plaque retirée, mon profil du bas redevient simple`, m);
+    await nav(page, 'inventaire', 600); await appuie(page, '.inv-acts [data-use-plate=""]'); await page.waitForTimeout(500); await nav(page, 'messages', 600); m = await moi(page); ok(m.vu && !m.pq && !m.plq && m.h === 52, `${n} : plaque retirée, mon profil du bas redevient simple`, m);
   }],
   ['ordinateur', PC, async (page, n) => {
     await appuie(page, '#coque [data-nav="messages"]'); await attend(page, '#/messages'); const l0 = await liste(page); ok(l0.n === 5 && !l0.avec.length, `${n} : dans la liste des messages, aucune plaque`, l0);
