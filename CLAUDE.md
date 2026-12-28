@@ -42,7 +42,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 5. Relance `node tests/tout.js apres`, puis `node tests/comparer.js avant apres`. Tout doit être « même », sauf ce que tu as voulu changer. Si une ancienne vérification n'a plus de sens, adapte-la et dis pourquoi dans la PR.
 6. Regarde le résultat pour de vrai, avec des captures : téléphone (360 px de large) et ordinateur (1280 px), dans les thèmes Coopô et Sombre.
 7. Ouvre la PR en français (ce qui change, comment c'est vérifié), fusionne-la, puis vérifie que GitHub Pages a bien publié et que le site en ligne sert la nouvelle version.
-8. Mets à jour le carnet Obsidian (la ligne, le journal, les limites, les choix), puis explique à Aki.
+8. Mets à jour le carnet Obsidian (la ligne, le journal, les limites, les choix, et le plan du site si une page a changé), puis explique à Aki.
 
 ## Les vérifications (dossier `tests/`)
 
@@ -74,6 +74,12 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
   - `À toi` seulement s'il y a quelque chose à décider : la ligne se montre alors dans « À toi de jouer ». On l'enlève quand c'est réglé. `Fini le` et `Version` quand c'est en ligne.
   - Les numéros ne changent jamais (ce sont ceux de ce fichier et des anciennes demandes). Une nouvelle ligne prend le plus grand numéro du tableau, plus un. Une note sans numéro vient d'Aki : lui en donner un et compléter le reste, sans changer ses mots.
 - **Les autres pages** : `Limites.md` ; `Journal.md` (une partie par jour, la plus récente en haut) ; `Choix.md` (ce qu'Aki a décidé : à lire avant de travailler) ; `Idées.md` (Aki y écrit en vrac sous « À trier » ; à « trie mes idées », en faire des lignes du tableau et dire ce qui a été compris).
+- **Le plan du site** (`Plan du site.canvas`, un Canvas d'Obsidian ; ses photos sont dans `Images du plan/`) : les 24 pages principales, le chemin d'un nouveau joueur et, sous une page, ce qu'Aki doit décider. Aki écrit sous une page, puis dit « **lis mon plan** ». Les outils sont sur son PC, dans `Documents/Projets Web & Code/Coopo/Plan du site/` (mode d'emploi : `LISEZ-MOI.md`) :
+  - `python plan.py lire` donne ses cartes, et la page dont chacune parle. En faire des lignes du tableau, dire ce qui a été compris, puis `python plan.py lu`.
+  - `python plan.py faite <id>` quand sa demande est en ligne : sa carte passe en vert.
+  - `python plan.py a-jour` après avoir changé une ligne qui a, ou avait, « À toi ».
+  - `node photos.js "Matchs" --pose` refait la photo d'une page qui a changé.
+  - Ne jamais refaire le plan en entier, ni effacer une carte d'Aki.
 - **Relire une note juste avant de la changer** : Aki a pu la modifier. Écrire les notes une par une, avec une petite pause (50 ms) : au-delà d'une douzaine d'un coup, Obsidian en rate. Ne rien toucher d'autre dans le coffre. Jamais de secret, d'e-mail ni de donnée d'un joueur.
 - Les feuilles « Dépenses » et « Sites utilisés » de l'ancien tableau n'ont jamais été retrouvées : ne rien inventer.
 - Si tu ne peux pas ouvrir le carnet d'ici, dis-le à Aki et donne-lui, à la fin, les lignes à ajouter.
