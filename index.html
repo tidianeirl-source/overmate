@@ -3054,7 +3054,7 @@ html.lite .set-motion-info{ display:block; }
 html.nv{
   --n-fond:color-mix(in srgb,var(--s2) 55%,var(--bg)); --n-pan:var(--bg); --n-b1:var(--s1); --n-b2:var(--s2); --n-champ:var(--field); --n-trait:var(--line);
   --n-tx:var(--tx); --n-mu:var(--mu); --n-ac:var(--pk); --n-on-ac:var(--on-pk); --n-cta:var(--pk); --n-on-cta:var(--on-pk); --n-ligne:#39B54A; --n-rouge:#E5484D;
-  --n-pil:999px; --n-rd:50%; --n-car:16px; --n-ch:12px; --n-g:env(safe-area-inset-left,0px); --n-d:env(safe-area-inset-right,0px); --n-col:calc(72px + var(--n-g)); --n-haut:max(8px,env(safe-area-inset-top,0px)); --n-bas:env(safe-area-inset-bottom,0px);   /* --n-g et --n-d : l'encoche d'un iPhone couché, zéro partout ailleurs */
+  --n-pil:999px; --n-rd:50%; --n-car:16px; --n-ch:12px; --n-g:env(safe-area-inset-left,0px); --n-d:env(safe-area-inset-right,0px); --n-col:calc(64px + var(--n-g)); --n-haut:max(8px,env(safe-area-inset-top,0px)); --n-bas:env(safe-area-inset-bottom,0px);   /* --n-g et --n-d : l'encoche d'un iPhone couché, zéro partout ailleurs */
   --n-ombre:0 18px 48px -12px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.18); --n-doux:cubic-bezier(.32,.72,0,1);
   background:var(--n-fond); height:100%; overflow:hidden; padding:0;
 }
@@ -3104,46 +3104,48 @@ html.nv .cq, html.nv .cq-moi{ display:none; }
 html.nv body.has-profile .cq{ display:flex; position:fixed; z-index:4; background:none; color:var(--n-tx); -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; }
 /* un onglet : l'étincelle, les messages, les matchs, puis un onglet par groupe */
 .cq-t{ position:relative; flex:none; display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--n-tx); cursor:pointer; -webkit-touch-callout:none; }
-.cq-ic{ flex:none; width:48px; height:48px; border-radius:14px; display:grid; place-items:center; background:transparent; color:var(--n-tx); --trou:var(--n-fond); transition:background .18s ease,color .18s ease,border-radius .22s var(--n-doux),transform .18s var(--n-doux); overflow:hidden; }
-.cq-ic svg{ width:27px; height:27px; } .cq-ic .logo-mark{ width:27px; height:27px; background:currentColor; animation:none; }
+.cq-ic{ flex:none; width:42px; height:42px; border-radius:12px; display:grid; place-items:center; background:transparent; color:var(--n-tx); --trou:var(--n-fond); transition:background .18s ease,color .18s ease,border-radius .22s var(--n-doux),transform .18s var(--n-doux); overflow:hidden; }
+.cq-ic svg{ width:24px; height:24px; } .cq-ic .logo-mark{ width:24px; height:24px; background:currentColor; animation:none; }
 .cq-t:active .cq-ic{ transform:scale(.93); }
 .cq-t[aria-current="page"] > .cq-ic{ background:var(--n-ac); color:var(--n-on-ac); --trou:var(--n-ac); }
 .cq-t .cq-ic > .av{ width:100% !important; height:100% !important; border-radius:inherit !important; border:0; }
 .cq-t .tb-badge{ position:absolute; z-index:2; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:var(--n-rouge); color:#fff; font:700 11.5px/20px var(--fb); text-align:center; box-shadow:0 0 0 3px var(--n-fond); }
 .cq-t .cq-lu{ position:absolute; z-index:2; border-radius:4px; background:var(--n-tx); opacity:0; transition:opacity .16s ease,height .22s var(--n-doux),width .22s var(--n-doux); }
-.cq-rond{ flex:none; width:56px; height:56px; padding:0; border:1px solid var(--n-trait); border-radius:var(--n-rd); display:grid; place-items:center; background:var(--n-b1); color:var(--n-tx); cursor:pointer; position:relative; transition:background .16s ease,transform .16s var(--n-doux); }
-.cq-rond svg{ width:24px; height:24px; } .cq-rond:active{ transform:scale(.93); } .cq-rond[aria-expanded="true"]{ background:var(--n-b2); }
-.cq-rond .badge, .cq-rond .cq-inv{ position:absolute; top:-3px; right:-3px; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:var(--n-rouge); color:#fff; font:700 11.5px/20px var(--fb); text-align:center; box-shadow:0 0 0 3px var(--n-fond); }
+.cq-rond{ flex:none; width:52px; height:52px; padding:0; border:1px solid var(--n-trait); border-radius:var(--n-rd); display:grid; place-items:center; background:var(--n-b1); color:var(--n-tx); cursor:pointer; position:relative; transition:background .16s ease,transform .16s var(--n-doux); }
+.cq-rond svg{ width:22px; height:22px; } .cq-rond:active{ transform:scale(.93); } .cq-rond[aria-expanded="true"]{ background:var(--n-b2); }
+.cq-rond .badge, .cq-rond .cq-inv{ position:absolute; top:-2px; right:-2px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--n-rouge); color:#fff; font:700 11.5px/18px var(--fb); text-align:center; box-shadow:0 0 0 3px var(--n-fond); }
 
 /* ---- Téléphone et petite tablette : la colonne de gauche ---- */
 @media (max-width:999px){
-  html.nv.nv.nv body.has-profile:not(.cq-plein) .frame{ left:var(--n-col); top:var(--n-haut); border:solid var(--n-trait); border-width:1px 0 0 1px; border-radius:18px 0 0 0; padding-left:0 !important; padding-bottom:calc(84px + var(--n-bas)) !important; }
+  html.nv.nv.nv body.has-profile:not(.cq-plein) .frame{ left:var(--n-col); top:var(--n-haut); border:solid var(--n-trait); border-width:1px 0 0 1px; border-radius:18px 0 0 0; padding-left:0 !important; padding-bottom:calc(80px + var(--n-bas)) !important; }
   html.nv.nv.nv body.has-profile.cq-plein .frame{ z-index:20; padding-bottom:calc(24px + var(--n-bas)) !important; }
   html.nv body.has-profile .cq{ left:0; top:0; bottom:0; width:var(--n-col); flex-direction:column; align-items:center; padding:calc(var(--n-haut) + 10px) 0 calc(10px + var(--n-bas)) var(--n-g); }
   .cq-main{ display:flex; flex-direction:column; align-items:center; gap:8px; flex:none; }
   .cq-t > span:not(.tb-badge):not(.cq-lu){ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-  .cq-t .tb-badge{ right:-5px; bottom:-4px; }
-  .cq-t .cq-lu{ left:-12px; top:50%; width:4px; height:8px; transform:translateY(-50%); border-radius:0 4px 4px 0; }
-  .cq-t.neuf .cq-lu{ opacity:1; } .cq-t[aria-current="page"] .cq-lu{ opacity:1; height:36px; }
-  .cq-sep{ flex:none; width:38px; height:1px; background:var(--n-trait); margin:12px 0; }
-  .cq-gr{ flex:1 1 auto; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center; gap:10px; overflow:hidden auto; padding:4px 0 12px; scrollbar-width:none; -webkit-mask-image:linear-gradient(transparent 0,#000 6px,#000 calc(100% - 18px),transparent 100%); mask-image:linear-gradient(transparent 0,#000 6px,#000 calc(100% - 18px),transparent 100%); }
+  .cq-t::before{ content:""; position:absolute; inset:-4px -11px; }   /* v81 — des cases plus petites, mais le doigt a toute la largeur de la colonne */
+  .cq-t .cq-ic > .av{ font-size:15px !important; }
+  .cq-t .tb-badge{ right:-5px; bottom:-4px; min-width:18px; height:18px; border-radius:9px; line-height:18px; }
+  .cq-t .cq-lu{ left:-11px; top:50%; width:4px; height:8px; transform:translateY(-50%); border-radius:0 4px 4px 0; }
+  .cq-t.neuf .cq-lu{ opacity:1; } .cq-t[aria-current="page"] .cq-lu{ opacity:1; height:32px; }
+  .cq-sep{ flex:none; width:32px; height:1px; background:var(--n-trait); margin:4px 0 8px; }
+  .cq-gr{ flex:1 1 auto; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center; gap:8px; overflow:hidden auto; padding:4px 0 12px; scrollbar-width:none; -webkit-mask-image:linear-gradient(transparent 0,#000 4px,#000 calc(100% - 18px),transparent 100%); mask-image:linear-gradient(transparent 0,#000 4px,#000 calc(100% - 18px),transparent 100%); }
   .cq-gr::-webkit-scrollbar{ display:none; }
-  .cq-bas{ flex:none; display:flex; flex-direction:column; align-items:center; gap:12px; padding-top:8px; }
+  .cq-bas{ flex:none; display:flex; flex-direction:column; align-items:center; gap:10px; padding-top:8px; }
   .cq-tray, .cq-plus-pc{ display:none !important; }
   /* le profil et la cloche, posés en bas du panneau */
   #cq-moi .plq-repos .plq, #cq-moi .plq-repos .plq::after, #cq-moi .plq-repos .plq > i,
   #cq-moi .plq-repos .plq > i::before, #cq-moi .plq-repos .plq > i::after{ animation:none !important; }
-  html.nv body.has-profile:not(.cq-plein) .cq-moi{ display:flex; align-items:center; gap:10px; position:fixed; z-index:8; left:calc(var(--n-col) + 9px); right:calc(12px + var(--n-d)); bottom:calc(10px + var(--n-bas)); pointer-events:none; }
-  html.nv body.has-profile:not(.cq-plein)::after{ content:""; position:fixed; z-index:7; left:calc(var(--n-col) + 1px); right:0; bottom:0; height:calc(92px + var(--n-bas)); pointer-events:none; background:linear-gradient(transparent,var(--n-pan) 58%); }
-  .cq-pf{ flex:1 1 0; min-width:0; height:56px; display:flex; align-items:center; gap:11px; padding:0 14px 0 8px; border:1px solid var(--n-trait); border-radius:28px; background:var(--n-b1); color:var(--n-tx); text-decoration:none; pointer-events:auto; transition:transform .16s var(--n-doux),background .16s ease; -webkit-tap-highlight-color:transparent; }
+  html.nv body.has-profile:not(.cq-plein) .cq-moi{ display:flex; align-items:center; gap:8px; position:fixed; z-index:8; left:calc(var(--n-col) + 8px); right:calc(12px + var(--n-d)); bottom:calc(10px + var(--n-bas)); pointer-events:none; }
+  html.nv body.has-profile:not(.cq-plein)::after{ content:""; position:fixed; z-index:7; left:calc(var(--n-col) + 1px); right:0; bottom:0; height:calc(88px + var(--n-bas)); pointer-events:none; background:linear-gradient(transparent,var(--n-pan) 58%); }
+  .cq-pf{ flex:1 1 0; min-width:0; height:52px; display:flex; align-items:center; gap:11px; padding:0 14px 0 7px; border:1px solid var(--n-trait); border-radius:26px; background:var(--n-b1); color:var(--n-tx); text-decoration:none; pointer-events:auto; transition:transform .16s var(--n-doux),background .16s ease; -webkit-tap-highlight-color:transparent; }
   .cq-pf:active{ transform:scale(.98); background:var(--n-b2); }
   .cq-moi .cq-rond{ pointer-events:auto; } .cq-moi .cq-rond .badge{ box-shadow:0 0 0 3px var(--n-pan); }
-  .cq-pf .cq-ph{ position:relative; flex:none; width:40px; height:40px; } .cq-pf .av{ width:40px !important; height:40px !important; border-radius:50% !important; font-size:14px !important; }
-  .cq-ph > i{ position:absolute; right:-3px; bottom:-2px; width:14px; height:14px; border-radius:50%; background:var(--n-ligne); box-shadow:0 0 0 3px var(--n-b1); }
+  .cq-pf .cq-ph{ position:relative; flex:none; width:36px; height:36px; } .cq-pf .av{ width:36px !important; height:36px !important; border-radius:50% !important; font-size:13px !important; }
+  .cq-ph > i{ position:absolute; right:-2px; bottom:-1px; width:11px; height:11px; border-radius:50%; background:var(--n-ligne); box-shadow:0 0 0 2.5px var(--n-b1); }
   .cq-pf b{ display:flex; align-items:center; gap:4px; font:600 16px/1.25 var(--fb); min-width:0; } .cq-pf b > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cq-pf b svg{ flex:none; width:15px; height:15px; opacity:.6; }
   .cq-pf small{ display:block; font:500 13px/1.3 var(--fb); color:var(--n-mu); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cq-pf > div:last-child{ min-width:0; }
   /* v74 — ma plaque est le fond de mon profil. Le dessin s'efface sous le pseudo, qui reste lisible */
-  .cq-pf.plq-on{ --plq-r:28px; --plq-x:-1px; --plq-y:-1px; border-color:transparent; } .cq-pf.plq-on .cq-ph > i{ box-shadow:0 0 0 3px var(--pa); }
+  .cq-pf.plq-on{ --plq-r:26px; --plq-x:-1px; --plq-y:-1px; border-color:transparent; } .cq-pf.plq-on .cq-ph > i{ box-shadow:0 0 0 2.5px var(--pa); }
   .cq-pf.plq-on > .plq > i{ max-width:66%; -webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 62%); mask-image:linear-gradient(90deg,transparent 4%,#000 62%); }
 }
 /* Téléphone couché : l'écran est trop bas pour tout montrer, la colonne entière défile (sinon les groupes et le « + » sont hors de l'écran) */
@@ -3681,10 +3683,10 @@ html.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) .cq-sep{ background:
 }
 /* le sol du décor : au bout de la page, sous le profil et la cloche */
 html.nv.nv #ground{ position:relative; left:auto; right:auto; bottom:auto; flex:none; order:9; height:calc(var(--g-h) * .72); margin-top:calc(var(--g-h) * -.18); }
-@media (max-width:999px){ html.nv.nv body.has-profile #ground{ margin-bottom:calc(-24px - var(--n-bas)); } html.nv.nv body.has-profile:not(.cq-plein) #ground{ margin-bottom:calc(-84px - var(--n-bas)); } }
+@media (max-width:999px){ html.nv.nv body.has-profile #ground{ margin-bottom:calc(-24px - var(--n-bas)); } html.nv.nv body.has-profile:not(.cq-plein) #ground{ margin-bottom:calc(-80px - var(--n-bas)); } }
 html.nv.nv body:is(.a-conv,.a-form,.a-ob) #ground{ display:none; }
 html.nv .frame > main{ position:relative; z-index:1; }
-html.nv.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) body.has-profile:not(.cq-plein)::after{ height:calc(74px + var(--n-bas)); background:linear-gradient(transparent,color-mix(in srgb,var(--n-pan) 82%,transparent) 70%); }
+html.nv.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) body.has-profile:not(.cq-plein)::after{ height:calc(70px + var(--n-bas)); background:linear-gradient(transparent,color-mix(in srgb,var(--n-pan) 82%,transparent) 70%); }
 html.nv.nv[data-skin="soft"] .n-h h1{ font-size:20px; letter-spacing:-.03em; }
 html.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) .p-offre{ background:linear-gradient(var(--n-pan),var(--n-pan)) padding-box,linear-gradient(115deg,var(--n-ac),color-mix(in srgb,var(--n-ac) 30%,var(--n-pan)) 55%,var(--n-ac)) border-box; } html.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) .p-offre em{ background:var(--n-ac); color:var(--n-on-ac); }
 /* v68 — les petits titres posés sur le panneau uni n’ont plus l’ombre prévue pour un dessin (thèmes de la boutique) */
@@ -3886,14 +3888,14 @@ html.nv:is([data-skin="soft"],[data-skin="esth"]) .lb{ --zp:.84; } @media (max-w
 <body>
 <!-- v75 — Avec la balise de sécurité de la page (Content-Security-Policy, en haut), Chrome ne regarde pas la suite d'avance : il demandait les fichiers du code un par un, chacun attendant le précédent.
      Annoncés ici, ils partent tous ensemble : sur une connexion mobile lente, le site est prêt en 3 s au lieu de 8,5. Mêmes fichiers, même ordre, même ?v= que les <script> plus bas (tests/coherence.js). -->
-<link rel="preload" as="script" href="js/ouverture.js?v=80"><link rel="preload" as="script" href="js/base.js?v=80"><link rel="preload" as="script" href="js/navigation.js?v=80"><link rel="preload" as="script" href="js/coque.js?v=80"><link rel="preload" as="script" href="js/pages.js?v=80"><link rel="preload" as="script" href="js/accueil.js?v=80"><link rel="preload" as="script" href="js/themes.js?v=80"><link rel="preload" as="script" href="js/boutique.js?v=80"><link rel="preload" as="script" href="js/appareil.js?v=80"><link rel="preload" as="script" href="js/apparence.js?v=80"><link rel="preload" as="script" href="js/connexion.js?v=80"><link rel="preload" as="script" href="js/mates.js?v=80"><link rel="preload" as="script" href="js/cherche.js?v=80"><link rel="preload" as="script" href="js/messages.js?v=80"><link rel="preload" as="script" href="js/appels.js?v=80"><link rel="preload" as="script" href="js/medias.js?v=80"><link rel="preload" as="script" href="js/sessions-flammes.js?v=80"><link rel="preload" as="script" href="js/groupes.js?v=80"><link rel="preload" as="script" href="js/communaute.js?v=80"><link rel="preload" as="script" href="js/pages-infos.js?v=80"><link rel="preload" as="script" href="js/firebase.js?v=80"><link rel="preload" as="script" href="js/demarrage.js?v=80">
+<link rel="preload" as="script" href="js/ouverture.js?v=81"><link rel="preload" as="script" href="js/base.js?v=81"><link rel="preload" as="script" href="js/navigation.js?v=81"><link rel="preload" as="script" href="js/coque.js?v=81"><link rel="preload" as="script" href="js/pages.js?v=81"><link rel="preload" as="script" href="js/accueil.js?v=81"><link rel="preload" as="script" href="js/themes.js?v=81"><link rel="preload" as="script" href="js/boutique.js?v=81"><link rel="preload" as="script" href="js/appareil.js?v=81"><link rel="preload" as="script" href="js/apparence.js?v=81"><link rel="preload" as="script" href="js/connexion.js?v=81"><link rel="preload" as="script" href="js/mates.js?v=81"><link rel="preload" as="script" href="js/cherche.js?v=81"><link rel="preload" as="script" href="js/messages.js?v=81"><link rel="preload" as="script" href="js/appels.js?v=81"><link rel="preload" as="script" href="js/medias.js?v=81"><link rel="preload" as="script" href="js/sessions-flammes.js?v=81"><link rel="preload" as="script" href="js/groupes.js?v=81"><link rel="preload" as="script" href="js/communaute.js?v=81"><link rel="preload" as="script" href="js/pages-infos.js?v=81"><link rel="preload" as="script" href="js/firebase.js?v=81"><link rel="preload" as="script" href="js/demarrage.js?v=81">
 <!-- L'écran d'ouverture : js/ouverture.js, chargé avant tout le reste, y dessine un des dix logos animés sur téléphone ou une des huit scènes sur ordinateur. Sans lui, le logo fixe reste affiché. -->
 <div id="splash" role="status" aria-live="polite">
   <svg class="sp-logo" viewBox="-23.5 -27 360 360" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" transform="translate(156.5 153) scale(.975) translate(-156.5 -153)" d="M 218.7417 19.1943 C 203.5353 13.5325, 185.6913 15.2392, 173.6353 23.5207 C 167.5507 27.8597, 163.1614 33.0621, 151.8856 49.9924 C 135.9535 73.5875, 134.6741 74.0035, 102.4917 64.5451 C 77.4312 57.3511, 70.4887 56.576, 56.632 59.7764 C 23.0082 67.6146, 1.117 109.1312, 15.8497 137.6134 C 21.7894 149.1256, 30.2827 155.4149, 56.3376 167.6864 C 78.0356 177.9043, 78.7212 179.9168, 69.4138 208.8377 C 62.2207 230.8965, 61.1296 236.3864, 61.9525 246.5611 C 65.1407 288.2389, 123.7862 304.662, 154.3929 272.4497 C 156.7857 269.9052, 163.0651 260.8289, 168.7115 251.849 C 184.8642 226.0718, 186.1936 225.5692, 213.1155 235.3391 C 239.7776 244.959, 248.046 246.0377, 262.6625 242.1212 C 294.5409 233.5062, 313.4107 190.8226, 296.6682 165.2215 C 290.841 156.3146, 284.1896 151.4351, 263.0282 140.4878 C 233.2529 125.26, 233.4493 125.7198, 246.1817 96.4668 C 253.9764 78.5659, 255.981 71.2939, 255.5874 62.1755 C 254.6772 43.7521, 240.6469 27.4534, 218.7417 19.1943 M 183.1581 102.2267 C 181.8885 103.2258, 178.1163 106.3595, 174.7172 109.2468 C 154.9462 125.8912, 141.3628 129.0185, 116.4219 122.8172 C 108.7401 120.9225, 106.8679 120.7653, 105.7081 122.1742 C 104.6349 123.633, 105.2875 124.7026, 111.7683 131.6775 C 129.8154 151.2191, 133.0998 162.9303, 128.1003 190.9898 C 125.5304 205.4409, 126.3964 205.9409, 137.6765 196.4032 C 158.5074 178.5231, 169.3856 175.6815, 197.2817 181.1641 C 211.223 184.017, 212.5426 182.9313, 205.2092 175.2333 C 183.7882 152.9355, 179.9878 140.118, 185.7971 111.2559 C 187.7624 101.6519, 186.9304 99.093, 183.1581 102.2267"/></svg>
   <div class="sp-ecran" id="sp-ecran" aria-hidden="true"></div>
   <div class="sp-txt"><p id="sp-tip"></p><p id="sp-msg">Chargement…</p></div>
 </div>
-<script src="js/ouverture.js?v=80"></script>
+<script src="js/ouverture.js?v=81"></script>
 <script>/* garde-fou (il ne dépend d'aucun fichier) : un fichier de js/ n'arrive pas, le navigateur est trop vieux pour le lire, ou rien n'a démarré au bout de 12 secondes → un message et un bouton, jamais une page vide.
    Chaque fichier est indispensable, sauf ouverture.js (le dessin de cet écran). Si le site finit par arriver, le message s'en va tout seul ; si le réseau revient, la page se recharge.
    tard : une seconde et demie après, une page restée vide compte aussi (elle peut l'être un court instant : redirection vers la connexion). */
@@ -3929,26 +3931,26 @@ addEventListener('online',function(){if(p)location.reload();});})();</script>
 
 <!-- v22 — Le code du site est dans js/ : ces fichiers sont chargés dans cet ordre et se partagent tout ce qu'ils déclarent.
      ?v=77 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
-<script src="js/base.js?v=80"></script>
-<script src="js/navigation.js?v=80"></script>
-<script src="js/coque.js?v=80"></script>
-<script src="js/pages.js?v=80"></script>
-<script src="js/accueil.js?v=80"></script>
-<script src="js/themes.js?v=80"></script>
-<script src="js/boutique.js?v=80"></script>
-<script src="js/appareil.js?v=80"></script>
-<script src="js/apparence.js?v=80"></script>
-<script src="js/connexion.js?v=80"></script>
-<script src="js/mates.js?v=80"></script>
-<script src="js/cherche.js?v=80"></script>
-<script src="js/messages.js?v=80"></script>
-<script src="js/appels.js?v=80"></script>
-<script src="js/medias.js?v=80"></script>
-<script src="js/sessions-flammes.js?v=80"></script>
-<script src="js/groupes.js?v=80"></script>
-<script src="js/communaute.js?v=80"></script>
-<script src="js/pages-infos.js?v=80"></script>
-<script src="js/firebase.js?v=80"></script>
-<script src="js/demarrage.js?v=80"></script>
+<script src="js/base.js?v=81"></script>
+<script src="js/navigation.js?v=81"></script>
+<script src="js/coque.js?v=81"></script>
+<script src="js/pages.js?v=81"></script>
+<script src="js/accueil.js?v=81"></script>
+<script src="js/themes.js?v=81"></script>
+<script src="js/boutique.js?v=81"></script>
+<script src="js/appareil.js?v=81"></script>
+<script src="js/apparence.js?v=81"></script>
+<script src="js/connexion.js?v=81"></script>
+<script src="js/mates.js?v=81"></script>
+<script src="js/cherche.js?v=81"></script>
+<script src="js/messages.js?v=81"></script>
+<script src="js/appels.js?v=81"></script>
+<script src="js/medias.js?v=81"></script>
+<script src="js/sessions-flammes.js?v=81"></script>
+<script src="js/groupes.js?v=81"></script>
+<script src="js/communaute.js?v=81"></script>
+<script src="js/pages-infos.js?v=81"></script>
+<script src="js/firebase.js?v=81"></script>
+<script src="js/demarrage.js?v=81"></script>
 </body>
 </html>

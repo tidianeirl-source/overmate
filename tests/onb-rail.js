@@ -37,7 +37,7 @@ const etat = page => page.evaluate(() => { const ob = document.querySelector('.o
     await page.click('[data-ob-hour]'); await page.click('[data-ob-style="both"]'); await page.click('#ob button[type=submit]'); await page.waitForTimeout(2600);
     await page.evaluate(() => { const d = document.getElementById('dlg'); if (d && d.open) d.close(); }); await page.waitForTimeout(400);
     e = await etat(page);
-    ok(`${dev} : profil créé → la navigation revient (${pc ? 'onglets en haut' : 'colonne à gauche, mon profil en bas'})`, !e.noProfile && e.rail === 'flex' && (pc ? e.ml === '8px' && e.tabbar === 'none' : e.ml === '72px' && e.tabbar === 'flex'), e);
+    ok(`${dev} : profil créé → la navigation revient (${pc ? 'onglets en haut' : 'colonne à gauche, mon profil en bas'})`, !e.noProfile && e.rail === 'flex' && (pc ? e.ml === '8px' && e.tabbar === 'none' : e.ml === '64px' && e.tabbar === 'flex'), e);
     await page.screenshot({ path: `${OUT}/${dev}-3-apres.png` });
     ok(`${dev} : aucune erreur`, !log.errors.length, log.errors);
     await browser.close();

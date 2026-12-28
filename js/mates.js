@@ -151,7 +151,7 @@ function rowMenu(kind,id,src){ rmClose(); try{ mmClose(); }catch(e){}
   document.body.appendChild(ov);
   const menu=ov.querySelector('.mm-menu'), hole=ov.querySelector('.rm-hole'), vw=innerWidth, vh=(window.visualViewport&&visualViewport.height)||innerHeight, pad=12, mw=menu.offsetWidth, mh=menu.offsetHeight;
   const r=src&&document.body.contains(src)?src.getBoundingClientRect():null; let top, left, oy='top';
-  if(r&&r.width){ const round=src.classList.contains('cq-g')&&navPhone(); Object.assign(hole.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:round?'18px':'14px'});
+  if(r&&r.width){ const round=src.classList.contains('cq-g')&&navPhone(); Object.assign(hole.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:round?'12px':'14px'});
     left=r.left+(round?0:8);
     if(r.bottom+8+mh<=vh-pad) top=r.bottom+8; else if(r.top-8-mh>=pad){ top=r.top-8-mh; oy='bottom'; } else top=vh-pad-mh; }
   else { hole.style.cssText='left:50%;top:50%;width:0;height:0'; left=(vw-mw)/2; top=(vh-mh)/2; }
