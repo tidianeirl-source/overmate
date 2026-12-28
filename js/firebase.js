@@ -69,6 +69,11 @@ const DB = {
       DEMO_SQUADS.length=0; S.squads=[]; S.joined=[];
       sq.forEach(d=>{ const s={...d.data(),id:d.id}; s.members=(Array.isArray(s.members)?s.members:[]).map(m=>this.fromUid(m)); s.owner=this.fromUid(s.owner); if(s.members.includes('me')&&s.owner!=='me') S.joined.push(s.id); (s.owner==='me'?S.squads:DEMO_SQUADS).push(s); });
       if(ad.exists&&!ADMINS.includes(uid)) ADMINS.push(uid); else if(!ad.exists){ const k=ADMINS.indexOf(uid); if(k>=0) ADMINS.splice(k,1); }
+      // Même session et accueil déjà dessiné uniquement. Le reste de l’application
+      // continue à attendre _loaded, notamment les conversations et la boutique.
+      if(SPLASH.on && SPLASH.retourUid===uid && uid===this.uid() && navPhone() && profileComplete()){
+        SPLASH.lobbyUid=uid; protege(()=>lbMaj(0)); protege(splashSync);
+      }
       await this.fetchPlayers(S.requests.map(r=>r.from==='me'?r.to:r.from));   // mates et demandes dont le profil n'est pas dans les 300 chargés
       const isModNow=ad.exists, wasMod=!!(prof.data()||{}).moderator;
       if(isModNow!==wasMod){ try{ await db.collection('profiles').doc(uid).update({moderator:isModNow}); if(S.me) S.me.moderator=isModNow; }catch(e){ console.error(e); } }

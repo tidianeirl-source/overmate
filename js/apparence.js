@@ -102,6 +102,13 @@ function chatMotif(){ try{ const root=document.documentElement, cs=getComputedSt
     const svg=motif==='vagues'?cmVagues(css(fg),css(bg)):cmScatter(CM_SETS[motif]||CM_SETS.doodles,css(fg));
     root.style.setProperty('--chat-bg',css(bg)); root.style.setProperty('--chat-pat',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`); }
   catch(e){ console.error(e); } }
+function couleurSysteme(){
+  const r=document.documentElement, m=document.querySelector('meta[name="theme-color"]');
+  if(!m) return;
+  if(navPhone() && r.classList.contains('splash-on')){ m.content='#000000'; return; }
+  const c=getComputedStyle(r).getPropertyValue('--w-top').trim();
+  m.content=c?'rgb('+c+')':'#150F3F';
+}
 function applySkin(id, anim, opts={}){
   if(!SKINS[id]) id='defaut';
   const guest=AUTH_LIVE&&!S.auth;   // pas connecté (accueil visiteur, connexion, inscription) : toujours le thème par défaut ; le thème choisi revient une fois connecté
@@ -111,6 +118,6 @@ function applySkin(id, anim, opts={}){
   loadSkinFonts(id);
   const r=document.documentElement;
   const core=()=>{ r.dataset.skin=id; S.skin=id; if(!opts.preview) S.skinOk=id; save(); buildFx(); buildWorld(); chatMotif(); if(opts.then) opts.then();
-    const m=document.querySelector('meta[name="theme-color"]'); if(m){ const c=getComputedStyle(r).getPropertyValue('--w-top').trim(); m.content=c?`rgb(${c})`:'#150F3F'; } updateFavicon(); };
+    couleurSysteme(); updateFavicon(); };
   if(anim && id!==r.dataset.skin) withSkinFade(core); else core();
 }

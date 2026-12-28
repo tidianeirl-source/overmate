@@ -134,7 +134,7 @@ function lance(connecte, ecran, n) {
 function range() { clearTimeout(filet); if (scene) { const s = scene; scene = null; s.arrete(); } delete splash.dataset.ecran; html.classList.remove('sp-pret'); }
 /* un dessin a planté : le logo fixe prend sa place ; si la page était prête, elle s'ouvre tout de suite */
 function casse(e) { console.error(e); const s = sortie; range(); if (s) fondu(); }
-function fondu() { const s = sortie; if (!s) return; s.ouvre(); splash.classList.add('fondu'); setTimeout(() => { if (sortie === s) s.fini(); }, 320); }
+function fondu() { const s = sortie; if (!s) return; s.ouvre(); splash.classList.add('fondu'); setTimeout(() => { if (sortie === s) s.fini(); }, html.clientWidth < 1000 ? 160 : 320); }
 /* ouvre : appelé une fois, quand la page commence à se voir ; fini : appelé une fois, quand l'écran est parti */
 function sortir(ouvre, fini) {
   if (sortie) return; let vu = false; const s = sortie = { ouvre: () => { if (!vu) { vu = true; ouvre(); } }, fini: () => { if (sortie !== s) return; sortie = null; s.ouvre(); fini(); range(); } };
@@ -147,8 +147,10 @@ addEventListener('resize', () => { const s = scene; if (!s || s.part || (Math.ab
 document.addEventListener('visibilitychange', () => { if (document.hidden && sortie) sortie.fini(); });
 window.OUVERTURE = {
   ecrans: () => pourLargeur(html.clientWidth).map(e => e.id), ecran: () => scene ? scene.ecran.id : '',
-  /* il s'est assez montré : une seconde et demie, moins pour une page rechargée (revu) ou une image fixe */
-  vu: revu => !scene || document.hidden || scene.t >= (scene.calme ? 600 : revu ? 800 : 1500) || performance.now() - scene.debut > 3500,
+  // Le téléphone a déjà montré le logo système. Compter le temps réel même à faible cadence.
+  vu: revu => !scene || document.hidden || (html.clientWidth < 1000
+    ? performance.now() - scene.debut >= (scene.calme ? 100 : revu ? 240 : 480)
+    : scene.t >= (scene.calme ? 600 : revu ? 800 : 1500) || performance.now() - scene.debut > 3500),
   lance: connecte => { sortie = null; lance(connecte); }, etape: n => { if (scene) try { scene.etape(n); } catch (e) { casse(e); } }, sortir
 };
 
