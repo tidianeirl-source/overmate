@@ -33,7 +33,7 @@ async function boot(W, H, motion = true) {
     ok(s.fish.every(f => f[0] > -40 && f[0] < 400 && f[1] > -40 && f[1] < 780), 'elles sont déjà dans l\'écran', s.fish);
     // le doigt sur l'eau : elles viennent
     const cx = s.fish.reduce((a, f) => a + f[0], 0) / s.fish.length, cy = s.fish.reduce((a, f) => a + f[1], 0) / s.fish.length;
-    const [tx, ty] = Math.hypot(cx - 60, cy - 110) > Math.hypot(cx - 300, cy - 95) ? [60, 110] : [300, 95]; const before = meanDist(s.fish, tx, ty);   // le point d'eau le plus loin d'elles (v17 : sous le bonjour, les affiches de l'accueil sont des cartes, pas de l'eau)
+    const [tx, ty] = Math.hypot(cx - 60, cy - 110) > Math.hypot(cx - 280, cy - 55) ? [60, 110] : [280, 55]; const before = meanDist(s.fish, tx, ty);   // le point d'eau le plus loin d'elles (v78 : au-dessus du bouton Rechercher, qui est maintenant à côté du bonjour)
     const tgt = await moveOn(page, null, tx, ty, 'pointerdown');
     for (let i = 0; i < 16; i++) { await moveOn(page, null, tx, ty); await page.waitForTimeout(250); }
     s = await state(page); const after = meanDist(s.fish, tx, ty);

@@ -275,30 +275,18 @@ function dispoModal(){
   if(!S.me) { location.hash='#/inscription'; return; }
   const games=S.me.games.length?S.me.games:GAMES.slice(0,8);
   modal(`<h3>Je suis dispo maintenant</h3><p class="muted">Dis à quel jeu tu joues et pendant combien de temps : les joueurs compatibles te verront en tête de liste.</p>
-    <div class="field"><label for="dp-game">Jeu</label><select id="dp-game">${games.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select></div>
+    <div class="field"><label for="dp-game">Jeu</label><select id="dp-game">${games.map(g=>`<option value="${esc(g)}"${g===LB.jeu?' selected':''}>${esc(g)}</option>`).join('')}</select></div>
     <div class="field"><label>Pendant</label><div class="dp-durs">${DISPO_DUR.map(([v,l],i)=>`<button type="button" class="chip-btn${i===1?' on':''}" data-dur="${v}">${l}</button>`).join('')}</div></div>
     <div class="field"><label for="dp-note">Un mot (facultatif)</label><input id="dp-note" type="text" maxlength="60" placeholder="Ranked, vocal ok, chill…"></div>
     <div class="dlg-actions"><button class="btn btn-ghost" data-close>Annuler</button><button class="btn btn-ac" id="dp-go">Je suis dispo</button></div>`, d=>{
     let dur=2; d.querySelectorAll('[data-dur]').forEach(b=>b.onclick=()=>{ d.querySelectorAll('[data-dur]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); dur=+b.dataset.dur; });
     d.querySelector('#dp-go').onclick=async()=>{ const dispo={game:d.querySelector('#dp-game').value,note:d.querySelector('#dp-note').value.trim().slice(0,60),since:Date.now(),until:Date.now()+dur*3600*1000};
-      S.me.dispo=dispo; save(); d.close(); toast(`Tu es dispo pour ${dispo.game} jusqu'à ${fmtUntil(dispo.until)}`); await DB.setDispo(dispo); route(); };
+      S.me.dispo=dispo; save(); d.close(); toast(`Tu es dispo pour ${dispo.game} jusqu'à ${fmtUntil(dispo.until)}`); await DB.setDispo(dispo); dispoVue(); };
   });
 }
-async function dispoStop(){ if(!S.me) return; S.me.dispo=null; save(); toast("Tu n'es plus affiché comme dispo"); await DB.setDispo(null); route(); }
-function dispoCard(p){
-  const q=reqWith(p.id), mate=!!q&&q.status==='accepted', same=S.me&&S.me.games.includes(p.dispo.game);
-  const act = mate?`<a class="n-rond" href="#/messages/${p.id}" aria-label="Écrire à ${esc(p.name)}" title="Écrire">${NI.msg}</a>` : q?`<small class="dc-sent">Demande envoyée</small>` : !canAsk(p) ? '' : `<button class="btn btn-sm btn-ac" type="button" data-dispo-mate="${p.id}">Duo ?</button>`;   // un adulte ne propose pas de duo à un 13-17 ans
-  return `<div class="n-l n-d dz${same?' same':''}"><a class="n-lk" href="#/joueur/${p.id}"><span class="n-ph">${avatar(p,44)}<i></i></span><div><b><span>${esc(p.name)}</span>${modBadge(p)}</b><small>${esc(p.dispo.game)} · jusqu'à ${fmtUntil(p.dispo.until)}</small></div></a>${act}</div>`;
-}
-// v68 — le grand bouton de l'accueil : « Je suis dispo », ou ma dispo en cours
-const dispoTete = () => !S.me?'':dispoActive(S.me)?`<div class="n-dispo dispo-me"><span class="dot-live"></span><div><b>Tu es dispo · ${esc(S.me.dispo.game)}</b><small>jusqu'à ${fmtUntil(S.me.dispo.until)}</small></div><button class="btn btn-sm" type="button" id="dispo-stop">Arrêter</button></div>`:`<button class="n-pil vif dispo-go" type="button" id="dispo-go">${NI.eclair}Je suis dispo</button>`;
-// Accueil : qui est dispo tout de suite
-function dispoSection(){ if(!S.me) return ''; const list=dispoList();
-  return `<section class="home-sec dispo-sec" id="dispo"><div class="n-t"><span>Dispo maintenant${list.length?` – ${list.length}`:''}</span></div>${list.length?`<div class="n-lignes dz-row">${list.slice(0,6).map(dispoCard).join('')}</div>`
-    :`<div class="n-bloc dispo-empty"><p>Personne n'est dispo pour l'instant. ${dispoActive(S.me)?'Tu es en tête de liste : les prochains joueurs te verront en premier.':'Sois le premier : les joueurs compatibles te verront tout de suite.'}</p></div>`}</section>`;
-}
+async function dispoStop(){ if(!S.me) return; S.me.dispo=null; save(); toast("Tu n'es plus affiché comme dispo"); await DB.setDispo(null); dispoVue(); }
+const dispoVue = () => { const y=pgY(); route(); pgTo(y); };   // la page se redessine sans remonter en haut
 document.addEventListener('click',e=>{
   if(e.target.closest('#dispo-go,[data-dispo-go]')) dispoModal();
   if(e.target.closest('#dispo-stop')) dispoStop();
-  const m=e.target.closest('[data-dispo-mate]'); if(m){ const p=PLAYERS.find(x=>x.id===m.dataset.dispoMate); if(p&&canAsk(p)){ sendRequest(p); route(); } }
 });

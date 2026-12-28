@@ -42,14 +42,14 @@ const OFFLINE_OK=['bienvenue','cgu','confidentialite','cookies','remboursement',
    Chaque page de l'historique garde la liste des pages vues avant elle dans cette visite (history.state.fil).
    La flèche recule donc pour de vrai. Elle n'ouvre jamais une page de plus : sinon deux pages se renvoient l'une à l'autre sans fin (versions 68 à 71).
    Elle saute les pages de passage (paiement, connexion…) et ne sort jamais de Coopô. Sans page d'avant, elle mène à la page du dessus (son lien). */
-const FIL={ avant:[], ici:'', tour:0, remp:false, part:false };
+const FIL={ avant:[], ici:'', tour:0, remp:false, part:false, recul:false };   // recul : on est revenu sur une page déjà vue (l'accueil rouvre alors la même carte)
 const FIL_PASSAGE=/^#\/(paiement|faux-paiement|connexion|inscription|bienvenue)(\/|$)/;   // on passe par ces pages, on n'y revient pas
 const filHash = () => location.hash||'#/accueil';
 const filEcrit = () => { try{ history.replaceState({...(history.state||{}),fil:FIL.avant},''); }catch(e){} };
 // La page change d'adresse sans changer de page
 function filAdresse(h){ try{ history.replaceState({...(history.state||{}),fil:FIL.avant},'',h); FIL.ici=h; }catch(e){} }
-function filSuit(){ const s=history.state; FIL.tour++; FIL.part=false;
-  if(s&&Array.isArray(s.fil)) FIL.avant=s.fil;   // page déjà vue : on est revenu en arrière (flèche, ou geste du téléphone)
+function filSuit(){ const s=history.state; FIL.tour++; FIL.part=false; FIL.recul=!!(s&&Array.isArray(s.fil));
+  if(FIL.recul) FIL.avant=s.fil;   // page déjà vue : on est revenu en arrière (flèche, ou geste du téléphone)
   else { if(!FIL.remp) FIL.avant=[...FIL.avant,FIL.ici].slice(-40); filEcrit(); }
   FIL.remp=false; FIL.ici=filHash(); }
 FIL.avant=(history.state&&Array.isArray(history.state.fil)&&history.state.fil)||[]; FIL.ici=filHash(); filEcrit();

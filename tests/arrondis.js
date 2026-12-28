@@ -12,7 +12,7 @@ const PAGES = ['accueil', 'matchs', 'groupes', 'groupes/annonces', 'messages', '
 // mesure, dans la page : le coin (en px) de chaque élément visible ; « pilule » = coin au moins égal à la moitié de la hauteur
 const SWEEP = () => {
   const px = e => { const v = getComputedStyle(e).borderTopLeftRadius; return /%/.test(v) ? { pct: parseFloat(v) } : { px: parseFloat(v) || 0 }; };
-  const ROND = '.av,.avatar,.badge,.tb-badge,.cnt,.switch,.switch::after,.online,.dot-live,.ring,.logo,.call-btn,.send-btn,.mic-btn,.cf-cam,.notif-btn,.skin-btn,.tb-home .tb-ico,.sn-round,.sn-fab,.board-nav-it em,.bd-row .bar,.bd-row .bar i,.af-dots button,.mp-b,.rec-dot,.ty-dots i,.qr-x,.stk-x,.ps-x,.ps-c,.co-pick-x,.mm-rx,.nudge-go,.aff-nav,[class*="-x"]';
+  const ROND = '.av,.avatar,.badge,.tb-badge,.cnt,.switch,.switch::after,.online,.dot-live,.ring,.logo,.call-btn,.send-btn,.mic-btn,.cf-cam,.notif-btn,.skin-btn,.tb-home .tb-ico,.sn-round,.sn-fab,.board-nav-it em,.bd-row .bar,.bd-row .bar i,.mp-b,.rec-dot,.ty-dots i,.qr-x,.stk-x,.ps-x,.ps-c,.co-pick-x,.mm-rx,.nudge-go,.aff-nav,[class*="-x"]';
   const big = [], pills = [];
   for (const e of document.querySelectorAll('body *')) {
     const r = e.getBoundingClientRect(); if (r.width < 24 || r.height < 18) continue;
@@ -20,7 +20,7 @@ const SWEEP = () => {
     if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
     const v = px(e); if (v.pct !== undefined || !v.px) continue;
     if (e.closest('.plq, .plq-chip, svg, canvas, #world, #koi, #world-top, .art, .fx, #fx, .orbs, .p-av, .mp-av, .n-gc-av, .cf-pill, .set-pc-msg')) continue;   // plaques (dessins), décors
-    if (v.px && e.matches('.btn,.n-pil,.n-f,.chip,.af-cta,.cq-pf,.n-carte-l,.dispo-go,.n-suite')) continue;   // les pilules voulues
+    if (v.px && e.matches('.btn,.n-pil,.n-f,.chip,.cq-pf,.n-carte-l,.n-suite')) continue;   // les pilules voulues
     const name = (e.tagName.toLowerCase() + '.' + [...e.classList].join('.')).slice(0, 60);
     const pill = v.px >= Math.min(r.width, r.height) / 2 - 0.5;
     if (pill) { if (r.width > r.height * 1.6 && r.height >= 26 && !e.matches(ROND)) pills.push(name + ' ' + Math.round(r.width) + '×' + Math.round(r.height)); }

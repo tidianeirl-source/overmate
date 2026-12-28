@@ -194,7 +194,7 @@ function sendRequest(p){
   const r={id:'r'+Date.now(),from:'me',to:p.id,status:'pending',at:Date.now()}; S.requests.push(r); save();
   toast(`Demande envoyée à ${p.name}`);
   // v73 — pas enregistrée (limite de 20 par jour, coupure) : la demande ne s'affiche plus comme envoyée
-  DB.saveRequest(r).then(ok=>{ if(ok!==false||!S.requests.includes(r)) return; S.requests=S.requests.filter(x=>x!==r); save(); if(location.hash==='#/joueur/'+p.id) route(); else chMaj(); });
+  DB.saveRequest(r).then(ok=>{ if(ok!==false||!S.requests.includes(r)) return; S.requests=S.requests.filter(x=>x!==r); save(); if(location.hash==='#/joueur/'+p.id) route(); else{ chMaj(); lbMaj(0); } });
   if(!AUTH_LIVE) setTimeout(()=>{ const q=reqWith(p.id); if(!q||q.status!=='pending') return;
     if(Math.random()<.85){ q.status='accepted'; save(); notify({type:'accepted',from:p.id,text:`${p.name} a accepté ta demande de mate 🎉`}); if(location.hash==='#/joueur/'+p.id||location.hash==='#/matchs') route(); } }, 5000+Math.random()*8000);
 }

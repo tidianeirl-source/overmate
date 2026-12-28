@@ -12,7 +12,8 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/base.js` | Configuration, données de démo, moteur de compatibilité, état local (`S`, `save`), composants d'affichage (`avatar`, `toast`, fenêtres). |
 | `js/navigation.js` | `route()` qui affiche chaque page, glissement du doigt pour revenir en arrière, animations après affichage. |
 | `js/coque.js` | Ce qui entoure les pages : la colonne de gauche (téléphone) ou les onglets du haut (ordinateur), le profil et la cloche en bas, les menus de la fusée et du « + », le haut des pages, la page des notifications. |
-| `js/pages.js` | Accueil (affiches), profil, matchs, recherche, page d'un joueur, réglages (`viewSettings` : une rubrique par adresse `#/parametres/<rubrique>`). |
+| `js/pages.js` | Profil, matchs, recherche, page d'un joueur, réglages (`viewSettings` : une rubrique par adresse `#/parametres/<rubrique>`). |
+| `js/accueil.js` | L'accueil, « le lobby » (`#/accueil`) : mes cartes, celle que je touche remplit la scène, « Je suis dispo » ; dessous, ce qui m'attend, des joueurs, mes groupes, le tournoi et « À la une ». Il suit en direct (`lbMaj`). |
 | `js/themes.js` | Illustrations, effets animés, décor derrière l'appli, thème Lotus (carpes koï). |
 | `js/boutique.js` | Boutique, paiement, inventaire, retour de paiement. |
 | `js/appareil.js` | Notifications du téléphone et « push », parrainage, appli installable, enregistrement du service worker. |
@@ -43,7 +44,7 @@ Les fichiers de `js/` sont des scripts classiques, pas des modules : `index.html
 
 Changer le numéro de version au même endroit dans les deux fichiers :
 
-- `sw.js` : `const V = 77;`
-- `index.html` : le `?v=77` de chaque balise `<script src="js/…">`, et des `<link rel="preload">` qui préparent ces mêmes fichiers
+- `sw.js` : `const V = 78;`
+- `index.html` : le `?v=78` de chaque balise `<script src="js/…">`, et des `<link rel="preload">` qui préparent ces mêmes fichiers
 
 Ainsi, la page et son code vont toujours ensemble : jamais une page neuve avec un vieux fichier gardé en cache.

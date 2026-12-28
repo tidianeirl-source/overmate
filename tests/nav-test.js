@@ -14,7 +14,9 @@ async function setup(o, skin = 'defaut') {
   await page.evaluate(s => { applySkin(s); route(); }, skin); await page.waitForTimeout(400);
   return { browser, page, log, context };
 }
-const st = page => page.evaluate(() => { const c = document.querySelector('.chat-page'), u = document.getElementById('nav-under'); return { hash: location.hash, chat: !!c, x: c ? Math.round(new DOMMatrixReadOnly(getComputedStyle(c).transform === 'none' ? 'matrix(1,0,0,1,0,0)' : getComputedStyle(c).transform).m41) : null, under: !!u, underVis: u ? getComputedStyle(u).visibility : null, underList: !!(u && u.querySelector('.dm-list-page,.g-home,.home,.dm-shell,.n-sal')), y: Math.round(pgY()), busy: navBusy() }; });
+const etat = () => { const c = document.querySelector('.chat-page'), u = document.getElementById('nav-under'); return { hash: location.hash, chat: !!c, x: c ? Math.round(new DOMMatrixReadOnly(getComputedStyle(c).transform === 'none' ? 'matrix(1,0,0,1,0,0)' : getComputedStyle(c).transform).m41) : null, under: !!u, underVis: u ? getComputedStyle(u).visibility : null, underList: !!(u && u.querySelector('.dm-list-page,.g-home,.home,.dm-shell,.n-sal')), y: Math.round(pgY()), busy: navBusy() }; }, st = page => page.evaluate(etat);
+// v78 — l'état à la première image où la conversation glisse (avant : à un moment fixe après l'appui, qui tombait parfois avant le départ ou après l'arrivée)
+const enRoute = async page => { await page.evaluate('window.__etat = ' + etat); return page.evaluate(() => { window.__route = new Promise(ok => { const t0 = performance.now(), f = () => { const e = window.__etat(); if ((e.chat && e.x > 10 && e.x < innerWidth) || performance.now() - t0 > 3000) ok(e); else requestAnimationFrame(f); }; f(); }); }); };
 async function swipe(page, cdp, x0, x1, y, steps = 14, pause = 16, hold = false) {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
   for (let k = 1; k <= steps; k++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * k / steps, y }] }); await page.waitForTimeout(pause); }
@@ -30,9 +32,8 @@ async function swipe(page, cdp, x0, x1, y, steps = 14, pause = 16, hold = false)
     const y0 = await page.evaluate(() => Math.round(pgY()));
     // toucher une conversation : elle arrive par la droite
     const row = await page.evaluate(() => { const r = [...document.querySelectorAll('#sn-list a.n-m')].find(a => { const b = a.getBoundingClientRect(); return b.top > 120 && b.bottom < 560; }); const b = r.getBoundingClientRect(); return { x: b.left + 120, y: b.top + b.height / 2, href: r.getAttribute('href') }; });
-    await page.touchscreen.tap(row.x, row.y);
-    await page.waitForTimeout(90);
-    const mid = await st(page);
+    await enRoute(page); await page.touchscreen.tap(row.x, row.y);
+    const mid = await page.evaluate(() => window.__route);
     if (SHOT) await page.screenshot({ path: `shots-aff/nav-${skin}-1-arrive.png` });
     await page.waitForTimeout(500);
     const inn = await st(page);
@@ -101,14 +102,15 @@ async function swipe(page, cdp, x0, x1, y, steps = 14, pause = 16, hold = false)
     await swipe(page, cdp, 40, 300, 420, 16, 20); await page.waitForTimeout(800);
     const dir2 = await st(page);
     ok(`${skin} · conversation ouverte directement : rien dessous au départ, le geste mène à la liste`, dir.chat && !dir.under && dir2.hash === '#/messages' && !dir2.under, { dir, dir2 });
-    // depuis l'accueil (« Écrire » d'un mate) : la vraie page d'accueil revient, sur la même affiche
+    // depuis l'accueil (« Écrire » d'un mate) : la vraie page d'accueil revient, sur la même carte, la rangée au même endroit (v78 : le lobby, avant c'étaient les affiches)
     await nav(page, 'accueil', 900);
-    await page.evaluate(() => affGo(2)); await page.waitForTimeout(800);
-    await page.evaluate(() => { location.hash = '#/messages/a03'; }); await page.waitForTimeout(700);
+    const h0 = await page.evaluate(() => { document.querySelector('.home [data-lb="carte:a07"]').click(); return LB.vu; }); await page.waitForTimeout(900);
+    const hg = await page.evaluate(() => Math.round(document.querySelector('.home .lb-l').scrollLeft));
+    await page.evaluate(() => document.querySelector('.home .lb-a a.plein').click()); await page.waitForTimeout(700);
     const h1 = await st(page);
     await swipe(page, cdp, 40, 300, 420, 16, 20); await page.waitForTimeout(800);
-    const h2 = await page.evaluate(() => ({ hash: location.hash, i: AFF.i, sl: Math.round(document.getElementById('aff-track').scrollLeft), step: affStep(document.getElementById('aff-track')), under: !!document.getElementById('nav-under') }));
-    ok(`${skin} · depuis l'accueil : retour sur l'accueil, même affiche`, h1.underList && h2.hash === '#/accueil' && h2.i === 2 && Math.abs(h2.sl - 2 * h2.step) <= 2 && !h2.under, { h1, h2 });
+    const h2 = await page.evaluate(() => ({ hash: location.hash, carte: LB.vu, g: Math.round(document.querySelector('.home .lb-l').scrollLeft), titre: document.querySelector('.home .lb-x h2').textContent, under: !!document.getElementById('nav-under') }));
+    ok(`${skin} · depuis l'accueil : retour sur l'accueil, même carte, au même endroit`, h0 === 'a07' && hg > 60 && h1.hash === '#/messages/a07' && h1.underList && h2.hash === '#/accueil' && h2.carte === 'a07' && h2.titre === 'Gbaka_225' && Math.abs(h2.g - hg) <= 2 && !h2.under, { h0, hg, h1, h2 });
     // pas de débordement, pas d'erreur
     const of = await overflow(page); if (of.bad.length || of.scrollW > of.w) ok(`${skin} · débordement`, false, of);
     ok(`${skin} · erreurs JS`, !log.errors.length, log.errors);

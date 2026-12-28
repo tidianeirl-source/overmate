@@ -1,5 +1,5 @@
 /* Coopô — js/pages.js
-   Pages : accueil (affiches), profil, matchs, recherche, page d'un joueur, réglages, modération depuis le profil d'un joueur.
+   Pages : profil, matchs, recherche, page d'un joueur, réglages, modération depuis le profil d'un joueur.
    Les fichiers de js/ sont chargés l'un après l'autre par index.html, dans l'ordre de la liste qui s'y trouve.
    Ce sont des scripts classiques (pas des modules) : ce que chacun déclare est partagé avec tous les autres. */
 /* =========================================================
@@ -19,152 +19,6 @@ function bloomSVG(){
     flowers+=`<g class="sway" style="--sd:${(R()*5).toFixed(1)}s">${g}</g>`; }
   for(let i=0;i<16;i++){ petals+=`<ellipse class="petal" cx="${R()*W|0}" cy="-20" rx="${6+R()*4|0}" ry="4" fill="${['#FFD3E4','#FFB3CF','#FFFFFF'][i%3]}" opacity=".9" style="--dur:${(9+R()*7).toFixed(1)}s;--dl:${(R()*14).toFixed(1)}s;--dx:${(R()*240-120)|0}px"/>`; }
   return `<svg class="bloom" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="#3A6340"/>${leaves}${flowers}${petals}</svg>`;
-}
-function viewHome(){
-  if(DB.live&&S.me&&DB._loaded){ DB.refreshPlayers().then(changed=>{ if(changed&&(location.hash==='#/accueil'||location.hash===''||location.hash==='#/')) refreshAfterData(); }).catch(()=>{}); }
-  const featured = S.me ? ranked().slice(0,3) : [];
-  // Accueil allégé : un bandeau court, ce qu'il y a à traiter, qui est dispo, les meilleurs matchs, un mot de la communauté. Le reste vit dans son onglet.
-  if(!document.getElementById('aff-track')) AFF.i=0;   // v17 — on arrive sur l'accueil : la première affiche ; la page se redessine (nouvelles données) : on reste sur la même
-  app.innerHTML = `<div class="wrap page n-page home">${homeBannerHTML()}<div class="n-corps home-top">${S.me?`<div class="ch-duo">${chBouton()}${dispoTete()}</div>`:''}${todoStrip()}${affHTML()}${dispoSection()}${bestMatchesHTML(featured)}${boardsTeaser()}</div></div>`;
-  affWire();
-}
-// v68 — le haut de l'accueil : un bonjour, et la loupe
-function homeBannerHTML(){
-  const h=new Date().getHours(), hello = h<5?'Bonsoir':h<12?'Bonjour':h<18?'Salut':'Bonsoir';
-  return nHaut(`${hello}${S.me?` ${esc(S.me.name)}`:''}`,{ret:false,act:`<a class="n-rond" href="#/recherche" aria-label="Chercher un joueur" title="Chercher un joueur">${NI.cherche}</a>`}).replace('<h1>',`<h1${S.me&&S.me.name.length>9?' class="long"':''}>`);
-}
-/* ---- v17 — Accueil en affiches : de grandes cartes de couleur qu'on fait glisser du doigt (infos en direct, nouveautés, astuces) ----
-   Une affiche = un dessin, un titre, une phrase et un bouton. Ordre : qui est dispo, le prochain tournoi, les nouveautés, le parrainage, une astuce.
-   Pour en ajouter une : un objet de plus dans affList() { id, tag, art, title, text, cta:[texte du bouton, attributs du lien ou du bouton] }.
-   Une nouveauté disparaît toute seule après sa date « until ». */
-const AFF={ i:0, at:0, down:false, t:0 };   // i : l'affiche regardée (gardée quand la page se redessine) · at, down : le doigt fait glisser les affiches
-const affBusy = () => AFF.down || Date.now()-AFF.at < 900;   // pendant un glissement, la page attend avant de se redessiner
-const affNew = until => Date.now() < Date.parse(until+'T23:59:59Z');
-const AF_SVG = (d,w=2.2) => `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const AF_ART = {
-  trophy:'<path d="M20 10h24v14a12 12 0 0 1-24 0z"/><path d="M20 14h-7v3a8 8 0 0 0 8 8M44 14h7v3a8 8 0 0 1-8 8"/><path d="M32 36v8M24 54h16M27 54l1.5-10h7L37 54"/>',
-  gift:'<rect x="10" y="24" width="44" height="11" rx="2.5"/><path d="M14 35v19h36V35M32 24v30"/><path d="M32 24c-2-7-13-10-13-3.5 0 3.5 6 4 13 3.5zm0 0c2-7 13-10 13-3.5 0 3.5-6 4-13 3.5z"/>',
-  phone:'<path d="M19 13h8l4 10-5 3a22 22 0 0 0 10 10l3-5 10 4v8a4 4 0 0 1-4 4A32 32 0 0 1 15 17a4 4 0 0 1 4-4z"/>',
-  bell:'<path d="M18 42V30a14 14 0 0 1 28 0v12l5 5H13z"/><path d="M27 52a5 5 0 0 0 10 0"/>',
-  tag:'<path d="M12 20h40v24H12z"/><path d="M20 28h12M20 36h20"/><circle cx="45" cy="28" r="2.5"/>',
-  mega:'<path d="M14 26h8l20-12v36L22 38h-8z"/><path d="M22 38l4 13h6l-3-13M50 26a8 8 0 0 1 0 12"/>',
-  users:'<circle cx="24" cy="22" r="8"/><circle cx="44" cy="25" r="6"/><path d="M8 50c1.5-9 7.5-14 16-14s14.5 5 16 14M40 38c7 0 12 4 14 11"/>',
-  pin:'<path d="M26 10h12l-2 14 8 8H20l8-8z"/><path d="M32 32v20"/>'
-};
-// Le radar de « Qui est dispo » : toi au milieu, les joueurs dispo (ou en ligne) autour
-function affRadar(me,ppl){
-  const pos=ppl.slice(0,6).map((p,k)=>`<span class="af-rp af-rp${k}">${avatar(p,46)}${isOnline(p)||dispoActive(p)?'<i class="af-on"></i>':''}</span>`).join('');
-  const empty=ppl.length?'':[0,1,2].map(k=>`<span class="af-rp af-rp${k} af-rq">?</span>`).join('');
-  return `<div class="af-radar"><i class="af-rg r1"></i><i class="af-rg r2"></i><i class="af-rg r3"></i><i class="af-sweep"></i><span class="af-me">${me?avatar(me,76):''}${dispoActive(S.me)?'<i class="af-on"></i>':''}</span>${pos}${empty}</div>`;
-}
-// L'appel à plusieurs : 4 cases comme pendant un vrai appel
-function affCallArt(me){
-  const mates=matesList(), pool=(mates.length>=2||!S.me?mates:[...mates,...ranked().map(x=>x.p)]).filter((p,k,a)=>a.findIndex(q=>q.id===p.id)===k).slice(0,2);
-  const tile=(p,lbl,cls='')=>`<span class="af-tile${cls}">${avatar(p,50)}<b>${esc(lbl)}</b></span>`;
-  const tiles=[me?tile(me,'Toi',' talk'):'', ...pool.map(p=>tile(p,p.name))].filter(Boolean);
-  while(tiles.length<4) tiles.push(`<span class="af-tile add"><i>+</i><b>Ajouter</b></span>`);
-  return `<div class="af-call">${tiles.join('')}<span class="af-ph">${AF_SVG(AF_ART.phone,3)}</span></div>`;
-}
-// Deux petits écrans : Coopô en blanc et en noir
-const affLookArt = () => `<div class="af-look">${['lt','dk'].map(c=>`<span class="af-mp ${c}"><i class="mp-a"></i><i class="mp-l"></i><i class="mp-l s"></i><i class="mp-c"></i><i class="mp-c"></i><i class="mp-b"></i></span>`).join('')}</div>`;
-function affList(){
-  const me=S.me?publicMe():null, L=[];
-  const on=visible().filter(isOnline), dl=dispoList(), mine=dispoActive(S.me);
-  const nOn = on.length ? `${on.length} joueur${on.length>1?'s':''} en ligne. ` : '';
-  // 1. Qui est dispo, en direct
-  L.push({ id:'dispo', tag:'En direct', art:affRadar(me,dl.length?dl:on),
-    title: mine ? 'Tu es dispo' : dl.length ? `${dl.length} joueur${dl.length>1?'s':''} dispo maintenant` : 'Sois le premier dispo',
-    text: mine ? `Pour ${esc(S.me.dispo.game)}, jusqu'à ${fmtUntil(S.me.dispo.until)}. Les joueurs compatibles te voient en premier.`
-      : `${nOn}Dis que tu es dispo : les joueurs compatibles te verront tout de suite.`,
-    cta: mine ? ['Voir qui est dispo','data-aff-dispo'] : S.me ? ['Je suis dispo','data-dispo-go'] : ['Créer mon profil','href="#/profil"'] });
-  // 2. Le prochain tournoi ouvert
-  let t=null; try{ t=tournoisAll().find(x=>x.status==='open'&&x.date>Date.now()&&tournoiOpenTo(x)); }catch(e){}
-  if(t){ const d=new Date(t.date), day=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}), n=(t.players||[]).length;
-    L.push({ id:'tournoi', tag:'Tournoi', art:`<div class="af-cup">${AF_SVG(AF_ART.trophy,2)}<span class="af-date"><b>${d.getDate()}</b>${esc(d.toLocaleDateString('fr-FR',{month:'short'}))}</span></div>`,
-      title:esc(t.title), text:`${esc(t.game)} · ${esc(day)} · ${n}/${+t.max||0} inscrits${t.prize?`. À gagner : ${esc(t.prize)}`:''}`, cta:['Voir le tournoi','href="#/groupes/tournois"'] }); }
-  // 3. Nouveauté : les appels à plusieurs
-  if(canCall()&&affNew('2027-01-31')) L.push({ id:'appels', tag:'Nouveau', art:affCallArt(me), title:'Appelle jusqu\'à 4 mates',
-    text:'Pendant un appel vocal, touche « Ajouter » pour faire venir un autre mate.', cta:['Ouvrir mes messages','href="#/messages"'] });
-  // 4. Nouveauté : les plaques ont de nouveaux dessins (version 75)
-  if(me&&affNew('2027-01-31')) L.push({ id:'plaques', tag:'Nouveau', art:`<div class="af-plq">${['koi','galaxie','lagune'].map(plqDemo).join('')}</div>`,
-    title:'Les plaques changent de look', text:'De vrais petits décors qui bougent derrière ton pseudo.', cta:['Voir les plaques','href="#/boutique/plaques"'] });
-  // 5. Nouveauté : le noir et blanc
-  if(affNew('2027-01-15')){ const sk=S.skin;
-    L.push({ id:'look', tag:'Nouveau', art:affLookArt(), title:'Coopô passe au noir et blanc',
-      text: sk==='defaut' ? 'Un look plus net. Envie d\'un fond noir ? Essaie le thème Sombre.' : sk==='sombre' ? 'Un look plus net, de jour comme de nuit. Le thème Coopô existe aussi en blanc.' : 'Les thèmes Coopô et Sombre ont un nouveau look, tout en noir et blanc.',
-      cta: sk==='defaut' ? ['Essayer le sombre','data-use-skin="sombre"'] : sk==='sombre' ? ['Passer en clair','data-use-skin="defaut"'] : ['Voir mes thèmes','href="#/inventaire"'] }); }
-  // 6. Le parrainage (jusqu'à ce que tous les thèmes soient débloqués)
-  const rn=(S.rewards||{}).referrals||0;
-  if(me&&rn<REF_REWARD.all){ const left=REF_REWARD.all-rn, slots=Array.from({length:REF_REWARD.all},(x,k)=>`<i class="${k<rn?'ok':''}">${k<rn?'✓':k+1}</i>`).join('');
-    L.push({ id:'parrain', tag:'Cadeau', art:`<div class="af-gift">${AF_SVG(AF_ART.gift,2)}<span class="af-slots">${slots}</span></div>`,
-      title: rn ? `Plus que ${left} ami${left>1?'s':''} pour tous les thèmes` : 'Invite un ami, gagne un thème',
-      text: rn ? `Tu as déjà invité ${rn} ami${rn>1?'s':''}. À ${REF_REWARD.all}, tu débloques tous les thèmes de la boutique.` : `Quand un ami crée son compte avec ton lien, le thème ${esc(SKINS[REF_REWARD.one].label)} est à toi. À ${REF_REWARD.all} amis : tous les thèmes.`,
-      cta:['Inviter mes amis','data-ref-share'] }); }
-  // 7. Une astuce (celles qui te servent d'abord, sinon une différente chaque jour)
-  if(L.length<7&&me){ const tips=[], hasTags=Object.values(S.me.tags||{}).some(Boolean);
-    let nt=false; try{ nt='Notification' in window&&Notification.permission!=='denied'&&!(S.notifyOn&&Notification.permission==='granted'); }catch(e){}
-    if(!hasTags) tips.push({ic:'tag',title:'Ajoute tes pseudos en jeu',text:'Tes mates te retrouvent plus vite dans la partie.',cta:['Modifier mon profil','href="#/profil/modifier"']});
-    if(nt) tips.push({ic:'bell',title:'Active les notifications',text:'Tes appels et tes messages arrivent même quand Coopô est fermée.',cta:['Ouvrir les réglages','href="#/parametres/notifications"']});
-    const daily=[{ic:'mega',title:'Publie une annonce',text:'« Je cherche 2 joueurs ce soir » : les joueurs intéressés te répondent.',cta:['Voir les annonces','href="#/groupes/annonces"']},
-      {ic:'users',title:'Crée ton groupe',text:'Un salon pour ton équipe : messages, vocaux et appels à plusieurs.',cta:['Mes groupes','href="#/groupe"']},
-      {ic:'pin',title:'Épingle tes mates préférés',text:'Dans Messages, garde le doigt sur un mate pour le garder en haut de la liste.',cta:['Ouvrir mes messages','href="#/messages"']}];
-    const tip=tips[0]||daily[Math.floor(Date.now()/864e5)%daily.length];
-    L.push({ id:'astuce', tag:'Astuce', art:`<div class="af-tip">${AF_SVG(AF_ART[tip.ic],2.2)}</div>`, title:tip.title, text:tip.text, cta:tip.cta }); }
-  return L;
-}
-const affNb = t => String(t).replace(/ ([:;!?»])/g,'\u00A0$1').replace(/« /g,'«\u00A0');   // espaces insécables du français : « Ajouter » et les deux-points restent collés au mot
-function affHTML(){
-  const L=affList(), n=L.length; if(!n) return '';
-  const dots=k=>n>1?`<div class="af-dots" aria-hidden="true">${L.map((x,j)=>`<button type="button" tabindex="-1" data-aff-to="${j}"${j===k?' class="on"':''}></button>`).join('')}</div>`:'';
-  const cta=c=>/(^|\s)href=/.test(c[1]) ? `<a class="af-cta" ${c[1]}>${c[0]}</a>` : `<button class="af-cta" type="button" ${c[1]}>${c[0]}</button>`;
-  return `<section class="wrap aff-wrap" aria-roledescription="carrousel" aria-label="À la une">
-    <div class="aff-track" id="aff-track">${L.map((x,k)=>`<article class="aff${k%2?' alt':''}" data-aff="${x.id}" aria-roledescription="affiche" aria-label="${k+1} sur ${n}${x.tag?' · '+x.tag:''}">
-      <div class="af-art" aria-hidden="true">${x.tag?`<span class="af-tag">${x.tag}</span>`:''}${x.art}</div>
-      <div class="af-body">${dots(k)}<h2 class="af-h">${affNb(x.title)}</h2><p class="af-p">${affNb(x.text)}</p>${cta(x.cta)}</div></article>`).join('')}</div>
-    ${n>1?`<button class="aff-nav aff-prev" type="button" data-aff-step="-1" aria-label="Affiche précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <button class="aff-nav aff-next" type="button" data-aff-step="1" aria-label="Affiche suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`:''}
-  </section>`;
-}
-// Après l'affichage : revenir sur la bonne affiche, suivre le doigt, animer seulement l'affiche visible
-function affWire(){
-  const tr=document.getElementById('aff-track'); if(!tr) return;
-  const n=tr.children.length; AFF.i=Math.max(0,Math.min(n-1,AFF.i));
-  if(AFF.i) tr.scrollLeft=AFF.i*affStep(tr);
-  affMark(tr);
-  let raf=0;
-  tr.addEventListener('scroll',()=>{ AFF.at=Date.now(); if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; const i=Math.max(0,Math.min(n-1,Math.round(tr.scrollLeft/affStep(tr)))); if(i!==AFF.i){ AFF.i=i; affMark(tr); } }); },{passive:true});
-  tr.addEventListener('pointerdown',()=>{ AFF.down=true; AFF.at=Date.now(); },{passive:true});
-  ['pointerup','pointercancel','touchend'].forEach(ev=>tr.addEventListener(ev,()=>{ AFF.down=false; AFF.at=Date.now(); },{passive:true}));
-  tr.addEventListener('keydown',e=>{ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return; e.preventDefault(); affGo(AFF.i+(e.key==='ArrowRight'?1:-1),true); });
-}
-const affStep = tr => tr.children.length>1 ? tr.children[1].offsetLeft-tr.children[0].offsetLeft : tr.clientWidth;
-function affMark(tr){
-  [...tr.children].forEach((a,k)=>{ a.classList.toggle('on',k===AFF.i); a.querySelectorAll('.plq-demo').forEach(d=>d.classList.toggle('plq-live',k===AFF.i)); });
-  const w=tr.closest('.aff-wrap'); if(!w) return;
-  const p=w.querySelector('.aff-prev'), x=w.querySelector('.aff-next'); if(p) p.disabled=AFF.i<=0; if(x) x.disabled=AFF.i>=tr.children.length-1;
-}
-function affGo(i,focus){
-  const tr=document.getElementById('aff-track'); if(!tr) return; i=Math.max(0,Math.min(tr.children.length-1,i));
-  AFF.at=Date.now(); tr.scrollTo({left:i*affStep(tr), behavior:reduced()?'auto':'smooth'});
-  if(focus){ const c=tr.children[i].querySelector('.af-cta'); if(c) c.focus({preventScroll:true}); }
-}
-document.addEventListener('click',e=>{
-  const to=e.target.closest('[data-aff-to]'); if(to){ affGo(+to.dataset.affTo); return; }
-  const st=e.target.closest('[data-aff-step]'); if(st){ affGo(AFF.i+(+st.dataset.affStep)); return; }
-  if(e.target.closest('[data-aff-dispo]')){ const d=document.getElementById('dispo'); if(d) d.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'}); }
-});
-// Ce qui attend une réponse : demandes de mate reçues et messages non lus (rien ne s'affiche s'il n'y a rien)
-function todoStrip(){
-  const pend=pendingReceived().length, unread=Object.values(S.unread||{}).reduce((a,b)=>a+(+b||0),0);
-  if(!pend&&!unread) return '';
-  return `<div class="n-cartes todo">${pend?`<button class="n-carte-l todo-item" type="button" data-notif-open><i>${NI.mateplus}</i><b>${pend} demande${pend>1?'s':''} de mate</b>${NI.droite}</button>`:''}${unread?`<a class="n-carte-l todo-item" href="#/messages"><i>${NI.msg}</i><b>${unread} message${unread>1?'s':''} non lu${unread>1?'s':''}</b>${NI.droite}</a>`:''}</div>`;
-}
-// Accueil : les 3 joueurs les plus compatibles, juste sous « Dispo maintenant »
-function bestMatchesHTML(featured){
-  if(!S.me) return '';
-  return `<section class="home-sec best"><div class="n-t"><span>Meilleurs matchs</span>${featured.length?'<a href="#/matchs">Tout voir</a>':''}</div>
-    ${featured.length?`<div class="n-lignes">${featured.map((m,i)=>mJoueur(m,i)).join('')}</div>`
-      :`<div class="n-bloc"><p>Aucun joueur compatible pour l'instant : Coopô vient d'ouvrir. Invite tes amis, chaque inscrit peut devenir ton mate.</p><button class="btn btn-sm btn-ac" type="button" data-ref-share>Inviter mes amis</button></div>`}</section>`;
 }
 /* ----- Mon profil (création / modification) ----- */
 let draft;
@@ -415,13 +269,13 @@ async function submitProfile(e){
 function publicMe(){ return {...S.me, online:S.privacy.online, lastSeen:Date.now()}; }
 
 /* ----- Mes matchs ----- */
-let _lastRefresh=0;
+let _lastRefresh=0, _refT=0;
 function refreshAfterData(){
   splashSync();   // les données sont là : l'écran d'ouverture peut se retirer
-  if((document.body.classList.contains('is-home') && affBusy()) || navBusy()){ clearTimeout(AFF.t); AFF.t=setTimeout(refreshAfterData,950); return; }   // v17 — le doigt fait glisser les affiches (v18 : ou une conversation) : on redessine juste après
+  if((document.body.classList.contains('is-home') && lbOccupe()) || navBusy()){ clearTimeout(_refT); _refT=setTimeout(refreshAfterData,950); return; }   // un doigt est posé sur l'accueil, ou une conversation glisse (v18) : on redessine juste après
   // Un écran de chargement (squelette) est affiché : on le remplace toujours par la vraie page, quelle que soit la page
   const waiting=!!document.querySelector('#app [aria-busy="true"]');
-  if(!waiting && Date.now()-_lastRefresh<800) return; _lastRefresh=Date.now();
+  if(!waiting && Date.now()-_lastRefresh<800){ lbMaj(); return; } _lastRefresh=Date.now();   // v78 — trop tôt pour tout redessiner : l'accueil, lui, se met à jour un peu après
   const a=document.activeElement, typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value;
   const h=location.hash||'#/accueil';
   if(waiting || (!typing && /^#\/(accueil|matchs|groupes|messages|notifications|salons|profil|moderation|joueur|recherche|parametres)?(\/|$)/.test(h) && !/^#\/profil\/./.test(h))) { const y=pgY(); route(); pgTo(y); }

@@ -1,5 +1,5 @@
 /* Coopô — js/communaute.js
-   Communauté : annonces « Je cherche », tournois, aperçu sur l'accueil, « Tu rejouerais avec lui ? », partage de profil.
+   Communauté : annonces « Je cherche », tournois, « Tu rejouerais avec lui ? », partage de profil.
    Les fichiers de js/ sont chargés l'un après l'autre par index.html, dans l'ordre de la liste qui s'y trouve.
    Ce sont des scripts classiques (pas des modules) : ce que chacun déclare est partagé avec tous les autres. */
 /* =========================================================
@@ -239,18 +239,6 @@ document.addEventListener('click',e=>{
   const ed=e.target.closest('[data-to-edit]'); if(ed){ editTournoi(ed.dataset.toEdit); return; }
   const li=e.target.closest('[data-to-list]'); if(li){ tournoiList(li.dataset.toList); return; }
 });
-
-/* ---- Aperçu sur l'accueil ---- */
-function boardsTeaser(){
-  if(!S.me) return '';
-  const t=tournoisAll().find(x=>x.status==='open'&&x.date>Date.now()&&tournoiOpenTo(x)), an=annoncesAll().filter(a=>!isMine(a)).slice(0,t?2:3);
-  const head=`<div class="n-t"><span>Communauté</span><a href="#/groupes/annonces">Tout voir</a></div>`;
-  if(!an.length&&!t) return `<section class="home-sec board-teaser">${head}<div class="n-bloc"><p>Tu cherches des joueurs pour une partie précise ? Publie une annonce, par exemple « Je cherche 2 joueurs ${esc(S.me.games[0]||'Free Fire')} ce soir ».</p><a class="btn btn-sm btn-ac" href="#/groupes/annonces">Publier une annonce</a></div></section>`;
-  return `<section class="home-sec board-teaser">${head}<div class="n-lignes">
-    ${t?`<a class="n-l" href="#/groupes/tournois"><span class="nf-logo">${NI.coupe}</span><div><b><span>${esc(t.title)}</span></b><small>Tournoi · ${esc(fmtDay(t.date))} · ${(t.players||[]).length}/${+t.max||0}</small></div></a>`:''}
-    ${an.map(a=>{ const who=PLAYERS.find(p=>p.id===a.by), n=+a.need||1, when=(WHEN.find(w=>w[0]===a.when)||[,''])[1]; return `<a class="n-l" href="#/groupes/annonces">${who?avatar(who,44):`<span class="nf-logo">${NI.annonce}</span>`}<div><b><span>${esc(who?who.name:(a.byName||'Joueur'))}</span></b><small>${esc(a.game)} · cherche ${n} joueur${n>1?'s':''}${when?` · ${when}`:''}</small></div></a>`; }).join('')}
-  </div></section>`;
-}
 
 /* ---- « Tu rejouerais avec lui ? » ---- */
 function rate(id,v){ if(S.ratings[id]===v) return; S.ratings[id]=v; save(); DB.rate(id,v); toast(v>0?'Merci ! Ça affine tes prochains matchs.':'Noté. Ce profil descendra dans tes matchs.'); }
