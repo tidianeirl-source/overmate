@@ -708,6 +708,7 @@ const SET_BODY={
         ${setRow('Plaque nominative',pl?esc(PLATES[pl].label):'Aucune','<a class="btn btn-sm" href="#/inventaire">Changer</a>')}
         ${setGo('href="#/boutique"','Boutique','De nouveaux thèmes et de nouvelles plaques.')}</div>
       <h3 class="set-h">Affichage</h3><div class="set-card set-pad">
+        <div class="toggle"><div><label for="set-plate-motion" class="lbl">Animer ma plaque en continu</label><p id="plate-motion-hint" class="hint">Sur téléphone, derrière ton nom et ton statut en bas de l’écran.<span class="set-motion-info">La plaque reste fixe en mode léger ou si les animations sont réduites.</span></p></div><input class="switch" type="checkbox" id="set-plate-motion" aria-describedby="plate-motion-hint" ${cqPlaqueAnimee()?'checked':''}></div>
         <div class="toggle"><div><label for="set-lite" class="lbl">Mode léger</label><p class="hint">Moins d'animations : plus fluide sur les petits téléphones, et la batterie tient mieux.</p></div><input class="switch" type="checkbox" id="set-lite" ${liteOn()?'checked':''}></div></div>`; },
   notifications(){ return `<div class="set-card set-pad">${notifySettingHTML()}</div>`; },
   appli(){ return `<div class="set-card set-pad" data-install-box>${installHTML()}</div>`; },
@@ -735,6 +736,7 @@ function viewSettings(tab){
       <div class="n-corps">${SET_BODY[tab]()}</div></section></div>`;
   const again=()=>viewSettings(home?'':tab);
   app.querySelectorAll('[data-pv]').forEach(i=>i.onchange=()=>{ S.privacy[i.dataset.pv]=i.checked; save(); DB.savePrivacy(); toast('Préférence enregistrée'); });
+  document.getElementById('set-plate-motion')?.addEventListener('change',e=>{ S.plateMotion=e.target.checked; save(); cqPlaque(); toast('Préférence enregistrée'); });
   document.getElementById('set-lite')?.addEventListener('change',e=>{ setLite(e.target.checked); toast(e.target.checked?'Mode léger activé':'Animations rétablies'); });
   app.querySelectorAll('[data-unblock]').forEach(b=>b.onclick=()=>{ S.blocked=S.blocked.filter(x=>x!==b.dataset.unblock); save(); DB.saveBlock(b.dataset.unblock,false); toast('Joueur débloqué'); again(); });
   document.getElementById('wsave')?.addEventListener('click',()=>{ const nw={}; app.querySelectorAll('[data-w]').forEach(i=>nw[i.dataset.w]=Math.max(0,Math.min(100,parseInt(i.value,10)||0)));

@@ -3124,6 +3124,9 @@ html[data-skin] body .pp-head .pp-status{ text-shadow:none; }
 .set-x{ display:none; }
 .set-h{ margin:10px 2px 0; font:700 13px/1.3 var(--fb); letter-spacing:.06em; text-transform:uppercase; color:var(--mu); }
 .set-card{ display:grid; min-width:0; overflow:hidden; border-radius:var(--rc); background:var(--s1); border:1px solid var(--hair); color:var(--tx); }
+.set-motion-info{ display:none; }
+html.lite .set-motion-info{ display:block; }
+@media (prefers-reduced-motion:reduce){ .set-motion-info{ display:block; } }
 .set-card.set-pad{ padding:2px 16px; } .set-card.set-pad > .toggle + .toggle{ border-top:1px solid var(--hair); } .set-card.set-pad > p{ margin:14px 0; }
 .set-row{ display:flex; align-items:center; gap:12px; width:100%; min-width:0; min-height:64px; padding:12px 16px; box-sizing:border-box; border:0; background:none; color:var(--tx); font:inherit; text-align:left; text-decoration:none; }
 .set-card > .set-row + .set-row{ border-top:1px solid var(--hair); }
@@ -3257,6 +3260,8 @@ html.nv body.has-profile .cq{ display:flex; position:fixed; z-index:4; backgroun
   .cq-bas{ flex:none; display:flex; flex-direction:column; align-items:center; gap:12px; padding-top:8px; }
   .cq-tray, .cq-plus-pc{ display:none !important; }
   /* le profil et la cloche, posés en bas du panneau */
+  #cq-moi .plq-repos .plq, #cq-moi .plq-repos .plq::after, #cq-moi .plq-repos .plq > i,
+  #cq-moi .plq-repos .plq > i::before, #cq-moi .plq-repos .plq > i::after{ animation:none !important; }
   html.nv body.has-profile:not(.cq-plein) .cq-moi{ display:flex; align-items:center; gap:10px; position:fixed; z-index:8; left:calc(var(--n-col) + 9px); right:calc(12px + var(--n-d)); bottom:calc(10px + var(--n-bas)); pointer-events:none; }
   html.nv body.has-profile:not(.cq-plein)::after{ content:""; position:fixed; z-index:7; left:calc(var(--n-col) + 1px); right:0; bottom:0; height:calc(92px + var(--n-bas)); pointer-events:none; background:linear-gradient(transparent,var(--n-pan) 58%); }
   .cq-pf{ flex:1 1 0; min-width:0; height:56px; display:flex; align-items:center; gap:11px; padding:0 14px 0 8px; border:1px solid var(--n-trait); border-radius:28px; background:var(--n-b1); color:var(--n-tx); text-decoration:none; pointer-events:auto; transition:transform .16s var(--n-doux),background .16s ease; -webkit-tap-highlight-color:transparent; }
@@ -3671,7 +3676,7 @@ html.nv.nv body .set-row{ position:relative; min-height:62px; border:0 !importan
 html.nv .set-nav-it em{ background:var(--n-b2); } html.nv.nv body .set-out{ width:100%; margin:12px 0 0; padding:0 16px; min-height:54px; color:var(--n-rouge-tx); font:600 16px/1.2 var(--fb); } html.nv .set-del :is(b,.set-del-ico){ color:var(--n-rouge-tx); }
 html.nv .set-card.set-pad{ padding:4px 16px; } html.nv.nv body .toggle{ min-height:56px; padding:10px 0; border-color:var(--n-trait); border-top-width:1px; } html.nv .toggle .lbl{ font:600 16px/1.3 var(--fb); color:var(--n-tx); } html.nv .toggle .hint{ margin:2px 0 0; }
 html.nv .set-row-a .btn:not(.btn-ac), html.nv .toggle .btn:not(.btn-ac){ background:var(--n-b2); } html.nv .toggle > .btn{ flex:none; }
-html.nv.nv body .switch{ width:50px; height:30px; min-height:30px; padding:0; border:0; border-radius:15px; background:color-mix(in srgb,var(--n-mu) 45%,transparent); } html.nv .switch::after{ top:3px; left:3px; width:24px; height:24px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); } html.nv .switch:checked{ background:var(--n-ligne); } html.nv .switch:checked::after{ transform:translateX(20px); }
+html.nv.nv body .switch{ width:50px; height:30px; min-height:30px; padding:0; border:0; border-radius:15px; background:color-mix(in srgb,var(--n-mu) 45%,transparent); } html.nv .switch::after{ top:3px; left:3px; width:24px; height:24px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); } html.nv .switch:checked, html.nv #set-plate-motion:checked{ background:var(--n-ligne); } html.nv .switch:checked::after{ transform:translateX(20px); }
 html.nv.nv body .set-prev{ padding:0; border:0; background:none; } html.nv .set-live i{ background:var(--n-ligne); } html.nv.nv body .set-pc{ border:1px solid var(--n-trait); border-radius:20px; background:var(--n-pan); } html.nv .set-pc-msg{ border:0; border-radius:var(--n-pil); background:var(--n-b1); padding:12px 16px; } html.nv .set-pc-av{ border-radius:26px; } html.nv .set-pc-name b{ font:700 22px/1.2 var(--fd); }
 html.nv .ref-panel{ background:var(--n-b1) !important; } html.nv .ref-link{ min-height:46px !important; }
 @media (min-width:1000px){
@@ -3917,14 +3922,14 @@ html.nv .ch-grande.pose{ will-change:auto; } html.nv .ch-grande.pose .ch-tourne{
 <body>
 <!-- v75 — Avec la balise de sécurité de la page (Content-Security-Policy, en haut), Chrome ne regarde pas la suite d'avance : il demandait les fichiers du code un par un, chacun attendant le précédent.
      Annoncés ici, ils partent tous ensemble : sur une connexion mobile lente, le site est prêt en 3 s au lieu de 8,5. Mêmes fichiers, même ordre, même ?v= que les <script> plus bas (tests/coherence.js). -->
-<link rel="preload" as="script" href="js/ouverture.js?v=76"><link rel="preload" as="script" href="js/base.js?v=76"><link rel="preload" as="script" href="js/navigation.js?v=76"><link rel="preload" as="script" href="js/coque.js?v=76"><link rel="preload" as="script" href="js/pages.js?v=76"><link rel="preload" as="script" href="js/themes.js?v=76"><link rel="preload" as="script" href="js/boutique.js?v=76"><link rel="preload" as="script" href="js/appareil.js?v=76"><link rel="preload" as="script" href="js/apparence.js?v=76"><link rel="preload" as="script" href="js/connexion.js?v=76"><link rel="preload" as="script" href="js/mates.js?v=76"><link rel="preload" as="script" href="js/cherche.js?v=76"><link rel="preload" as="script" href="js/messages.js?v=76"><link rel="preload" as="script" href="js/appels.js?v=76"><link rel="preload" as="script" href="js/medias.js?v=76"><link rel="preload" as="script" href="js/sessions-flammes.js?v=76"><link rel="preload" as="script" href="js/groupes.js?v=76"><link rel="preload" as="script" href="js/communaute.js?v=76"><link rel="preload" as="script" href="js/pages-infos.js?v=76"><link rel="preload" as="script" href="js/firebase.js?v=76"><link rel="preload" as="script" href="js/demarrage.js?v=76">
+<link rel="preload" as="script" href="js/ouverture.js?v=77"><link rel="preload" as="script" href="js/base.js?v=77"><link rel="preload" as="script" href="js/navigation.js?v=77"><link rel="preload" as="script" href="js/coque.js?v=77"><link rel="preload" as="script" href="js/pages.js?v=77"><link rel="preload" as="script" href="js/themes.js?v=77"><link rel="preload" as="script" href="js/boutique.js?v=77"><link rel="preload" as="script" href="js/appareil.js?v=77"><link rel="preload" as="script" href="js/apparence.js?v=77"><link rel="preload" as="script" href="js/connexion.js?v=77"><link rel="preload" as="script" href="js/mates.js?v=77"><link rel="preload" as="script" href="js/cherche.js?v=77"><link rel="preload" as="script" href="js/messages.js?v=77"><link rel="preload" as="script" href="js/appels.js?v=77"><link rel="preload" as="script" href="js/medias.js?v=77"><link rel="preload" as="script" href="js/sessions-flammes.js?v=77"><link rel="preload" as="script" href="js/groupes.js?v=77"><link rel="preload" as="script" href="js/communaute.js?v=77"><link rel="preload" as="script" href="js/pages-infos.js?v=77"><link rel="preload" as="script" href="js/firebase.js?v=77"><link rel="preload" as="script" href="js/demarrage.js?v=77">
 <!-- L'écran d'ouverture : js/ouverture.js, chargé avant tout le reste, y dessine un des huit écrans. Sans lui, le logo fixe reste affiché. -->
 <div id="splash" role="status" aria-live="polite">
   <svg class="sp-logo" viewBox="5.6 5 302.3 295.3" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M 143.5 6 C 127.5 8.7, 112.9 19.1, 106.6 32.3 C 103.5 39.1, 102.3 45.8, 101 66.1 C 99 94.5, 98.1 95.5, 65.5 103.4 C 40.2 109.7, 33.8 112.5, 23.4 122.2 C -1.8 145.8, 0 192.7, 27 210 C 37.9 217, 48.4 218.2, 77.1 215.8 C 101 213.8, 102.6 215.2, 109 244.9 C 113.8 267.6, 115.6 272.9, 121.4 281.3 C 145 315.8, 204 300.7, 214.4 257.5 C 215.2 254.1, 216.1 243.1, 216.5 232.5 C 217.6 202.1, 218.5 201, 246.7 196 C 274.6 191, 282.3 187.8, 293 177.1 C 316.3 153.7, 311.3 107.3, 284 93.5 C 274.5 88.7, 266.3 87.8, 242.5 88.9 C 209.1 90.6, 209.5 90.9, 205.9 59.2 C 203.7 39.8, 201.8 32.5, 196.9 24.8 C 186.9 9.3, 166.6 2.2, 143.5 6 Z M 154.2 95.7 C 153.6 97.2, 151.9 101.8, 150.4 106 C 141.6 130.3, 131.4 139.8, 106.7 146.9 C 99.1 149.1, 97.4 149.9, 97.1 151.7 C 96.9 153.5, 98 154.1, 107.1 156.9 C 132.5 164.8, 141.2 173.3, 150.9 200.1 C 155.9 213.9, 156.9 213.9, 161.9 200 C 171 174.1, 179 166.2, 205.9 157 C 219.4 152.5, 220 150.9, 209.8 147.9 C 180.1 139.3, 170.4 130.1, 161 102.2 C 157.9 92.9, 155.9 91.1, 154.2 95.7 Z"/></svg>
   <div class="sp-ecran" id="sp-ecran" aria-hidden="true"></div>
   <div class="sp-txt"><p id="sp-tip"></p><p id="sp-msg">Chargement…</p></div>
 </div>
-<script src="js/ouverture.js?v=76"></script>
+<script src="js/ouverture.js?v=77"></script>
 <script>/* garde-fou : si le site ne démarre pas, l'écran se retire quand même au bout de 12 secondes */
 setTimeout(function(){try{if(SPLASH.armed)return;}catch(e){}var r=document.documentElement,s=document.getElementById('splash');function ouvre(){r.classList.remove('splash-on');}function fini(){s.classList.add('gone');}if(window.OUVERTURE)OUVERTURE.sortir(ouvre,fini);else{ouvre();fini();}},12000);</script>
 <div id="world" aria-hidden="true"><div class="w-cam"><div class="w-art" id="w-art"></div></div></div>
@@ -3947,26 +3952,26 @@ setTimeout(function(){try{if(SPLASH.armed)return;}catch(e){}var r=document.docum
 <div id="wipe" aria-hidden="true"></div>
 
 <!-- v22 — Le code du site est dans js/ : ces fichiers sont chargés dans cet ordre et se partagent tout ce qu'ils déclarent.
-     ?v=76 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
-<script src="js/base.js?v=76"></script>
-<script src="js/navigation.js?v=76"></script>
-<script src="js/coque.js?v=76"></script>
-<script src="js/pages.js?v=76"></script>
-<script src="js/themes.js?v=76"></script>
-<script src="js/boutique.js?v=76"></script>
-<script src="js/appareil.js?v=76"></script>
-<script src="js/apparence.js?v=76"></script>
-<script src="js/connexion.js?v=76"></script>
-<script src="js/mates.js?v=76"></script>
-<script src="js/cherche.js?v=76"></script>
-<script src="js/messages.js?v=76"></script>
-<script src="js/appels.js?v=76"></script>
-<script src="js/medias.js?v=76"></script>
-<script src="js/sessions-flammes.js?v=76"></script>
-<script src="js/groupes.js?v=76"></script>
-<script src="js/communaute.js?v=76"></script>
-<script src="js/pages-infos.js?v=76"></script>
-<script src="js/firebase.js?v=76"></script>
-<script src="js/demarrage.js?v=76"></script>
+     ?v=77 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
+<script src="js/base.js?v=77"></script>
+<script src="js/navigation.js?v=77"></script>
+<script src="js/coque.js?v=77"></script>
+<script src="js/pages.js?v=77"></script>
+<script src="js/themes.js?v=77"></script>
+<script src="js/boutique.js?v=77"></script>
+<script src="js/appareil.js?v=77"></script>
+<script src="js/apparence.js?v=77"></script>
+<script src="js/connexion.js?v=77"></script>
+<script src="js/mates.js?v=77"></script>
+<script src="js/cherche.js?v=77"></script>
+<script src="js/messages.js?v=77"></script>
+<script src="js/appels.js?v=77"></script>
+<script src="js/medias.js?v=77"></script>
+<script src="js/sessions-flammes.js?v=77"></script>
+<script src="js/groupes.js?v=77"></script>
+<script src="js/communaute.js?v=77"></script>
+<script src="js/pages-infos.js?v=77"></script>
+<script src="js/firebase.js?v=77"></script>
+<script src="js/demarrage.js?v=77"></script>
 </body>
 </html>

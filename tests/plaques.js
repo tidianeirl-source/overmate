@@ -39,11 +39,24 @@ const ESSAIS = [
   }],
   ['téléphone, changer de plaque', TEL, async (page, n) => {
     await page.evaluate(() => { document.querySelector('#cq-moi .cq-pf').__moi = 1; }); await appuie(page, '#coque [data-nav="matchs"]'); await attend(page, '#/matchs'); ok(await page.evaluate(() => document.querySelector('#cq-moi .cq-pf').__moi === 1), `${n} : ma plaque ne repart pas de zéro quand je change de page`, 0);
-    let b = await bouge(page); ok(b.anim && b.vue > .9, `${n} : elle bouge quand on arrive sur une page`, b); await page.waitForTimeout(8300); b = await bouge(page); ok(!b.anim && b.vue < .1, `${n} : au bout de 8 s, elle se repose sur son image fixe (batterie)`, b);
-    await appuie(page, '#coque [data-nav="messages"]'); await attend(page, '#/messages'); await page.waitForTimeout(300); b = await bouge(page); ok(b.anim && b.vue > .9, `${n} : elle reprend sur la page suivante`, b);
+    let b = await bouge(page); ok(b.anim && b.vue > .9, `${n} : elle bouge quand on arrive sur une page`, b); await page.waitForTimeout(8300); b = await bouge(page); ok(b.anim && b.vue > .9, `${n} : Foudre est encore animée après 8 s`, b);
+    await appuie(page, '#coque [data-nav="messages"]'); await attend(page, '#/messages'); await page.waitForTimeout(300); b = await bouge(page); ok(b.anim && b.vue > .9, `${n} : elle reste animée sur la page suivante`, b);
+    await nav(page, 'parametres/apparence', 600);
+    const toggle = page.locator('#set-plate-motion');
+    ok(await toggle.isChecked(), n + ' : animation continue par défaut', 0);
+    await toggle.uncheck(); await nav(page, 'messages', 650); b = await bouge(page);
+    ok(!b.anim && b.vue < .1, n + ' : plaque fixe après désactivation', b);
+    await nav(page, 'parametres/apparence', 600);
+    ok(!await toggle.isChecked() && await page.evaluate(() => JSON.parse(localStorage.getItem(KEY)).plateMotion === false), n + ' : préférence mémorisée', 0);
+    await toggle.check(); await nav(page, 'messages', 650); b = await bouge(page);
+    ok(b.anim && b.vue > .9, n + ' : animation rétablie', b);
     await appuie(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await appuie(page, '.n-menu a[href="#/inventaire"]'); await attend(page, '#/inventaire'); await appuie(page, '[data-use-plate="rubis"]'); await page.waitForTimeout(500); await nav(page, 'messages', 600);
     let m = await moi(page); ok(m.pq === 'rubis' && m.plq === 1, `${n} : Rubis équipée, mon profil du bas change tout de suite`, m);
-    await page.evaluate(() => { S.me.plate = 'pixel'; renderNav('messages'); }); await page.waitForTimeout(300); let a = await images(page); ok(a.length && a.every(x => x === 'running'), `${n} : Pixel, l'ancienne plaque faite image par image, bouge aussi`, a); await page.waitForTimeout(8300); a = await images(page); ok(a.length && a.every(x => x === 'paused'), `${n} : et se repose aussi au bout de 8 s`, a);
+    await page.evaluate(() => { S.me.plate = 'pixel'; renderNav('messages'); }); await page.waitForTimeout(300); let a = await images(page); ok(a.length && a.every(x => x === 'running'), `${n} : Pixel, l'ancienne plaque faite image par image, bouge aussi`, a); await page.waitForTimeout(8300); a = await images(page); ok(a.length && a.every(x => x === 'running'), `${n} : Pixel bouge toujours après 8 s`, a);
+    await nav(page, 'parametres/apparence', 600); await toggle.uncheck(); await nav(page, 'messages', 650);
+    ok(!(await images(page)).length, n + ' : Pixel reste fixe lorsque les animations de la plaque sont coupées', 0);
+    await nav(page, 'parametres/apparence', 600); await toggle.check(); await nav(page, 'messages', 600);
+    a = await images(page); ok(a.length && a.every(x => x === 'running'), n + ' : Pixel repart', a);
     await nav(page, 'inventaire', 600); await appuie(page, '.inv-acts [data-use-plate=""]'); await page.waitForTimeout(500); await nav(page, 'messages', 600); m = await moi(page); ok(m.vu && !m.pq && !m.plq && m.h === 56, `${n} : plaque retirée, mon profil du bas redevient simple`, m);
   }],
   ['ordinateur', PC, async (page, n) => {

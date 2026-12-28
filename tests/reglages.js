@@ -77,12 +77,12 @@ const RUB = ['profil', 'confidentialite', 'bloques', 'compte', 'apparence', 'not
     const R = {};
     for (const k of RUB) { await nav(page, 'parametres/' + k, 700);
       R[k] = await ev(() => ({ h2: document.getElementById('set-h2').textContent, cur: (document.querySelector('.set-nav-it[aria-current]') || {}).getAttribute?.('href') || '',
-        has: ['#pv-tags', '#pv-online', '[data-unblock]', '#del', '#set-lite', '#notif-toggle', '[data-install-box]', '.ref-panel', '#set-pw'].filter(s => document.querySelector(s)),
+        has: ['#pv-tags', '#pv-online', '[data-unblock]', '#del', '#set-lite', '#set-plate-motion', '#notif-toggle', '[data-install-box]', '.ref-panel', '#set-pw'].filter(s => document.querySelector(s)),
         links: document.querySelectorAll('.set-main .set-link').length, mail: /a01@test\.ci/.test(document.querySelector('.set-main').textContent),
         body: [...document.querySelector('.set-main').children].filter(e => !e.matches('.n-h')).map(e => e.textContent).join(' ').replace(/\s+/g, ' ').slice(0, 300) }));
       const ov = await overflow(page); if (ov.scrollW > ov.w || ov.bad.length) R[k].ov = ov;
       await page.screenshot({ path: `${OUT}/${dev}-2-${k}.png` }); }
-    const want = { confidentialite: ['#pv-tags', '#pv-online'], bloques: ['[data-unblock]'], compte: ['#del', '#set-pw'], apparence: ['#set-lite'], appli: ['[data-install-box]'], parrainage: ['.ref-panel'] };
+    const want = { confidentialite: ['#pv-tags', '#pv-online'], bloques: ['[data-unblock]'], compte: ['#del', '#set-pw'], apparence: ['#set-lite', '#set-plate-motion'], appli: ['[data-install-box]'], parrainage: ['.ref-panel'] };
     const badR = Object.entries(want).filter(([k, s]) => s.join() !== R[k].has.join());
     ok(`${dev} : chaque ancien réglage est dans sa rubrique (confidentialité, bloqués, compte, mode léger, installer, parrainage)`, !badR.length, badR.map(([k]) => [k, R[k]]));
     // (dans le navigateur des vérifications, les notifications sont bloquées : c'est alors l'explication qui s'affiche, comme avant)
