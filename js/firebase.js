@@ -78,7 +78,7 @@ const DB = {
       const lerr=e=>console.error(e);   // une écoute refusée ou coupée ne doit jamais bloquer la page
       // Le cadeau arrive aussi quand le parrain a déjà ouvert Coopô.
       const inventory=db.collection('purchases').doc(uid);
-      if(inventory.onSnapshot) this._unsub.push(inventory.onSnapshot(snap=>{
+      this._unsub.push(inventory.onSnapshot(snap=>{
         if(this.uid()!==uid || !snap.exists || snap.metadata?.fromCache) return;
         const x=snap.data(), gift=x.referral;
         if(!gift || (gift.pending===refGift().pending && gift.theme===refGift().theme && gift.legacy===refGift().legacy)) return;
