@@ -44,14 +44,12 @@ function renderNav(active){
   { const g=document.getElementById('sr-groups'); if(g){ g.scrollTop=oy; g.scrollLeft=ox; const c=g.querySelector('[aria-current]'); if(c&&!old) c.scrollIntoView({block:'nearest',inline:'nearest'}); } }
   // Mon profil et la cloche, en bas (téléphone). v74 — ma plaque est le fond de mon profil ; réécrit seulement s'il a changé, sinon elle repartirait de zéro à chaque page
   const mo=document.getElementById('cq-moi'), moi=me?`<a class="cq-pf${plqOn(me,1)}" href="#/profil" aria-label="Mon profil">${plq(me)}<span class="cq-ph">${avatar(me,40)}<i aria-hidden="true"></i></span><div><b><span>${esc(me.name)}</span>${NI.droite}</b><small>${esc(cqEtat())}</small></div></a><button class="cq-rond notif-btn" type="button" aria-label="Notifications"></button>`:'';
-  if(mo&&(mo._html!==moi||mo._page!==location.hash)){ if(mo._html!==moi) mo.innerHTML=moi; mo._html=moi; mo._page=location.hash; cqPlaque(mo); }
+  if(mo&&mo._html!==moi){ mo.innerHTML=moi; mo._html=moi; cqPlaque(); }
   renderNotifBadge();
 }
-/* v74 — Ma plaque, en bas, se voit sur toutes les pages de la colonne. Celles qui bougent image par image (les plaques en images, et parmi les anciennes les flammes, les pixels,
-   le damier…) font travailler le téléphone sans arrêt : elles jouent 8 s quand on arrive sur une page, puis restent sur leur image fixe. Les autres mouvements (glisser, briller) ne coûtent presque rien. */
-let CQ_REPOS=0;
-function cqPlaque(mo){ const L=()=>{ try{ return mo.getAnimations({subtree:true}).filter(a=>/^plqF\d/.test(a.animationName||'')); }catch(e){ return []; } }, im=mo.querySelector('.plq-im'), repos=oui=>{ if(im) im.classList.toggle('plq-repos',oui); };
-  clearTimeout(CQ_REPOS); repos(false); L().forEach(a=>a.play()); CQ_REPOS=setTimeout(()=>{ repos(true); L().forEach(a=>a.pause()); },8000); }
+// Le choix de cet appareil ne concerne que la plaque sous mon nom, en bas du panneau.
+const cqPlaqueAnimee = () => S.plateMotion!==false;
+function cqPlaque(){ document.querySelector('#cq-moi .cq-pf')?.classList.toggle('plq-repos',!cqPlaqueAnimee()); }
 const cqEtat = () => { const d=S.me&&dispoActive(S.me)?S.me.dispo:null; return d?`Dispo · ${d.game||'tous les jeux'}`:pStatus(S.me)||(S.privacy.online?'En ligne':'Invisible'); };   // sous mon pseudo : dispo, sinon mon statut, sinon « En ligne »
 /* ---- Le menu de la fusée ---- */
 let CQM=null;
