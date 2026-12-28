@@ -71,8 +71,8 @@ const DB = {
       const isModNow=ad.exists, wasMod=!!(prof.data()||{}).moderator;
       if(isModNow!==wasMod){ try{ await db.collection('profiles').doc(uid).update({moderator:isModNow}); if(S.me) S.me.moderator=isModNow; }catch(e){ console.error(e); } }
       await Promise.all([ad.exists?this.loadReports():null, this.loadBoards(), this.loadGroups(true)]);
-      { const before=S.skin; applySkin(S.skinWanted||S.skin); if(S.skin!==before) route(); }
-      this._loaded=true; this._loading=false; refreshAfterData(); retiredNotice();
+      protege(()=>{ const before=S.skin; applySkin(S.skinWanted||S.skin); if(S.skin!==before) route(); });   // v80 — un affichage qui plante n'empêche pas la suite : les messages et les demandes doivent arriver
+      this._loaded=true; this._loading=false; protege(refreshAfterData); protege(retiredNotice);
       try{ localStorage.setItem('coopo_cache', JSON.stringify({ uid, players:PLAYERS, admin:ADMINS.includes(uid) })); }catch(e){}
       this._unsub.forEach(u=>u()); this._unsub=[];
       const lerr=e=>console.error(e);   // une écoute refusée ou coupée ne doit jamais bloquer la page

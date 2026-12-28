@@ -8,9 +8,9 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | Fichier | Ce qu'il y a dedans |
 | --- | --- |
 | `index.html` | La page : le HTML, tout le CSS (thèmes compris) et les petits scripts qui doivent tourner avant le premier affichage (thème, logo). |
-| `js/ouverture.js` | L'écran d'ouverture : huit écrans dessinés, un tiré au hasard à chaque ouverture (`OUVERTURE`). Chargé avant tout le reste, il ne dépend d'aucun autre fichier. |
-| `js/base.js` | Configuration, données de démo, moteur de compatibilité, état local (`S`, `save`), composants d'affichage (`avatar`, `toast`, fenêtres). |
-| `js/navigation.js` | `route()` qui affiche chaque page, glissement du doigt pour revenir en arrière, animations après affichage. |
+| `js/ouverture.js` | L'écran d'ouverture : dix logos animés sur téléphone, huit écrans dessinés sur ordinateur, un tiré au hasard à chaque ouverture (`OUVERTURE`). Chargé avant tout le reste, il ne dépend d'aucun autre fichier. |
+| `js/base.js` | Configuration, données de démo, moteur de compatibilité, état local (`S`, `save`), composants d'affichage (`avatar`, `toast`, fenêtres). `protege(f)` : lance f sans jamais arrêter la suite, l'erreur reste dans la console. |
+| `js/navigation.js` | `route()` qui affiche chaque page (une page qui plante laisse sa place à un message, les menus et les messages continuent), glissement du doigt pour revenir en arrière, animations après affichage. |
 | `js/coque.js` | Ce qui entoure les pages : la colonne de gauche (téléphone) ou les onglets du haut (ordinateur), le profil et la cloche en bas, les menus de la fusée et du « + », le haut des pages, la page des notifications. |
 | `js/pages.js` | Profil, matchs, recherche, page d'un joueur, réglages (`viewSettings` : une rubrique par adresse `#/parametres/<rubrique>`). |
 | `js/accueil.js` | L'accueil, « le lobby » (`#/accueil`) : mes cartes, celle que je touche remplit la scène, « Je suis dispo » ; dessous, ce qui m'attend, des joueurs, mes groupes, le tournoi et « À la une ». Il suit en direct (`lbMaj`). |
@@ -29,7 +29,7 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/communaute.js` | Annonces « Je cherche », tournois, partage de profil. |
 | `js/pages-infos.js` | Aide, CGU, confidentialité, cookies, remboursement, « Nous écrire », modération, premiers pas. |
 | `js/firebase.js` | `DB` : toutes les lectures et écritures de la base de données Firestore. |
-| `js/demarrage.js` | Démarrage : premier affichage (`route()`) et connexion. |
+| `js/demarrage.js` | Démarrage : premier affichage (`route()`) et connexion, chaque étape protégée. Si un fichier n'arrive pas, le garde-fou d'`index.html` (après `#splash`) affiche un message et un bouton. |
 | `sw.js` | Service worker : le site s'ouvre vite, marche hors connexion et se met à jour tout seul ; notifications d'appel. |
 | `manifest.webmanifest`, `icons/` | L'appli installable (nom, icônes). |
 | `plaques/` | Les images de douze plaques nominatives : `<nom>.webp` (fixe) et `<nom>.avif` (animée). |
@@ -44,7 +44,7 @@ Les fichiers de `js/` sont des scripts classiques, pas des modules : `index.html
 
 Changer le numéro de version au même endroit dans les deux fichiers :
 
-- `sw.js` : `const V = 79;`
-- `index.html` : le `?v=79` de chaque balise `<script src="js/…">`, et des `<link rel="preload">` qui préparent ces mêmes fichiers
+- `sw.js` : `const V = 80;`
+- `index.html` : le `?v=80` de chaque balise `<script src="js/…">`, et des `<link rel="preload">` qui préparent ces mêmes fichiers
 
 Ainsi, la page et son code vont toujours ensemble : jamais une page neuve avec un vieux fichier gardé en cache.

@@ -66,7 +66,17 @@ function navRetour(dessus,saute){ if(FIL.part) return; const i=filCible(saute); 
 function navRemplace(h){ const a=FIL.avant; if(h===location.hash){ route(); return; }
   if(a.length&&a[a.length-1]===h){ filRecule(1); return; }   // c'est justement la page d'avant
   FIL.remp=true; location.replace(h); }
-function route(){
+/* v80 — Une page qui plante ne bloque plus le reste. Avant, l'erreur arrêtait tout ce qui suivait : les menus, la connexion et les messages. Au tout premier dessin, Coopô restait vide.
+   dessine(f) : si la page plante sans avoir rien dessiné (page vide, encore celle d'avant, ou l'écran d'attente), un message prend sa place ; si elle était déjà là, elle reste.
+   L'erreur est toujours dans la console : signale(), dans js/base.js. */
+function route(){ try{ dessinePage(); }catch(e){ signale(e); protege(navDrop); if(sansPage()) pageCassee(); } }
+function dessine(f,meme){ const avant=app.firstElementChild; try{ f(); }catch(e){ signale(e); if(sansPage()||(!meme&&app.firstElementChild===avant)) pageCassee(); } }
+const sansPage = () => !app.firstElementChild || app.firstElementChild.matches('[aria-busy="true"]');
+function pageCassee(){
+  if(splashPending()){ loadingView('Coopô'); return; }   // mon compte ou mes données arrivent : la page se redessinera avec elles (refreshAfterData)
+  app.innerHTML=`<div class="wrap page"><div class="empty" role="alert"><h3>Cette page n'a pas pu s'afficher</h3><p class="muted">Réessaie, ou va sur une autre page.</p><button class="btn btn-ac" type="button" data-recharge>Réessayer</button></div></div>`; }
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('[data-recharge]')) location.reload(); });
+function dessinePage(){
   const [, name='accueil', arg] = location.hash.split('/');
   if(!(name==='messages'&&arg)) DB.stopChat(); if(name!=='groupe') DB.stopGroup();   // on n'écoute une conversation que lorsqu'elle est ouverte
   if(NET_FAIL && !OFFLINE_OK.includes(name) && (S.auth||['connexion','inscription','contact'].includes(name))){ document.body.classList.toggle('logged-out',!S.auth); netFailView(); renderNav(''); return; }
@@ -89,7 +99,7 @@ function route(){
   document.body.classList.toggle('has-profile', !!S.auth && profileComplete());
   const views={accueil:viewHome, connexion:()=>viewAuth('login'), inscription:()=>viewAuth('signup'), profil:viewProfile, matchs:viewMatches, recherche:viewSearch, chercher:viewCherche, parametres:viewSettings, joueur:viewPlayer,
     messages:viewMessages, groupes:viewSquads, groupe:viewGroup, salons:viewSalons, notifications:viewNotifs, aide:viewHelp, cgu:()=>viewLegal('cgu'), confidentialite:()=>viewLegal('privacy'), cookies:viewCookies, remboursement:viewRefund, contact:viewContact, app:viewApp, bienvenue:viewWelcome, paiement:viewPayment, 'faux-paiement':viewFakePay, boutique:viewShop, inventaire:viewInventory, moderation:viewAdmin};
-  if(name.startsWith('@')){ let nm=''; try{ nm=decodeURIComponent(name.slice(1)).toLowerCase(); }catch(e){} const p=PLAYERS.find(x=>x.name.toLowerCase()===nm); document.body.classList.remove('is-home'); document.body.dataset.route='joueur'; viewPlayer(S.me&&S.me.name.toLowerCase()===nm?'me':(p?p.id:'?')); cqPage('joueur'); renderNav(''); pgTo(0); app.firstElementChild?.classList.add('page-in'); animateAfterRender(); return; }
+  if(name.startsWith('@')){ let nm=''; try{ nm=decodeURIComponent(name.slice(1)).toLowerCase(); }catch(e){} const p=PLAYERS.find(x=>x.name.toLowerCase()===nm); document.body.classList.remove('is-home'); document.body.dataset.route='joueur'; dessine(()=>viewPlayer(S.me&&S.me.name.toLowerCase()===nm?'me':(p?p.id:'?'))); cqPage('joueur'); renderNav(''); pgTo(0); app.firstElementChild?.classList.add('page-in'); animateAfterRender(); return; }
   const v = views[name] || viewHome;
   clearInterval(scTimer);
   const navH=location.hash||'#/accueil';
@@ -98,12 +108,12 @@ function route(){
   navBefore(navH);   // v18 — vers une conversation : la page qu'on quitte passe dessous
   document.body.classList.toggle('is-home', v===viewHome);
   document.body.dataset.route = views[name] ? name : 'accueil';   // la page affichée : sert à ne montrer la cloche et la boutique que là où elles servent
-  v(arg);
+  dessine(()=>v(arg),again);
   { // pages de lecture : tout ce qui suit le titre est posé sur une « feuille » (lisible sur n'importe quel décor)
     const lg=app.querySelector('.wrap.page.legal'); if(lg && !lg.querySelector(':scope > .sheet')){ const kids=[...lg.children].filter(c=>!c.matches('.back,.page-head'));
       if(kids.length && kids.some(c=>!c.matches('.panel'))){ const sh=document.createElement('div'); sh.className='sheet'; kids[0].before(sh); kids.forEach(k=>sh.appendChild(k)); } } }
-  cqPage(views[name]?name:'accueil',arg);   // v68 — la colonne reste ou s'en va (téléphone), et le haut de la page prend la forme commune
-  renderNav(views[name]?name:'accueil');
+  protege(()=>cqPage(views[name]?name:'accueil',arg));   // v68 — la colonne reste ou s'en va (téléphone), et le haut de la page prend la forme commune
+  protege(()=>renderNav(views[name]?name:'accueil'));   // v80 — même sans menus, la page doit apparaître
   pgTo(0);
   const prevH=NAVX.prev, slid=navAfter(navH);   // v18 — entrée dans une conversation, ou retour en glissant : pas d'autre animation de page
   // v19 — pas d'animation de page non plus quand la même page se redessine (nouvelles données), ni d'une conversation à l'autre (Messages, Groupes)
