@@ -1,0 +1,10 @@
+/* Les vignettes de la boutique : un petit bout du décor de chaque thème, l'un sous l'autre, dans une seule image. node vignettes.js   (après : node rendre.js photo "samurai:l;lofi:l;esth:l;ocean:l", qui fait les paysages entiers)
+   Soft n'a pas de paysage : sa bande vient de son dessin (bloomSVG, dans js/pages.js), avec le même voile prune que sur le site. */
+const fs=require('fs'), path=require('path'); const { chromium }=require(process.env.PW); const S=path.join(__dirname,'sortie'), u=f=>'data:image/png;base64,'+fs.readFileSync(path.join(S,f)).toString('base64');
+const L=['samurai','soft','lofi','esth','ocean'], W=672, H=224;   // dans l'ordre de PAID_SKINS (js/boutique.js) ; 3 de large pour 1 de haut
+const pages=fs.readFileSync(path.join(__dirname,'..','..','js','pages.js'),'utf8'), i=pages.indexOf('function bloomSVG(){'), bloom=pages.slice(i,pages.indexOf('\n}\n',i)+2);
+(async()=>{ const b=await chromium.launch(), p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:2});
+  await p.setContent('<body style="margin:0"></body>'); await p.evaluate(b=>{ document.body.innerHTML=(new Function(b+'; return bloomSVG();'))(); const s=document.querySelector('svg'); s.setAttribute('viewBox','350 108 618.75 206.25'); s.style.cssText='position:fixed;inset:0;width:100%;height:100%'; document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;background:linear-gradient(rgba(92,22,56,.5),rgba(92,22,56,.7))"></div>'); },bloom);
+  const soft='data:image/png;base64,'+(await p.screenshot()).toString('base64'), im=L.map(t=>t==='soft'?soft:u(t+'-l.png'));
+  const r=await p.evaluate(async([im,W,H])=>{ const c=document.createElement('canvas'); c.width=W; c.height=H*im.length; const x=c.getContext('2d'); x.imageSmoothingQuality='high'; for(let k=0;k<im.length;k++){ const i=new Image(); i.src=im[k]; await i.decode(); x.drawImage(i,0,0,i.width,i.width/3,0,H*k,W,H); } return c.toDataURL('image/webp',.84).split(',')[1]; },[im,W,H]);
+  const o=Buffer.from(r,'base64'); fs.writeFileSync(path.join(__dirname,'..','..','themes','vignettes.webp'),o); console.log('vignettes',Math.round(o.length/1024)+' Ko'); await b.close(); })();

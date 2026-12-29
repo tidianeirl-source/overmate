@@ -3,128 +3,9 @@
    Les fichiers de js/ sont chargés l'un après l'autre par index.html, dans l'ordre de la liste qui s'y trouve.
    Ce sont des scripts classiques (pas des modules) : ce que chacun déclare est partagé avec tous les autres. */
 /* =========================================================
-   THÈMES — illustrations de l'accueil + sélecteur
+   THÈMES — les paysages sont plus bas (PAYSAGES) ; l'ancien dessin de Soft est dans js/pages.js (bloomSVG)
    ========================================================= */
 const rng = seed => () => (seed=(seed*16807)%2147483647,(seed-1)/2147483646);
-const svgWrap = (inner,defs='') => `<svg class="bloom" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${inner}</svg>`;
-
-function shapesSVG(){
-  const R=rng(5); let out='';
-  const cols=['#3EE6B5','#FF5A6E','#9FD4FF','#FF8FD0'];
-  const shape=(t,x,y,s,c)=> t===0?`<polygon points="${x},${y-s} ${x+s*.87|0},${y+s*.5|0} ${x-s*.87|0},${y+s*.5|0}" stroke="${c}"/>`
-    : t===1?`<circle cx="${x}" cy="${y}" r="${s}" stroke="${c}"/>`
-    : t===2?`<path d="M${x-s} ${y-s}L${x+s} ${y+s}M${x+s} ${y-s}L${x-s} ${y+s}" stroke="${c}"/>`
-    : `<rect x="${x-s}" y="${y-s}" width="${s*2}" height="${s*2}" rx="${s*.18|0}" stroke="${c}"/>`;
-  for(let i=0;i<24;i++){ const t=i%4, x=R()*1200|0, y=R()*640|0, s=18+R()*42|0;
-    out+=`<g class="floaty" style="--fdl:${(R()*9).toFixed(1)}s;--fx:${(R()*80-40)|0}px;--fy:${(R()*80-40)|0}px;--fr:${(R()*120-60)|0}deg;opacity:${(.35+R()*.6).toFixed(2)}">${shape(t,x,y,s,cols[t])}</g>`; }
-  return svgWrap(`<rect width="1200" height="640" fill="url(#dots)"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${out}</g>`,
-    `<pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="rgba(255,255,255,.2)"/></pattern>`);
-}
-
-function lofiSVG(){
-  const R=rng(57);
-  const f=n=>n.toFixed(1);
-  // gros cumulus peints : bulles blanches, ombres bleutées en bas
-  let cdefs='';
-  const cloud=(cx,cy,w,h,seed,op,cls)=>{ const r=rng(seed), id='etC'+seed; let b='', hl='', sh='';
-    cdefs+=`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(cy-h)}" x2="0" y2="${f(cy+h*.3)}"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F6FAFC"/><stop offset=".8" stop-color="#C9DCEB"/><stop offset="1" stop-color="#9DBBD6"/></linearGradient>`;
-    for(let i=0;i<30;i++){ const t=r(), x=cx+(t-.5)*w, k=1-Math.pow(Math.abs(t-.5)*2,1.5), rad=h*(.2+r()*.3)*(.5+k*.7), top=cy-k*h*(.5+r()*.45);
-      b+=`<circle cx="${f(x)}" cy="${f(top+rad*.5)}" r="${f(rad)}"/>`;
-      if(r()<.45) hl+=`<circle cx="${f(x-rad*.18)}" cy="${f(top+rad*.25)}" r="${f(rad*.6)}"/>`;
-      if(r()<.3) sh+=`<circle cx="${f(x+rad*.3)}" cy="${f(top+rad*.95)}" r="${f(rad*.55)}"/>`; }
-    b+=`<ellipse cx="${cx}" cy="${f(cy+h*.1)}" rx="${f(w*.5)}" ry="${f(h*.2)}"/>`;
-    return `<g class="${cls||''}" opacity="${op}"><g filter="url(#etSoft)"><g fill="url(#${id})">${b}</g><g fill="#B7CFE3" opacity=".25">${sh}</g><g fill="#FFFFFF" opacity=".4">${hl}</g></g></g>`; };
-  // herbes hautes au vent
-  let grassBack='', grassFront='';
-  const blade=(x,base,h,lean,col)=>`<path class="et-blade" style="--dl:${(R()*3).toFixed(1)}s;transform-origin:${f(x)}px ${base}px" d="M${f(x-3.5)} ${base} Q${f(x+lean*.35)} ${f(base-h*.6)} ${f(x+lean)} ${f(base-h)} Q${f(x+lean*.35+3)} ${f(base-h*.55)} ${f(x+3.5)} ${base}Z" fill="${col}"/>`;
-  const greens=['#3E8E2A','#55A832','#6CBF3A','#2F7A24','#84CC48'];
-  for(let i=0;i<120;i++){ const x=R()*1240-20; grassBack+=blade(x,560,40+R()*70,10+R()*40,greens[(R()*5)|0]); }
-  for(let i=0;i<90;i++){ const x=R()*1240-20; grassFront+=blade(x,660,90+R()*130,20+R()*60,greens[(R()*5)|0]); }
-  // fleurs des champs
-  const fl=(x,y,s,c)=>{ let p=''; for(let i=0;i<5;i++){ const a=i*72*Math.PI/180; p+=`<circle cx="${f(Math.cos(a)*5*s)}" cy="${f(Math.sin(a)*5*s)}" r="${f(3.6*s)}" fill="${c}"/>`; }
-    return `<g class="et-flower" style="--dl:${(R()*3).toFixed(1)}s;transform-origin:${f(x)}px ${f(y+40)}px"><path d="M${f(x)} ${f(y)} q2 20 -2 40" stroke="#3E8E2A" stroke-width="2" fill="none"/><g transform="translate(${f(x)} ${f(y)})">${p}<circle r="${f(2.6*s)}" fill="#F7C531"/></g></g>`; };
-  let flowers='';
-  const fcols=['#FFFFFF','#FFFFFF','#F7B6C8','#FFE07A','#FFFFFF'];
-  for(let i=0;i<26;i++){ const x=R()*1200, y=470+R()*120; flowers+=fl(x,y,.8+R()*.7,fcols[(R()*5)|0]); }
-  // feuilles qui s'envolent avec le vent
-  let leaves='';
-  for(let i=0;i<10;i++){ leaves+=`<g class="et-leaf" style="--y:${(120+R()*360)|0}px;--d:${(7+R()*7).toFixed(1)}s;--dl:${(R()*12).toFixed(1)}s"><path d="M0 0 C6 -6 16 -6 22 0 C16 6 6 6 0 0Z" fill="${R()<.5?'#6CBF3A':'#A5D867'}" transform="scale(${(.7+R()*.7).toFixed(2)})"/></g>`; }
-  return svgWrap(`<rect width="1200" height="640" fill="url(#etSky)"/>
-    <rect width="1200" height="640" fill="url(#etLight)"/>
-    ${cloud(980,250,640,260,5,1,'')}${cloud(170,170,420,150,9,1,'et-drift')}${cloud(560,120,260,80,14,.9,'et-drift2')}
-    ${cloud(560,470,900,150,21,1,'')}
-    <path d="M-20 520 C200 470 420 500 640 480 C860 460 1040 500 1220 470 L1220 640 L-20 640Z" fill="#7CC24A"/>
-    <path d="M-20 545 C240 520 470 540 700 525 C900 512 1060 540 1220 520 L1220 640 L-20 640Z" fill="#5FAE36"/>
-    <g>${grassBack}</g>
-    <g>${flowers}</g>
-    <g>${grassFront}</g>
-    <g>${leaves}</g>`,
-    `<linearGradient id="etSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F6EA8"/><stop offset=".45" stop-color="#1F86C2"/><stop offset=".8" stop-color="#5DB0DB"/><stop offset="1" stop-color="#9ED2EC"/></linearGradient>
-     <radialGradient id="etLight" cx=".75" cy=".1" r=".7"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".25"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
-     <filter id="etSoft" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="1.4"/></filter>${cdefs}`);
-}
-
-function esthSVG(){
-  const R=rng(21); let stripes='', vlines='', hlines='', clouds='', spark='';
-  for(let k=0;k<7;k++) stripes+=`<rect x="0" y="${345+k*24}" width="1200" height="${(3+k*2.4).toFixed(1)}" fill="#000"/>`;
-  for(let i=-14;i<=14;i++) vlines+=`<line x1="600" y1="420" x2="${600+i*110}" y2="640"/>`;
-  for(let k=-1;k<9;k++) hlines+=`<line x1="0" y1="${420+k*30}" x2="1200" y2="${420+k*30}"/>`;
-  for(let i=0;i<5;i++){ const y=60+R()*220|0; clouds+=`<g class="cloud" style="--dd:${(60+R()*40)|0}s;--cd:${(R()*80)|0}s" fill="#fff" opacity=".75"><ellipse cx="0" cy="${y}" rx="110" ry="24"/><ellipse cx="-40" cy="${y-16}" rx="50" ry="30"/><ellipse cx="30" cy="${y-22}" rx="60" ry="34"/></g>`; }
-  for(let i=0;i<14;i++) spark+=`<text class="tw" x="${R()*1200|0}" y="${30+R()*360|0}" font-size="${14+R()*22|0}" fill="#fff" style="--tw:${(R()*3).toFixed(1)}s;--td:${(1.5+R()*2).toFixed(1)}s">✦</text>`;
-  return svgWrap(`<rect width="1200" height="640" fill="url(#esky)"/>${spark}
-    <circle class="sun" cx="600" cy="330" r="175" fill="url(#esun)" mask="url(#emask)"/>
-    ${clouds}
-    <rect x="0" y="420" width="1200" height="220" fill="#8C78F0"/>
-    <g clip-path="url(#eclip)" stroke="#FFE3F3" stroke-width="2" opacity=".85">${vlines}<g class="gridmove">${hlines}</g></g>`,
-    `<linearGradient id="esky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A99BFF"/><stop offset=".6" stop-color="#FFB6D5"/><stop offset="1" stop-color="#FFD9B8"/></linearGradient>
-     <linearGradient id="esun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3A8"/><stop offset="1" stop-color="#FF8FC4"/></linearGradient>
-     <mask id="emask"><rect width="1200" height="640" fill="#fff"/>${stripes}</mask>
-     <clipPath id="eclip"><rect x="0" y="420" width="1200" height="220"/></clipPath>`);
-}
-
-function samuraiSVG(){
-  const R=rng(17); let petals='', wind='', splat='';
-  for(let i=0;i<14;i++) petals+=`<ellipse class="petal" cx="${R()*1200|0}" cy="-20" rx="${5+R()*4|0}" ry="3.5" fill="${i%3?'#C41E3A':'#E8697F'}" opacity=".85" style="--dur:${(8+R()*7).toFixed(1)}s;--dl:${(R()*14).toFixed(1)}s;--dx:${(R()*260-200)|0}px"/>`;
-  for(let i=0;i<7;i++){ const y=120+R()*420|0, w=80+R()*160|0; wind+=`<line class="wind" x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="#1E1416" stroke-width="1.5" stroke-linecap="round" opacity=".5" style="--wd:${(3+R()*3).toFixed(1)}s;--wl:${(R()*5).toFixed(1)}s"/>`; }
-  for(let i=0;i<10;i++) splat+=`<circle cx="${470+R()*220|0}" cy="${230+R()*300|0}" r="${(1.5+R()*5).toFixed(1)}" fill="#C41E3A" opacity="${(.5+R()*.5).toFixed(2)}"/>`;
-  return svgWrap(`
-    <circle class="redsun" cx="640" cy="250" r="185" fill="url(#samht)"/>
-    <circle cx="640" cy="250" r="130" fill="#C41E3A" opacity=".9"/>
-    <text x="960" y="330" font-family="'Noto Serif JP','Yu Mincho',serif" font-size="300" font-weight="700" fill="#C41E3A" opacity=".08">侍</text>
-    ${wind}
-    <ellipse cx="560" cy="636" rx="230" ry="18" fill="#1E1416" opacity=".18"/>
-    <g class="breathe-s">
-      <!-- robe -->
-      <path d="M468 212 Q560 192 652 212 L700 330 L676 362 L712 640 L408 640 L444 362 L420 330 Z" fill="#17110F"/>
-      <path class="robe-flap" d="M444 470 L408 640 L470 640 Z" fill="#241A1A"/>
-      <path d="M560 214 L520 360 M560 214 L600 360" stroke="#3A2828" stroke-width="5" fill="none"/>
-      <path d="M470 420 L460 640 M560 400 L560 640 M650 420 L662 640" stroke="#2A1E1E" stroke-width="3"/>
-      <!-- manches -->
-      <path d="M470 214 L394 334 L424 430 L480 388 Z" fill="#1D1514"/>
-      <path d="M650 214 L726 334 L696 430 L640 388 Z" fill="#1D1514"/>
-      <!-- ceinture -->
-      <rect x="452" y="352" width="216" height="24" fill="#3A2626"/>
-      <rect x="452" y="352" width="216" height="5" fill="#C41E3A" opacity=".8"/>
-      <!-- cou et visage dans l'ombre -->
-      <path d="M534 168 h52 v46 h-52z" fill="#0F0A0A"/>
-      <!-- chapeau conique -->
-      <path d="M560 66 L716 162 Q560 186 404 162 Z" fill="#221816"/>
-      <path d="M560 66 L716 162 Q560 186 404 162 Z" fill="url(#hatlines)" opacity=".35"/>
-      <ellipse cx="560" cy="163" rx="156" ry="13" fill="#120C0B"/>
-      ${splat}
-      <!-- katana -->
-      <g>
-        <path d="M372 506 L782 352 L789 366 L379 520 Z" fill="#7A1020"/>
-        <path d="M782 352 L866 321 L872 335 L789 366 Z" fill="#141010"/>
-        <circle cx="785" cy="359" r="11" fill="#A9853A"/>
-        <line class="glint" x1="376" y1="508" x2="784" y2="355" stroke="#FFD9C9" stroke-width="2.5" stroke-linecap="round"/>
-      </g>
-    </g>
-    ${petals}`,
-    `<pattern id="samht" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><circle cx="4.5" cy="4.5" r="2.4" fill="#C41E3A"/></pattern>
-     <pattern id="hatlines" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="10" stroke="#8A6A4A" stroke-width="1.5"/></pattern>`);
-}
-
 /* =========================================================
    EFFETS ANIMÉS PAR THÈME
    orbs : halos lumineux · particles : ambiance · click : effet au clic · wipe : transition de page
@@ -256,10 +137,9 @@ function coopoSceneHTML(){
 // Le sujet est placé vers la droite : la gauche reste calme pour le bonjour et les titres. flip : dessin en miroir.
 const WORLD_VIEW = {
   defaut:{ f:[1210,255], t:[.56,.12], zoom:1.25, tw:[.5,.1] }, sombre:{ f:[1210,255], t:[.56,.12], zoom:1.25, tw:[.5,.1] },
-  samurai:{ f:[590,230], t:[.62,.36] }, soft:{ f:[600,300], t:[.5,.5] }, lofi:{ f:[900,160], t:[.6,.3] }, esth:{ f:[500,275], t:[.66,.42] },
-  ocean:{ f:[1040,60], t:[.833,.1] },    // Lotus (id ocean) : les nénuphars dans le coin en haut à droite
+  soft:{ f:[600,300], t:[.5,.5] },
 };
-function frameWorld(){ ['w-art','w-art-top'].forEach(frameArt); }   // le dessin, et la couche du dessus (les nénuphars du thème Océan) cadrée pareil
+function frameWorld(){ frameArt('w-art'); }
 function frameArt(artId){
   const el=document.getElementById(artId); if(!el) return; const W=el.clientWidth, H=el.clientHeight; if(!W||!H) return;
   const v=WORLD_VIEW[el.dataset.skin]||{f:[600,320],t:[.5,.5]}, wide=W>H*1.5, t=(wide&&v.tw)||v.t, zoom=wide?(v.zoomw||1):(v.zoom||1);
@@ -272,7 +152,7 @@ function frameArt(artId){
   });
   el.style.transform=v.flip?'scaleX(-1)':'';
 }
-/* Le sol du monde, dessiné à la volée à la largeur de l'écran (silhouettes sombres + quelques touches de la couleur du thème).
+/* Le sol du monde de Coopô, de Sombre et de Soft, dessiné à la volée à la largeur de l'écran (silhouettes sombres + quelques touches de la couleur du thème). Les autres thèmes ont une image (--sc-s).
    Tout ce qui est clair ou détaillé reste dans le bas (y > 205) : au-dessus, là où passent les liens du bas de page, le dessin reste discret. */
 function groundSVG(id,W){
   W=Math.round(Math.max(420,Math.min(1500,W||1200)));
@@ -286,39 +166,21 @@ function groundSVG(id,W){
     s+=hill(168,18,dk(.13))+hill(214,16,dk(.19))+tree(W*.14,258,.95)+tree(W*.88,254,1.1)+house(W*.36,262)+house(W*.36+44,266)+(W>700?house(W*.66,260)+tree(W*.55,262,.6):'')+hill(264,12,dk(.27));
     for(let i=0;i<cnt(16);i++) s+=`<circle cx="${n0(R()*W)}" cy="${n0(212+R()*96)}" r="${(1.6+R()*2).toFixed(1)}" fill="#D4FF3F" opacity="${(.35+R()*.5).toFixed(2)}"/>`;
     s+=blades(cnt(40),H,22,62,dk(.32));
-  } else if(id==='samurai'){
-    for(let row=0;row<6;row++){ const y=96+row*44; for(let x=-60;x<W+60;x+=110){ const cx=x+(row%2?55:0), o=row<3?.6:1;
-      s+=`<g transform="translate(${cx} ${y})"><circle r="54" fill="${dk(.1+row*.035)}" stroke="rgba(244,236,225,${(.24*o).toFixed(2)})" stroke-width="1.6"/><circle r="38" fill="none" stroke="rgba(244,236,225,${(.17*o).toFixed(2)})" stroke-width="1.6"/><circle r="22" fill="none" stroke="rgba(244,236,225,${(.12*o).toFixed(2)})" stroke-width="1.6"/></g>`; } }
   } else if(id==='soft'){
     const pinks=['#F7A1C4','#F27FAE','#E85C97','#FFC6DB','#D9478A'];
     for(let i=0;i<cnt(20);i++){ const x=R()*W, y=190+R()*150; s+=`<ellipse cx="${n0(x)}" cy="${n0(y)}" rx="${n0(26+R()*30)}" ry="${n0(9+R()*8)}" transform="rotate(${n0(R()*180)} ${n0(x)} ${n0(y)})" fill="rgba(20,70,40,.42)"/>`; }
     for(let i=0;i<cnt(30);i++){ const cx=R()*W, cy=232+R()*110, rr=14+R()*30; for(let j=0;j<9;j++){ const a=R()*6.283, d=R()*rr; s+=`<circle cx="${n0(cx+Math.cos(a)*d)}" cy="${n0(cy+Math.sin(a)*d)}" r="${n0(7+R()*12)}" fill="${pinks[(R()*5)|0]}" opacity="${(.55+R()*.35).toFixed(2)}"/>`; } }
-  } else if(id==='lofi'){
-    s+=hill(176,16,'rgba(140,210,90,.13)')+hill(220,14,'rgba(110,190,70,.2)')+hill(262,10,'rgba(70,150,50,.34)')+blades(cnt(120),H,22,70,'rgba(120,205,80,.4)')+blades(cnt(60),H,14,46,dk(.22));
-    for(let i=0;i<cnt(26);i++){ const x=R()*W, y=232+R()*78; s+=`<circle cx="${n0(x)}" cy="${n0(y)}" r="${(2.6+R()*2.4).toFixed(1)}" fill="${['#FFFFFF','#FFE07A','#FFC6DB'][i%3]}" opacity=".8"/><circle cx="${n0(x)}" cy="${n0(y)}" r="1.2" fill="#F0A93B"/>`; }
-  } else if(id==='esth'){
-    const hy=252, sx=W*.78; s+=`<defs><linearGradient id="gSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#FF9FCB"/></linearGradient><clipPath id="gSunC"><rect x="0" y="0" width="${W}" height="${hy}"/></clipPath></defs>
-      <circle cx="${n0(sx)}" cy="${hy}" r="42" fill="url(#gSun)" opacity=".85" clip-path="url(#gSunC)"/><rect x="0" y="${hy}" width="${W}" height="${H-hy}" fill="${dk(.18)}"/><path d="M0 ${hy}H${W}" stroke="${lt(.6)}" stroke-width="2"/>`;
-    let g=''; for(let k=1;k<=7;k++){ const y=hy+Math.pow(k/7,1.8)*(H-hy); g+=`M0 ${n0(y)}H${W}`; } for(let i=-18;i<=18;i++) g+=`M${n0(W/2)} ${hy}L${n0(W/2+i*130)} ${H}`;
-    s+=`<path d="${g}" stroke="${lt(.34)}" stroke-width="1.4" fill="none"/>`;
-  } else if(id==='ocean'){
-    // le bord de la mare, vu de dessus : galets sombres au fond, nénuphars en surface, un ou deux lotus (le clair reste en bas)
-    s+=`<defs>${pondDefs('gp')}</defs>`;
-    for(let i=0;i<cnt(16);i++){ const x=R()*W, y=262+R()*56; s+=`<ellipse cx="${n0(x)}" cy="${n0(y)}" rx="${n0(22+R()*40)}" ry="${n0(12+R()*16)}" transform="rotate(${n0(R()*40-20)} ${n0(x)} ${n0(y)})" fill="${dk(.16+R()*.14)}"/>`; }
-    const np=cnt(10); for(let i=0;i<np;i++) s+=padSVG(n0((i+.2+R()*.6)/np*W), n0(216+R()*78), Math.round(13+R()*24), n0(R()*360), i%3, 'gp');   // un par tranche de largeur : ils ne se chevauchent pas
-    s+=lotusSVG(n0(W*(.16+R()*.1)), 268, 15, 20, 'gp')+(W>700?lotusSVG(n0(W*(.72+R()*.1)), 254, 12, -15, 'gp'):'');
-    for(let i=0;i<cnt(14);i++) s+=`<circle cx="${n0(R()*W)}" cy="${n0(205+R()*100)}" r="${(1.4+R()*1.8).toFixed(1)}" fill="#9FF3D2" opacity="${(.3+R()*.45).toFixed(2)}"/>`;
   }
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
 }
-function buildGround(){ try{ const g=document.getElementById('ground'); if(!g) return; const id=SKINS[S.skin]?S.skin:'defaut', w=g.clientWidth||innerWidth, h=g.clientHeight||260, key=id+':'+Math.round(w/40); if(g.dataset.key===key) return; g.dataset.key=key; g.innerHTML=groundSVG(id, w*320/h); }catch(e){ console.error(e); } }
+function buildGround(){ try{ const g=document.getElementById('ground'); if(!g) return; const id=SKINS[S.skin]?S.skin:'defaut', w=g.clientWidth||innerWidth, h=g.clientHeight||260, key=PAYSAGES[id]?id:id+':'+Math.round(w/40); if(g.dataset.key===key) return; g.dataset.key=key; g.innerHTML=PAYSAGES[id]?'':groundSVG(id, w*320/h); }catch(e){ console.error(e); } }
 function buildWorld(){
   const el=document.getElementById('w-art'); if(!el) return;
   const id=SKINS[S.skin]?S.skin:'defaut'; if(el.dataset.skin===id) return;
   el.dataset.skin=id;
-  const top=document.getElementById('w-art-top');   // couche posée au-dessus du dessin (thème Océan : les nénuphars, sous lesquels passent les carpes) ; vide ailleurs
-  try{ el.innerHTML = (id==='defaut'||id==='sombre') ? coopoSceneHTML() : SKINS[id].art();
-    if(top){ top.dataset.skin=id; top.innerHTML = SKINS[id].artTop ? SKINS[id].artTop() : ''; }
+  const top=document.getElementById('w-art-top');   // couche posée au-dessus du dessin (Lotus : les nénuphars, sous lesquels passent les carpes) ; vide ailleurs
+  try{ el.innerHTML = PAYSAGES[id] ? `<div class="py">${PAYSAGES[id]()}</div>` : SKINS[id].art ? SKINS[id].art() : coopoSceneHTML();
+    if(top){ top.dataset.skin=id; top.innerHTML = PAYSAGES_DESSUS[id] ? `<div class="py">${PAYSAGES_DESSUS[id]()}</div>` : ''; }
     frameWorld(); }catch(e){ console.error(e); el.innerHTML=''; if(top) top.innerHTML=''; }
   buildGround(); worldLive(); worldScroll(true);
   document.documentElement.classList.add('world-on');
@@ -332,7 +194,8 @@ function worldScroll(force){
   _wTick=false; const w=document.getElementById('world'); if(!w) return;
   const r=document.documentElement, y=NAVX.under&&NAVX.from?NAVX.y:pgY(); r.classList.toggle('scrolled', y>10);   // v18 — dans une conversation, le décor reste où était la page d'avant (on la revoit en glissant)
   const par=!reduced(); if(r.classList.contains('world-par')!==par) r.classList.toggle('world-par',par);
-  const cam=w.firstElementChild; if(force||!_wH){ _wH=(cam&&cam.offsetHeight)||400; _wLayers=[...w.querySelectorAll('.cs-l')].map(l=>[l,WORLD_LAYERS[[...l.classList].find(c=>WORLD_LAYERS[c])]]).filter(x=>x[1]); _wCam2=document.querySelector('#world-top > .w-cam'); }
+  const cam=w.firstElementChild; if(force||!_wH){ _wH=(cam&&(Math.round(parseFloat(getComputedStyle(cam).minHeight))||cam.offsetHeight))||400;   // derrière un paysage, le cadre fait tout l'écran : la bande du haut est dans min-height
+    _wLayers=[...w.querySelectorAll('.cs-l')].map(l=>[l,WORLD_LAYERS[[...l.classList].find(c=>WORLD_LAYERS[c])]]).filter(x=>x[1]); _wCam2=document.querySelector('#world-top > .w-cam'); }
   POND.sync();   // thème Océan : les carpes ne nagent que lorsqu'on voit l'eau, et s'arrêtent dans les autres thèmes (appelée ici car on passe par cette fonction à chaque changement de thème, de mode léger, de taille et de défilement)
   // la caméra descend deux fois moins vite que la page, jusqu'à ce que le dessin soit sorti de l'écran : ensuite on est « dans » le monde
   const sy=par?Math.min(Math.max(y,0),_wH*2.4):0; if(sy===_wLast&&!force) return; _wLast=sy;
@@ -342,63 +205,10 @@ function worldScroll(force){
   _wLayers.forEach(([l,k])=>{ l.style.transform=z?`translate3d(0,${(z*k[0]).toFixed(1)}px,0)`+(k[1]?` scale(${(1+z*k[1]).toFixed(4)})`:''):''; });
 }
 PAN.addEventListener('scroll',()=>{ if(!_wTick){ _wTick=true; requestAnimationFrame(()=>worldScroll()); } },{passive:true});
-// Appareil puissant (ordinateur, iPhone, Android avec beaucoup de mémoire) : le dessin lui-même est animé en haut de page
-const WORLD_FAST=(()=>{ try{ const m=navigator.deviceMemory; return m ? m>=8 : (navigator.hardwareConcurrency||4)>=4; }catch(e){ return false; } })();
-function worldLive(){ document.documentElement.classList.toggle('world-live', WORLD_FAST && !reduced()); }
-/* ---- Illustration : Océan (une mare vue de dessus) ----
-   pondSVG : l'eau (lumière vers le centre, reflets, ombre des feuilles au fond, points lumineux)
-   pondTopSVG : les nénuphars et les lotus, posés AU-DESSUS des carpes (voir POND) : elles passent dessous.
-   Tout est placé à droite : la gauche reste calme pour le bonjour et les titres. */
-const POND_PADS=[ [1040,54,70,205,0],[1120,168,48,330,1],[931,29,26,120,2],[1062,238,38,80,1],[905,96,19,250,0],[1168,300,36,150,2],[520,34,18,20,1] ];   // x, y, rayon, sens de l'encoche, teinte
-const POND_LOTUS=[ [992,104,22,12],[1126,236,14,-30] ];   // x, y, taille, rotation
-// dégradés des feuilles (3 teintes) et des pétales ; gid : préfixe, pour que le décor et le bas de page aient chacun les leurs
-const pondDefs = gid => [['#4ACB82','#27A866','#1A8C54'],['#33B074','#1E9160','#13744A'],['#7BD77F','#49B96A','#2F9A58']].map((c,i)=>
-    `<radialGradient id="${gid}${i}"><stop offset="0" stop-color="${c[0]}"/><stop offset=".62" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`).join('')
-  +`<linearGradient id="${gid}p" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF5F9B"/><stop offset=".55" stop-color="#FF8DB8"/><stop offset="1" stop-color="#FFD3E2"/></linearGradient>`;
-// Un nénuphar vu de dessus : un disque vert avec une encoche, ses nervures, un reflet en haut à gauche et un bord sombre en bas à droite. bob : [durée, décalage] du léger balancement
-function padSVG(x,y,r,rot,tone,gid,bob){
-  const a=.2, c=(Math.cos(a)*r).toFixed(1), s=(Math.sin(a)*r).toFixed(1), f=n=>n.toFixed(1); let v='';
-  for(let k=1;k<9;k++){ const t=a+k*(Math.PI*2-2*a)/9; v+=`M0 0L${f(Math.cos(t)*r*.9)} ${f(Math.sin(t)*r*.9)}`; }
-  return `<g transform="translate(${x} ${y})"><g${bob?` class="pd-bob" style="--d:${bob[0]}s;--dl:${bob[1]}s"`:''}>
-    <g transform="rotate(${rot})"><path d="M0 0L${c} ${s}A${r} ${r} 0 1 1 ${c} -${s}Z" fill="url(#${gid}${tone})"/><path d="${v}" stroke="rgba(255,255,255,.16)" stroke-width="${f(Math.max(1,r*.022))}" fill="none" stroke-linecap="round"/></g>
-    <path d="M${f(-r*.94)} ${f(-r*.16)}A${f(r*.95)} ${f(r*.95)} 0 0 1 ${f(-r*.16)} ${f(-r*.94)}" stroke="rgba(255,255,255,.34)" stroke-width="${f(Math.max(1.2,r*.035))}" fill="none" stroke-linecap="round"/>
-    <path d="M${f(r*.94)} ${f(r*.16)}A${f(r*.95)} ${f(r*.95)} 0 0 1 ${f(r*.16)} ${f(r*.94)}" stroke="rgba(3,40,30,.2)" stroke-width="${f(Math.max(1.2,r*.04))}" fill="none" stroke-linecap="round"/>
-    <circle r="${f(Math.max(1.2,r*.045))}" fill="rgba(255,255,255,.32)"/></g></g>`;
-}
-// Une fleur de lotus vue de dessus : deux rangs de pétales roses, un cœur jaune, et son ombre
-function lotusSVG(x,y,r,rot,gid){
-  const f=n=>n.toFixed(1); let o='', i='';
-  for(let k=0;k<8;k++) o+=`<ellipse rx="${f(r*.3)}" ry="${f(r*.56)}" cy="${f(-r*.5)}" transform="rotate(${k*45})"/>`;
-  for(let k=0;k<6;k++) i+=`<ellipse rx="${f(r*.22)}" ry="${f(r*.4)}" cy="${f(-r*.3)}" transform="rotate(${k*60+30})"/>`;
-  return `<g transform="translate(${x} ${y})"><circle cx="${f(r*.12)}" cy="${f(r*.16)}" r="${f(r*1.02)}" fill="rgba(2,30,40,.24)"/>
-    <g transform="rotate(${rot})"><g fill="url(#${gid}p)" stroke="rgba(200,50,110,.28)" stroke-width=".6">${o}</g><g fill="#FFDCE8" stroke="rgba(225,90,140,.3)" stroke-width=".5">${i}</g>
-    <circle r="${f(r*.2)}" fill="#FFD25A" stroke="#F0A52B" stroke-width="${f(r*.05)}"/></g></g>`;
-}
-function pondSVG(){
-  const R=rng(41), f=n=>n.toFixed(0); let glow='', lines='', sh='', dots='';
-  // reflets : de longues taches de lumière, presque à plat
-  for(let i=0;i<10;i++){ const x=R()*1200, y=30+R()*560, rx=110+R()*230, ry=7+R()*15; glow+=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="url(#pwl)" opacity="${(.35+R()*.5).toFixed(2)}" transform="rotate(${(R()*14-7).toFixed(1)} ${f(x)} ${f(y)})"/>`; }
-  // rides fines à la surface
-  for(let i=0;i<8;i++){ const x=R()*1000, y=50+R()*520, w=150+R()*260; lines+=`<path d="M${f(x)} ${f(y)}q${f(w*.25)} ${f(-5-R()*8)} ${f(w*.5)} 0t${f(w*.5)} 0" fill="none" stroke="rgba(190,236,255,.1)" stroke-width="${(1.4+R()*2).toFixed(1)}" stroke-linecap="round"/>`; }
-  // l'ombre des feuilles et des fleurs, au fond de l'eau
-  POND_PADS.forEach(([x,y,r])=>{ sh+=`<circle cx="${f(x+r*.22)}" cy="${f(y+r*.3)}" r="${f(r*1.12)}" fill="url(#pws)"/>`; });
-  POND_LOTUS.forEach(([x,y,r])=>{ sh+=`<circle cx="${f(x+r*.3)}" cy="${f(y+r*.4)}" r="${f(r*1.2)}" fill="url(#pws)"/>`; });
-  // points lumineux
-  for(let i=0;i<36;i++) dots+=`<circle cx="${f(R()*1200)}" cy="${f(R()*640)}" r="${(1+R()*2.2).toFixed(1)}" fill="${i%5?'#9FF3D2':'#DDFBFF'}" opacity="${(.25+R()*.5).toFixed(2)}"/>`;
-  return svgWrap(`<rect width="1200" height="640" fill="url(#pw)"/>${glow}${lines}${sh}${dots}`,
-    `<radialGradient id="pw" cx="68%" cy="38%" r="82%"><stop offset="0" stop-color="#2393BB"/><stop offset=".26" stop-color="#16729E"/><stop offset=".58" stop-color="#0C4C7A"/><stop offset="1" stop-color="#083457"/></radialGradient>
-     <radialGradient id="pwl"><stop offset="0" stop-color="#D8F6FF" stop-opacity=".2"/><stop offset="1" stop-color="#D8F6FF" stop-opacity="0"/></radialGradient>
-     <radialGradient id="pws"><stop offset="0" stop-color="#021C30" stop-opacity=".42"/><stop offset=".7" stop-color="#021C30" stop-opacity=".3"/><stop offset="1" stop-color="#021C30" stop-opacity="0"/></radialGradient>`);
-}
-function pondTopSVG(){
-  const R=rng(53); let s='';
-  [[1004,152,4],[989,163,3],[1152,112,4],[884,58,3.5],[1092,98,3],[1034,292,4],[944,182,3],[1142,262,3.5],[560,60,3]].forEach(([x,y,r])=>{ s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#5FD489" opacity=".85"/>`; });   // lentilles d'eau
-  POND_PADS.forEach(([x,y,r,rot,tone])=>{ s+=padSVG(x,y,r,rot,tone,'pl',[(9+R()*6).toFixed(1),(R()*9).toFixed(1)]); });
-  s+=`<g transform="translate(960 66) rotate(-25)"><ellipse rx="6" ry="9.5" fill="url(#plp)" stroke="rgba(200,50,110,.3)" stroke-width=".6"/><path d="M0 -9.5V9.5" stroke="rgba(200,50,110,.35)" stroke-width=".8"/></g>`;   // un bouton de fleur
-  POND_LOTUS.forEach(([x,y,r,rot])=>{ s+=lotusSVG(x,y,r,rot,'pl'); });
-  return svgWrap(s, pondDefs('pl'));
-}
-/* ---- Les carpes koï du thème Océan ----
+// Le décor bouge en haut de l'accueil sur les ordinateurs, les iPhone et les Android de 4 Go et plus : un paysage ne demande presque aucun travail au processeur. L'ancien dessin de Soft est plus lourd : 8 Go et plus.
+const WORLD_MEM=(()=>{ try{ return navigator.deviceMemory || ((navigator.hardwareConcurrency||4)>=4?8:0); }catch(e){ return 0; } })();
+function worldLive(){ document.documentElement.classList.toggle('world-live', WORLD_MEM>=(PAYSAGES[S.skin]?4:8) && !reduced()); }
+/* ---- Les carpes koï du thème Lotus (id : ocean) ----
    Dessinées et animées sur le canevas #koi, posé entre l'eau et les nénuphars.
    Elles nagent seules. Quand le doigt ou la souris passe sur l'eau (pas sur une carte ni un bouton), elles viennent et tournent autour, puis repartent.
    Un appui sur l'eau fait un rond et les attire plus vite.
@@ -596,12 +406,25 @@ const POND=(()=>{
     }catch(e){ console.error(e); } }
   return { sync, ptr, get running(){ return on; }, get kind(){ return kind; }, get fish(){ return fish; }, get level(){ return q; } };
 })();
-const SKINS = {
-  defaut:{label:'Coopô',   desc:'Officiel : blanc, noir et citron',     sw:['#FFFFFF','#F4F4F5','#141416'], art:shapesSVG},
-  samurai:{label:'Samouraï',  desc:'Rouge, crème et vagues japonaises', sw:['#C41E3A','#F4ECE1','#17110F'], art:samuraiSVG},
+/* ---- Les paysages de Samouraï, Lo-fi, Esthétique et Lotus (dessinés dans atelier/themes) ----
+   Le fond est une image. Ce qui bouge est posé dessus, en petites images transparentes : l'appareil les déplace sans rien redessiner.
+   Leur place et leurs mouvements sont dans les styles « coopo-paysages ». Sans animation (mode léger, petit appareil), chaque chose reste à sa place : le paysage est complet. */
+const pyC=(...n)=>n.map(x=>`<i class="py-c py-${x}"></i>`).join('');
+// des pétales, des feuilles ou des étoiles : combien, graine du hasard, zone du paysage (gauche, haut, droite, bas : 0 à 1), tailles et durées
+function pySeme(c,k,g,z,t,d){ const R=rng(g), e=(a,b)=>a+R()*(b-a); let h=''; for(let i=0;i<k;i++) h+=`<i class="py-s py-${c}" style="--x:${((z[0]+(z[2]-z[0])*(i+R())/k)*100).toFixed(1)}%;--y:${e(z[1],z[3]).toFixed(3)};--t:${e(t[0],t[1]).toFixed(1)}px;--d:${e(d[0],d[1]).toFixed(1)}s;--a:-${e(0,d[1]).toFixed(1)}s;--r:${e(0,360)|0}deg;--s:${e(.7,1.3).toFixed(2)}"></i>`; return h; }
+const PAYSAGES = {
+  samurai:()=>pyC('nuages','terre')+'<b class="py-c py-garde"><i></i></b>'+pySeme('petale',14,11,[.12,.02,1,.92],[8,15],[9,15]),
+  lofi:()=>pyC('loin','pres','terre','herbe1','herbe2','herbe3','herbe4','herbe5')+pySeme('feuille',6,31,[.05,.10,.95,.80],[7,12],[11,19]),
+  esth:()=>pyC('halo','nuages')+'<b class="py-grille">'+Array.from({length:11},(_,i)=>`<i style="--n:${i}"></i>`).join('')+'</b>'+pySeme('etoile',14,47,[.14,.03,1,.34],[9,20],[2.6,5.2]),
+  ocean:()=>pyC('reflets'),
+};
+const PAYSAGES_DESSUS = { ocean:()=>pyC('feuilles3','feuilles2','feuilles1') };   // au-dessus des carpes
+const SKINS = {   // art : un thème sans paysage, avec son propre dessin
+  defaut:{label:'Coopô',   desc:'Officiel : blanc, noir et citron',     sw:['#FFFFFF','#F4F4F5','#141416']},
+  samurai:{label:'Samouraï',  desc:'Rouge, crème et vagues japonaises', sw:['#C41E3A','#F4ECE1','#17110F']},
   soft:  {label:'Soft',       desc:'Rose pastel et fleurs',            sw:['#E9779E','#FFFFFF','#D9478A'], art:()=>bloomSVG()},
-  lofi:  {label:'Lo-fi',      desc:'Ciel d\'été, nuages et herbes au vent', sw:['#1F86C2','#FFFFFF','#6CBF3A'], art:lofiSVG},
-  esth:  {label:'Esthétique', desc:'Pastels et soleil rétro',          sw:['#C9B8FF','#FCFAFF','#8A6CF0'], art:esthSVG},
-  sombre:{label:'Sombre',     desc:'La version nuit du thème officiel',             sw:['#000000','#141416','#F4F4F5'], art:shapesSVG},
-  ocean: {label:'Lotus',      desc:'Nénuphars et carpes koï qui te suivent',     sw:['#0A3D62','#FFFFFF','#0B8452'], art:pondSVG, artTop:pondTopSVG},
+  lofi:  {label:'Lo-fi',      desc:'Ciel d\'été, nuages et herbes au vent', sw:['#1F86C2','#FFFFFF','#6CBF3A']},
+  esth:  {label:'Esthétique', desc:'Pastels et soleil rétro',          sw:['#C9B8FF','#FCFAFF','#8A6CF0']},
+  sombre:{label:'Sombre',     desc:'La version nuit du thème officiel',             sw:['#000000','#141416','#F4F4F5']},
+  ocean: {label:'Lotus',      desc:'Nénuphars et carpes koï qui te suivent',     sw:['#0A3D62','#FFFFFF','#0B8452']},
 };

@@ -16,7 +16,7 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/pages.js` | Mon profil, la liste des plus compatibles (`#/matchs/liste`), recherche, réglages (`viewSettings` : une rubrique par adresse `#/parametres/<rubrique>`). |
 | `js/fiche.js` | La fiche d'un joueur (`#/joueur/<id>`) : tout son profil, mes notes, sa plaque, les actions. Sur téléphone, une feuille qui monte du bas et qu'on tire pour la fermer. |
 | `js/accueil.js` | L'accueil, « le lobby » (`#/accueil`) : mes cartes, celle que je touche remplit la scène, « Je suis dispo » ; dessous, ce qui m'attend, des joueurs, mes groupes, le tournoi et « À la une ». Il suit en direct (`lbMaj`). |
-| `js/themes.js` | Illustrations, effets animés, décor derrière l'appli, thème Lotus (carpes koï). |
+| `js/themes.js` | Les décors des thèmes : ce qui bouge dans les paysages (`PAYSAGES`), les effets animés, les carpes koï de Lotus (`POND`). |
 | `js/boutique.js` | Boutique, paiement, inventaire, retour de paiement. |
 | `js/appareil.js` | Notifications du téléphone et « push », parrainage, appli installable, enregistrement du service worker. |
 | `js/apparence.js` | Polices des thèmes, changement de thème (`applySkin`), fond des conversations. |
@@ -38,6 +38,8 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `plaques/` | Les images de douze plaques nominatives : `<nom>.webp` (fixe) et `<nom>.avif` (animée). |
 | `bannieres/` | Les douze dessins de bannières (`<nom>.webp`, trois fois plus larges que hauts) et leurs vignettes. |
 | `atelier/bannieres/` | L'atelier qui dessine les images de `bannieres/`. |
+| `themes/` | Les paysages de quatre thèmes (Samouraï, Lo-fi, Esthétique, Lotus), en images, et les vignettes de la boutique (`vignettes.webp`). |
+| `atelier/themes/` | L'atelier qui dessine les images de `themes/`, et les styles des paysages (`paysages.css`, posés dans `index.html` par `poser.js`). |
 | `emails/` | Les images du ticket envoyé par e-mail après un achat (`emails/v1/`). **Ne jamais les renommer ni les effacer** : les tickets déjà reçus vont les chercher là. |
 | `atelier/emails/` | L'atelier qui fabrique les images de `emails/`. |
 | `atelier/plaques/` | Outils (Python) qui fabriquent les styles des plaques dans `index.html`. |
@@ -51,7 +53,7 @@ Les fichiers de `js/` sont des scripts classiques, pas des modules : `index.html
 
 Changer le numéro de version au même endroit dans les deux fichiers :
 
-- `sw.js` : `const V = 83;`
-- `index.html` : le `?v=83` de chaque balise `<script src="js/…">`, et des `<link rel="preload">` qui préparent ces mêmes fichiers
+- `sw.js` : `const V = 90;`
+- `index.html` : le `?v=90` de chaque balise `<script src="js/…">`, et des `<link rel="preload">` qui préparent ces mêmes fichiers
 
 Ainsi, la page et son code vont toujours ensemble : jamais une page neuve avec un vieux fichier gardé en cache.

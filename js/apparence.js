@@ -106,8 +106,8 @@ function couleurSysteme(){
   const r=document.documentElement, m=document.querySelector('meta[name="theme-color"]');
   if(!m) return;
   if(navPhone() && r.classList.contains('splash-on')){ m.content='#000000'; return; }
-  const c=getComputedStyle(r).getPropertyValue('--w-top').trim();
-  m.content=c?'rgb('+c+')':'#150F3F';
+  const s=getComputedStyle(document.body), c=(s.getPropertyValue('--barre')||s.getPropertyValue('--w-top')).trim(), v=c?'rgb('+c+')':'#150F3F';   // --barre (v90) : dans Coopô clair, le gris de la colonne ; une page en plein écran garde le blanc
+  if(m.content!==v) m.content=v;
 }
 function applySkin(id, anim, opts={}){
   if(!SKINS[id]) id='defaut';
