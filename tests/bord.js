@@ -32,7 +32,7 @@ async function check(width) {
           assert.equal(parseFloat(state.inset),inset);
           assert.equal(state.profile,height-10-inset);
         }
-        if(skin==='defaut') assert.equal(state.theme.replaceAll(' ',''),'rgb(255,255,255)');
+        if(skin==='defaut') assert.equal(state.theme.replaceAll(' ',''),'rgb(234,234,239)');   // v90 : la barre du téléphone a le gris de la colonne, plus foncé qu'avant
         if(skin==='sombre') {
           assert.equal(state.bg,'rgb(0, 0, 0)');
           assert.equal(state.theme.replaceAll(' ',''),'rgb(0,0,0)');

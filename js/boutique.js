@@ -177,7 +177,7 @@ const shopOng = tab => `<nav class="n-ong" aria-label="Boutique">${[...SHOP_TABS
 const shopTag = t => t?`<span class="shop-tag${t==='Édition limitée'?' rare':''}">${t}</span>`:'';
 const SKIN_TAGS={ ocean:'Nouveau', samurai:'Populaire' };
 function themeCard(id){ const t=SKINS[id], paid=PAID_SKINS.includes(id), own=canUseSkin(id), on=(S.skinWanted||S.skin)===id&&!_preview;
-  const prev=`<div class="shop-prev shop-prev-th" style="--a:${t.sw[0]};--b:${t.sw[1]};--c2:${t.sw[2]}"><div class="th-mock"><i></i><i></i><i></i><b></b></div></div>`;
+  const prev=`<div class="shop-prev shop-prev-th" data-th="${id}" style="--a:${t.sw[0]};--b:${t.sw[1]};--c2:${t.sw[2]};--rang:${PAID_SKINS.indexOf(id)}"><div class="th-mock"><i></i><i></i><i></i><b></b></div></div>`;
   const act = own ? (on?'<button class="btn btn-sm" disabled>Actif</button>':`<button class="btn btn-sm btn-ac" data-use-skin="${id}">Utiliser</button>`)
     : `<button class="btn btn-sm btn-ghost" data-shop-prev="theme:${id}">Aperçu</button><button class="btn btn-sm btn-ac" data-shop-buy="theme:${id}">${money(skinPrice(id))}</button>`;
   return `<article class="shop-card${own?' owned':''}">${prev}${shopTag(own?'':SKIN_TAGS[id])}<div class="shop-info"><b>${esc(t.label)}</b><span class="muted">${esc(t.desc)}</span>${own?`<small class="shop-own">${paid?'À toi':'Gratuit'}</small>`:''}</div><div class="shop-foot">${act}</div></article>`; }
@@ -188,7 +188,7 @@ function plateCard(id){ const pl=PLATES[id], own=ownsPlate(id), on=plateOf(S.me)
   return `<article class="shop-card${own?' owned':''}${rare?' is-rare':''}"><div class="shop-prev shop-prev-np">${plqDemo(id)}</div><div class="shop-info"><b>${esc(pl.label)}${shopTag(own?'':pl.soon?'Bientôt':rare?'Édition limitée':pl.tag).replace('shop-tag','shop-tag in')}</b>${sub?`<span class="muted">${esc(sub)}</span>`:''}</div><div class="shop-foot">${act}</div></article>`; }
 function packCard(item){ const inf=itemInfo(item), [k,id]=item.split(':'); let prev, own, full, tag='';
   if(k==='pack'){ own=ownsAll()||PAID_SKINS.every(canUseSkin); full=PAID_SKINS.reduce((a,x)=>a+skinPrice(x),0); tag='Populaire';
-    prev=`<div class="shop-prev shop-prev-pk">${PAID_SKINS.map(x=>`<i style="background:${SKINS[x].sw[0]}"></i>`).join('')}</div>`; }
+    prev=`<div class="shop-prev shop-prev-pk pk-th">${PAID_SKINS.map((x,i)=>`<i class="th-bande" style="--rang:${i};--a:${SKINS[x].sw[0]}"></i>`).join('')}</div>`; }
   else { const its=ppackItems(id); own=its.every(ownsPlate); full=its.reduce((a,x)=>a+platePrice(x),0); tag=PPACKS[id].tag||'';
     prev=`<div class="shop-prev shop-prev-pk pk-plq">${its.map(x=>`<span class="${plqOn({plate:x}).trim()}">${plq({plate:x})}</span>`).join('')}</div>`; }
   const eco=full-inf.price;

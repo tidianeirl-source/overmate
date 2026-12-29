@@ -4,7 +4,7 @@ Après un achat, le serveur de paiement envoie « Le ticket » à l'adresse du j
 
 ## La règle à ne jamais oublier
 
-**Ne jamais renommer ni effacer une image de `emails/`.** Un ticket déjà reçu va la chercher à la même adresse, même des mois plus tard : c'est le reçu du joueur. Pour un nouveau dessin, faire un nouveau dossier (`emails/v2/`) et changer l'adresse dans `lib/ticket.js`.
+**Ne jamais renommer ni effacer une image de `emails/`.** Un ticket déjà reçu va la chercher à la même adresse, même des mois plus tard : c'est le reçu du joueur. Pour un nouveau dessin du ticket, faire un nouveau dossier (`emails/v2/`) et changer l'adresse dans `lib/ticket.js`. Quand une plaque ou un thème change de décor, son image se refait au même endroit, sous le même nom : la commande plus bas suffit.
 
 ## Refaire les images
 

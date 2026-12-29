@@ -3,9 +3,10 @@
 const path = require('path'), fs = require('fs'), { launch, seed, open, mkSeed } = require('../../tests/lib');
 const RACINE = path.join(__dirname, '../..'), DOSSIER = path.join(RACINE, 'emails', 'v1');
 const PLAQUES = ['rubis', 'saphir', 'emeraude', 'onyx', 'aurore', 'lagune', 'pixel', 'holo', 'koi', 'nuages', 'galaxie', 'foudre'];
-// Les thèmes : le cadrage de leur décor (le sujet à droite, le nom à gauche), la couleur du voile sous le nom, et la largeur que prend ce nom
-const THEMES = { samurai: { fond: '#33060C', nom: 122, mini: .92, decale: 250, vue: { f: [565, 250], t: [.5, .5], zoomw: 1 } }, soft: { fond: '#4A0F2C', nom: 60, vue: { f: [600, 300], t: [.5, .5], zoomw: 1 } }, lofi: { fond: '#073763', nom: 66, vue: { f: [900, 300], t: [.75, .5], zoomw: 1 } },
-  esth: { fond: '#36198A', nom: 142, mini: .84, vue: { f: [600, 320], t: [.74, .5], zoomw: 1.45 } }, ocean: { fond: '#04283F', nom: 76, vue: { f: [1040, 120], t: [.85, .36], zoomw: 1.25 } } };
+// Les thèmes : le cadrage de leur décor (le sujet à droite, le nom à gauche), la couleur du voile sous le nom, et la largeur que prend ce nom.
+// coin : le morceau du paysage à montrer [gauche, haut, largeur], en points de l'image pour ordinateur (1920 × 960). vue : pour Soft, qui a encore son dessin (voir WORLD_VIEW dans js/themes.js).
+const THEMES = { samurai: { fond: '#33060C', nom: 122, coin: [430, 40, 1180] }, soft: { fond: '#4A0F2C', nom: 60, vue: { f: [600, 300], t: [.5, .5], zoomw: 1 } }, lofi: { fond: '#073763', nom: 66, coin: [420, 70, 1500] },
+  esth: { fond: '#36198A', nom: 142, coin: [400, 70, 1180] }, ocean: { fond: '#04283F', nom: 76, coin: [760, 0, 1160] } };
 const lisible = (nom, v) => { if (v.note < 4.5) throw new Error(nom + ' : le texte ne se lit pas assez bien (contraste ' + v.note + ', il faut 4,5)'); };
 const ecrit = (nom, donnees) => { fs.writeFileSync(path.join(DOSSIER, nom), donnees); console.log(nom.padEnd(20), (donnees.length / 1024).toFixed(1) + ' Ko'); };
 const b64 = f => 'data:image/' + path.extname(f).slice(1) + ';base64,' + fs.readFileSync(f).toString('base64');
@@ -42,14 +43,13 @@ const VOILE = async ({ src, larg, haut, fond, encre, cases, texte, q, fin, mini 
   await page.evaluate(() => document.getElementById('t-plq').remove());
   await page.addStyleTag({ content: 'body *{visibility:hidden!important} #world,#world *,#koi,#koi *,#world-top,#world-top *{visibility:visible!important} #world .w-cam,#world-top .w-cam{-webkit-mask-image:none!important;mask-image:none!important;height:100%!important;inset:0!important} #world .w-cam::after,#world .w-cam::before,body::before,body::after,#world::before,#world::after{display:none!important}' });
   const decors = {};
-  for (const [t, d] of Object.entries(THEMES)) { await page.evaluate(([t, d]) => { WORLD_VIEW[t] = d.vue; applySkin(t, true); frameWorld(); }, [t, d]); await page.waitForTimeout(t === 'ocean' ? 2600 : 900);
-    await page.evaluate(d => { frameWorld(); document.querySelectorAll('#w-art > svg').forEach(s => { s.style.transform = d.decale ? `translateX(${d.decale}px)` : ''; }); }, d); await page.waitForTimeout(120);
+  for (const [t, d] of Object.entries(THEMES)) { await page.evaluate(([t, d]) => { if (d.vue) WORLD_VIEW[t] = d.vue; applySkin(t, true); frameWorld(); const [x, y, l] = d.coin || [0, 0, 1920], k = 896 / l; let s = document.getElementById('t-coin'); if (!s) { s = document.createElement('style'); s.id = 't-coin'; document.head.appendChild(s); } s.textContent = `html{ --py-h:${960 * k}px !important; --sc-y:${-y * k}px !important; } .py{ left:${-x * k}px !important; margin-left:0 !important; }`; }, [t, d]); await page.waitForTimeout(t === 'ocean' ? 2600 : 900);
     decors[t] = 'data:image/png;base64,' + (await page.screenshot()).toString('base64');
-    const v = await net.evaluate(VOILE, { src: decors[t], larg: 896, haut: 300, fond: d.fond, encre: '#FFFFFF', cases: [[318, 132], [488, 132]], texte: [18, 62, d.nom, 58], q: .8, fin: .5 + d.nom / 500, mini: d.mini }); lisible(t, v); ecrit('theme-' + t + '.jpg', Buffer.from(v.jpg.split(',')[1], 'base64')); console.log('   fond', d.fond, 'voile', v.a, 'contraste', v.note); }
+    const v = await net.evaluate(VOILE, { src: decors[t], larg: 896, haut: 300, fond: d.fond, encre: '#FFFFFF', cases: [[318, 132], [488, 132]], texte: [18, 62, d.nom, 58], q: .8, fin: .5 + d.nom / 500, mini: d.mini || 0 }); lisible(t, v); ecrit('theme-' + t + '.jpg', Buffer.from(v.jpg.split(',')[1], 'base64')); console.log('   fond', d.fond, 'voile', v.a, 'contraste', v.note); }
   // 4. les deux packs : dix plaques rangées comme dans un inventaire, et les cinq décors côte à côte
   const photo = async (nom, l, h, html) => { const p = await r.browser.newPage({ viewport: { width: l, height: h } }); await p.setContent(`<!doctype html><style>*{margin:0;box-sizing:border-box}body{width:${l}px;height:${h}px;overflow:hidden;background:#0B0B0E}</style>${html}`); await p.waitForTimeout(250); ecrit(nom, await p.screenshot({ type: 'jpeg', quality: 80 })); await p.close(); };
   await photo('plaques.jpg', 896, 464, `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;height:464px">${PLAQUES.filter(x => !['galaxie', 'foudre'].includes(x)).map(id => `<div style="border-radius:18px;background:url(${brutes[id]}) right center/cover"></div>`).join('')}</div>`);
-  const T = Object.keys(THEMES), P = { samurai: 72, soft: 60, lofi: 74, esth: 71, ocean: 88 }, L = 896, l = L / T.length, k = 26;   // k : la pente des coupes ; P : la partie du décor qu'on voit, en % de sa largeur
+  const T = Object.keys(THEMES), P = { samurai: 78, soft: 60, lofi: 74, esth: 80, ocean: 70 }, L = 896, l = L / T.length, k = 26;   // k : la pente des coupes ; P : la partie du décor qu'on voit, en % de sa largeur
   await photo('themes.jpg', L, 300, T.map((t, i) => { const a = i ? i * l - k : 0, b = i < T.length - 1 ? (i + 1) * l + k + 3 : L; return `<div style="position:absolute;left:${a}px;top:0;width:${b - a}px;height:300px;background:url(${decors[t]}) ${P[t]}% 50%/auto 300px;clip-path:polygon(${i ? 2 * k : 0}px 0,100% 0,${i < T.length - 1 ? `calc(100% - ${2 * k - 3}px)` : '100%'} 100%,0 100%)"></div>`; }).join(''));
   if (r.log.errors.length) console.log('erreurs de la page :', r.log.errors.slice(0, 3)); await r.browser.close();
 })().catch(e => { console.error(e); process.exit(1); });

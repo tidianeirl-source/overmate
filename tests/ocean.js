@@ -4,7 +4,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? '  ✓ ' : '  ✗ ') +
 const state = page => page.evaluate(() => { const c = document.getElementById('koi'), cs = getComputedStyle(c), top = document.getElementById('world-top');
   let ink = 0; try { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 16) if (d[i] > 40) ink++; } catch (e) { ink = -1; }
   return { skin: S.skin, running: POND.running, kind: POND.kind, still: POND.kind === 'still', band: c.classList.contains('band'), level: POND.level, top: Math.round(c.getBoundingClientRect().top), h: Math.round(c.getBoundingClientRect().height), n: POND.fish.length, on: c.classList.contains('on'), display: cs.display, pos: cs.position, opacity: +cs.opacity, cw: c.width, chh: c.height, ink,
-    pads: document.querySelectorAll('#w-art-top .pd-bob').length, topDisplay: getComputedStyle(top).display, water: !!document.querySelector('#w-art svg #pw'), par: document.documentElement.classList.contains('world-par'),
+    pads: document.querySelectorAll('#w-art-top .py-c').length, topDisplay: getComputedStyle(top).display, water: !!document.querySelector('#w-art .py') && /ocean-[pl]\.webp/.test(getComputedStyle(document.querySelector('#w-art .py'), '::before').backgroundImage), par: document.documentElement.classList.contains('world-par'),
     fish: POND.fish.map(f => [f.x, f.y]) }; });
 const meanDist = (fish, x, y) => fish.reduce((s, f) => s + Math.hypot(f[0] - x, f[1] - y), 0) / (fish.length || 1);
 const moveOn = (page, sel, x, y, type = 'pointermove') => page.evaluate(([sel, x, y, type]) => { const el = sel ? document.querySelector(sel) : document.elementFromPoint(x, y); if (!el) return 'absent'; el.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, bubbles: true })); return el.tagName + '.' + String(el.className).slice(0, 30); }, [sel, x, y, type]);
@@ -29,7 +29,7 @@ async function boot(W, H, motion = true) {
     ok(s.display === 'block' && s.on && s.pos === 'fixed' && s.opacity > .9, 'canevas visible, fixe, plein écran', s);
     ok(s.cw === Math.round(360 * 1) && s.chh === 740, 'taille du canevas = écran', [s.cw, s.chh]);
     ok(s.ink > 20, 'des carpes sont bien dessinées', s.ink);
-    ok(s.pads === 7 && s.water && s.topDisplay === 'block', 'eau + 7 nénuphars au-dessus', s);
+    ok(s.pads === 3 && s.water && s.topDisplay === 'block', 'le paysage de l\'eau, et trois groupes de nénuphars au-dessus (v90)', s);
     ok(s.fish.every(f => f[0] > -40 && f[0] < 400 && f[1] > -40 && f[1] < 780), 'elles sont déjà dans l\'écran', s.fish);
     // le doigt sur l'eau : elles viennent
     const cx = s.fish.reduce((a, f) => a + f[0], 0) / s.fish.length, cy = s.fish.reduce((a, f) => a + f[1], 0) / s.fish.length;
@@ -57,7 +57,7 @@ async function boot(W, H, motion = true) {
     s = await state(page); ok(s.running, 'onglet de retour : elles reprennent', s);
     // mode léger : version allégée (3 carpes, dans la bande du haut de page)
     await page.evaluate(() => setLite(true)); await page.waitForTimeout(500);
-    s = await state(page); const bandH = await page.evaluate(() => document.querySelector('#world > .w-cam').offsetHeight);
+    s = await state(page); const bandH = await page.evaluate(() => Math.round(parseFloat(getComputedStyle(document.querySelector('#world > .w-cam')).minHeight)));   // v90 : le paysage fait tout l'écran, la bande est dans min-height
     ok(s.running && s.kind === 'eco' && s.n === 3 && s.band && s.pos === 'absolute' && s.on && s.ink > 10 && !s.par, 'mode léger : 3 carpes qui nagent, dans la bande du haut de page', s);
     ok(s.h === bandH && s.chh === Math.round(bandH * 1) && s.top === 0, `mode léger : le canevas fait la hauteur de la bande (${bandH} px)`, [s.h, s.chh, s.top, bandH]);
     ok(s.fish.every(f => f[1] < bandH * .75), 'mode léger : elles restent dans le haut de la bande', s.fish);

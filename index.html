@@ -514,16 +514,6 @@ html[data-skin="samurai"] :is(.mcard,.panel,.pp-side,.filters,.score-art){ box-s
 html[data-skin="samurai"] .mcard:hover{ box-shadow:8px 8px 0 rgba(196,30,58,.3); }
 html[data-skin="samurai"] .float-match{ border:2px solid var(--pk); }
 
-/* Animations de l'illustration samouraï */
-.breathe-s{ transform-box:fill-box; transform-origin:50% 100%; animation:breatheS 4s ease-in-out infinite; }
-@keyframes breatheS{ 50%{ transform:scaleY(1.008) translateY(-2px); } }
-.robe-flap{ transform-box:fill-box; transform-origin:0 0; animation:flap 2.6s ease-in-out infinite; }
-@keyframes flap{ 50%{ transform:skewX(-4deg); } }
-.glint{ stroke-dasharray:60 800; animation:glint 3.5s ease-in-out infinite; }
-@keyframes glint{ 0%,40%{ stroke-dashoffset:860; } 70%,100%{ stroke-dashoffset:0; } }
-.wind{ animation:wind var(--wd) linear infinite; animation-delay:calc(var(--wl) * -1); }
-@keyframes wind{ from{ transform:translateX(-300px); opacity:0; } 20%{ opacity:.6; } 80%{ opacity:.6; } to{ transform:translateX(900px); opacity:0; } }
-.redsun{ transform-box:fill-box; transform-origin:center; animation:mp 7s ease-in-out infinite; }
 
 
 .flap{ transform-box:fill-box; transform-origin:100% 50%; animation:flap .5s ease-in-out infinite alternate; }
@@ -571,22 +561,6 @@ html[data-skin="samurai"] .float-match{ border:2px solid var(--pk); }
 .buy-note{ font-size:13px; margin-top:10px; }
 .skin small{ font-size:12px; color:var(--mu); line-height:1.3; }
 dialog:has(.skins){ width:min(620px,calc(100% - 32px)); }
-
-/* --- Illustrations animées des thèmes --- */
-.floaty{ transform-box:fill-box; transform-origin:center; animation:floaty 9s ease-in-out infinite alternate; animation-delay:calc(var(--fdl) * -1); }
-@keyframes floaty{ to{ transform:translate(var(--fx),var(--fy)) rotate(var(--fr)); } }
-
-@keyframes mp{ 50%{ transform:scale(1.07); } }
-.tw{ animation:tw var(--td,3s) ease-in-out infinite; animation-delay:calc(var(--tw,0s) * -1); }
-@keyframes tw{ 50%{ opacity:.15; } }
-
-.cloud{ animation:cloud var(--dd) linear infinite; animation-delay:calc(var(--cd) * -1); }
-@keyframes cloud{ from{ transform:translateX(-500px); } to{ transform:translateX(1400px); } }
-
-.gridmove{ animation:gridmove 1.6s linear infinite; }
-@keyframes gridmove{ to{ transform:translateY(30px); } }
-.sun{ transform-box:fill-box; transform-origin:center; animation:sunbob 8s ease-in-out infinite; }
-@keyframes sunbob{ 50%{ transform:translateY(-10px); } }
 
 /* --- Connexion --- */
 .login{ justify-items:center; text-align:center; gap:16px; padding:34px 26px; }
@@ -1288,15 +1262,6 @@ html[data-skin="lofi"]{
 }
 html[data-skin="lofi"] body::after{ display:none; }
 html[data-skin="lofi"] h2{ animation:none; }
-.et-blade{ animation:etWind 3.2s ease-in-out infinite alternate; animation-delay:calc(var(--dl) * -1); }
-@keyframes etWind{ from{ transform:rotate(-1.5deg); } to{ transform:rotate(4deg); } }
-.et-flower{ animation:etWind 3.6s ease-in-out infinite alternate; animation-delay:calc(var(--dl) * -1); }
-.et-drift{ animation:etDrift 70s ease-in-out infinite alternate; }
-.et-drift2{ animation:etDrift 50s ease-in-out infinite alternate-reverse; }
-@keyframes etDrift{ to{ transform:translateX(70px); } }
-.et-leaf{ opacity:0; animation:etLeaf var(--d) linear infinite; animation-delay:calc(var(--dl) * -1); }
-@keyframes etLeaf{ 0%{ transform:translate(-60px,var(--y)) rotate(0deg); opacity:0; } 8%{ opacity:1; } 50%{ transform:translate(600px,calc(var(--y) - 80px)) rotate(260deg); } 92%{ opacity:1; } 100%{ transform:translate(1260px,calc(var(--y) - 20px)) rotate(540deg); opacity:0; } }
-@media (prefers-reduced-motion:reduce){ .et-blade,.et-flower,.et-drift,.et-drift2,.et-leaf{ animation:none; } .et-leaf{ display:none; } }
 </style>
 <style id="coopo-rev">
 /* ==== Révision : lisibilité, téléphone, navigation ==== */
@@ -2341,11 +2306,6 @@ html[data-skin="ocean"] #world-top{ display:block; }
 #world-top .w-cam{ -webkit-mask-image:none; mask-image:none; }
 #world-top .w-cam::after{ display:none; }
 #world-top .w-art{ background:none; }
-/* les feuilles bougent à peine, seulement sur les appareils puissants et en haut de page */
-.pd-bob{ animation:pdBob var(--d,11s) ease-in-out infinite alternate; animation-delay:calc(var(--dl,0s) * -1); }
-@keyframes pdBob{ from{ transform:rotate(-1.4deg); } to{ transform:rotate(1.6deg) translate(1.5px,1px); } }
-html:not(.world-live) #world-top .pd-bob{ animation:none !important; }
-html.world-live.scrolled #world-top .pd-bob{ animation-play-state:paused !important; }
 .inv-now{ display:grid; gap:10px; } .inv-look{ max-width:420px; } .inv-now p{ margin:0; } .inv-acts{ display:flex; gap:8px; flex-wrap:wrap; }
 .shop-sec h3 small{ font:600 14px var(--fb); margin-left:6px; color:inherit; opacity:.85; }
 body:not([data-route="profil"]):not([data-route="parametres"]):not([data-route="boutique"]):not([data-route="inventaire"]) .top .inv-btn{ display:none; }
@@ -4072,18 +4032,157 @@ html.nv:is([data-skin="soft"],[data-skin="esth"]) .lb{ --zp:.84; } @media (max-w
 @media (prefers-reduced-motion:reduce){ html.nv .lb-f.va, html.nv .lb-f.va > *{ animation:none; } }
 @supports not (aspect-ratio:1){ html.nv .lb-ph{ position:relative; height:0; padding-bottom:100%; } html.nv .lb-ph > .av{ position:absolute; left:0; top:0; } }
 </style><!-- fin coopo-accueil -->
+<style id="coopo-paysages">
+/* ==== Les paysages de Samouraï, Lo-fi, Esthétique et Lotus, et les deux thèmes unis ====
+   Soft n'est pas ici : il garde son dessin d'avant (choix d'Aki, 29 décembre 2026).
+   Chacun a son paysage, dessiné dans atelier/themes : derrière la colonne et la barre du haut (--sc), dans la scène de l'accueil (--sc),
+   en haut des pages (--sc-t), en bas des pages (--sc-s) et au dos des cartes (--sc-c). Ce qui bouge est à part (voir « Ce qui bouge ») ; dans Lotus, les carpes nagent sous les nénuphars.
+   Une image ne se charge que si le thème est actif et la page ouverte. */
+html[data-skin="samurai"]{ --sc:url(themes/samurai-p.webp?v=1); --sc-t:url(themes/samurai-t.webp?v=1); --sc-s:url(themes/samurai-s.webp?v=1); --sc-c:url(themes/samurai-c.webp?v=1); --th-vif:#DB2B45; --th-svif:#FFFFFF; --th-fil:rgba(244,236,225,.62); --col0:.50; --col1:.10; --col2:.10; --te:172px; font-synthesis:none; }
+html[data-skin="lofi"]{ --sc:url(themes/lofi-p.webp?v=1); --sc-t:url(themes/lofi-t.webp?v=1); --sc-s:url(themes/lofi-s.webp?v=1); --sc-c:url(themes/lofi-c.webp?v=1); --th-vif:#A6E34A; --th-svif:#12320B; --th-fil:rgba(255,255,255,.7); --col0:.70; --col1:.30; --col2:.10; --te:172px; }
+html[data-skin="esth"]{ --sc:url(themes/esth-p.webp?v=1); --sc-t:url(themes/esth-t.webp?v=1); --sc-s:url(themes/esth-s.webp?v=1); --sc-c:url(themes/esth-c.webp?v=1); --th-vif:#FF9CC6; --th-svif:#3A1450; --th-fil:rgba(255,255,255,.7); --col0:.72; --col1:.10; --col2:.10; --te:172px; }
+html[data-skin="ocean"]{ --sc:url(themes/ocean-p.webp?v=1); --sc-t:url(themes/ocean-t.webp?v=1); --sc-s:url(themes/ocean-s.webp?v=1); --sc-c:url(themes/ocean-c.webp?v=1); --th-vif:#3EE08D; --th-svif:#04263B; --th-fil:rgba(255,255,255,.5); --col0:.50; --col1:.0; --col2:.10; --te:172px; }
+@media (min-width:640px){ html[data-skin="samurai"]{ --sc:url(themes/samurai-l.webp?v=1); } html[data-skin="lofi"]{ --sc:url(themes/lofi-l.webp?v=1); } html[data-skin="esth"]{ --sc:url(themes/esth-l.webp?v=1); } html[data-skin="ocean"]{ --sc:url(themes/ocean-l.webp?v=1); } }
+
+/* ---- Le paysage : derrière la colonne et la barre du haut, et en haut de l'accueil, où le panneau est une fenêtre. Il reste en place quand la page défile.
+   --py-h sa hauteur ; --py-l sa largeur, comptée en hauteurs ; --py-u l'unité du dessin (voir ici() dans atelier/themes/outils.js) ; de --fen0 à --fen1, la fenêtre se referme et la scène de l'accueil continue le paysage ---- */
+/* téléphone : « Salut » se pose juste sous l'horizon (à 14,2 % du haut du paysage). Si l'écran n'est pas assez haut, l'accueil garde la hauteur d'avant (« Je suis dispo » ne descend pas sous la barre du profil) et le paysage remonte avec lui */
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]){ --lb-ht:clamp(118px,calc(100vh - 623px),calc(14.2vh + 47px)); --py-h:max(200vw,calc((100vh - var(--lb-ht) + 47px) * 1.1655)); --sc-y:calc(var(--lb-ht) - 47px - var(--py-h) * .142); --py-l:.5; --py-u:calc(var(--py-h) * .142); --fen0:calc(var(--py-h) * .165 + 28px + var(--sc-y,0px)); --fen1:calc(var(--fen0) + 112px); --fr:8px; }
+@media (min-width:640px){ html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]){ --lb-ht:118px; --py-h:max(100vh,50vw); --sc-y:0px; --py-l:2; --py-u:calc(var(--py-h) * .45); --fen0:calc(var(--py-h) * .54 + var(--sc-y,0px)); --fen1:calc(var(--fen0) + 120px); } }
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) :is(#world,#world-top){ position:fixed; } html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) :is(#world,#world-top) .w-cam{ height:100%; min-height:var(--w-h); transform:none !important; -webkit-mask-image:none; mask-image:none; } html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) #world .w-cam::after{ display:none; }
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) #world .w-art{ background:rgb(var(--w-top)); }   /* --w-h : la bande du haut, où nagent les carpes de Lotus en mode léger (worldScroll la lit dans min-height) */
+.py{ position:absolute; left:50%; top:var(--sc-y,0px); width:calc(var(--py-h) * var(--py-l)); height:var(--py-h); margin-left:calc(var(--py-h) * var(--py-l) / -2); }
+#world .py::before{ content:""; position:absolute; left:0; top:0; width:100%; height:100%; background:var(--sc) 0 0/100% 100% no-repeat; }
+@media (max-width:999px){ html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) body.has-profile .cq{ background:linear-gradient(180deg,rgba(var(--w-top),var(--col1)),rgba(var(--w-top),var(--col2))); } }
+@media (min-width:1000px){ html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) body.has-profile .cq{ background:rgba(var(--w-top),var(--col0)); } }
+
+/* ---- La scène de l'accueil : le paysage se voit en entier derrière ma carte. Sur la carte d'un autre joueur, sa couleur le recouvre et le haut reste visible ---- */
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]).nv.nv.nv.nv body.is-home.has-profile .frame{ background:linear-gradient(180deg,transparent 0,transparent calc(var(--fen1) - var(--fr)),var(--n-pan) calc(var(--fen1) - var(--fr) + 60px)) local; }
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) .lb{ --vif:var(--th-vif); --sur-vif:var(--th-svif); --fond:hsl(var(--c)); } html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) .lb.toi{ --fond:rgb(var(--w-top)); }
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) .lb::before{ display:block; opacity:1 !important; z-index:-2; left:calc(-1 * var(--n-col)); right:auto; top:calc(-1 * var(--n-haut) - 1px); bottom:auto; width:100vw; height:100vh; background:var(--sc) 50% var(--sc-y,0px)/auto var(--py-h) no-repeat;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,transparent var(--fen0),#000 var(--fen1)); mask-image:linear-gradient(180deg,transparent 0,transparent var(--fen0),#000 var(--fen1)); }
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) #nav-under .lb::before{ -webkit-mask-image:none; mask-image:none; }   /* la page d'avant, sous une conversation ou une fiche : elle n'a pas de fenêtre */
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) .lb::after{ z-index:-1; transition:background-color .4s ease,opacity .4s ease; -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.30) 110px,#000 230px); mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.30) 110px,#000 230px); }
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) .lb.toi::after{ opacity:0; }
+@media (min-width:1000px){ html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) .lb::before{ left:-9px; top:-57px; } }
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]).nv .home .lb .n-h{ min-height:var(--lb-ht); }
+/* très grand écran : le paysage remonte, pour que l'horizon reste au-dessus de « Prêt à jouer ? » (il est à 45 % de la hauteur de l'image) */
+@media (min-width:1000px){ html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]){ --lb-ht:clamp(96px,15vh,150px); --sc-y:min(0px,calc(480px - 45vh),calc(480px - 22.5vw)); --fr:57px; --fen0:min(530px,calc(var(--py-h) * .54 + var(--sc-y))); --fen1:calc(var(--fen0) + 100px); } }   /* la fenêtre s'arrête toujours avant le bas de la scène */
+/* tablette debout : le paysage a une hauteur fixe, pour la même raison, puis il se fond dans la couleur du thème */
+@media (min-width:640px) and (max-width:999px) and (min-height:701px){ html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]){ --py-h:680px; --fen0:360px; --fen1:440px; }
+  html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]).nv #world .py::before, html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]).nv .lb::before{ background:linear-gradient(180deg,transparent 550px,rgb(var(--w-top)) 680px),var(--sc) 50% 0/auto var(--py-h) no-repeat,rgb(var(--w-top)); }
+  html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) .lb.toi::after{ opacity:1; background:linear-gradient(180deg,transparent 280px,rgba(var(--w-top),.52) 350px); -webkit-mask-image:none; mask-image:none; } }
+/* un voile doux derrière « Salut », pour qu'il se lise aussi sur un ciel clair */
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) .lb .lb-h{ position:relative; isolation:isolate; } html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) .lb .lb-h::before{ content:""; position:absolute; z-index:-1; left:-70px; top:-46px; width:380px; height:150px; background:radial-gradient(closest-side,rgba(var(--w-top),var(--vo,.50)),rgba(var(--w-top),calc(var(--vo,.50) * .6)) 45%,transparent); pointer-events:none; }
+@media (min-width:640px) and (max-width:999px){ html.nv[data-skin="samurai"]{ --vo:.96; } }
+/* les cases posées sur le paysage : du verre sombre, pour que les chiffres se lisent sur n'importe quel reflet */
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) .lb :is(.lb-k,.lb-b.petit){ background:rgba(var(--w-top),.66); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); } html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]).nv.nv.nv.nv body .lb-j select:not(#_){ background:rgba(var(--w-top),.66); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) .lb-c.plus{ background:rgba(var(--w-top),.70); }
+
+/* ---- Ce qui bouge : de petites images posées sur le paysage (voir PAYSAGES dans js/themes.js). Seuls « transform » et « opacity » changent : l'appareil n'a rien à redessiner ---- */
+.py-c,.py-s,.py-grille,.py-grille > i{ position:absolute; display:block; } .py-c{ background:0 0/100% 100% no-repeat; }
+html[data-skin="samurai"] .py-nuages{ left:-4%; top:2.65%; width:108%; height:9.2%; background-image:url(themes/samurai-nuages-p.webp?v=1); } html[data-skin="samurai"] .py-terre{ left:-4%; top:4.15%; width:108%; height:12.39%; background-image:url(themes/samurai-terre-p.webp?v=1); } html[data-skin="samurai"] .py-garde{ left:67.35%; top:4.54%; width:12.26%; height:7.89%; } html[data-skin="samurai"] .py-garde > i{ background-image:url(themes/samurai-garde-p.webp?v=1); }
+html[data-skin="lofi"] .py-loin{ left:-0.74%; top:9.7%; width:104.74%; height:4.89%; background-image:url(themes/lofi-loin-p.webp?v=1); } html[data-skin="lofi"] .py-pres{ left:22.22%; top:-4%; width:81.78%; height:20.02%; background-image:url(themes/lofi-pres-p.webp?v=1); } html[data-skin="lofi"] .py-terre{ left:-4%; top:8.49%; width:108%; height:9.22%; background-image:url(themes/lofi-terre-p.webp?v=1); } html[data-skin="lofi"] .py-herbe1{ left:-4%; top:5.52%; width:41.91%; height:4.48%; background-image:url(themes/lofi-herbe1-p.webp?v=1); } html[data-skin="lofi"] .py-herbe2{ left:31.39%; top:5.74%; width:50.7%; height:10.09%; background-image:url(themes/lofi-herbe2-p.webp?v=1); } html[data-skin="lofi"] .py-herbe3{ left:74%; top:11.39%; width:30%; height:6.26%; background-image:url(themes/lofi-herbe3-p.webp?v=1); } html[data-skin="lofi"] .py-herbe4{ left:-4%; top:9.56%; width:70.35%; height:7.78%; background-image:url(themes/lofi-herbe4-p.webp?v=1); } html[data-skin="lofi"] .py-herbe5{ left:64.7%; top:14.22%; width:39.3%; height:5.83%; background-image:url(themes/lofi-herbe5-p.webp?v=1); }
+html[data-skin="esth"] .py-nuages{ left:21.44%; top:3.89%; width:82.56%; height:11.8%; background-image:url(themes/esth-nuages-p.webp?v=1); }
+html[data-skin="ocean"] .py-reflets{ left:-4%; top:-4%; width:108%; height:52.7%; background-image:url(themes/ocean-reflets-p.webp?v=1); } html[data-skin="ocean"] .py-feuilles1{ left:41.39%; top:-3.41%; width:62.61%; height:14.94%; background-image:url(themes/ocean-feuilles1-p.webp?v=1); } html[data-skin="ocean"] .py-feuilles2{ left:63.83%; top:2%; width:40.17%; height:26.87%; background-image:url(themes/ocean-feuilles2-p.webp?v=1); } html[data-skin="ocean"] .py-feuilles3{ left:-4%; top:0.63%; width:24.91%; height:76.76%; background-image:url(themes/ocean-feuilles3-p.webp?v=1); }
+@media (min-width:640px){
+html[data-skin="samurai"] .py-nuages{ left:-1.81%; top:8.6%; width:93.6%; height:28.8%; background-image:url(themes/samurai-nuages-l.webp?v=1); } html[data-skin="samurai"] .py-terre{ left:-4%; top:13.33%; width:108%; height:38.81%; background-image:url(themes/samurai-terre-l.webp?v=1); } html[data-skin="samurai"] .py-garde{ left:61.76%; top:14.56%; width:9.51%; height:24.75%; } html[data-skin="samurai"] .py-garde > i{ background-image:url(themes/samurai-garde-l.webp?v=1); }
+html[data-skin="lofi"] .py-loin{ left:7.81%; top:24.13%; width:96.19%; height:21.82%; background-image:url(themes/lofi-loin-l.webp?v=1); } html[data-skin="lofi"] .py-pres{ left:25.98%; top:-4%; width:72.96%; height:54.56%; background-image:url(themes/lofi-pres-l.webp?v=1); } html[data-skin="lofi"] .py-terre{ left:-4%; top:27.13%; width:108%; height:28.88%; background-image:url(themes/lofi-terre-l.webp?v=1); } html[data-skin="lofi"] .py-herbe1{ left:-0.81%; top:17.66%; width:39.05%; height:13.88%; background-image:url(themes/lofi-herbe1-l.webp?v=1); } html[data-skin="lofi"] .py-herbe2{ left:33.22%; top:18.31%; width:40.03%; height:31.78%; background-image:url(themes/lofi-herbe2-l.webp?v=1); } html[data-skin="lofi"] .py-herbe3{ left:66.97%; top:36.13%; width:37.03%; height:19.69%; background-image:url(themes/lofi-herbe3-l.webp?v=1); } html[data-skin="lofi"] .py-herbe4{ left:1.06%; top:30.41%; width:59.77%; height:24.47%; background-image:url(themes/lofi-herbe4-l.webp?v=1); } html[data-skin="lofi"] .py-herbe5{ left:59.56%; top:45.13%; width:44.44%; height:18.38%; background-image:url(themes/lofi-herbe5-l.webp?v=1); }
+html[data-skin="esth"] .py-nuages{ left:25.31%; top:7.59%; width:78.69%; height:42.41%; background-image:url(themes/esth-nuages-l.webp?v=1); }
+html[data-skin="ocean"] .py-reflets{ left:-4%; top:-4%; width:108%; height:108%; background-image:url(themes/ocean-reflets-l.webp?v=1); } html[data-skin="ocean"] .py-feuilles1{ left:42.52%; top:-4%; width:60.64%; height:33.64%; background-image:url(themes/ocean-feuilles1-l.webp?v=1); } html[data-skin="ocean"] .py-feuilles2{ left:60.29%; top:-0.18%; width:43.71%; height:85.39%; background-image:url(themes/ocean-feuilles2-l.webp?v=1); } html[data-skin="ocean"] .py-feuilles3{ left:0.44%; top:2.08%; width:21.82%; height:101.92%; background-image:url(themes/ocean-feuilles3-l.webp?v=1); }
+}
+.py-nuages{ animation:pyVa 26s ease-in-out -9s infinite alternate; } .py-loin{ animation:pyVa 44s ease-in-out -20s infinite alternate-reverse; } .py-pres{ animation:pyVa 30s ease-in-out -11s infinite alternate; }
+@keyframes pyVa{ from{ transform:translate3d(-2.6%,0,0); } to{ transform:translate3d(2.6%,0,0); } }
+/* le samouraï : douze images, l'une après l'autre */
+.py-garde{ overflow:hidden; } .py-garde > i{ position:absolute; left:0; top:0; width:1200%; height:100%; background:0 0/100% 100% no-repeat; animation:pyPas 1.7s steps(12) infinite; } @keyframes pyPas{ to{ transform:translate3d(-100%,0,0); } }
+/* les herbes de Lo-fi : cinq morceaux, le vent passe de l'un à l'autre, de gauche à droite */
+.py-herbe1,.py-herbe2,.py-herbe3,.py-herbe4,.py-herbe5{ transform-origin:50% 100%; animation:pyHerbe var(--d,3.8s) ease-in-out var(--v,-7.6s) infinite alternate; } .py-herbe2{ --v:-6.7s; } .py-herbe3{ --v:-5.8s; } .py-herbe4{ --d:4.6s; --v:-7.4s; } .py-herbe5{ --d:4.6s; --v:-6.2s; } @keyframes pyHerbe{ from{ transform:skewX(3.5deg); } to{ transform:skewX(-6deg); } }
+.py-feuilles1{ transform-origin:88% 6%; animation:pyFlotte 8.5s ease-in-out infinite alternate; } .py-feuilles2{ transform-origin:70% 40%; animation:pyFlotte 10s ease-in-out -3s infinite alternate-reverse; } .py-feuilles3{ transform-origin:20% 50%; animation:pyFlotte 11.5s ease-in-out -6s infinite alternate; }
+@keyframes pyFlotte{ from{ transform:translate3d(-1.5px,-2px,0) rotate(-.8deg); } to{ transform:translate3d(2px,3px,0) rotate(1deg); } }
+.py-reflets{ animation:pyReflet 8s ease-in-out infinite alternate; } @keyframes pyReflet{ from{ opacity:.45; transform:translate3d(-1.6%,-1%,0); } to{ opacity:1; transform:translate3d(1.8%,1.4%,0); } }
+/* les pétales, les feuilles et les étoiles : --x et --y leur place dans la fenêtre */
+.py-s{ left:var(--x); top:calc(var(--y) * var(--fen1)); width:var(--t); height:var(--t); transform:rotate(var(--r)); background:0 0/contain no-repeat; }
+.py-petale,.py-feuille{ animation:pyTombe var(--d) linear var(--a) infinite; }
+@keyframes pyTombe{ 0%{ opacity:0; transform:translate3d(calc(var(--s) * -16vmin),-20vmin,0) rotate(var(--r)) rotateX(0deg); } 12%{ opacity:1; } 36%{ transform:translate3d(calc(var(--s) * -1vmin),-7vmin,0) rotate(calc(var(--r) + 90deg)) rotateX(150deg); } 64%{ transform:translate3d(calc(var(--s) * 3vmin),8vmin,0) rotate(calc(var(--r) + 150deg)) rotateX(250deg); } 88%{ opacity:1; } 100%{ opacity:0; transform:translate3d(calc(var(--s) * 20vmin),24vmin,0) rotate(calc(var(--r) + 260deg)) rotateX(420deg); } }
+.py-petale{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3ClinearGradient id='g' x1='0' y1='1' x2='.3' y2='0'%3E%3Cstop stop-color='%238E1430'/%3E%3Cstop offset='.55' stop-color='%23C41E3A'/%3E%3Cstop offset='1' stop-color='%23F08A98'/%3E%3C/linearGradient%3E%3Cpath d='M10 19.6C3.2 14.7 1.5 7.2 5.4 2.2 6.9.3 8.7.5 10 3.1 11.3.5 13.1.3 14.6 2.2c3.9 5 2.2 12.5-4.6 17.4z' fill='url(%23g)'/%3E%3C/svg%3E"); }
+.py-feuille{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 18C.4 8.2 7.6.8 18 2c1.4 10.2-5.8 17.4-16 16z' fill='%23A6D95F'/%3E%3Cpath d='M2 18L18 2c1.4 10.2-5.8 17.4-16 16z' fill='%236DB845'/%3E%3C/svg%3E"); }
+.py-etoile{ transform:none; opacity:.8; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c.8 7.6 4.4 11.2 12 12-7.6.8-11.2 4.4-12 12-.8-7.6-4.4-11.2-12-12C7.6 11.2 11.2 7.6 12 0z' fill='%23fff'/%3E%3C/svg%3E"); animation:pyBrille var(--d) ease-in-out var(--a) infinite; } @keyframes pyBrille{ 0%,100%{ opacity:.95; transform:none; } 50%{ opacity:.08; transform:scale(.45) rotate(45deg); } }
+/* Esthétique : le soleil respire, et les lignes de la mer viennent vers toi */
+.py-halo{ left:72.1%; top:7.7%; width:calc(var(--py-u) * 1.9); height:calc(var(--py-u) * 1.9); margin:calc(var(--py-u) * -.95) 0 0 calc(var(--py-u) * -.95); border-radius:50%; background:radial-gradient(closest-side,rgba(255,240,206,.42),rgba(255,196,170,.26) 46%,rgba(255,176,196,0)); animation:pySouffle 5s ease-in-out infinite alternate; } @keyframes pySouffle{ from{ opacity:.2; transform:scale(.95); } to{ opacity:1; transform:scale(1.07); } }
+.py-grille{ left:0; top:14.2%; width:100%; height:0; } .py-grille > i{ left:0; top:-3px; width:100%; height:6px; background:radial-gradient(50% 50% at 82% 50%,#FFD3EA,rgba(255,190,226,.72) 45%,rgba(255,180,222,0)); animation:pyLigne 26s linear calc(var(--n) * -2.3636s) infinite; }
+@media (min-width:640px){ .py-halo{ left:65.4%; top:24.3%; } .py-grille{ top:45%; } .py-grille > i{ background:radial-gradient(44% 50% at 66% 50%,#FFD3EA,rgba(255,190,226,.72) 45%,rgba(255,180,222,0)); } }
+@keyframes pyLigne{ 0%{ opacity:0; transform:translate3d(0,calc(var(--py-u) * 0.0592),0) scaleY(0.33); } 8%{ opacity:0.55; transform:translate3d(0,calc(var(--py-u) * 0.0675),0) scaleY(0.33); } 20%{ opacity:0.68; transform:translate3d(0,calc(var(--py-u) * 0.0828),0) scaleY(0.35); } 40%{ opacity:0.9; transform:translate3d(0,calc(var(--py-u) * 0.1202),0) scaleY(0.38); } 55%{ opacity:0.93; transform:translate3d(0,calc(var(--py-u) * 0.1666),0) scaleY(0.41); } 66%{ opacity:0.95; transform:translate3d(0,calc(var(--py-u) * 0.2217),0) scaleY(0.46); } 75%{ opacity:0.97; transform:translate3d(0,calc(var(--py-u) * 0.2938),0) scaleY(0.52); } 82%{ opacity:0.99; transform:translate3d(0,calc(var(--py-u) * 0.3839),0) scaleY(0.59); } 88%{ opacity:1; transform:translate3d(0,calc(var(--py-u) * 0.5107),0) scaleY(0.69); } 92%{ opacity:0.67; transform:translate3d(0,calc(var(--py-u) * 0.6470),0) scaleY(0.80); } 95%{ opacity:0.42; transform:translate3d(0,calc(var(--py-u) * 0.8030),0) scaleY(0.92); } 97.5%{ opacity:0.21; transform:translate3d(0,calc(var(--py-u) * 0.9993),0) scaleY(1.00); } 100%{ opacity:0; transform:translate3d(0,calc(var(--py-u) * 1.3137),0) scaleY(1.00); } }
+.py-grille > i:nth-child(1){ transform:translate3d(0,calc(var(--py-u) * 0.0637),0) scaleY(0.33); opacity:0.31; } .py-grille > i:nth-child(2){ transform:translate3d(0,calc(var(--py-u) * 0.0742),0) scaleY(0.34); opacity:0.61; } .py-grille > i:nth-child(3){ transform:translate3d(0,calc(var(--py-u) * 0.0868),0) scaleY(0.35); opacity:0.71; } .py-grille > i:nth-child(4){ transform:translate3d(0,calc(var(--py-u) * 0.1025),0) scaleY(0.36); opacity:0.81; } .py-grille > i:nth-child(5){ transform:translate3d(0,calc(var(--py-u) * 0.1224),0) scaleY(0.38); opacity:0.90; } .py-grille > i:nth-child(6){ transform:translate3d(0,calc(var(--py-u) * 0.1485),0) scaleY(0.40); opacity:0.92; } .py-grille > i:nth-child(7){ transform:translate3d(0,calc(var(--py-u) * 0.1842),0) scaleY(0.43); opacity:0.94; } .py-grille > i:nth-child(8){ transform:translate3d(0,calc(var(--py-u) * 0.2362),0) scaleY(0.47); opacity:0.96; } .py-grille > i:nth-child(9){ transform:translate3d(0,calc(var(--py-u) * 0.3186),0) scaleY(0.53); opacity:0.98; } .py-grille > i:nth-child(10){ transform:translate3d(0,calc(var(--py-u) * 0.4692),0) scaleY(0.66); opacity:1.00; } .py-grille > i:nth-child(11){ transform:translate3d(0,calc(var(--py-u) * 0.8330),0) scaleY(0.95); opacity:0.38; }
+/* petit appareil, mode léger ou « réduire les animations » : rien ne bouge. En pause quand la page défile, et hors de l'accueil */
+html:not(.world-live) .py *{ animation:none !important; } html.world-live.scrolled .py *, html body:not(.is-home) .py *{ animation-play-state:paused !important; }
+
+/* ---- Le haut des pages : le dessin est posé sur le panneau, le titre passe devant. Quand la page défile, la barre du titre redevient pleine ---- */
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]){ --bande:linear-gradient(180deg,transparent 45%,var(--n-pan) 100%) 0 0/100% var(--te) no-repeat local,linear-gradient(90deg,var(--n-pan) 0,transparent 1px) 0 0/100% var(--te) no-repeat local,var(--sc-t) 100% 0/auto var(--te) no-repeat local,var(--n-pan); }
+@media (max-width:999px){ html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]){ --bande:linear-gradient(180deg,transparent 45%,var(--n-pan) 100%) 0 0/100% var(--te) no-repeat local,linear-gradient(90deg,var(--n-pan) 24%,transparent 84%) 0 0/100% var(--te) no-repeat local,var(--sc-t) 100% 0/auto var(--te) no-repeat local,var(--n-pan); } }
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]).nv.nv.nv.nv body.has-profile:not(.is-home):not(.a-conv):not(.cq-fiche) .frame{ background:var(--bande); }
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]):not(.scrolled) body.has-profile:not(.is-home):not(.a-conv):not(.cq-fiche) .frame .n-page > :is(.n-h,.n-ong){ background:none; }
+@media (max-width:999px){
+  html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]).nv.nv.nv.nv body.a-conv.has-profile:not(.cq-plein) .frame{ background:var(--bande); } html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]):not(.scrolled) body.a-conv.has-profile:not(.cq-plein) .frame .n-page > .n-h{ background:none; }
+  html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]):not(.scrolled) body.has-profile:not(.is-home):not(.a-conv):not(.cq-fiche) .frame .n-page > .n-ong{ background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--n-pan) 86%,transparent) 42%); }
+}
+
+/* ---- Le bas des pages ---- */
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) #ground{ background:var(--sc-s) 62% 100%/cover no-repeat; -webkit-mask-image:linear-gradient(transparent 0,#000 34%); mask-image:linear-gradient(transparent 0,#000 34%); } html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) #ground > *{ display:none; }
+@media (min-width:1000px){ html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) body.a-cartes #ground{ background:radial-gradient(380px 220px at 50% 0,var(--n-pan) 56%,transparent 100%),var(--sc-s) 62% 100%/cover no-repeat; } }
+
+/* ---- Le dos des cartes ---- */
+html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) .ch-dos{ background:var(--n-ac) var(--sc-c) 50% 50%/cover no-repeat; } html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) .ch-motif{ display:none; } html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]) .ch-dos::after{ inset:calc(var(--w) * .035); width:auto; height:auto; border-radius:calc(var(--w) * .045); box-shadow:inset 0 0 0 1.5px var(--th-fil); opacity:1; }
+html.nv[data-skin="samurai"] .ch-marque{ background:#C41E3A; --t:.36; left:32%; top:33.2%; }
+html.nv[data-skin="lofi"] .ch-marque{ background:#FFFFFF; --t:.40; left:30%; top:20%; }
+html.nv[data-skin="esth"] .ch-marque{ background:#E2357F; --t:.36; left:32%; top:31%; }
+html.nv[data-skin="ocean"] .ch-marque{ background:#FFFFFF; --t:.34; left:33%; top:32%; }
+
+/* ---- Coopô et Sombre : toujours des couleurs unies, mais des niveaux qui se voient ---- */
+html.nv[data-skin="defaut"]{ --n-fond:#EAEAEF; --n-b1:#F4F4F7; --n-b2:#E8E8ED; --n-champ:#F4F4F7; --n-trait:#DEDEE5; background:var(--n-fond) !important; }
+html.nv[data-skin="sombre"]{ --n-fond:#000000; --n-pan:#121215; --n-b1:#1D1D22; --n-b2:#2C2C33; --n-champ:#09090B; --n-trait:#303038; }
+html.nv:is([data-skin="defaut"],[data-skin="sombre"]) body{ background:none !important; }
+/* la barre du téléphone (heure, batterie) a le gris de la colonne quand on la voit (voir couleurSysteme) */
+html.nv[data-skin="defaut"] body.has-profile:not(.cq-plein){ --barre:234,234,239; } @media (min-width:1000px){ html.nv[data-skin="defaut"] body.has-profile{ --barre:234,234,239; } }
+/* la scène de l'accueil : la grande étincelle de Coopô, à peine plus claire que le fond, à la place du halo vert du bas */
+html.nv:is([data-skin="defaut"],[data-skin="sombre"]) .lb::before{ left:auto; right:-92px; top:-58px; bottom:auto; width:356px; height:356px; background:#fff; opacity:.055; -webkit-mask:var(--logo) center/contain no-repeat; mask:var(--logo) center/contain no-repeat; }
+html.nv[data-skin="defaut"] .lb{ --nuit:#0F0F11; } html.nv[data-skin="sombre"] .lb{ --nuit:#1B1B20; }
+@media (min-width:1000px){ html.nv:is([data-skin="defaut"],[data-skin="sombre"]) .lb::before{ right:-60px; top:-150px; width:640px; height:640px; } }
+/* le paquet de cartes : celle du dessus est pleine, les deux autres sont de l'autre couleur */
+html.nv[data-skin="sombre"] :is(.ch-t2,.ch-t3) .ch-dos{ background:#2C2C33; } html.nv[data-skin="sombre"] :is(.ch-t2,.ch-t3) :is(.ch-marque,.ch-motif){ background:#D4FF3F; }
+html.nv[data-skin="defaut"] :is(.ch-t2,.ch-t3) .ch-dos{ background:#2A2A2E; }
+/* ---- Les vignettes de la boutique et de l'inventaire : la colonne et ses trois icônes, un petit bout du vrai thème, et le panneau. --rang : sa bande dans l'image (l'ordre de PAID_SKINS) ---- */
+html.nv .shop-prev-th[data-th]{ position:relative; display:block; height:112px; padding:0; background:var(--a) url(themes/vignettes.webp?v=1) 66% calc(var(--rang) * 25%)/auto 500% no-repeat; }
+html.nv .shop-prev-th[data-th]::before{ content:""; position:absolute; z-index:1; left:7px; top:10px; width:10px; height:10px; border-radius:3px; background:#fff; box-shadow:0 16px 0 rgba(255,255,255,.6),0 32px 0 rgba(255,255,255,.6); }
+html.nv .shop-prev-th[data-th] .th-mock{ position:absolute; left:24px; right:0; bottom:0; width:auto; height:46px; padding:12px 12px 0; border-radius:9px 0 0 0; box-shadow:0 -1px 0 rgba(255,255,255,.35),0 -6px 18px rgba(0,0,0,.16); }
+html.nv .shop-prev-th[data-th="defaut"]{ background:linear-gradient(90deg,#EAEAEF 24px,#0F0F11 24px); } html.nv .shop-prev-th[data-th="sombre"]{ background:linear-gradient(90deg,#000 24px,#1B1B20 24px); }
+html.nv .shop-prev-th[data-th="defaut"]::before{ background:#141416; box-shadow:0 16px 0 rgba(20,20,22,.45),0 32px 0 rgba(20,20,22,.45); }
+html.nv .shop-prev-th[data-th="defaut"] .th-mock{ border-radius:0; background:#FFF; } html.nv .shop-prev-th[data-th="sombre"] .th-mock{ border-radius:0; background:#121215; box-shadow:none; }
+html.nv .shop-prev-th:is([data-th="defaut"],[data-th="sombre"])::after{ content:""; position:absolute; right:12px; top:14px; width:34px; height:34px; background:#D4FF3F; -webkit-mask:var(--logo) center/contain no-repeat; mask:var(--logo) center/contain no-repeat; }
+/* le pack : une bande de chaque thème */
+html.nv .shop-prev-pk.pk-th{ display:grid; grid-template-columns:repeat(5,1fr); gap:4px; padding:0; place-content:stretch; place-items:stretch; background:none; } html.nv .shop-prev-pk > .th-bande{ width:auto; height:132px; border-radius:8px; box-shadow:none; background:var(--a) url(themes/vignettes.webp?v=1) 66% calc(var(--rang) * 25%)/auto 500% no-repeat; }
+/* « Actif » est une réponse, pas un bouton éteint : il se lit */
+html.nv.nv .shop-card .shop-foot .btn:disabled{ opacity:1; }
+/* Samouraï : les petits textes gris se lisent aussi sur les vagues des conversations */
+html.nv[data-skin="samurai"]{ --n-mu:#5C4843; }
+/* tablette : la colonne passe devant le ciel */
+@media (min-width:640px) and (max-width:999px){ html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]).nv body.has-profile .cq{ background:rgba(var(--w-top),.52); } }
+/* Lo-fi : sa police descend plus bas, le bas des « g » et des « p » était rogné dans les titres. La boîte est un peu plus haute, le titre reste à sa place */
+html.nv[data-skin="lofi"] .n-h :is(h1,h2){ line-height:1.35; margin:-.1em 0; } html.nv[data-skin="lofi"] :is(.lb-e,.f-haut) b{ line-height:1.3; margin:-.05em 0; }
+/* vieux navigateur sans color-mix : le fond des onglets, en plus simple */
+@supports not (color:color-mix(in srgb,#000 50%,#fff)){ @media (max-width:999px){ html.nv.nv:is([data-skin="samurai"],[data-skin="lofi"],[data-skin="esth"],[data-skin="ocean"]):not(.scrolled) body.has-profile:not(.is-home):not(.a-conv):not(.cq-fiche) .frame .n-page > .n-ong{ background:linear-gradient(180deg,transparent,var(--n-pan) 60%); } } }
+</style><!-- fin coopo-paysages -->
 </head>
 <body>
 <!-- v75 — Avec la balise de sécurité de la page (Content-Security-Policy, en haut), Chrome ne regarde pas la suite d'avance : il demandait les fichiers du code un par un, chacun attendant le précédent.
      Annoncés ici, ils partent tous ensemble : sur une connexion mobile lente, le site est prêt en 3 s au lieu de 8,5. Mêmes fichiers, même ordre, même ?v= que les <script> plus bas (tests/coherence.js). -->
-<link rel="preload" as="script" href="js/ouverture.js?v=89"><link rel="preload" as="script" href="js/base.js?v=89"><link rel="preload" as="script" href="js/navigation.js?v=89"><link rel="preload" as="script" href="js/coque.js?v=89"><link rel="preload" as="script" href="js/bannieres.js?v=89"><link rel="preload" as="script" href="js/pages.js?v=89"><link rel="preload" as="script" href="js/fiche.js?v=89"><link rel="preload" as="script" href="js/accueil.js?v=89"><link rel="preload" as="script" href="js/themes.js?v=89"><link rel="preload" as="script" href="js/boutique.js?v=89"><link rel="preload" as="script" href="js/appareil.js?v=89"><link rel="preload" as="script" href="js/apparence.js?v=89"><link rel="preload" as="script" href="js/connexion.js?v=89"><link rel="preload" as="script" href="js/mates.js?v=89"><link rel="preload" as="script" href="js/cherche.js?v=89"><link rel="preload" as="script" href="js/messages.js?v=89"><link rel="preload" as="script" href="js/appels.js?v=89"><link rel="preload" as="script" href="js/medias.js?v=89"><link rel="preload" as="script" href="js/sessions-flammes.js?v=89"><link rel="preload" as="script" href="js/groupes.js?v=89"><link rel="preload" as="script" href="js/hype.js?v=89"><link rel="preload" as="script" href="js/communaute.js?v=89"><link rel="preload" as="script" href="js/pages-infos.js?v=89"><link rel="preload" as="script" href="js/firebase.js?v=89"><link rel="preload" as="script" href="js/demarrage.js?v=89">
+<link rel="preload" as="script" href="js/ouverture.js?v=90"><link rel="preload" as="script" href="js/base.js?v=90"><link rel="preload" as="script" href="js/navigation.js?v=90"><link rel="preload" as="script" href="js/coque.js?v=90"><link rel="preload" as="script" href="js/bannieres.js?v=90"><link rel="preload" as="script" href="js/pages.js?v=90"><link rel="preload" as="script" href="js/fiche.js?v=90"><link rel="preload" as="script" href="js/accueil.js?v=90"><link rel="preload" as="script" href="js/themes.js?v=90"><link rel="preload" as="script" href="js/boutique.js?v=90"><link rel="preload" as="script" href="js/appareil.js?v=90"><link rel="preload" as="script" href="js/apparence.js?v=90"><link rel="preload" as="script" href="js/connexion.js?v=90"><link rel="preload" as="script" href="js/mates.js?v=90"><link rel="preload" as="script" href="js/cherche.js?v=90"><link rel="preload" as="script" href="js/messages.js?v=90"><link rel="preload" as="script" href="js/appels.js?v=90"><link rel="preload" as="script" href="js/medias.js?v=90"><link rel="preload" as="script" href="js/sessions-flammes.js?v=90"><link rel="preload" as="script" href="js/groupes.js?v=90"><link rel="preload" as="script" href="js/hype.js?v=90"><link rel="preload" as="script" href="js/communaute.js?v=90"><link rel="preload" as="script" href="js/pages-infos.js?v=90"><link rel="preload" as="script" href="js/firebase.js?v=90"><link rel="preload" as="script" href="js/demarrage.js?v=90">
 <!-- L'écran d'ouverture : js/ouverture.js, chargé avant tout le reste, y dessine un des dix logos animés sur téléphone ou une des huit scènes sur ordinateur. Sans lui, le logo fixe reste affiché. -->
 <div id="splash" role="status" aria-live="polite">
   <svg class="sp-logo" viewBox="-23.5 -27 360 360" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" transform="translate(156.5 153) scale(.975) translate(-156.5 -153)" d="M 218.7417 19.1943 C 203.5353 13.5325, 185.6913 15.2392, 173.6353 23.5207 C 167.5507 27.8597, 163.1614 33.0621, 151.8856 49.9924 C 135.9535 73.5875, 134.6741 74.0035, 102.4917 64.5451 C 77.4312 57.3511, 70.4887 56.576, 56.632 59.7764 C 23.0082 67.6146, 1.117 109.1312, 15.8497 137.6134 C 21.7894 149.1256, 30.2827 155.4149, 56.3376 167.6864 C 78.0356 177.9043, 78.7212 179.9168, 69.4138 208.8377 C 62.2207 230.8965, 61.1296 236.3864, 61.9525 246.5611 C 65.1407 288.2389, 123.7862 304.662, 154.3929 272.4497 C 156.7857 269.9052, 163.0651 260.8289, 168.7115 251.849 C 184.8642 226.0718, 186.1936 225.5692, 213.1155 235.3391 C 239.7776 244.959, 248.046 246.0377, 262.6625 242.1212 C 294.5409 233.5062, 313.4107 190.8226, 296.6682 165.2215 C 290.841 156.3146, 284.1896 151.4351, 263.0282 140.4878 C 233.2529 125.26, 233.4493 125.7198, 246.1817 96.4668 C 253.9764 78.5659, 255.981 71.2939, 255.5874 62.1755 C 254.6772 43.7521, 240.6469 27.4534, 218.7417 19.1943 M 183.1581 102.2267 C 181.8885 103.2258, 178.1163 106.3595, 174.7172 109.2468 C 154.9462 125.8912, 141.3628 129.0185, 116.4219 122.8172 C 108.7401 120.9225, 106.8679 120.7653, 105.7081 122.1742 C 104.6349 123.633, 105.2875 124.7026, 111.7683 131.6775 C 129.8154 151.2191, 133.0998 162.9303, 128.1003 190.9898 C 125.5304 205.4409, 126.3964 205.9409, 137.6765 196.4032 C 158.5074 178.5231, 169.3856 175.6815, 197.2817 181.1641 C 211.223 184.017, 212.5426 182.9313, 205.2092 175.2333 C 183.7882 152.9355, 179.9878 140.118, 185.7971 111.2559 C 187.7624 101.6519, 186.9304 99.093, 183.1581 102.2267"/></svg>
   <div class="sp-ecran" id="sp-ecran" aria-hidden="true"></div>
   <div class="sp-txt"><p id="sp-tip"></p><p id="sp-msg">Chargement…</p></div>
 </div>
-<script src="js/ouverture.js?v=89"></script>
+<script src="js/ouverture.js?v=90"></script>
 <script>/* garde-fou (il ne dépend d'aucun fichier) : un fichier de js/ n'arrive pas, le navigateur est trop vieux pour le lire, ou rien n'a démarré au bout de 12 secondes → un message et un bouton, jamais une page vide.
    Chaque fichier est indispensable, sauf ouverture.js (le dessin de cet écran). Si le site finit par arriver, le message s'en va tout seul ; si le réseau revient, la page se recharge.
    tard : une seconde et demie après, une page restée vide compte aussi (elle peut l'être un court instant : redirection vers la connexion). */
@@ -4119,29 +4218,29 @@ addEventListener('online',function(){if(p)location.reload();});})();</script>
 
 <!-- v22 — Le code du site est dans js/ : ces fichiers sont chargés dans cet ordre et se partagent tout ce qu'ils déclarent.
      ?v=77 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
-<script src="js/base.js?v=89"></script>
-<script src="js/navigation.js?v=89"></script>
-<script src="js/coque.js?v=89"></script>
-<script src="js/bannieres.js?v=89"></script>
-<script src="js/pages.js?v=89"></script>
-<script src="js/fiche.js?v=89"></script>
-<script src="js/accueil.js?v=89"></script>
-<script src="js/themes.js?v=89"></script>
-<script src="js/boutique.js?v=89"></script>
-<script src="js/appareil.js?v=89"></script>
-<script src="js/apparence.js?v=89"></script>
-<script src="js/connexion.js?v=89"></script>
-<script src="js/mates.js?v=89"></script>
-<script src="js/cherche.js?v=89"></script>
-<script src="js/messages.js?v=89"></script>
-<script src="js/appels.js?v=89"></script>
-<script src="js/medias.js?v=89"></script>
-<script src="js/sessions-flammes.js?v=89"></script>
-<script src="js/groupes.js?v=89"></script>
-<script src="js/hype.js?v=89"></script>
-<script src="js/communaute.js?v=89"></script>
-<script src="js/pages-infos.js?v=89"></script>
-<script src="js/firebase.js?v=89"></script>
-<script src="js/demarrage.js?v=89"></script>
+<script src="js/base.js?v=90"></script>
+<script src="js/navigation.js?v=90"></script>
+<script src="js/coque.js?v=90"></script>
+<script src="js/bannieres.js?v=90"></script>
+<script src="js/pages.js?v=90"></script>
+<script src="js/fiche.js?v=90"></script>
+<script src="js/accueil.js?v=90"></script>
+<script src="js/themes.js?v=90"></script>
+<script src="js/boutique.js?v=90"></script>
+<script src="js/appareil.js?v=90"></script>
+<script src="js/apparence.js?v=90"></script>
+<script src="js/connexion.js?v=90"></script>
+<script src="js/mates.js?v=90"></script>
+<script src="js/cherche.js?v=90"></script>
+<script src="js/messages.js?v=90"></script>
+<script src="js/appels.js?v=90"></script>
+<script src="js/medias.js?v=90"></script>
+<script src="js/sessions-flammes.js?v=90"></script>
+<script src="js/groupes.js?v=90"></script>
+<script src="js/hype.js?v=90"></script>
+<script src="js/communaute.js?v=90"></script>
+<script src="js/pages-infos.js?v=90"></script>
+<script src="js/firebase.js?v=90"></script>
+<script src="js/demarrage.js?v=90"></script>
 </body>
 </html>
