@@ -2,7 +2,7 @@
 // Défaut de la version 68 : la liste des messages restait bloquée (« overflow:hidden »). Un défilement fait par programme (scrollTop) ne le voit pas :
 // il faut envoyer un vrai geste au navigateur, comme ici.
 const { launch, seed, open, nav, mkSeed } = require('./lib');
-const PAGES = ['accueil', 'messages', 'matchs', 'salons/g1', 'notifications', 'recherche', 'parametres', 'parametres/profil', 'profil', 'profil/modifier', 'joueur/a02', 'groupes/communautes', 'groupes/sessions', 'groupes/tournois', 'boutique', 'boutique/plaques', 'inventaire', 'aide', 'cgu', 'messages/a02', 'groupe/g1'];
+const PAGES = ['accueil', 'messages', 'matchs/liste', 'salons/g1', 'notifications', 'recherche', 'parametres', 'parametres/profil', 'profil', 'profil/modifier', 'joueur/a02', 'groupes/communautes', 'groupes/sessions', 'groupes/tournois', 'boutique', 'boutique/plaques', 'inventaire', 'aide', 'cgu', 'messages/a02', 'groupe/g1'];
 (async () => {
   let ko = 0; const L = []; const ok = (c, m, x) => { if (!c) ko++; L.push((c ? '✓ ' : '✗ ') + m + (c ? '' : ' → ' + JSON.stringify(x))); };
   const mk = () => { const sd = mkSeed(), db = sd.db, now = Date.now();   // 16 mates, une longue discussion, un groupe rempli

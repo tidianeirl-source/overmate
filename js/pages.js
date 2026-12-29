@@ -293,24 +293,27 @@ function needProfile(title){
   <p class="muted">Tes jeux, horaires et style servent à calculer ta compatibilité avec chaque joueur.</p><a class="btn btn-ac" href="#/profil">Créer mon profil</a>${S.auth?'':'<a class="linkbtn" href="#/connexion">J\'ai déjà un compte</a>'}</div></div>`;
 }
 let shown=12;
-function viewMatches(){
-  if(dataPending()) return loadingView('Mes matchs');
-  if(!S.me) return needProfile('Mes matchs');
-  if(DB.live&&DB._loaded) DB.refreshPlayers().then(ch=>{ if(ch&&location.hash==='#/matchs') refreshAfterData(); }).catch(()=>{});
-  if(!S.me.dob){ app.innerHTML=`<div class="wrap page"><div class="page-head"><h2>Mes matchs</h2></div><div class="empty"><h3>Ajoute ta date de naissance</h3><p class="muted">Elle sert à te proposer les bons joueurs. Elle n'est jamais affichée.</p><a class="btn btn-ac" href="#/profil">Compléter mon profil</a></div></div>`; return; }
+// v89 — L'onglet (#/matchs) s'ouvre sur « Chercher un mate » : chEntree, dans js/cherche.js. Ici, la liste des plus compatibles (#/matchs/liste), derrière son petit bouton.
+function viewMatches(quoi){
+  if(quoi!=='liste') return chEntree();
+  if(dataPending()) return loadingView('Tes matchs');
+  if(!S.me) return needProfile('Tes matchs');
+  if(DB.live&&DB._loaded) DB.refreshPlayers().then(ch=>{ if(ch&&location.hash===CH_LISTE) refreshAfterData(); }).catch(()=>{});
+  if(!S.me.dob){ app.innerHTML=chDate(nHaut('Tes matchs',{ret:'#/matchs',pc:true})); return; }
   const onlineNow=ranked().filter(({p})=>isOnline(p));
   let r=ranked(); if(S.sort==='online') r=[...r].sort((a,b)=>(isOnline(b.p)-isOnline(a.p))||(b.c.pct-a.c.pct));
-  app.innerHTML=`<div class="wrap page n-page n-large">${nHaut('Matchs',{ret:false,act:`<a class="n-rond" href="#/recherche" aria-label="Chercher un joueur" title="Chercher un joueur">${NI.cherche}</a>`})}<div class="n-corps">
-    ${profileNudge()}${r.length?chBouton():''}
+  app.innerHTML=`<div class="wrap page n-page n-large">${nHaut('Tes matchs',{ret:'#/matchs',pc:true,act:`<a class="n-rond" href="#/recherche" aria-label="Chercher un joueur" title="Chercher un joueur">${NI.cherche}</a>`})}<div class="n-corps">
+    ${profileNudge()}
     ${r.length>1?`<div class="n-filtres" role="group" aria-label="Trier"><button type="button" class="n-f" data-sort="compat" aria-pressed="${S.sort!=='online'}">Compatibilité</button><button type="button" class="n-f" data-sort="online" aria-pressed="${S.sort==='online'}">En ligne d'abord</button></div>`:''}
     ${onlineNow.length?`<div class="n-t"><span>En ligne maintenant</span></div><div class="n-bande">${onlineNow.slice(0,12).map(({p,c})=>`<a href="#/joueur/${p.id}"><span class="n-ph">${avatar(p,56)}<i></i></span><b>${esc(p.name)}</b><small>${c.pct} %</small></a>`).join('')}</div>`:''}
     ${r.length?`<div class="n-t"><span>${r.length} joueur${r.length>1?'s':''} pour toi</span></div>`:`<div class="n-vide"><h3>Coopô vient d'ouvrir</h3><p>Les premiers joueurs arrivent. Partage le site à tes amis : dès qu'un joueur compatible s'inscrit, il apparaît ici.</p><button class="btn btn-ac" type="button" id="ref-share">Inviter mes amis</button></div>`}
     <div class="n-lignes n-grille">${r.slice(0,shown).map((m,i)=>mJoueur(m,i)).join('')}</div>
     ${r.length>shown?'<button class="n-pil n-suite" id="more">Voir plus de joueurs</button>':''}</div></div>`;
-  document.getElementById('more')?.addEventListener('click',()=>{ shown+=12; viewMatches(); animateAfterRender(); });
-  app.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{ S.sort=b.dataset.sort; save(); viewMatches(); animateAfterRender(); });
-  onboarding();
+  document.getElementById('more')?.addEventListener('click',()=>{ shown+=12; viewMatches('liste'); animateAfterRender(); });
+  app.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{ S.sort=b.dataset.sort; save(); viewMatches('liste'); animateAfterRender(); });
 }
+// Le joueur qu'on regardait n'est plus visible (bloqué, signalé) : on retrouve la liste si l'on en venait, sinon l'onglet
+const matchsAvant = () => FIL.avant[FIL.avant.length-1]===CH_LISTE?CH_LISTE:'#/matchs';
 
 /* ----- Recherche ----- */
 const F={q:'',game:'',level:'',platform:'',hour:'',style:'',lang:'',country:'',online:false,min:0,shown:24};   // shown : nombre de cartes affichées (pagination)
@@ -402,11 +405,11 @@ function reportDialog(p,after){ modal(`<h3>Signaler ${esc(p.name)}</h3><p class=
     <div class="radio-list">${['Comportement toxique ou harcèlement','Contenu inapproprié','Faux profil ou usurpation','Arnaque','Adulte qui contacte un mineur','Autre'].map((r,i)=>`<label><input type="radio" name="rr" value="${r}" ${i?'':'checked'}> ${r}</label>`).join('')}</div>
     <textarea id="rtxt" rows="3" placeholder="Détails (facultatif)" maxlength="500"></textarea>
     <div class="dlg-actions"><button class="btn btn-ghost" data-close>Annuler</button><button class="btn btn-ac" id="rsend">Envoyer le signalement</button></div>`,
-    d=>d.querySelector('#rsend').onclick=()=>{ submitReport(p.id,d.querySelector('[name=rr]:checked').value,d.querySelector('#rtxt').value); d.close(); toast('Signalement envoyé'); if(after) after(); else if(S.hidden.includes(p.id)) navRemplace('#/matchs'); }); }
+    d=>d.querySelector('#rsend').onclick=()=>{ submitReport(p.id,d.querySelector('[name=rr]:checked').value,d.querySelector('#rtxt').value); d.close(); toast('Signalement envoyé'); if(after) after(); else if(S.hidden.includes(p.id)) navRemplace(matchsAvant()); }); }
 // Bloquer un joueur : depuis son profil, et depuis le menu d'une conversation dans la liste (v25)
 function blockDialog(p,after){ modal(`<h3>Bloquer ${esc(p.name)} ?</h3><p class="muted">Tu ne verras plus son profil, ${esc(p.name)} ne pourra plus te contacter et sera retiré de tes mates. Tu peux le débloquer dans les paramètres.</p>
     <div class="dlg-actions"><button class="btn btn-ghost" data-close>Annuler</button><button class="btn btn-danger" id="bok">Bloquer</button></div>`,
-    d=>d.querySelector('#bok').onclick=()=>{ if(!S.blocked.includes(p.id)) S.blocked.push(p.id); removeRequest(p.id); save(); DB.saveBlock(p.id,true); d.close(); toast(`${p.name} est bloqué`); if(after) after(); else navRemplace('#/matchs'); }); }
+    d=>d.querySelector('#bok').onclick=()=>{ if(!S.blocked.includes(p.id)) S.blocked.push(p.id); removeRequest(p.id); save(); DB.saveBlock(p.id,true); d.close(); toast(`${p.name} est bloqué`); if(after) after(); else navRemplace(matchsAvant()); }); }
 
 /* ----- Paramètres ----- */
 /* E-mail non vérifié (comptes créés avec e-mail + mot de passe) : on propose de renvoyer le lien de vérification */

@@ -1,7 +1,7 @@
 // Vérifie les thèmes Coopô et Sombre en couleurs unies : toutes les pages, téléphone et ordinateur, contrastes, débordements, erreurs
 const { launch, seed, open, nav, mkSeed, overflow } = require('./lib');
 const W = Number(process.env.W || 360), H = W > 800 ? 800 : 740, TAG = process.env.TAG || ('uc' + W);
-const PAGES = (process.env.PAGES || 'accueil,matchs,recherche,messages,messages/a03,groupes,profil,boutique,inventaire,parametres,aide,joueur/a03,joueur/a02').split(',');
+const PAGES = (process.env.PAGES || 'accueil,matchs,matchs/liste,recherche,messages,messages/a03,groupes,profil,boutique,inventaire,parametres,aide,joueur/a03,joueur/a02').split(',');
 const FALSE_POS = /span\.av |span\.badge |tb-badge|eFootball|demande de mate|message non lu/;
 (async () => {
   const { browser, page, log } = await launch(W > 800 ? { width: W, height: H, dsf: 1 } : { width: W, height: H, mobile: true, touch: true, dsf: 1 });

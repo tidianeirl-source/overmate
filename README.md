@@ -13,7 +13,7 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/navigation.js` | `route()` qui affiche chaque page (une page qui plante laisse sa place à un message, les menus et les messages continuent), glissement du doigt pour revenir en arrière, animations après affichage. |
 | `js/coque.js` | Ce qui entoure les pages : la colonne de gauche (téléphone) ou les onglets du haut (ordinateur), le profil et la cloche en bas, les menus de la fusée et du « + », le haut des pages, la page des notifications. |
 | `js/bannieres.js` | La bannière d'un profil (un dessin, une couleur ou une image du joueur), la couleur de sa fiche, et la feuille « Ta bannière » pour choisir la sienne (`setBan`). |
-| `js/pages.js` | Mon profil, matchs, recherche, réglages (`viewSettings` : une rubrique par adresse `#/parametres/<rubrique>`). |
+| `js/pages.js` | Mon profil, la liste des plus compatibles (`#/matchs/liste`), recherche, réglages (`viewSettings` : une rubrique par adresse `#/parametres/<rubrique>`). |
 | `js/fiche.js` | La fiche d'un joueur (`#/joueur/<id>`) : tout son profil, mes notes, sa plaque, les actions. Sur téléphone, une feuille qui monte du bas et qu'on tire pour la fermer. |
 | `js/accueil.js` | L'accueil, « le lobby » (`#/accueil`) : mes cartes, celle que je touche remplit la scène, « Je suis dispo » ; dessous, ce qui m'attend, des joueurs, mes groupes, le tournoi et « À la une ». Il suit en direct (`lbMaj`). |
 | `js/themes.js` | Illustrations, effets animés, décor derrière l'appli, thème Lotus (carpes koï). |
@@ -22,7 +22,7 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/apparence.js` | Polices des thèmes, changement de thème (`applySkin`), fond des conversations. |
 | `js/connexion.js` | Connexion Google et e-mail (Firebase Authentication), inscription ; dit à l'écran d'ouverture quand le site est prêt (`splashSync`). |
 | `js/mates.js` | Langues, rangs des jeux, demandes de mate, mates épinglés, notifications. |
-| `js/cherche.js` | « Chercher un mate » (`#/chercher`) : les cartes des joueurs se retournent, la dernière est celle du meilleur mate. |
+| `js/cherche.js` | L'onglet Matchs (`#/matchs`) : un paquet de cartes et un bouton. « Chercher un mate » (`#/chercher`) : les cartes des joueurs se retournent, la dernière est celle du meilleur mate ; un petit bouton ouvre ensuite la liste. |
 | `js/messages.js` | Messages privés, « Vu » et « écrit… », historique des appels. |
 | `js/appels.js` | Appels vocaux, sonnerie, haut-parleur. |
 | `js/medias.js` | Photos, stickers, messages vocaux, modifier ou supprimer un message, réactions. |

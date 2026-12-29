@@ -8,7 +8,7 @@
 const { launch, seed, open, nav, mkSeed } = require('./lib');
 const out = []; const ok = (n, c, x) => out.push((c ? 'OK   ' : 'ÉCHEC') + ' ' + n + (x !== undefined && !c ? ' → ' + JSON.stringify(x).slice(0, 700) : ''));
 const SKINS = ['defaut', 'sombre', 'samurai', 'soft', 'lofi', 'esth', 'ocean'];
-const PAGES = ['accueil', 'matchs', 'groupes', 'groupes/annonces', 'messages', 'messages/a03', 'groupe/g3', 'boutique', 'profil', 'joueur/a03', 'parametres'];
+const PAGES = ['accueil', 'matchs', 'matchs/liste', 'groupes', 'groupes/annonces', 'messages', 'messages/a03', 'groupe/g3', 'boutique', 'profil', 'joueur/a03', 'parametres'];
 // mesure, dans la page : le coin (en px) de chaque élément visible ; « pilule » = coin au moins égal à la moitié de la hauteur
 const SWEEP = () => {
   const px = e => { const v = getComputedStyle(e).borderTopLeftRadius; return /%/.test(v) ? { pct: parseFloat(v) } : { px: parseFloat(v) || 0 }; };

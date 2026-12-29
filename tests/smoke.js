@@ -7,7 +7,7 @@ const { launch, seed, open, nav, mkSeed } = require('./lib');
   const a = await page.evaluate(() => ({ route: typeof route, DB: typeof DB, hash: location.hash, app: document.getElementById('app').children.length, splash: document.documentElement.classList.contains('splash-on') }));
   await page.evaluate(() => window.__mock.signIn('a01@test.ci')); await page.waitForTimeout(2600);
   await page.evaluate(() => { const d = document.getElementById('dlg'); if (d.open) d.close(); });
-  for (const h of ['accueil', 'matchs', 'messages', 'groupe', 'profil', 'groupes']) await nav(page, h, 500);
+  for (const h of ['accueil', 'matchs', 'matchs/liste', 'messages', 'groupe', 'profil', 'groupes']) await nav(page, h, 500);
   const b = await page.evaluate(() => ({ hash: location.hash, tabs: [...document.querySelectorAll('#tabbar a')].map(x => x.dataset.nav).join(), splash: document.documentElement.classList.contains('splash-on') }));
   console.log('fichiers chargés :', loaded.length, loaded.filter(x => !/ 200$/.test(x)));
   console.log('avant connexion :', JSON.stringify(a)); console.log('après :', JSON.stringify(b));

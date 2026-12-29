@@ -79,7 +79,7 @@ const ESSAIS = [
   ['moins d\'animations', { ...TEL, motion: false, pay: serveur(NOUVEAU) }, db => { db['profiles/a05'].plate = 'koi'; }, async (page, n, r) => { await nav(page, 'messages/a05', 900); await nav(page, 'boutique/plaques', 1500); ok(r.images.includes('koi.webp') && !r.images.some(x => /avif/.test(x)), `${n} : pareil quand le téléphone demande moins de mouvement`, r.images); }],
   ['ordinateur', { ...PC, pay: serveur(NOUVEAU) }, db => { db['profiles/a05'].plate = 'galaxie'; }, async (page, n, r) => {
     await nav(page, 'boutique/plaques', 1200); const c = await cartes(page); ok(Object.keys(c.prix).length === 13 && c.rayons.length === 4, `${n} : la même boutique`, c); await page.screenshot({ path: 'shots/boutique-pc.png' }); const o = await overflow(page); ok(!o.bad.length, `${n} : rien ne dépasse`, o);
-    await nav(page, 'matchs', 900); const sel = '.n-l[href="#/joueur/a05"]'; if (await page.locator(sel).count()) { await page.mouse.move(5, 5); r.images.length = 0; await page.locator(sel).first().hover(); await page.waitForTimeout(700); const a = await anime(page, sel); ok(a && a.fixe === 'galaxie' && a.bouge, `${n} : la plaque d'une ligne bouge quand la souris passe dessus`, a); }
+    await nav(page, 'matchs/liste', 900); const sel = '.n-l[href="#/joueur/a05"]'; if (await page.locator(sel).count()) { await page.mouse.move(5, 5); r.images.length = 0; await page.locator(sel).first().hover(); await page.waitForTimeout(700); const a = await anime(page, sel); ok(a && a.fixe === 'galaxie' && a.bouge, `${n} : la plaque d'une ligne bouge quand la souris passe dessus`, a); }
   }],
 ];
 const demandes = [], changes = [];
