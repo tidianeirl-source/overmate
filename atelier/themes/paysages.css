@@ -31,6 +31,8 @@ html[data-skin="ocean"]{ --sc:url(themes/ocean-p.webp?v=1); --sc-t:url(themes/oc
 § .lb.toi::after{ opacity:0; }
 @media (min-width:1000px){ § .lb::before{ left:-9px; top:-57px; } }
 §.nv .home .lb .n-h{ min-height:var(--lb-ht); }
+/* dans les sept thèmes : le décor est plus grand que la scène, qui le coupe sans pouvoir défiler. Avec overflow:hidden seul, une touche du clavier ou un lecteur d'écran peut faire glisser le contenu */
+@supports (contain:paint){ html.nv .lb{ overflow:visible; contain:paint; } }
 /* très grand écran : le paysage remonte, pour que l'horizon reste au-dessus de « Prêt à jouer ? » (il est à 45 % de la hauteur de l'image) */
 @media (min-width:1000px){ §{ --lb-ht:clamp(96px,15vh,150px); --sc-y:min(0px,calc(480px - 45vh),calc(480px - 22.5vw)); --fr:57px; --fen0:min(530px,calc(var(--py-h) * .54 + var(--sc-y))); --fen1:calc(var(--fen0) + 100px); } }   /* la fenêtre s'arrête toujours avant le bas de la scène */
 /* tablette debout : le paysage a une hauteur fixe, pour la même raison, puis il se fond dans la couleur du thème */
