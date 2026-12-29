@@ -15,7 +15,7 @@ async function setup(skin) {
   await page.evaluate(s => { const d = document.getElementById('dlg'); if (d.open) d.close(); S.owned = { pack: true }; setLite(false); applySkin(s); route(); }, skin); await page.waitForTimeout(500);
   return { browser, page, log };
 }
-// enregistre, image par image, ce qu'on voit pendant 1,8 s après avoir touché « Matchs »
+// enregistre, image par image, ce qu'on voit pendant 1,8 s après avoir touché la liste des matchs
 const film = page => page.evaluate(() => new Promise(res => {
   const t0 = performance.now(), fr = []; let redrawAt = null;
   const mo = new MutationObserver(() => { if (fr.length && !app.querySelector('[data-mark]') && redrawAt == null) redrawAt = Math.round(performance.now() - t0); });
@@ -24,7 +24,7 @@ const film = page => page.evaluate(() => new Promise(res => {
       fr.push({ t, mark: !!app.querySelector('[data-mark]'), page: f ? +(+getComputedStyle(f).opacity).toFixed(2) : null, card: card ? +(+getComputedStyle(card).opacity).toFixed(2) : null, ring: ring ? parseInt(ring.firstChild.nodeValue) : null, target: ring ? +ring.parentElement.dataset.count : null });
       if (t < 1800) requestAnimationFrame(step); else { mo.disconnect(); res({ fr, redrawAt }); } };
     requestAnimationFrame(step); }, { once: true });
-  location.hash = '#/matchs';
+  location.hash = '#/matchs/liste';
 }));
 (async () => {
   for (const skin of SKINS) {
@@ -56,7 +56,7 @@ const film = page => page.evaluate(() => new Promise(res => {
     ok(`${skin} · redessinée plus tard : tout est déjà en place dès la première image`, late.redrawn && late.page === 1 && late.card === 1 && late.ring === late.target && late.running === 0, late);
     // 4. en changeant vraiment de page, les entrées se jouent toujours
     await nav(page, 'groupes', 900);
-    const fresh = await page.evaluate(() => new Promise(res => { location.hash = '#/matchs'; requestAnimationFrame(() => requestAnimationFrame(() => { const c = app.querySelector('.n-j'), ring = app.querySelector('.mcard .ring[data-count] span'); res({ card: c ? +getComputedStyle(c).opacity : null, ring: ring ? parseInt(ring.firstChild.nodeValue) : null, anims: app.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length }); })); }));
+    const fresh = await page.evaluate(() => new Promise(res => { location.hash = '#/matchs/liste'; requestAnimationFrame(() => requestAnimationFrame(() => { const c = app.querySelector('.n-j'), ring = app.querySelector('.mcard .ring[data-count] span'); res({ card: c ? +getComputedStyle(c).opacity : null, ring: ring ? parseInt(ring.firstChild.nodeValue) : null, anims: app.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length }); })); }));
     ok(`${skin} · en arrivant sur une page : elle arrive en fondu (v68 : les lignes arrivent avec elle)`, fresh.card !== null && fresh.anims > 0, fresh);
     ok(`${skin} · erreurs JS`, !log.errors.length, log.errors);
     await browser.close();

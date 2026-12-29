@@ -34,7 +34,7 @@ const W = +(process.env.W || 360), H = +(process.env.H || 740), SHOT = process.e
   await ev(() => window.__mock.signIn('a01@test.ci')); await page.waitForTimeout(2600); await closeDlg();
   await step('adulte : les 13-17 ans sont visibles', async () => { const r = await ev(() => ({ n: visible().length, minors: visible().filter(p => p.ageGroup === 'minor').length }));
     check(r.minors >= 7, `les 13-17 ans apparaissent (${r.minors} sur ${r.n})`); });
-  await step('adulte : matchs', () => nav(page, 'matchs'), 600);
+  await step('adulte : matchs', async () => { await nav(page, 'matchs'); await nav(page, 'matchs/liste'); }, 600);
   await step('adulte : profil d\'un 13-17 ans (pas mate)', async () => { await nav(page, 'joueur/k05', 600);
     const r = await ev(() => ({ btn: !!document.getElementById('mate'), hint: (document.querySelector('.pp-minor') || {}).textContent || '', tag: document.getElementById('pp-games').textContent }));
     check(!r.btn, 'pas de bouton « Envoyer une demande de mate »'); check(/moins de 18 ans/.test(r.hint), 'phrase « c\'est lui qui peut t\'envoyer une demande »');

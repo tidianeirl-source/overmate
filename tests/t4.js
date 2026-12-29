@@ -10,7 +10,7 @@ const SHOT = process.env.SHOT || '';
   await seed(page, sd.db, sd.users);
   await open(page, '', 600); await page.evaluate(() => window.__mock.signIn('a01@test.ci')); await page.waitForTimeout(1200);
   const themes = (process.env.THEMES || 'defaut,sombre,samurai,soft,lofi,esth,awale,ocean,menthe,prunier').split(',');
-  const pages = (process.env.PAGES || 'accueil,matchs,recherche,joueur/a03,groupes,messages,messages/a03,profil,parametres').split(',');
+  const pages = (process.env.PAGES || 'accueil,matchs,matchs/liste,recherche,joueur/a03,groupes,messages,messages/a03,profil,parametres').split(',');
   const scan = () => page.evaluate(() => {
     const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
     const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[,\s\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
@@ -47,12 +47,12 @@ const SHOT = process.env.SHOT || '';
     await page.evaluate(t => { applySkin(t); route(); }, th); await page.waitForTimeout(250);
     const got = await page.evaluate(() => document.documentElement.dataset.skin); const agg = {}; const ov = [];
     for (const pg of pages) { await nav(page, pg, 300); const b = await scan(); for (const k in b) { if (!agg[k]) agg[k] = { ...b[k], pages: [] }; agg[k].pages.push(pg.split('/')[0]); } const o = await overflow(page); if (o.scrollW > o.w + 1 || o.bad.length) ov.push([pg, o.scrollW, o.bad.slice(0, 3)]);
-      if (SHOT && ['accueil', 'matchs', 'joueur/a03', 'parametres'].includes(pg)) await page.screenshot({ path: `${SHOT}/th-${th}-${pg.replace(/\W+/g, '_')}.png` }); }
+      if (SHOT && ['accueil', 'matchs', 'matchs/liste', 'joueur/a03', 'parametres'].includes(pg)) await page.screenshot({ path: `${SHOT}/th-${th}-${pg.replace(/\W+/g, '_')}.png` }); }
     const rows = Object.entries(agg).sort((a, b) => a[1].ratio - b[1].ratio);
     console.log(`── ${th}${got !== th ? ' (⚠ appliqué: ' + got + ')' : ''} : ${rows.length} contrastes faibles, ${ov.length} débordements`);
     rows.slice(0, +(process.env.TOP || 8)).forEach(([k, v]) => console.log(`   ${v.ratio} (min ${v.need}) ${k}  txt="${v.txt}" fg ${v.fg} / bg ${v.bg} ${v.size}px [${[...new Set(v.pages)].join(',')}]`));
     ov.forEach(o => console.log('   débordement', JSON.stringify(o)));
   }
-  const e = log.errors, c = log.console.filter(x => !/Service Worker/.test(x)); if (e.length || c.length) console.log('⚠ erreurs', JSON.stringify({ e, c }).slice(0, 800));
+  const e = log.errors, c = log.console.filter(x => !/Service Worker|preloaded using link preload/.test(x)); /* le faux Firebase ne se sert pas des fichiers préparés : le navigateur le dit quand l'essai dure longtemps */ if (e.length || c.length) console.log('⚠ erreurs', JSON.stringify({ e, c }).slice(0, 800));
   await browser.close();
 })().catch(e => { console.error('TEST FAIL', e); process.exit(1); });

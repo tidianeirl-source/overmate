@@ -196,7 +196,7 @@ function sendRequest(p){
   // v73 — pas enregistrée (limite de 20 par jour, coupure) : la demande ne s'affiche plus comme envoyée
   DB.saveRequest(r).then(ok=>{ if(ok!==false||!S.requests.includes(r)) return; S.requests=S.requests.filter(x=>x!==r); save(); if(location.hash==='#/joueur/'+p.id) route(); else{ chMaj(); lbMaj(0); } });
   if(!AUTH_LIVE) setTimeout(()=>{ const q=reqWith(p.id); if(!q||q.status!=='pending') return;
-    if(Math.random()<.85){ q.status='accepted'; save(); notify({type:'accepted',from:p.id,text:`${p.name} a accepté ta demande de mate 🎉`}); if(location.hash==='#/joueur/'+p.id||location.hash==='#/matchs') route(); } }, 5000+Math.random()*8000);
+    if(Math.random()<.85){ q.status='accepted'; save(); notify({type:'accepted',from:p.id,text:`${p.name} a accepté ta demande de mate 🎉`}); if(location.hash==='#/joueur/'+p.id||location.hash===CH_LISTE) route(); } }, 5000+Math.random()*8000);
 }
 function answerRequest(id,accept){
   const q=reqWith(id); if(!q) return; const p=PLAYERS.find(x=>x.id===id);
@@ -211,7 +211,7 @@ function demoScheduleIncoming(){
   setTimeout(()=>{ if(!S.me) return; const c=ranked().filter(({p})=>!reqWith(p.id)&&(!crossAge(p)||minorP(p)))[0]; if(!c) return;   // jamais une demande d'un adulte vers un 13-17 ans
     S.requests.push({id:'r'+Date.now(),from:c.p.id,to:'me',status:'pending',at:Date.now()}); save();
     notify({type:'request',from:c.p.id,text:`${c.p.name} veut devenir ton mate`});
-    if(location.hash==='#/joueur/'+c.p.id||location.hash==='#/matchs') route(); }, 20000);
+    if(location.hash==='#/joueur/'+c.p.id||location.hash===CH_LISTE) route(); }, 20000);
 }
 
 /* ---- Notifications ---- */

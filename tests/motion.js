@@ -12,7 +12,7 @@ const { launch, seed, open, nav, overflow, mkSeed } = require('./lib');
   await page.evaluate(() => setLite(false)); await page.waitForTimeout(300);
   console.log('léger:', await page.evaluate(() => document.documentElement.classList.contains('lite')), 'mouvement réduit:', await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches));
   for (const sk of (process.env.THEMES || 'defaut,samurai,esth').split(',')) { await page.evaluate(s => { applySkin(s); route(); }, sk); await page.waitForTimeout(500);
-    for (const pg of ['accueil', 'matchs', 'groupes', 'profil', 'messages/a03', 'parametres']) { await nav(page, pg, 900);
+    for (const pg of ['accueil', 'matchs', 'matchs/liste', 'groupes', 'profil', 'messages/a03', 'parametres']) { await nav(page, pg, 900);
       await page.screenshot({ path: `shots/mo-${sk}-${W}-${pg.replace(/\W+/g, '_')}.png` });
       // on descend par écrans : chaque bloc .reveal doit devenir visible
       const h = await page.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < h; y += Math.round(H * .7)) { await page.evaluate(v => window.scrollTo(0, v), y); await page.waitForTimeout(260); }

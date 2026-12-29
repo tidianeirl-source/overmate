@@ -27,7 +27,7 @@ function viewHelp(){
     <section class="panel"><h3>Comment ça marche</h3><ol class="steps">
       <li><b>Crée ton compte</b><span>Avec Google ou un e-mail. Il faut avoir au moins ${CONFIG.minAge} ans.</span></li>
       <li><b>Renseigne ton profil</b><span>Jeux, rang, horaires, jours, style, plateforme, langue.</span></li>
-      <li><b>Découvre tes matchs</b><span>Les joueurs les plus compatibles s'affichent en premier, les joueurs en ligne sont mis en avant.</span></li>
+      <li><b>Cherche un mate</b><span>Dans l'onglet Matchs, un bouton sort la carte du joueur le plus compatible avec toi. La liste des plus compatibles est juste à côté.</span></li>
       <li><b>Envoie une demande de mate</b><span>S'il accepte, vous pouvez discuter et jouer ensemble. Tu peux aussi rejoindre un groupe.</span></li></ol></section>
     <section class="panel" style="margin-top:16px"><h3>Questions fréquentes</h3><div class="faq">${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
     <section class="panel help-contact" style="margin-top:16px"><h3>Un souci ? Écris-nous</h3><p class="muted">Un bouton qui ne marche pas, une page qui s'affiche mal, une question sur ton compte : la modération lit chaque message.</p>
@@ -89,11 +89,11 @@ function viewOnboard(){
   app.innerHTML=`<div class="wrap page n-page onboard">
     <div class="ob-head"><span class="wl-logo">${LOGO}</span>
       <h2>${step===1?'Bienvenue sur Coopô':'Dernière question'}</h2>
-      <p>${step===1?'Deux questions et tu vois tes matchs.':'On s\'en sert pour te proposer les bons joueurs.'}</p>
+      <p>${step===1?'Deux questions et tu peux chercher un mate.':'On s\'en sert pour te proposer les bons joueurs.'}</p>
       ${S.auth?`<p class="muted" style="font-size:13px">Connecté : ${esc(S.auth.email||S.auth.name||'')} · <button class="linklike" type="button" data-signout>Se déconnecter</button></p>`:''}</div>
     <form class="ob-form" id="ob" novalidate>${body}
       <p class="ferr" id="ob-err" role="alert"></p>
-      <div class="ob-actions"><div class="ob-progress" role="img" aria-label="Étape ${step} sur 2"><i class="${step===1?'on':''}"></i><i class="${step===2?'on':''}"></i></div>${step===2?'<button type="button" class="btn btn-ghost btn-lg" id="ob-back">Retour</button>':''}<button type="submit" class="btn btn-ac btn-lg">${step===1?'Continuer':'Voir mes matchs'}</button></div>
+      <div class="ob-actions"><div class="ob-progress" role="img" aria-label="Étape ${step} sur 2"><i class="${step===1?'on':''}"></i><i class="${step===2?'on':''}"></i></div>${step===2?'<button type="button" class="btn btn-ghost btn-lg" id="ob-back">Retour</button>':''}<button type="submit" class="btn btn-ac btn-lg">${step===1?'Continuer':'C\'est parti'}</button></div>
     </form>
     <p class="muted ob-later">Tu pourras ajouter plus tard tes pseudos en jeu, tes jours et ton avatar.</p></div>`;
   initDob();
@@ -127,7 +127,7 @@ function viewOnboard(){
     if(!(await DB.saveProfile(S.me))){   // rien n'est gardé en local si le profil n'existe pas en ligne
       S.me=null; if(S.auth) delete S.profiles[S.auth.uid]; S.onboard=false; save();
       if(DB._saveErr==='name'){ OB.step=1; viewOnboard(); const er=app.querySelector('#ob-err'); if(er) er.textContent="Ce pseudo vient d'être pris. Choisis-en un autre."; }
-      else { btn.disabled=false; btn.textContent='Voir mes matchs'; err.textContent="Ton profil n'a pas pu être enregistré. Vérifie ta connexion et réessaie."; }
+      else { btn.disabled=false; btn.textContent='C\'est parti'; err.textContent="Ton profil n'a pas pu être enregistré. Vérifie ta connexion et réessaie."; }
       return; }
     if(typeof demoScheduleIncoming==='function') demoScheduleIncoming();
     OB=null; toast(DB._refWait?'Profil créé ! Vérifie ton e-mail pour valider l\'invitation de ton ami.':'Profil créé, bienvenue !');
@@ -314,8 +314,7 @@ function submitReport(id,reason,details){
 /* ---- Onboarding après la création du profil ---- */
 function onboarding(){
   if(!S.onboard||!S.me) return; S.onboard=false; save();
-  const top=ranked().slice(0,3);
-  modal(`<h3>Bienvenue, ${esc(S.me.name)} 🎮</h3><p class="muted">${top.length?`Voici tes ${top.length} meilleurs matchs. Envoie-leur une demande de mate, ou rejoins un groupe.`:'Ton profil est prêt. Coopô vient d\'ouvrir : dès qu\'un joueur compatible s\'inscrit, il apparaîtra dans « Mes matchs ».'}</p>
-    <div class="n-lignes n-ob3">${top.map(({p,c})=>`<div class="n-l${plqOn(p)}">${plq(p)}<a class="n-lk" href="#/joueur/${p.id}" data-close><span class="n-ph">${avatar(p,48)}${isOnline(p)?'<i></i>':''}</span><div><b><span>${esc(p.name)}</span>${modBadge(p)}</b><small>${esc(p.games.slice(0,3).join(', '))}</small></div></a>${ring(c.pct,'ring-sm')}</div>`).join('')}</div>
-    <div class="dlg-actions"><a class="btn btn-ghost" href="#/groupes" data-close>Voir les groupes</a><button class="btn btn-ac" data-close>C'est parti</button></div>`);
+  const qui=chPool().length>0;   // v89 — plus de liste ici non plus : la première carte sort du paquet
+  modal(`<h3>Bienvenue, ${esc(S.me.name)} 🎮</h3><p class="muted">${qui?'Ton profil est prêt. On te cherche ton premier mate ?':'Ton profil est prêt. Coopô vient d\'ouvrir : dès qu\'un joueur compatible s\'inscrit, sa carte sort dans l\'onglet Matchs.'}</p>
+    <div class="dlg-actions"><a class="btn btn-ghost" href="#/groupes" data-close>Voir les groupes</a>${qui?'<a class="btn btn-ac" href="#/chercher" data-cherche data-close>Chercher un mate</a>':'<button class="btn btn-ac" data-close>C\'est parti</button>'}</div>`);
 }
