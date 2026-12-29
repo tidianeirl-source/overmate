@@ -26,6 +26,8 @@ const pose = async (page, t) => { await page.evaluate(t => { applySkin(t); route
 const decor = page => page.evaluate(() => { const w = document.getElementById('w-art'), py = w.querySelector('.py'), f = document.querySelector('.frame'), b = s => { const e = document.querySelector(s); return e && e.getBoundingClientRect(); }, go = b('.lb-go'), moi = b('#cq-moi');
   return { py: !!py, fond: py ? getComputedStyle(py, '::before').backgroundImage : '', calques: w.querySelectorAll('.py-c').length, svg: w.querySelectorAll('svg').length, colonne: getComputedStyle(document.documentElement).backgroundColor, corps: getComputedStyle(document.body).backgroundImage, panneau: getComputedStyle(f).backgroundImage.slice(0, 60),
     barre: document.querySelector('meta[name=theme-color]').content.replace(/ /g, ''), dispo: go && Math.round(go.bottom), moi: moi && Math.round(moi.top) }; });
+// le contenu de la scène de l'accueil peut-il glisser dans son cadre ? (de côté, puis de haut en bas)
+const glisse = page => page.evaluate(() => { const s = document.querySelector('.lb'); s.scrollLeft = 999; s.scrollTop = 999; const g = [s.scrollLeft, s.scrollTop].map(Math.round); s.scrollLeft = s.scrollTop = 0; return g; });
 // ce qui bouge dans le paysage : combien d'animations avancent, combien sont en pause
 const bouge = page => page.evaluate(() => { const a = document.getAnimations().filter(x => x.effect && x.effect.target && x.effect.target.closest && x.effect.target.closest('.py')); return { avance: a.filter(x => x.playState === 'running').length, pause: a.filter(x => x.playState === 'paused').length }; });
 
@@ -34,6 +36,7 @@ const bouge = page => page.evaluate(() => { const a = document.getAnimations().f
     // 2, 3 et 5. les sept thèmes, animations réduites
     ...[[360, 740], [1280, 800]].map(async ([W, H]) => { const tel = W < 1000, n = tel ? 'téléphone' : 'ordinateur', r = await entre({ width: W, height: H, mobile: tel, touch: tel }), { page, log } = r;
       for (const t of TOUS) { r.images.length = 0; await pose(page, t); await nav(page, 'accueil', 350); const d = await decor(page), pays = PAYSAGES.includes(t), im = [...new Set(r.images)], o = await overflow(page);
+        { const g = await glisse(page); ok(!g[0] && !g[1], `${n}, ${t} : rien ne peut glisser dans la scène de l'accueil`, g); }
         if (pays) ok(d.py && d.fond.includes(`themes/${t}-${tel ? 'p' : 'l'}.webp`) && !d.svg && d.calques >= 1, `${n}, ${t} : son paysage est derrière la page`, d);
         else ok(!d.py && !im.length && d.svg === (t === 'soft' ? 1 : d.svg), `${n}, ${t} : pas de paysage, aucune image à télécharger`, { d, im });
         if (pays) ok(im.length && im.every(x => x.startsWith(t + '-') && !new RegExp(tel ? '-l$' : '-p$').test(x)), `${n}, ${t} : seules ses images, à la taille de l'écran, sont téléchargées (${im.length})`, im);
