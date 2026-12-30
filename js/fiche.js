@@ -7,6 +7,13 @@
 /* ---- Ce qu'elle contient ----
    Toute la fiche prend la couleur de la bannière du joueur (banAttrs, js/bannieres.js) ; le texte y est toujours blanc, dans tous les thèmes (classe « pf »). */
 const fRow = (id,ic,t,cls='') => `<button class="n-li${cls}" type="button" id="${id}"><i>${ic}</i><span>${t}</span></button>`;
+const ppFaits = p => `<dl class="facts">
+      <div><dt>Horaires</dt><dd>${list(p.hours,h=>L(HOURS,h))}</dd></div>
+      <div><dt>Jours</dt><dd>${list(p.days,d=>L(DAYS,d))}</dd></div>
+      <div><dt>Style</dt><dd>${L(STYLES,p.style)}</dd></div>
+      <div><dt>Recherche</dt><dd>${L(GOALS,p.goal)}</dd></div>
+      <div><dt>Communication</dt><dd>${L(VOICE,p.voice)}</dd></div>
+      <div><dt>Plateformes</dt><dd>${list(p.platforms,x=>L(PLATFORMS,x))}</dd></div></dl>`;   // horaires, jours, style… : sur sa fiche, et dans l'onglet « Jeux » de mon profil
 function viewPlayer(id){
   const self = id==='me';
   const p = self ? publicMe() : (visible().find(x=>x.id===id) || (isAdmin() ? PLAYERS.find(x=>x.id===id) : null));   // la modération voit aussi les comptes masqués, suspendus ou bannis
@@ -17,7 +24,7 @@ function viewPlayer(id){
   const showTags = self ? S.privacy.tags : !(p.privacy && p.privacy.tags===false) && (!minorP(p) || myGroupNow()==='minor' || mate);
   const on=self||isOnline(p), st=pStatus(p), bio=pBio(p), t0=+p.createdAt||0, n=c?c.common.games.length:0, rj=+p.rejoue||0, f=mate?flameState(p.id):null;
   const infos=[on?'En ligne':esc(seenTxt(p)),p.country?esc(L(COUNTRIES,p.country)):'',(p.langs||[]).length?p.langs.map(x=>L(LANGS,x)).join(', '):''].filter(Boolean).join(' · ');
-  const bad=[isMod(p)?`<span class="mod-tag">${MOD_SVG}Modérateur</span>`:'', f&&f.count>=FLAME_FROM?`<span title="Votre flamme">${f.warn?'⏳':'🔥'} ${f.count} jours d'affilée</span>`:'',
+  const bad=[isMod(p)?`<span class="mod-tag">${MOD_SVG}Modérateur</span>`:'', f&&f.count>=FLAME_FROM?`<span title="Votre aile">${f.warn?'⏳':AILE} ${f.count} jours d'affilée</span>`:'',
     rj?`<span class="rejoue" title="Nombre de mates qui rejoueraient avec ce joueur">👍 ${rj} ${rj>1?'rejoueraient':'rejouerait'} avec ${self?'toi':'ce joueur'}</span>`:''].join('');
   const plaque=plateOf(p)?`<button class="n-pil f-plq" type="button" data-sa-plaque>${setSvg(MENU_ICO.palette)}${self?'Ma plaque':'Voir sa plaque'}</button>`:'';
   const act = self ? `<a class="n-pil ac" href="#/profil/modifier">${NI.crayon}Modifier mon profil</a><button class="n-pil" type="button" id="share2">${NI.partage}Partager</button>`
@@ -40,13 +47,7 @@ function viewPlayer(id){
     ${!self&&dispoActive(p)?`<p class="pp-dispo"><i class="dot-live"></i><span><b>Dispo maintenant</b> pour ${esc(p.dispo.game)}, jusqu'à ${fmtUntil(p.dispo.until)}${p.dispo.note?`<em>${esc(p.dispo.note)}</em>`:''}</span></p>`:''}
     <div class="p-cols"><div class="pp-main">
     <section class="n-bloc"><h3>Jeux</h3><div class="tags" id="pp-games">${ppGames(p,showTags,shared)}</div></section>
-    <section class="n-bloc"><h3>Habitudes de jeu</h3><dl class="facts">
-      <div><dt>Horaires</dt><dd>${list(p.hours,h=>L(HOURS,h))}</dd></div>
-      <div><dt>Jours</dt><dd>${list(p.days,d=>L(DAYS,d))}</dd></div>
-      <div><dt>Style</dt><dd>${L(STYLES,p.style)}</dd></div>
-      <div><dt>Recherche</dt><dd>${L(GOALS,p.goal)}</dd></div>
-      <div><dt>Communication</dt><dd>${L(VOICE,p.voice)}</dd></div>
-      <div><dt>Plateformes</dt><dd>${list(p.platforms,x=>L(PLATFORMS,x))}</dd></div></dl></section>
+    <section class="n-bloc"><h3>Habitudes de jeu</h3>${ppFaits(p)}</section>
     ${mate?`<section class="n-bloc rate"><h3>Vous avez joué ensemble ?</h3><p>Tu rejouerais avec ${nom} ? Ta réponse reste privée et affine tes prochains matchs.</p>
       <div class="nact"><button class="btn ${S.ratings[id]===1?'btn-ac':''}" data-rate="1">👍 Oui, carrément</button><button class="btn ${S.ratings[id]===-1?'btn-danger':''}" data-rate="-1">👎 Non, pas trop</button></div></section>`:''}
     ${self||!S.me?'':`<section class="n-bloc f-note"><h3><label for="f-note">Notes</label></h3><textarea id="f-note" rows="1" maxlength="${NOTE_MAX}" placeholder="Touche pour ajouter une note">${esc(noteDe(id))}</textarea><p class="hint">Les autres joueurs ne la voient pas.</p></section>`}

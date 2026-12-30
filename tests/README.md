@@ -31,6 +31,7 @@ Compte environ 15 minutes pour tout (moins de 5 en en lançant huit à la fois).
 - `appli` joue l'appli Windows : une fausse appli (`window.COOPO_PC`) écoute la page et lui répond. `pagepc` ouvre la page de téléchargement sur onze tailles d'écran ; aucun fichier n'est vraiment téléchargé.
 - `hype` ouvre Hype à la main (`HY.ouvert`), avec un faux serveur de paiement, et vérifie d'abord que rien ne se voit tant qu'il est fermé. Pour n'essayer qu'une partie : `SEUL=tag node tests/hype.js`.
 - `horizon` fait pareil pour Horizon (`HZ.ouvert`) : d'abord que rien ne se voit tant qu'il est fermé, puis l'essai, les achats, le fond des conversations (le contraste de chaque texte dans les sept thèmes, et sur une photo noire et blanche), la bannière animée. `SEUL='fond' node tests/horizon.js` n'en lance qu'une partie.
+- `profil` touche chaque bouton de mon profil, sur téléphone et sur ordinateur, puis vérifie que l'aile a remplacé la flamme partout, et que le bouton d'Horizon ne se montre qu'aux modérateurs tant qu'il est fermé. `SEUL='la croix' node tests/profil.js` n'en lance qu'une partie.
 - `coherence` vérifie que `index.html` et `sw.js` parlent des mêmes fichiers `js/`, dans le même ordre, avec le même numéro de version.
 
 ## Les fichiers

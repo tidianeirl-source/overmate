@@ -33,25 +33,51 @@ const MENU_ICO={
 const menuRow = (ico,title,sub,href,attr='') => { const inner=`<i class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg></i><span class="menu-txt"><b>${title}</b><small>${sub}</small></span><svg class="menu-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
   return href ? `<a class="menu-row" href="${href}" ${attr}>${inner}</a>` : `<button class="menu-row" type="button" ${attr}>${inner}</button>`; };
 // Page Profil : qui je suis, puis tout ce qui concerne mon compte, une ligne par chose à faire
-/* v68 — Un profil disposé comme dans Root : une bannière, la photo posée dessus, le statut dans une bulle, le pseudo et sa ligne d'infos.
-   La bannière (pBanniere) est dans js/bannieres.js : celle que le joueur a choisie, sinon la couleur de sa photo. */
-function pTete(p,act,meta){ const st=pStatus(p);
-  return `<section class="p-tete">${pBanniere(p)}<div class="p-haut"><a class="n-rond" href="#/accueil" data-back aria-label="Retour">${NI.retour}</a><span></span>${act}</div>
-    <div class="p-rang"><span class="p-av">${avatar(p,92)}</span><button class="p-bulle${st?'':' vide'}" type="button" data-p-statut>${st?esc(st):'Définir un statut'}</button></div>
-    <h1>${esc(p.name)}${modBadge(p)}${S.privacy.online?'<i class="p-on" title="En ligne"></i>':''}</h1>${meta?`<p class="p-meta">${meta}</p>`:''}</section>`; }
 // une ligne de menu : un lien (« #/… ») ou un bouton (ses attributs)
 const nLien = (ic,t,to,o={}) => { const a=to.startsWith('#'), in_=`<i>${ic}</i><span>${t}${o.sous?`<small>${o.sous}</small>`:''}</span>${o.fin||''}${o.rouge?'':NI.droite}`; return a?`<a class="n-li${o.rouge?' rouge':''}" href="${to}">${in_}</a>`:`<button class="n-li${o.rouge?' rouge':''}" type="button" ${to}>${in_}</button>`; };
-function viewProfileHub(){
-  const me=publicMe(), mates=matesList().length, rj=+S.me.rejoue||0, bio=pBio(S.me), t0=+S.me.createdAt||0;
-  const since=t0?`Sur Coopô depuis ${new Date(t0).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}`:'';
-  app.innerHTML=`<div class="wrap page n-page n-prof">${pTete(me,`<button class="p-ban-b" type="button" data-ban-choix aria-label="Changer ma bannière">${IMG_SVG}<span>Bannière</span></button><a class="n-rond" href="#/joueur/me" aria-label="Voir mon profil public" title="Voir mon profil public">${NI.carte}</a>`,[`${mates} mate${mates>1?'s':''}`,since,rj?`${rj} ${rj>1?'rejoueraient':'rejouerait'} avec toi`:''].filter(Boolean).join(' · '))}
-    <div class="n-corps"><div class="p-jeux">${(S.me.games||[]).map(g=>`<span>${esc(g)}</span>`).join('')}</div>${bio?`<p class="p-bio">${esc(bio)}</p>`:''}
-    <div class="p-act"><a class="n-pil" href="#/profil/modifier">${NI.crayon}Modifier</a><button class="n-pil${dispoActive(S.me)?'':' vif'}" type="button" ${dispoActive(S.me)?'id="dispo-stop"':'data-dispo-go'}>${NI.eclair}${dispoActive(S.me)?'Ne plus être dispo':'Je suis dispo'}</button></div>
-    <section class="p-offre"><h2>Coopô <em>à ton style</em></h2><p>Change les couleurs de ton Coopô avec un thème, et mets une plaque derrière ton pseudo.</p><a class="n-pil ac" href="#/boutique">${NI.boutique}Voir la boutique</a></section>
-    <nav class="n-menu" aria-label="Mon compte">${nLien(NI.sac,'Inventaire','#/inventaire',{sous:`Thème actuel : ${esc((SKINS[S.skin]||SKINS.defaut).label)}`})}${hzLigne()}${refReady()?nLien(NI.cadeau,'Choisir mon thème gratuit','#/parametres/parrainage'):nLien(NI.cadeau,'Inviter des amis','data-ref-share',{sous:refAvailable()?'Un thème au choix, une seule fois':''})}${nLien(NI.partage,'Partager mon profil','data-share-profile')}</nav>
-    <nav class="n-menu" aria-label="Réglages et aide">${nLien(NI.engrenage,'Réglages','#/parametres')}${nLien(NI.aide,'Aide','#/aide')}${isAdmin()?nLien(NI.bouclier,'Modération','#/moderation'):''}${S.auth?nLien(NI.sortie,'Se déconnecter','data-signout',{rouge:1}):''}</nav></div></div>`;
-  app.querySelector('[data-p-statut]').onclick=()=>setEdit('status',()=>route());
+/* v95 — Mon profil, disposé comme celui de Discord (« pour l'endroit de profil je veux que ce soit comme celui de Discord », avec sa capture) : la bannière, ma photo, mon statut dans une bulle, mon pseudo, mes badges
+   dans une petite barre, un grand bouton, des onglets, puis Inventaire, Boutique, Horizon et Réglages dans une barre en bas. On a pris la disposition, jamais ses images ni ses noms.
+   Rien de nouveau n'est lu ni écrit dans Firebase. L'aide, « Se déconnecter » et « Voir mon profil public » sont dans les réglages ; ce dernier est aussi sous mon pseudo. */
+const PR_ONG=[['','Principal'],['jeux','Jeux'],['mates','Mates'],['groupes','Groupes']]; let PR_O='';   // l'onglet ouvert : en revenant d'une autre page, on retrouve le même
+const PR_POUCE=nIco('<path d="M7.5 11v9H4.3a.8.8 0 0 1-.8-.8v-7.4a.8.8 0 0 1 .8-.8zM7.5 11l3.9-7.3c1.7 0 2.7 1.2 2.4 2.9l-.6 3.1h5a2 2 0 0 1 2 2.4l-1.3 6.3A2 2 0 0 1 17 20H7.5"/>');
+const PR_ON=nIco('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/>');
+const prAile = () => Math.max(0,...matesList().map(p=>{ const f=flameState(p.id); return f&&f.count>=FLAME_FROM?f.count:0; }));   // ma plus longue aile
+const prCarte = (ic,t,s,attr,cls='') => { const a=/^href=/.test(attr); return `<${a?'a':'button type="button"'} class="p-carte${cls}" ${attr}><i>${ic}</i><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${NI.droite}</${a?'a':'button'}>`; };
+const PR_VUE={
+  ''(me){ const bio=pBio(me), rj=+S.me.rejoue||0, t0=+S.me.createdAt||0, on=dispoActive(S.me), D=S.me.dispo||{};
+    return `${on?`<div class="p-carte vif"><i>${NI.eclair}</i><span><b>Tu es dispo · ${esc(D.game||'tous les jeux')}</b><small>Jusqu'à ${fmtUntil(D.until)}</small></span><button class="p-stop" type="button" id="dispo-stop">Arrêter</button></div>`:prCarte(NI.eclair,'Je suis dispo','Dis à tes mates que tu veux jouer maintenant.','data-dispo-go',' vif')}
+      ${refReady()?prCarte(NI.cadeau,'Choisir mon thème gratuit','','href="#/parametres/parrainage"'):prCarte(NI.cadeau,'Inviter des amis','','data-ref-share')}
+      ${rj?`<div class="p-carte"><i>${PR_POUCE}</i><span><b>${rj} ${rj>1?'rejoueraient':'rejouerait'} avec toi</b></span></div>`:''}
+      ${isAdmin()?prCarte(NI.bouclier,'Modération','','href="#/moderation"'):''}
+      <section class="p-sec"><h2>Bio</h2>${bio?`<p class="p-bio">${esc(bio)}</p>`:'<button class="p-vide" type="button" data-pr="bio">Ajoute une bio</button>'}</section>
+      <section class="p-sec"><h2>Joue à</h2><div class="p-jeux">${(S.me.games||[]).map(g=>`<span>${esc(g)}</span>`).join('')}</div></section>
+      ${t0?`<p class="p-depuis">${LOGO}<span>Sur Coopô depuis ${new Date(t0).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</span></p>`:''}`; },
+  jeux(){ return `<section class="n-bloc"><h3>Jeux</h3><div class="tags">${ppGames(S.me,true,()=>false)}</div></section><section class="n-bloc"><h3>Habitudes de jeu</h3>${ppFaits(S.me)}</section><a class="n-pil" href="#/profil/modifier">${NI.crayon}Changer mes jeux et mes horaires</a>`; },
+  mates(){ const M=mTri(); return M.length?`<div class="n-lignes">${M.map(p=>`<a class="n-l" href="#/joueur/${p.id}">${lbPhoto(p,44)}<div><b><span>${esc(p.name)}</span>${modBadge(p)}</b><small>${isOnline(p)?pStatus(p)?esc(pStatus(p)):'En ligne':esc(seenTxt(p))}</small></div>${flameTag(p.id)}</a>`).join('')}</div>${chBouton('')}`:`<p class="p-rien">Tu n'as pas encore de mate.</p>${chBouton()}`; },
+  groupes(){ const G=gPinSort(gMine()); return `${G.length?`<div class="n-lignes">${G.map(gLigne).join('')}</div>`:'<p class="p-rien">Tu n\'es encore dans aucun groupe.</p>'}<a class="n-pil" href="#/groupes/communautes">${NI.boussole}Voir les communautés</a>`; },
+};
+const prBarre = () => `<div class="p-bas"><nav class="p-barre" aria-label="Raccourcis">${[['inventaire','Inventaire',NI.sac],['boutique','Boutique',NI.boutique],...(hzEntree()?[['horizon','Horizon',HZ_SVG]]:[]),['parametres','Réglages',NI.engrenage]].map(([h,t,ic])=>`<a href="#/${h}">${ic}<span>${t}</span></a>`).join('')}</nav></div>`;
+// la croix, avec le nombre de notifications non lues : le même que sur la cloche, qu'on ne voit pas d'ici sur téléphone. renderNotifBadge la tient à jour.
+const prFerme = () => { const n=unreadCount(); return `<a class="p-ferme" href="#/accueil" data-back data-n="${n}" aria-label="Retour${n?`, ${n} notification${n>1?'s':''}`:''}">${NI.croix}${n?`<b aria-hidden="true">${n>99?'99+':n}</b>`:''}</a>`; };
+function viewProfileHub(){ const avant=app.querySelector('.n-moi'); if(!avant&&!FIL.recul) PR_O='';
+  const me=publicMe(), st=pStatus(me), mates=matesList().length, f=prAile(), bad=modBadge(me)+(f?`<span class="p-ai" title="Ta plus longue aile : ${f} jours d'affilée">${AILE}${f}</span>`:'');
+  app.innerHTML=`<div class="wrap page n-page n-prof n-moi"><section class="p-tete"><button class="p-ban-t" type="button" data-ban-choix aria-label="Changer ma bannière">${pBanniere(me)}</button>
+      <div class="p-haut">${prFerme()}</div>
+      <div class="p-rang"><button class="p-av" type="button" data-pr="photo" aria-label="Changer ma photo">${avatar(me,84)}${S.privacy.online?'<i title="En ligne"></i>':''}</button><button class="p-bulle${st?'':' vide'}" type="button" data-pr="status">${st?esc(st):`${NI.plus}<span>À quoi tu joues en ce moment ?</span>`}</button></div>
+      <h1 style="--l:${Math.max(8,me.name.length)}"><button class="p-nom" type="button" data-pr="moi" aria-haspopup="dialog"><span>${esc(me.name)}</span>${NI.bas}</button></h1><p class="p-qui"><span>${mates} mate${mates>1?'s':''}</span>${bad?`<span class="p-bad">${bad}</span>`:''}</p></section>
+    <div class="n-corps"><a class="n-pil p-modif" href="#/parametres/profil">${NI.crayon}Modifier le profil</a>
+      <div class="p-ong" role="tablist" aria-label="Mon profil">${PR_ONG.map(([k,t])=>`<button type="button" role="tab" data-pr-o="${k}" aria-selected="${k===PR_O}" aria-controls="p-vue">${t}</button>`).join('')}</div>
+      <div class="p-vue" id="p-vue" role="tabpanel">${PR_VUE[PR_O](me)}</div></div>${prBarre()}</div>`;
+  const encore=()=>route(), T=[...app.querySelectorAll('[data-pr-o]')];
+  T.forEach((b,i)=>{ b.onclick=()=>{ PR_O=b.dataset.prO; T.forEach(x=>x.setAttribute('aria-selected',String(x===b))); app.querySelector('#p-vue').innerHTML=PR_VUE[PR_O](publicMe()); prBio(); };
+    b.onkeydown=e=>{ const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(d){ const x=T[(i+d+T.length)%T.length]; x.focus(); x.click(); } }; });
+  const prBio=()=>app.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{ const k=b.dataset.pr; k==='photo'?setPhoto(encore):k==='moi'?prMoi():setEdit(k,encore); }); prBio();
 }
+// Sous mon pseudo : ce que les autres voient de moi
+function prMoi(){ modal(`<h3>${esc(S.me.name)}</h3><nav class="n-menu" aria-label="Mon profil">${nLien(NI.carte,'Voir mon profil public','#/joueur/me')}${nLien(NI.partage,'Partager mon profil','data-share-profile')}${nLien(NI.crayon,'Changer de pseudo','data-pr-nom')}${nLien(IMG_SVG,'Changer ma bannière','data-ban-choix')}</nav>
+    <label class="n-li p-ligne"><i>${PR_ON}</i><span>Afficher quand je suis en ligne</span><input class="switch" type="checkbox"${S.privacy.online?' checked':''}></label>`,
+  d=>{ d.querySelector('[data-pr-nom]').onclick=()=>setEdit('name',()=>route()); d.querySelector('a.n-li').onclick=()=>d.close();
+    d.querySelector('.switch').onchange=e=>{ S.privacy.online=e.target.checked; save(); DB.savePrivacy(); toast('Préférence enregistrée'); route(); }; }); }
 // Petit mot d'explication pour ceux qui avaient le thème Awalé (affiché une seule fois)
 function retiredNotice(){ if(!S.retiredMsg) return; const nm=esc(typeof S.retiredMsg==='string'?S.retiredMsg:'Awalé'); S.retiredMsg=false; save();
   setTimeout(()=>modal(`<h3>Le thème ${nm} a été retiré</h3><p class="muted">Coopô fait le ménage dans ses thèmes : ${nm} n'est plus disponible, et ton compte est repassé au thème Coopô.</p>

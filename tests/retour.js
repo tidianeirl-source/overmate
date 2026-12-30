@@ -26,31 +26,32 @@ const sortie = page => page.evaluate(() => { const vue = e => { const r = e.getB
   return { fleche: r ? [r.left + r.width / 2, r.top + r.height / 2] : null, colonne: !document.body.classList.contains('cq-plein') && c.getBoundingClientRect().width > 0 }; });
 // on appuie sur la flèche jusqu'à ressortir ; rend les pages traversées
 const ressort = async (page, max = 9) => { const T = []; for (let k = 0; k < max; k++) { const s = await sortie(page); if (!s.fleche) { if (!s.colonne) T.push('COINCÉ'); break; } if (s.colonne) break; const h = await ici(page); await page.touchscreen.tap(s.fleche[0], s.fleche[1]); await page.waitForFunction(h => (location.hash || '#/accueil') !== h, h, { timeout: 2500 }).catch(() => {}); await dessinee(page); await page.waitForTimeout(330); T.push(await ici(page)); if (T.at(-1) === h) { T.push('RIEN NE BOUGE'); break; } } return T; };
+// v95 — mon profil est disposé autrement : l'inventaire, la boutique et les réglages sont dans la barre du bas (.p-barre), et le formulaire dans l'onglet « Jeux »
 const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const ESSAIS = [
   // 1. le parcours de la vidéo
   ['profil, boutique, onglets, inventaire', TEL, async (page, n) => {
-    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.p-offre a[href="#/boutique"]'); await attend(page, '#/boutique');
+    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.p-barre a[href="#/boutique"]'); await attend(page, '#/boutique');
     for (const t of ['#/boutique/plaques', '#/boutique/packs', '#/inventaire']) { await toucher(page, `.n-ong a[href="${t}"]`); await attend(page, t); }
     let T = await ressort(page); ok(pareil(T, ['#/profil', '#/accueil']), `${n} : la flèche ramène au profil, puis à l'accueil (les onglets ne comptent pas)`, T);
-    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.n-menu a[href="#/inventaire"]'); await attend(page, '#/inventaire'); await toucher(page, '.inv-acts a[href="#/boutique"]'); await attend(page, '#/boutique');
+    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.p-barre a[href="#/inventaire"]'); await attend(page, '#/inventaire'); await toucher(page, '.inv-acts a[href="#/boutique"]'); await attend(page, '#/boutique');
     T = await ressort(page); ok(pareil(T, ['#/inventaire', '#/profil', '#/accueil']), `${n} : inventaire, « Aller à la boutique », puis trois appuis pour ressortir`, T);
   }],
   // 2. les réglages
   ['réglages', TEL, async (page, n) => {
-    await toucher(page, '#coque [data-nav="messages"]'); await attend(page, '#/messages'); await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.n-menu a[href="#/parametres"]'); await attend(page, '#/parametres');
+    await toucher(page, '#coque [data-nav="messages"]'); await attend(page, '#/messages'); await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.p-barre a[href="#/parametres"]'); await attend(page, '#/parametres');
     await toucher(page, '.set-nav-it[href="#/parametres/notifications"]'); await attend(page, '#/parametres/notifications');
     const T = await ressort(page); ok(pareil(T, ['#/parametres', '#/profil', '#/messages']), `${n} : rubrique, liste, profil, puis la page d'où l'on venait`, T);
     // le geste retour du téléphone suit le même chemin
-    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.n-menu a[href="#/parametres"]'); await attend(page, '#/parametres'); await toucher(page, '.set-nav-it[href="#/parametres/compte"]'); await attend(page, '#/parametres/compte');
+    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.p-barre a[href="#/parametres"]'); await attend(page, '#/parametres'); await toucher(page, '.set-nav-it[href="#/parametres/compte"]'); await attend(page, '#/parametres/compte');
     const G = []; for (let i = 0; i < 3; i++) { await page.goBack(); await page.waitForTimeout(350); G.push(await ici(page)); } ok(pareil(G, ['#/parametres', '#/profil', '#/messages']), `${n} : le geste retour du téléphone fait pareil`, G);
   }],
   // 3. enregistrer son profil : le formulaire ne revient pas
   ['modifier mon profil', TEL, async (page, n) => {
-    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.p-act a[href="#/profil/modifier"]'); await attend(page, '#/profil/modifier');
+    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '[data-pr-o="jeux"]'); await toucher(page, '.p-vue a[href="#/profil/modifier"]'); await attend(page, '#/profil/modifier');
     let T = await ressort(page); ok(pareil(T, ['#/profil', '#/accueil']), `${n} : la flèche ramène au profil, puis à l'accueil`, T);
-    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.p-act a[href="#/profil/modifier"]'); await attend(page, '#/profil/modifier');
+    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '[data-pr-o="jeux"]'); await toucher(page, '.p-vue a[href="#/profil/modifier"]'); await attend(page, '#/profil/modifier');
     await toucher(page, '.form-actions .btn-ac, .form-actions [type="submit"]'); const bon = await attend(page, '#/profil'); T = await ressort(page); ok(bon && pareil(T, ['#/accueil']), `${n} : enregistré, la flèche mène à l'accueil sans repasser par le formulaire`, { bon, T, err: await page.evaluate(() => (document.querySelector('.ferr') || {}).textContent) });
   }],
   // 4. conversations : la flèche, le doigt et le geste du téléphone ramènent à la page d'avant
@@ -68,7 +69,7 @@ const ESSAIS = [
   // 5. après un vrai paiement (page extérieure), on ne retombe jamais sur la page de paiement, et on n'y est jamais coincé
   ['paiement', { ...TEL, pay: u => /checkPayment/.test(u.pathname) ? { json: { status: 'paid', item: 'theme:ocean' } } : { json: {} } }, async (page, n, ctx) => {
     await ctx.route('https://paiement.test/**', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>paiement</title><h1>Page de paiement</h1>' }));
-    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.p-offre a[href="#/boutique"]'); await attend(page, '#/boutique');
+    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.p-barre a[href="#/boutique"]'); await attend(page, '#/boutique');
     await page.goto('https://paiement.test/payer'); await page.goto(ORIGIN + '/index.html#/paiement/OMTEST1'); await page.waitForSelector('#app a[href="#/inventaire"]', { timeout: 15000 }); await ouvert(page);
     ok(!!(await sortie(page)).fleche, `${n} : la page a une flèche`); await toucher(page, '#app a[href="#/inventaire"]'); await attend(page, '#/inventaire');
     const T = await ressort(page); ok(!T.some(h => /paiement/.test(h)) && T.length <= 3 && T.at(-1) === '#/accueil', `${n} : depuis l'inventaire, la flèche ramène à l'accueil sans repasser par le paiement`, T);
@@ -86,11 +87,11 @@ const ESSAIS = [
   }, false],
   // 7. appuis rapides, et page rechargée au milieu
   ['appuis rapides', TEL, async (page, n) => {
-    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.n-menu a[href="#/inventaire"]'); await attend(page, '#/inventaire'); const s = await sortie(page);
+    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.p-barre a[href="#/inventaire"]'); await attend(page, '#/inventaire'); const s = await sortie(page);
     for (let i = 0; i < 6; i++) { await page.touchscreen.tap(s.fleche[0], s.fleche[1]); await page.waitForTimeout(i % 2 ? 30 : 120); } await page.waitForTimeout(900); const f = await sortie(page), h = await ici(page); ok(page.url().startsWith(ORIGIN) && (f.colonne || f.fleche), `${n} : six appuis à la suite, on reste dans Coopô et jamais coincé`, { h, f });
   }],
   ['page rechargée', TEL, async (page, n) => {
-    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.p-offre a[href="#/boutique"]'); await attend(page, '#/boutique'); await page.reload(); await page.waitForFunction(() => document.body.classList.contains('has-profile') && !document.documentElement.classList.contains('splash-on'), null, { timeout: 15000 }); await page.waitForTimeout(700);
+    await toucher(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await toucher(page, '.p-barre a[href="#/boutique"]'); await attend(page, '#/boutique'); await page.reload(); await page.waitForFunction(() => document.body.classList.contains('has-profile') && !document.documentElement.classList.contains('splash-on'), null, { timeout: 15000 }); await page.waitForTimeout(700);
     const T = await ressort(page); ok(pareil(T, ['#/profil', '#/accueil']), `${n} : la flèche retrouve encore son chemin`, T);
   }],
   // 8. ordinateur : la croix ferme tous les réglages d'un coup

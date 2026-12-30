@@ -3437,7 +3437,6 @@ html.nv .n-d{ padding:0; } html.nv .n-lk{ flex:1 1 0; min-width:0; display:flex;
 html.nv .p-tete{ position:relative; }
 html.nv .p-ban{ position:relative; isolation:isolate; height:152px; overflow:hidden; background:radial-gradient(70% 120% at 88% -18%,hsl(calc(var(--h) + 12) 88% 66% / .85) 0 40%,transparent 41%),radial-gradient(56% 100% at 4% 118%,hsl(calc(var(--h) - 10) 80% 30% / .8) 0 45%,transparent 46%),linear-gradient(120deg,hsl(var(--h) 66% 47%),hsl(calc(var(--h) + 8) 64% 31%)); }
 html.nv .p-ban.noir{ background:radial-gradient(70% 120% at 88% -18%,#4A4A54 0 40%,transparent 41%),radial-gradient(56% 100% at 4% 118%,#08080A 0 45%,transparent 46%),linear-gradient(120deg,#2C2C33,#17171B); }
-html.nv.nv.nv body .p-ban-b{ flex:none; display:flex; align-items:center; gap:7px; min-height:44px; padding:0 15px 0 12px; border:0; border-radius:var(--n-pil); background:color-mix(in srgb,var(--n-pan) 82%,transparent); color:var(--n-tx); font:600 14.5px/1 var(--fb); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); cursor:pointer; -webkit-tap-highlight-color:transparent; } html.nv .p-ban-b svg{ width:19px; height:19px; }
 html.nv .set-pc-ban{ position:relative; display:block; width:100%; padding:0; border:0; background:none; cursor:pointer; } html.nv .set-pc-ban > i{ position:absolute; right:10px; top:10px; width:34px; height:34px; display:grid; place-items:center; border-radius:50%; background:rgba(0,0,0,.5); color:#fff; } html.nv .set-pc-ban > i svg{ width:18px; height:18px; }
 html.nv .p-ban.image{ background-color:var(--pf,#121216); background-position:center 35%; background-size:cover; background-repeat:no-repeat; }
 /* choisir sa bannière : l'aperçu, mon image, les dessins, les couleurs */
@@ -3458,7 +3457,6 @@ html.nv.nv[data-skin] body .p-tete h1{ display:flex; align-items:center; flex-wr
 html.nv .p-meta{ margin:4px 16px 0; font:500 14.5px/1.45 var(--fb); color:var(--n-mu); }
 html.nv .n-prof .n-corps{ padding-top:14px; } html.nv .p-jeux{ display:flex; flex-wrap:wrap; gap:6px; } html.nv .p-jeux span{ padding:6px 11px; border-radius:9px; background:var(--n-b1); font:600 13.5px/1.3 var(--fb); } html.nv .p-bio{ margin:12px 0 0; font-size:15px; line-height:1.5; white-space:pre-line; overflow-wrap:anywhere; }
 html.nv .p-act{ display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 14px; } html.nv .p-act > *{ flex:1 1 130px; width:auto; } html.nv .p-act .n-pil{ padding:0 12px; gap:8px; white-space:nowrap; } html.nv .p-act .btn{ min-height:48px; } html.nv .p-act .hint{ flex:1 1 100%; margin:0; font-size:14px; color:var(--n-mu); } html.nv .p-act .nact{ display:flex; gap:8px; flex:1 1 100%; margin:0; } html.nv .p-act .nact .btn{ flex:1; }
-html.nv .p-offre{ margin:0 0 10px; padding:22px 18px 18px; border:2px solid transparent; border-radius:20px; text-align:center; background:linear-gradient(var(--n-pan),var(--n-pan)) padding-box,linear-gradient(115deg,#D4FF3F,color-mix(in srgb,var(--n-tx) 70%,var(--n-pan)) 55%,#D4FF3F) border-box; } html.nv .p-offre h2{ margin:0; font-size:24px; } html.nv .p-offre em{ font-style:normal; padding:0 5px; background:#D4FF3F; color:#12140A; border-radius:6px; } html.nv .p-offre p{ max-width:34ch; margin:8px auto 16px; font-size:15px; line-height:1.45; color:var(--n-mu); }
 html.nv .p-plus{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 4px; font-size:14px; color:var(--n-mu); } html.nv .n-joueur .hint{ color:var(--n-mu); }
 html.nv.nv.nv body .pp{ display:block; } html.nv .p-cols{ display:flex; flex-direction:column; } html.nv.nv.nv body .p-cols > *{ display:contents; } html.nv .p-cols .p-compat{ order:0; } html.nv .pp-main > *{ order:1; } html.nv .pp-side > *{ order:2; }
 html.nv.nv.nv body .pp-dispo{ margin:0 0 10px; padding:12px 16px; border:0; border-radius:var(--n-car); background:var(--n-b1); box-shadow:inset 0 0 0 1.5px var(--n-ligne); color:var(--n-tx); font-size:15px; } html.nv .pp-dispo em{ color:var(--n-mu); }   /* v75 — il était blanc sur blanc dans les thèmes payants */
@@ -3725,7 +3723,6 @@ html.nv.nv body.a-cartes #ground{ margin-top:calc(var(--g-h) * -.72); }
 html.nv .frame > main{ position:relative; z-index:1; }
 html.nv.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) body.has-profile:not(.cq-plein)::after{ height:calc(70px + var(--n-bas)); background:linear-gradient(transparent,color-mix(in srgb,var(--n-pan) 82%,transparent) 70%); }
 html.nv.nv[data-skin="soft"] .n-h h1{ font-size:20px; letter-spacing:-.03em; }
-html.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) .p-offre{ background:linear-gradient(var(--n-pan),var(--n-pan)) padding-box,linear-gradient(115deg,var(--n-ac),color-mix(in srgb,var(--n-ac) 30%,var(--n-pan)) 55%,var(--n-ac)) border-box; } html.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) .p-offre em{ background:var(--n-ac); color:var(--n-on-ac); }
 /* v68 — les petits titres posés sur le panneau uni n’ont plus l’ombre prévue pour un dessin (thèmes de la boutique) */
 html.nv.nv.nv body .count, html.nv.nv.nv body .count :is(span,b,strong){ text-shadow:none; color:var(--n-mu); font:600 14px/1.4 var(--fb); }
 /* ---- v73 — « Chercher un mate » : les cartes (js/cherche.js). --w : largeur de la grande carte, calculée pour que tout tienne à l'écran ; --k : taille du paquet et des petites cartes ---- */
@@ -3835,16 +3832,14 @@ html.nv[data-skin="soft"] .ch-entree .ch-dit{ font-size:min(21px,(100vw - 97px) 
   html.nv .n-l.plq-on .n-fin time{ background:var(--pa); }
   @media (max-width:699px){ html.nv .n-poi i{ background:var(--n-trait); } }
   html.nv:is([data-skin="defaut"],[data-skin="sombre"]) body .chat-page .chat-box{ background-image:linear-gradient(var(--n-pan) 0 0),var(--chat-pat,none); }
-  html.nv.nv.nv body :is(.p-haut .n-rond,.p-ban-b){ background:var(--n-pan); }
+  html.nv.nv.nv body .p-haut .n-rond{ background:var(--n-pan); }
   html.nv .n-fiche .p-bulle, html.nv.nv.nv body .pf .mp-bubble{ background:#3B3B45; } html.nv .n-fiche .p-bulle::before, html.nv .n-fiche .p-bulle::after, html.nv .pf .mp-bubble::before, html.nv .pf .mp-bubble::after{ background:#3B3B45; }
   @media (hover:hover){ html.nv.nv.nv body .chat-page :is(.call-btn,.chat-calls .n-rond):hover{ background:rgba(127,127,127,.22); } }
-  html.nv .p-offre{ background:linear-gradient(var(--n-pan),var(--n-pan)) padding-box,linear-gradient(115deg,#D4FF3F,var(--n-tx) 55%,#D4FF3F) border-box; }
   html.nv.nv body .switch{ background:var(--n-trait); }
   html.nv .n-pil.fil{ box-shadow:inset 0 0 0 1.5px var(--n-mu); }
   html.nv.nv .n-mb.plq-on .n-rond{ background:var(--pa); }
   html.nv.nv.nv body .n-mb.plq-on .g-role{ background:var(--pa); box-shadow:inset 0 0 0 1px var(--n-mu); }
   html.nv.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) body.has-profile:not(.cq-plein)::after{ background:linear-gradient(transparent,var(--n-pan) 70%); }
-  html.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) .p-offre{ background:linear-gradient(var(--n-pan),var(--n-pan)) padding-box,linear-gradient(115deg,var(--n-ac),var(--n-pan) 55%,var(--n-ac)) border-box; }
 }
 </style><!-- fin coopo-coque -->
 <style id="coopo-hype">
@@ -4162,6 +4157,55 @@ html.nv:is([data-skin="soft"],[data-skin="esth"]) .lb{ --zp:.84; } @media (max-w
 @media (prefers-reduced-motion:reduce){ html.nv .lb-f.va, html.nv .lb-f.va > *{ animation:none; } }
 @supports not (aspect-ratio:1){ html.nv .lb-ph{ position:relative; height:0; padding-bottom:100%; } html.nv .lb-ph > .av{ position:absolute; left:0; top:0; } }
 </style><!-- fin coopo-accueil -->
+<style id="coopo-profil">
+/* v95 — Mon profil, disposé comme celui de Discord ; et deux petits dessins à plat : le soleil d'Horizon et l'aile.
+   Ils viennent de l'atelier (atelier/petits-dessins) : on ne les change pas ici à la main. */
+html.nv{ --soleil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg stroke-width='.3' stroke-linejoin='round'%3E%3Cpath d='M47.4 24L39 28L39 24zM40.55 40.55L31.78 37.44L34.61 34.61zM24 47.4L20 39L24 39zM7.45 40.55L10.56 31.78L13.39 34.61zM0.6 24L9 20L9 24zM7.45 7.45L16.22 10.56L13.39 13.39zM24 0.6L28 9L24 9zM40.55 7.45L37.44 16.22L34.61 13.39z' fill='%23D45707' stroke='%23D45707'/%3E%3Cpath d='M47.4 24L39 24L39 20zM40.55 40.55L34.61 34.61L37.44 31.78zM24 47.4L24 39L28 39zM7.45 40.55L13.39 34.61L16.22 37.44zM0.6 24L9 24L9 28zM7.45 7.45L13.39 13.39L10.56 16.22zM24 0.6L24 9L20 9zM40.55 7.45L34.61 13.39L31.78 10.56z' fill='%23FFA64D' stroke='%23FFA64D'/%3E%3Cpath d='M30.65 26.76L35.09 28.59A12 12 0 0 1 28.59 35.09L26.76 30.65z' fill='%23bf4904' stroke='%23bf4904'/%3E%3Cpath d='M26.76 30.65L28.59 35.09A12 12 0 0 1 19.41 35.09L21.24 30.65z' fill='%23ca5006' stroke='%23ca5006'/%3E%3Cpath d='M21.24 30.65L19.41 35.09A12 12 0 0 1 12.91 28.59L17.35 26.76z' fill='%23f17113' stroke='%23f17113'/%3E%3Cpath d='M17.35 26.76L12.91 28.59A12 12 0 0 1 12.91 19.41L17.35 21.24z' fill='%23ffa54c' stroke='%23ffa54c'/%3E%3Cpath d='M17.35 21.24L12.91 19.41A12 12 0 0 1 19.41 12.91L21.24 17.35z' fill='%23ffc07e' stroke='%23ffc07e'/%3E%3Cpath d='M21.24 17.35L19.41 12.91A12 12 0 0 1 28.59 12.91L26.76 17.35z' fill='%23ffb56a' stroke='%23ffb56a'/%3E%3Cpath d='M26.76 17.35L28.59 12.91A12 12 0 0 1 35.09 19.41L30.65 21.24z' fill='%23ff8a2c' stroke='%23ff8a2c'/%3E%3Cpath d='M30.65 21.24L35.09 19.41A12 12 0 0 1 35.09 28.59L30.65 26.76z' fill='%23da5c09' stroke='%23da5c09'/%3E%3Cpath d='M30.65 26.76L26.76 30.65L21.24 30.65L17.35 26.76L17.35 21.24L21.24 17.35L26.76 17.35L30.65 21.24z' fill='%23FFE0BD' stroke='%23FFE0BD'/%3E%3CclipPath id='t'%3E%3Cpath d='M30.65 26.76L26.76 30.65L21.24 30.65L17.35 26.76L17.35 21.24L21.24 17.35L26.76 17.35L30.65 21.24z'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23t)'%3E%3Cpath d='M12 24.64L36 14.56L36 18.36L12 28.44z' fill='%23FFCB94'/%3E%3Cpath d='M12 30.34L36 20.26L36 21.56L12 31.64z' fill='%23FFCB94'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); --aile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3.4 1 43.2 43.2'%3E%3Cg stroke-width='.3' stroke-linejoin='round'%3E%3Cpath d='M6 40L4.6 27L10.4 15.6L22.4 8.4L45.4 5.2L17 16.8L11.4 25.4L11.6 33z' fill='%23CBE9FF' stroke='%23CBE9FF'/%3E%3Cpath d='M45.4 5.2L37.6 18.6L24 21.6L11.4 25.4L17 16.8z' fill='%238FD0FF' stroke='%238FD0FF'/%3E%3Cpath d='M40.6 18L32.2 29.4L19.4 30.6L11.6 33L11.4 25.4L24 21.6L37.6 18.6z' fill='%234FAEF5' stroke='%234FAEF5'/%3E%3Cpath d='M34.4 29.2L24.4 38.6L6 40L11.6 33L19.4 30.6L32.2 29.4z' fill='%231F7FD1' stroke='%231F7FD1'/%3E%3C/g%3E%3C/svg%3E"); }
+.ai{ display:inline-block; flex:none; width:1.35em; height:1.35em; vertical-align:-.3em; background:var(--aile) center/contain no-repeat; }
+html.nv .flame{ background:#0B2C4A; color:#CFEBFF; } html.nv .flame .ai{ width:16px; height:16px; margin:0 1px 0 -1px; } html.nv .flame.warn{ background:#4A3A00; color:#FFE27A; }
+html.nv .n-fl{ display:inline-flex; align-items:center; gap:3px; font-size:13px; } html.nv :is(.n-fl,.n-filtres) .ai{ width:17px; height:17px; }
+html.nv .plq-on :is(.n-fl,.flame) .ai{ background:currentColor; -webkit-mask:var(--aile) center/contain no-repeat; mask:var(--aile) center/contain no-repeat; }   /* sur une plaque : une seule couleur, celle du texte */
+html.nv .lb-ks .ai{ width:19px; height:19px; margin:-3px 0 -3px; vertical-align:-3px; }
+html.nv .flame-big.ai{ width:92px; height:92px; }
+html.nv .hz-sol{ display:block; flex:none; background:var(--soleil) center/contain no-repeat; }
+html.nv .hz-so{ width:1.2em; height:1.2em; margin:-.15em 0 -.15em .1em; vertical-align:-.22em; background:var(--soleil) center/contain no-repeat; }
+html.nv .plq-on .hz-so{ background:currentColor; -webkit-mask:var(--soleil) center/contain no-repeat; mask:var(--soleil) center/contain no-repeat; }   /* sur une plaque : la couleur du pseudo, pour rester lisible */
+html.nv .nm-h .hz-so{ position:relative; top:.22em; }
+html.nv .hz-ac .hz-sol{ width:28px; height:28px; } @media (max-width:339px){ html.nv.nv.nv body .home .hz-ac{ display:none; } }   /* tout petit écran : le pseudo d'abord, Horizon reste sur mon profil */
+ html.nv .hz-nav > .hz-sol{ width:30px; height:30px; } @media (max-width:999px){ html.nv .hz-nav > .hz-sol{ display:none; } }
+/* ---- mon profil ---- */
+html.nv .n-moi{ display:flex; flex-direction:column; } html.nv .n-moi .n-corps{ flex:none; padding-top:16px; }
+html.nv.nv.nv body .n-moi :is(.p-ban-t,.p-av,.p-nom,.p-vide,.p-stop){ margin:0; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+html.nv.nv.nv body .n-moi .p-ban-t{ display:block; width:100%; } html.nv .n-moi .p-ban{ height:128px; }
+html.nv.nv.nv body .p-ferme{ min-width:44px; height:44px; padding:0 11px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:var(--n-pil); background:color-mix(in srgb,var(--n-pan) 78%,transparent); color:var(--n-tx); text-decoration:none; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); -webkit-tap-highlight-color:transparent; }
+html.nv .p-ferme svg{ width:22px; height:22px; } html.nv .p-ferme b{ min-width:22px; padding:0 6px; border-radius:11px; background:#D7363F; color:#fff; font:700 13px/22px var(--fb); text-align:center; }
+html.nv .n-moi .p-rang{ margin-top:-46px; gap:14px; }
+html.nv.nv.nv body .n-moi .p-av{ position:relative; background:var(--n-pan); border-radius:28px; line-height:0; } html.nv .n-moi .p-av i{ position:absolute; right:-5px; bottom:-5px; width:18px; height:18px; border-radius:50%; background:var(--n-ligne); box-shadow:0 0 0 5px var(--n-pan); }
+html.nv .n-moi .p-bulle{ max-width:none; margin:0 0 2px 2px; min-height:46px; font-size:15px; } html.nv.nv.nv body .n-moi .p-bulle.vide{ flex:1 1 auto; display:flex; align-items:center; gap:9px; font-style:italic; } html.nv .n-moi .p-bulle.vide svg{ flex:none; width:20px; height:20px; padding:3px; border-radius:50%; background:var(--n-tx); color:var(--n-b2); }
+html.nv.nv[data-skin] body .n-moi .p-tete h1{ margin:13px 16px 0; font-size:clamp(19px,calc((100vw - 64px) / (var(--l,10) * .64)),26px); }   /* --l : le nombre de lettres du pseudo ; même le plus long tient sur une ligne */
+ html.nv.nv.nv body .n-moi .p-nom{ display:flex; align-items:center; gap:8px; min-width:0; max-width:100%; } html.nv .p-nom span{ min-width:0; overflow-wrap:anywhere; } html.nv .p-nom svg{ flex:none; width:20px; height:20px; margin-top:4px; color:var(--n-mu); }
+html.nv .p-qui{ display:flex; align-items:center; flex-wrap:wrap; gap:6px 11px; margin:4px 16px 0; font:500 16px/1.3 var(--fb); } html.nv .p-bad{ display:inline-flex; align-items:center; gap:9px; min-height:29px; padding:0 10px; border-radius:9px; background:var(--n-b1); font:700 14px/1 var(--fb); }
+html.nv.nv .p-bad .mod-badge{ width:19px; height:19px; margin:0; } html.nv.nv .p-bad .hz-so{ width:20px; height:20px; margin:0; } html.nv .p-ai{ display:inline-flex; align-items:center; gap:4px; } html.nv .p-ai .ai{ width:20px; height:20px; }
+html.nv .p-ong{ display:flex; gap:clamp(12px,5.6vw,24px); margin:16px 0 16px; overflow-x:auto; scrollbar-width:none; box-shadow:inset 0 -1px var(--n-trait); } html.nv .p-ong::-webkit-scrollbar{ display:none; }
+html.nv.nv.nv body .p-ong button{ position:relative; flex:none; min-width:0; min-height:46px; margin:0; padding:0 1px; border:0; border-radius:0; background:none; color:var(--n-mu); font:600 15.5px/1 var(--fb); cursor:pointer; -webkit-tap-highlight-color:transparent; } html.nv.nv.nv body .p-ong button[aria-selected="true"]{ color:var(--n-tx); } html.nv .p-ong button[aria-selected="true"]::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:3px; border-radius:3px 3px 0 0; background:var(--n-tx); }
+html.nv.nv.nv body .p-carte{ width:100%; min-height:56px; margin:0 0 10px; padding:11px 14px 11px 16px; display:flex; align-items:center; gap:14px; border:0; border-radius:var(--n-car); background:var(--n-b1); color:var(--n-tx); font:600 16px/1.3 var(--fb); text-align:left; text-decoration:none; -webkit-tap-highlight-color:transparent; } html.nv.nv.nv body :is(a,button).p-carte{ cursor:pointer; }
+html.nv .p-carte > i{ flex:none; width:24px; height:24px; } html.nv .p-carte > i svg{ display:block; width:24px; height:24px; } html.nv .p-carte > span{ flex:1 1 auto; min-width:0; } html.nv .p-carte b{ font:inherit; } html.nv .p-carte small{ display:block; margin-top:2px; font:500 14px/1.4 var(--fb); color:var(--n-mu); } html.nv .p-carte > svg{ flex:none; width:18px; height:18px; color:var(--n-mu); }
+html.nv.nv.nv body .p-carte.vif{ min-height:76px; padding-left:14px; } html.nv .p-carte.vif > i{ width:42px; height:42px; display:grid; place-items:center; border-radius:13px; background:var(--n-ac); color:var(--n-on-ac); }
+html.nv.nv.nv body .n-moi .p-stop{ flex:none; min-height:40px; padding:0 14px; border-radius:var(--n-pil); background:var(--n-b2); font:600 14.5px/1 var(--fb); }
+html.nv.nv[data-skin] body .p-sec h2{ margin:18px 0 6px; font:600 14px/1.3 var(--fb); color:var(--n-mu); } html.nv .n-moi .p-bio{ margin:0; font-size:16px; } html.nv.nv.nv body .n-moi .p-vide{ min-height:36px; color:var(--n-tx); font:500 16px/1.4 var(--fb); text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--n-mu); }
+html.nv .p-depuis{ display:flex; align-items:center; gap:9px; margin:20px 0 4px; font:500 14.5px/1.3 var(--fb); color:var(--n-mu); } html.nv.nv body .p-depuis .logo-mark{ flex:none; width:20px; height:20px; background:currentColor; animation:none; }
+html.nv .p-rien{ margin:6px 0 14px; color:var(--n-mu); } html.nv .p-vue > .n-pil{ margin-top:14px; } html.nv.nv.nv body .p-ligne{ border-radius:var(--n-car); background:var(--n-b1); }
+html.nv .p-bas{ position:sticky; z-index:6; bottom:0; margin-top:auto; padding:22px 16px calc(12px + var(--n-bas)); background:linear-gradient(transparent,var(--n-pan) 46%); pointer-events:none; }
+html.nv .p-barre{ display:flex; border-radius:18px; background:var(--n-b1); pointer-events:auto; } html.nv.nv.nv body .p-barre a{ flex:1 1 0; min-width:0; min-height:66px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border-radius:18px; color:var(--n-tx); font:600 13px/1.2 var(--fb); text-decoration:none; -webkit-tap-highlight-color:transparent; } html.nv .p-barre svg, html.nv .p-barre .hz-sol{ display:block; width:25px; height:25px; }
+@media (max-width:999px){ html.nv .n-moi{ min-height:100vh; min-height:100dvh; }   /* la barre reste en bas, même quand un onglet est court ; les liens du pied de page sont dans Réglages › Aide et infos */
+  html.nv.nv.nv.nv body.has-profile.cq-plein[data-route="profil"]:not(.a-form) .frame{ padding-bottom:0 !important; } html.nv.nv.nv body.has-profile[data-route="profil"]:not(.a-form) :is(.foot,.install-foot){ display:none; }
+  html.nv.nv.nv body.has-profile.cq-plein[data-route="profil"]:not(.a-form) #ground{ margin:calc(var(--g-h) * -.72) 0 0; }
+  html.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) .n-moi .n-corps{ padding-bottom:84px; } }   /* le paysage d'un thème passe derrière la fin de la page */
+html.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) .p-bas{ background:linear-gradient(transparent,color-mix(in srgb,var(--n-pan) 78%,transparent) 70%); }
+@media (hover:hover){ html.nv.nv.nv body :is(a,button).p-carte:hover, html.nv.nv.nv body .p-barre a:hover{ background:var(--n-b2); } }
+@media (min-width:1000px){ html.nv .n-moi .p-ban{ height:200px; } html.nv .n-moi .p-rang{ margin-top:-58px; } html.nv.nv[data-skin] body .n-moi .p-tete h1{ margin-inline:24px; font-size:30px; } html.nv .p-qui{ margin-inline:24px; } html.nv.nv.nv body .n-moi .p-bulle.vide{ flex:0 1 auto; } html.nv .n-moi .p-haut{ display:none; } html.nv.nv.nv body .n-moi .p-modif{ width:fit-content; min-width:214px; margin:-76px 0 0 auto; position:relative; z-index:2; } html.nv .n-moi .p-ong{ margin-top:34px; } html.nv.nv .p-bas{ position:static; padding:4px 24px 32px; background:none; } }
+@supports not (color:color-mix(in srgb,red 50%,blue)){ html.nv.nv.nv body .p-ferme{ background:var(--n-pan); } html.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) .p-bas{ background:linear-gradient(transparent,var(--n-pan) 90%); } }
+</style><!-- fin coopo-profil -->
 <style id="coopo-paysages">
 /* ==== Les paysages de Samouraï, Lo-fi, Esthétique et Lotus, et les deux thèmes unis ====
    Soft n'est pas ici : il garde son dessin d'avant (choix d'Aki, 29 décembre 2026).
@@ -4307,14 +4351,14 @@ html.nv[data-skin="lofi"] .n-h :is(h1,h2){ line-height:1.35; margin:-.1em 0; } h
 <body>
 <!-- v75 — Avec la balise de sécurité de la page (Content-Security-Policy, en haut), Chrome ne regarde pas la suite d'avance : il demandait les fichiers du code un par un, chacun attendant le précédent.
      Annoncés ici, ils partent tous ensemble : sur une connexion mobile lente, le site est prêt en 3 s au lieu de 8,5. Mêmes fichiers, même ordre, même ?v= que les <script> plus bas (tests/coherence.js). -->
-<link rel="preload" as="script" href="js/ouverture.js?v=94"><link rel="preload" as="script" href="js/base.js?v=94"><link rel="preload" as="script" href="js/navigation.js?v=94"><link rel="preload" as="script" href="js/coque.js?v=94"><link rel="preload" as="script" href="js/bannieres.js?v=94"><link rel="preload" as="script" href="js/pages.js?v=94"><link rel="preload" as="script" href="js/fiche.js?v=94"><link rel="preload" as="script" href="js/accueil.js?v=94"><link rel="preload" as="script" href="js/themes.js?v=94"><link rel="preload" as="script" href="js/boutique.js?v=94"><link rel="preload" as="script" href="js/appareil.js?v=94"><link rel="preload" as="script" href="js/apparence.js?v=94"><link rel="preload" as="script" href="js/connexion.js?v=94"><link rel="preload" as="script" href="js/mates.js?v=94"><link rel="preload" as="script" href="js/cherche.js?v=94"><link rel="preload" as="script" href="js/messages.js?v=94"><link rel="preload" as="script" href="js/appels.js?v=94"><link rel="preload" as="script" href="js/medias.js?v=94"><link rel="preload" as="script" href="js/sessions-flammes.js?v=94"><link rel="preload" as="script" href="js/groupes.js?v=94"><link rel="preload" as="script" href="js/hype.js?v=94"><link rel="preload" as="script" href="js/horizon.js?v=94"><link rel="preload" as="script" href="js/communaute.js?v=94"><link rel="preload" as="script" href="js/pages-infos.js?v=94"><link rel="preload" as="script" href="js/firebase.js?v=94"><link rel="preload" as="script" href="js/demarrage.js?v=94">
+<link rel="preload" as="script" href="js/ouverture.js?v=95"><link rel="preload" as="script" href="js/base.js?v=95"><link rel="preload" as="script" href="js/navigation.js?v=95"><link rel="preload" as="script" href="js/coque.js?v=95"><link rel="preload" as="script" href="js/bannieres.js?v=95"><link rel="preload" as="script" href="js/pages.js?v=95"><link rel="preload" as="script" href="js/fiche.js?v=95"><link rel="preload" as="script" href="js/accueil.js?v=95"><link rel="preload" as="script" href="js/themes.js?v=95"><link rel="preload" as="script" href="js/boutique.js?v=95"><link rel="preload" as="script" href="js/appareil.js?v=95"><link rel="preload" as="script" href="js/apparence.js?v=95"><link rel="preload" as="script" href="js/connexion.js?v=95"><link rel="preload" as="script" href="js/mates.js?v=95"><link rel="preload" as="script" href="js/cherche.js?v=95"><link rel="preload" as="script" href="js/messages.js?v=95"><link rel="preload" as="script" href="js/appels.js?v=95"><link rel="preload" as="script" href="js/medias.js?v=95"><link rel="preload" as="script" href="js/sessions-flammes.js?v=95"><link rel="preload" as="script" href="js/groupes.js?v=95"><link rel="preload" as="script" href="js/hype.js?v=95"><link rel="preload" as="script" href="js/horizon.js?v=95"><link rel="preload" as="script" href="js/communaute.js?v=95"><link rel="preload" as="script" href="js/pages-infos.js?v=95"><link rel="preload" as="script" href="js/firebase.js?v=95"><link rel="preload" as="script" href="js/demarrage.js?v=95">
 <!-- L'écran d'ouverture : js/ouverture.js, chargé avant tout le reste, y dessine un des dix logos animés sur téléphone ou une des huit scènes sur ordinateur. Sans lui, le logo fixe reste affiché. -->
 <div id="splash" role="status" aria-live="polite">
   <svg class="sp-logo" viewBox="-23.5 -27 360 360" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" transform="translate(156.5 153) scale(.975) translate(-156.5 -153)" d="M 218.7417 19.1943 C 203.5353 13.5325, 185.6913 15.2392, 173.6353 23.5207 C 167.5507 27.8597, 163.1614 33.0621, 151.8856 49.9924 C 135.9535 73.5875, 134.6741 74.0035, 102.4917 64.5451 C 77.4312 57.3511, 70.4887 56.576, 56.632 59.7764 C 23.0082 67.6146, 1.117 109.1312, 15.8497 137.6134 C 21.7894 149.1256, 30.2827 155.4149, 56.3376 167.6864 C 78.0356 177.9043, 78.7212 179.9168, 69.4138 208.8377 C 62.2207 230.8965, 61.1296 236.3864, 61.9525 246.5611 C 65.1407 288.2389, 123.7862 304.662, 154.3929 272.4497 C 156.7857 269.9052, 163.0651 260.8289, 168.7115 251.849 C 184.8642 226.0718, 186.1936 225.5692, 213.1155 235.3391 C 239.7776 244.959, 248.046 246.0377, 262.6625 242.1212 C 294.5409 233.5062, 313.4107 190.8226, 296.6682 165.2215 C 290.841 156.3146, 284.1896 151.4351, 263.0282 140.4878 C 233.2529 125.26, 233.4493 125.7198, 246.1817 96.4668 C 253.9764 78.5659, 255.981 71.2939, 255.5874 62.1755 C 254.6772 43.7521, 240.6469 27.4534, 218.7417 19.1943 M 183.1581 102.2267 C 181.8885 103.2258, 178.1163 106.3595, 174.7172 109.2468 C 154.9462 125.8912, 141.3628 129.0185, 116.4219 122.8172 C 108.7401 120.9225, 106.8679 120.7653, 105.7081 122.1742 C 104.6349 123.633, 105.2875 124.7026, 111.7683 131.6775 C 129.8154 151.2191, 133.0998 162.9303, 128.1003 190.9898 C 125.5304 205.4409, 126.3964 205.9409, 137.6765 196.4032 C 158.5074 178.5231, 169.3856 175.6815, 197.2817 181.1641 C 211.223 184.017, 212.5426 182.9313, 205.2092 175.2333 C 183.7882 152.9355, 179.9878 140.118, 185.7971 111.2559 C 187.7624 101.6519, 186.9304 99.093, 183.1581 102.2267"/></svg>
   <div class="sp-ecran" id="sp-ecran" aria-hidden="true"></div>
   <div class="sp-txt"><p id="sp-tip"></p><p id="sp-msg">Chargement…</p></div>
 </div>
-<script src="js/ouverture.js?v=94"></script>
+<script src="js/ouverture.js?v=95"></script>
 <script>/* garde-fou (il ne dépend d'aucun fichier) : un fichier de js/ n'arrive pas, le navigateur est trop vieux pour le lire, ou rien n'a démarré au bout de 12 secondes → un message et un bouton, jamais une page vide.
    Chaque fichier est indispensable, sauf ouverture.js (le dessin de cet écran). Si le site finit par arriver, le message s'en va tout seul ; si le réseau revient, la page se recharge.
    tard : une seconde et demie après, une page restée vide compte aussi (elle peut l'être un court instant : redirection vers la connexion). */
@@ -4350,32 +4394,32 @@ addEventListener('online',function(){if(p)location.reload();});})();</script>
 
 <!-- v22 — Le code du site est dans js/ : ces fichiers sont chargés dans cet ordre et se partagent tout ce qu'ils déclarent.
      ?v=77 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
-<script src="js/base.js?v=94"></script>
-<script src="js/navigation.js?v=94"></script>
-<script src="js/coque.js?v=94"></script>
-<script src="js/bannieres.js?v=94"></script>
-<script src="js/pages.js?v=94"></script>
-<script src="js/fiche.js?v=94"></script>
-<script src="js/accueil.js?v=94"></script>
-<script src="js/themes.js?v=94"></script>
-<script src="js/boutique.js?v=94"></script>
-<script src="js/appareil.js?v=94"></script>
-<script src="js/apparence.js?v=94"></script>
-<script src="js/connexion.js?v=94"></script>
-<script src="js/mates.js?v=94"></script>
-<script src="js/cherche.js?v=94"></script>
-<script src="js/messages.js?v=94"></script>
-<script src="js/appels.js?v=94"></script>
-<script src="js/medias.js?v=94"></script>
-<script src="js/sessions-flammes.js?v=94"></script>
-<script src="js/groupes.js?v=94"></script>
-<script src="js/hype.js?v=94"></script>
-<script src="js/horizon.js?v=94"></script>
-<script src="js/communaute.js?v=94"></script>
-<script src="js/pages-infos.js?v=94"></script>
-<script src="js/firebase.js?v=94"></script>
+<script src="js/base.js?v=95"></script>
+<script src="js/navigation.js?v=95"></script>
+<script src="js/coque.js?v=95"></script>
+<script src="js/bannieres.js?v=95"></script>
+<script src="js/pages.js?v=95"></script>
+<script src="js/fiche.js?v=95"></script>
+<script src="js/accueil.js?v=95"></script>
+<script src="js/themes.js?v=95"></script>
+<script src="js/boutique.js?v=95"></script>
+<script src="js/appareil.js?v=95"></script>
+<script src="js/apparence.js?v=95"></script>
+<script src="js/connexion.js?v=95"></script>
+<script src="js/mates.js?v=95"></script>
+<script src="js/cherche.js?v=95"></script>
+<script src="js/messages.js?v=95"></script>
+<script src="js/appels.js?v=95"></script>
+<script src="js/medias.js?v=95"></script>
+<script src="js/sessions-flammes.js?v=95"></script>
+<script src="js/groupes.js?v=95"></script>
+<script src="js/hype.js?v=95"></script>
+<script src="js/horizon.js?v=95"></script>
+<script src="js/communaute.js?v=95"></script>
+<script src="js/pages-infos.js?v=95"></script>
+<script src="js/firebase.js?v=95"></script>
 <script>/* v92 — Dans l'appli Windows seulement : l'onglet « Jeux » et ce qui la relie au site (pc/appli.js). Un navigateur ne demande jamais ces deux fichiers. */
-if(window.COOPO_PC)document.write('<link rel="stylesheet" href="pc/appli.css?v=94"><script src="pc/appli.js?v=94"><\/script>');</script>
-<script src="js/demarrage.js?v=94"></script>
+if(window.COOPO_PC)document.write('<link rel="stylesheet" href="pc/appli.css?v=95"><script src="pc/appli.js?v=95"><\/script>');</script>
+<script src="js/demarrage.js?v=95"></script>
 </body>
 </html>
