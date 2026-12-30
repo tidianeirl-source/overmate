@@ -15,7 +15,7 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/bannieres.js` | La bannière d'un profil (un dessin, une couleur ou une image du joueur), la couleur de sa fiche, et la feuille « Ta bannière » pour choisir la sienne (`setBan`). La bannière animée d'une communauté : lire un GIF, l'alléger, le jouer (`banPlanche`, `banTour`). |
 | `js/pages.js` | Mon profil (`viewProfileHub` : ses quatre onglets, sa barre du bas), la liste des plus compatibles (`#/matchs/liste`), recherche, réglages (`viewSettings` : une rubrique par adresse `#/parametres/<rubrique>`). |
 | `js/fiche.js` | La fiche d'un joueur (`#/joueur/<id>`) : tout son profil, mes notes, sa plaque, les actions. Sur téléphone, une feuille qui monte du bas et qu'on tire pour la fermer. |
-| `js/accueil.js` | Là où l'on arrive : la page « Mates » de l'ordinateur (`#/mates`), et ce qu'elle partage avec la liste des messages du téléphone : mes mates en ligne, « Je suis dispo » et ce qui m'attend. Des joueurs, le tournoi et « À la une » : ordinateur seulement. Tout suit en direct (`lbMaj`). |
+| `js/accueil.js` | Là où l'on arrive : la page « Mates » de l'ordinateur (`#/mates`), et ce qu'elle partage avec la liste des messages du téléphone : mes mates en ligne, « Je suis dispo » et ce qui m'attend. Tout suit en direct (`lbMaj`). |
 | `js/themes.js` | Les décors des thèmes : ce qui bouge dans les paysages (`PAYSAGES`), les effets animés, les carpes koï de Lotus (`POND`). |
 | `js/boutique.js` | Boutique, paiement, inventaire, retour de paiement. |
 | `js/appareil.js` | Notifications du téléphone et « push », parrainage, appli installable, enregistrement du service worker. |

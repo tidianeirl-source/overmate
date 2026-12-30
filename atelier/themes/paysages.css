@@ -101,6 +101,6 @@ html.nv.nv .shop-card .shop-foot .btn:disabled{ opacity:1; }
 /* Samouraï : les petits textes gris se lisent aussi sur les vagues des conversations */
 html.nv[data-skin="samurai"]{ --n-mu:#5C4843; }
 /* Lo-fi : sa police descend plus bas, le bas des « g » et des « p » était rogné dans les titres. La boîte est un peu plus haute, le titre reste à sa place */
-html.nv[data-skin="lofi"] .n-h :is(h1,h2){ line-height:1.35; margin:-.1em 0; } html.nv[data-skin="lofi"] :is(.lb-e,.f-haut) b{ line-height:1.3; margin:-.05em 0; }
+html.nv[data-skin="lofi"] .n-h :is(h1,h2){ line-height:1.35; margin:-.1em 0; } html.nv[data-skin="lofi"] .f-haut b{ line-height:1.3; margin:-.05em 0; }
 /* vieux navigateur sans color-mix : le fond des onglets, en plus simple */
 @supports not (color:color-mix(in srgb,#000 50%,#fff)){ @media (max-width:999px){ §:not(.scrolled) body.has-profile:not(.is-home):not(.a-conv):not(.cq-fiche) .frame .n-page > .n-ong{ background:linear-gradient(180deg,transparent,var(--n-pan) 60%); } } }
