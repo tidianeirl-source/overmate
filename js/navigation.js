@@ -22,7 +22,7 @@ const LOGO='<i class="logo-mark" aria-hidden="true"></i>';
 // Badge de certification des modérateurs
 const MOD_SVG='<svg class="mod-badge" viewBox="0 0 24 24" role="img" aria-label="Modérateur certifié Coopô"><title>Modérateur certifié Coopô</title><path class="mb-seal" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="mb-check" d="m9 12 2 2 4-4"/></svg>';
 const isMod = p => !!p && (p.moderator===true || ((p.id==='me' || (S.auth && p.id===S.auth.uid)) && isAdmin()));
-const modBadge = p => isMod(p) ? MOD_SVG : '';
+const modBadge = p => (isMod(p)?MOD_SVG:'')+hyTag(p);   // v93 — puis le tag de sa communauté, s'il en porte un (js/hype.js)
 // Icône noire et blanche, avec contraste adapté au thème
 const _favImg=new Image(); _favImg.src=LOGO_MASK;
 function updateFavicon(){ const draw=()=>{ try{ const sombre=document.documentElement.dataset.skin==='sombre', bg=sombre?'#fff':'#000', fg=sombre?'#000':'#fff';
@@ -98,7 +98,7 @@ function dessinePage(){
   document.body.classList.toggle('no-profile', !!S.auth && !profileComplete());
   document.body.classList.toggle('has-profile', !!S.auth && profileComplete());
   const views={accueil:viewHome, connexion:()=>viewAuth('login'), inscription:()=>viewAuth('signup'), profil:viewProfile, matchs:viewMatches, recherche:viewSearch, chercher:viewCherche, parametres:viewSettings, joueur:viewPlayer,
-    messages:viewMessages, groupes:viewSquads, groupe:viewGroup, salons:viewSalons, notifications:viewNotifs, aide:viewHelp, cgu:()=>viewLegal('cgu'), confidentialite:()=>viewLegal('privacy'), cookies:viewCookies, remboursement:viewRefund, contact:viewContact, app:viewApp, bienvenue:viewWelcome, paiement:viewPayment, 'faux-paiement':viewFakePay, boutique:viewShop, inventaire:viewInventory, moderation:viewAdmin, ...window.PC_VUES};   // PC_VUES : l'onglet « Jeux », seulement dans l'appli Windows (pc/appli.js)
+    messages:viewMessages, groupes:viewSquads, groupe:viewGroup, salons:viewSalons, hype:viewHype, notifications:viewNotifs, aide:viewHelp, cgu:()=>viewLegal('cgu'), confidentialite:()=>viewLegal('privacy'), cookies:viewCookies, remboursement:viewRefund, contact:viewContact, app:viewApp, bienvenue:viewWelcome, paiement:viewPayment, 'faux-paiement':viewFakePay, boutique:viewShop, inventaire:viewInventory, moderation:viewAdmin, ...window.PC_VUES};   // PC_VUES : l'onglet « Jeux », seulement dans l'appli Windows (pc/appli.js)
   if(name.startsWith('@')){ let nm=''; try{ nm=decodeURIComponent(name.slice(1)).toLowerCase(); }catch(e){} const p=PLAYERS.find(x=>x.name.toLowerCase()===nm); document.body.classList.remove('is-home'); document.body.dataset.route='joueur'; dessine(()=>viewPlayer(S.me&&S.me.name.toLowerCase()===nm?'me':(p?p.id:'?'))); cqPage('joueur'); renderNav(''); pgTo(0); app.firstElementChild?.classList.add('page-in'); animateAfterRender(); return; }
   const v = views[name] || viewHome;
   clearInterval(scTimer);

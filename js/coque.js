@@ -23,7 +23,7 @@ NI.envoye=nIco('<path d="M5 12.5l4.5 4.5L19 7.5"/>',2.4); NI.vu=nIco('<path d="M
 NI.cloche=nIco('<path d="M6 10a6 6 0 0 1 12 0c0 4 1.300 5.600 2 6.400.300.400 0 1-.500 1h-15c-.500 0-.800-.600-.500-1 .700-.800 2-2.400 2-6.400z"/><path d="M9.800 20.300a2.400 2.400 0 0 0 4.400 0"/>');
 /* ---- La colonne (téléphone) ou les onglets du haut (ordinateur) : le même contenu, posé autrement par les styles ---- */
 const NAV=[['accueil','Accueil'],['messages','Messages'],['matchs','Matchs']];
-const NAV_PARENT={recherche:'matchs',chercher:'matchs',joueur:'',parametres:'profil',inventaire:'boutique','faux-paiement':'boutique',paiement:'boutique',aide:'profil',contact:'profil',app:'profil',cgu:'profil',confidentialite:'profil',cookies:'profil',remboursement:'profil',moderation:'profil',groupe:'grp',salons:'grp',groupes:'explorer'};   // page secondaire → onglet allumé
+const NAV_PARENT={recherche:'matchs',chercher:'matchs',joueur:'',parametres:'profil',inventaire:'boutique','faux-paiement':'boutique',paiement:'boutique',aide:'profil',contact:'profil',app:'profil',cgu:'profil',confidentialite:'profil',cookies:'profil',remboursement:'profil',moderation:'profil',groupe:'grp',salons:'grp',hype:'grp',groupes:'explorer'};   // page secondaire → onglet allumé
 const CQ_RAIL=['accueil','messages','matchs','salons'];   // téléphone : les pages qui gardent la colonne et le profil en bas ; les autres prennent tout l'écran
 const gHref = id => (navPhone()?'#/salons/':'#/groupe/')+encodeURIComponent(id);   // téléphone : l'accueil du groupe (ses salons) ; ordinateur : sa discussion, les salons sont à côté
 const cqGid = () => { const m=location.hash.match(/^#\/(?:groupe|salons)\/([^/?]+)/); return m&&m[1]!=='nouveau'?decodeURIComponent(m[1]):''; };
@@ -86,7 +86,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
 const nRet = (href,attr) => `<a class="n-ret${attr?' '+attr:''}" href="${href||'#/accueil'}" data-back aria-label="Retour">${NI.retour}</a>`;   // v72 — le lien ne sert que s'il n'y a pas de page d'avant (navRetour)
 const nHaut = (titre,o={}) => `<header class="n-h${o.cls?' '+o.cls:''}">${o.ret===false?'':nRet(typeof o.ret==='string'?o.ret:'',o.pc?'':'n-tel')}<h1>${titre}</h1>${o.act||''}</header>`;
 // Ce que la page contient, écrit sur <body> : les styles s'en servent (les vieux navigateurs ne connaissent pas « :has »)
-function cqPose(){ const c=document.body.classList, a=(k,s)=>c.toggle(k,!!app.querySelector(s)); a('a-conv','.chat-page,.dm-shell'); a('a-form','.form-actions'); a('a-ob','.ob-actions'); a('a-cartes','.ch-page,.ch-entree'); const u=document.getElementById('nav-under'); c.toggle('a-dessous',!!u); c.toggle('a-dessous-plein',!!u&&u.classList.contains('plein')); }
+function cqPose(){ const c=document.body.classList, a=(k,s)=>c.toggle(k,!!app.querySelector(s)); a('a-conv','.chat-page,.dm-shell'); a('a-form','.form-actions'); a('a-ob','.ob-actions'); a('a-cartes','.ch-page,.ch-entree'); a('a-hype','.hy-page'); const u=document.getElementById('nav-under'); c.toggle('a-dessous',!!u); c.toggle('a-dessous-plein',!!u&&u.classList.contains('plein')); }
 function cqPage(name,arg){ document.body.classList.toggle('cq-plein',!(CQ_RAIL.includes(name)&&!(name==='messages'&&arg))); fichePose(); cqInerte(); cqTete(); POND.sync(); couleurSysteme(); }
 // Téléphone, page en plein écran : la colonne est cachée dessous. Le clavier et les lecteurs d'écran ne doivent pas tomber sur ses boutons.
 const CQ_TEL=matchMedia('(max-width:999px)');

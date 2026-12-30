@@ -140,12 +140,12 @@ function viewGroup(id){ EDIT=null; chatMotif();
     if(!viewGroup._tried){ viewGroup._tried=true; DB.loadGroups(true).then(()=>{ if(location.hash==='#/groupe/'+id) route(); }); } return; }
   viewGroup._tried=false;
   if(!gIn(g)){ const invited=(g.invited||[]).includes(myId());
-    app.innerHTML=`<div class="wrap page n-page g-join-page">${nHaut('Groupe',{ret:'#/groupes/communautes',pc:1})}<section class="n-corps g-join n-gc">${cmBanner(g)}<div class="n-gc-av">${gAvatar(g,64)}</div><h2>${esc(g.name)}</h2><p class="n-gc-m">${esc(g.game||'Tous les jeux')} · ${g.members.length} membre${g.members.length>1?'s':''} · ${g.private?'privé':'public'}</p>${g.desc?`<p class="n-gc-d">${esc(g.desc)}</p>`:''}
+    app.innerHTML=`<div class="wrap page n-page g-join-page">${nHaut('Groupe',{ret:'#/groupes/communautes',pc:1})}<section class="n-corps g-join n-gc">${cmBanner(g)}<div class="n-gc-av">${gAvatar(g,64)}</div><h2>${esc(g.name)}${hyEtin(g)}</h2><p class="n-gc-m">${esc(g.game||'Tous les jeux')} · ${g.members.length} membre${g.members.length>1?'s':''} · ${g.private?'privé':'public'}</p>${g.desc?`<p class="n-gc-d">${esc(g.desc)}</p>`:''}
       ${(g.kicked||[]).includes(myId())?'<p class="muted">Tu ne peux plus rejoindre ce groupe.</p>':g.members.length>=GROUP_MAX?'<p class="muted">Ce groupe est complet.</p>':(!g.private||invited)?'<button class="n-pil ac" id="gjoin">Rejoindre le groupe</button>':'<p class="muted">Ce groupe est privé : il faut une invitation.</p>'}${hyModere(g)}</section></div>`;
     dmFit();
     document.getElementById('gjoin')?.addEventListener('click',async ev=>{ ev.currentTarget.disabled=true; if(await DB.joinGroup(id)){ toast('Tu as rejoint le groupe'); route(); } else ev.currentTarget.disabled=false; }); return; }
   (S.gseen=S.gseen||{})[id]=Date.now(); save(); renderNotifBadge();
-  app.innerHTML=`<div class="dm-shell g-shell">${gCote(g)}<div class="wrap page chat-page"><div class="chat-head">${nRet('#/salons/'+id,'back')}<button class="chat-who g-who" type="button" id="ginfo">${gTeteHTML(g)}</button>
+  app.innerHTML=`<div class="dm-shell g-shell"${hyRoles(g)}>${gCote(g)}<div class="wrap page chat-page"><div class="chat-head">${nRet('#/salons/'+id,'back')}<button class="chat-who g-who" type="button" id="ginfo">${gTeteHTML(g)}</button>
       <div class="chat-calls">${g.members.length<GROUP_MAX?`<button class="n-rond" type="button" id="g-add" aria-label="Ajouter des mates" title="Ajouter des mates">${NI.mateplus}</button>`:''}<button class="n-rond g-mb-btn" type="button" id="g-mb" aria-label="Membres du groupe" title="Membres du groupe">${NI.membres}</button></div></div>
     <div class="chat-box" id="chatbox"><p class="muted" style="margin:auto">Chargement des messages…</p></div>${typingHTML()}${qrHTML()}
     ${composerHTML(gPh(g),!gHasMinor(g))}${cpanelHTML()}</div></div>`;
@@ -179,7 +179,7 @@ function gSalonsHTML(g){ const cs=gChans(g), cur=gChan(g), admin=g.owner===myId(
   return `<div class="n-t"><span>Salons</span>${admin?`<button type="button" data-g-chans>${cs.length?'Gérer':'Créer un salon'}</button>`:''}</div><div class="n-sals">${row('','général')}${cs.map(c=>row(c[0],c[1])).join('')}</div>`; }
 function gMembresHTML(g){ const L=g.members.map(u=>[u,gPlayer(u)]).filter(x=>x[1]), on=p=>p.id==='me'||p.id===myId()||isOnline(p), R=[['Admin',L.filter(x=>x[0]===g.owner),'admin'],['Modérateurs',L.filter(x=>x[0]!==g.owner&&(g.mods||[]).includes(x[0])),'mod'],['En ligne',L.filter(x=>!gRole(g,x[0])&&on(x[1])),''],['Hors ligne',L.filter(x=>!gRole(g,x[0])&&!on(x[1])),'off']];
   return R.filter(r=>r[1].length).map(([t,l,c])=>`<div class="n-t"><span>${t} – ${l.length}</span></div>${l.map(([u,p])=>`<a class="n-mb${plqOn(p)}${on(p)?'':' off'}" href="#/${u===myId()||p.id==='me'?'profil':'joueur/'+esc(u)}">${plq(p)}<span class="n-ph">${avatar(p,36)}${on(p)?'<i></i>':''}</span><div><b${c&&c!=='off'?` class="r-${c}"`:''}><span>${esc(p.name)}</span>${modBadge(p)}</b>${dispoActive(p)?`<small>Dispo · ${esc(p.dispo.game||'tous les jeux')}</small>`:pStatus(p)?`<small>${esc(pStatus(p))}</small>`:''}</div></a>`).join('')}`).join(''); }
-const gCarte = g => { const n=gOn(g), full=g.members.length>=GROUP_MAX; return `<section class="n-gc">${cmBanner(g)}<div class="n-gc-av">${gAvatar(g,64)}</div><h2>${esc(g.name)}${g.private?NI.verrou:''}</h2><p class="n-gc-m">${n?`<i></i>${n} en ligne · `:''}${g.members.length} membre${g.members.length>1?'s':''}${g.game?' · '+esc(g.game):''}</p>${g.desc?`<p class="n-gc-d">${esc(g.desc)}</p>`:''}${hyZone(g)}
+const gCarte = g => { const n=gOn(g), full=g.members.length>=GROUP_MAX; return `<section class="n-gc">${cmBanner(g)}<div class="n-gc-av">${gAvatar(g,64)}</div><h2>${esc(g.name)}${g.private?NI.verrou:hyEtin(g)}</h2><p class="n-gc-m">${n?`<i></i>${n} en ligne · `:''}${g.members.length} membre${g.members.length>1?'s':''}${g.game?' · '+esc(g.game):''}</p>${g.desc?`<p class="n-gc-d">${esc(g.desc)}</p>`:''}${hyZone(g)}
     <div class="n-gc-a">${full?'':`<button class="n-pil" type="button" data-g-inv>${NI.mateplus}Inviter</button>`}<button class="n-rond" type="button" data-g-info aria-label="Infos du groupe" title="Infos du groupe">${NI.info}</button><button class="n-rond" type="button" data-g-menu aria-haspopup="menu" aria-expanded="false" aria-label="Plus d'actions" title="Plus d'actions">${NI.points}</button></div></section>`; };
 function gCoteWire(root,id){ if(!root||root.dataset.w) return; root.dataset.w='1'; root.addEventListener('click',e=>{ const t=e.target, g=gById(id); if(!g) return;
     if(t.closest('[data-g-inv]')) groupInvite(id); else if(t.closest('[data-g-info]')) groupInfo(id); else if(t.closest('[data-g-chans]')) gChansDialog(id);
@@ -191,16 +191,17 @@ function gMenu(btn,g){ const mu=rowMuted('g',g.id), pin=gPinned(g.id), adm=g.own
 function gSalonOpen(id,k){ GCH[id]=k; if(location.hash!=='#/groupe/'+id){ location.hash='#/groupe/'+id; return; } gChansRefresh(id); if(typeof endReply==='function') endReply(); const b=document.getElementById('chatbox'); if(b) b.scrollTop=b.scrollHeight; }
 function viewSalons(id){ if(dataPending()) return loadingView('Groupe'); if(!S.me) return needProfile('Groupes'); const g=gById(id);
   if(!id||!g||!gIn(g)||!navPhone()){ navRemplace('#/groupe'+(id?'/'+id:'')); return; }   // ordinateur, ou groupe où l'on n'est pas : la page du groupe s'en occupe
-  app.innerHTML=`<div class="wrap page n-page n-sal">${gCarte(g)}<div class="n-corps"><div id="g-sal">${gSalonsHTML(g)}</div><div id="g-mem">${gMembresHTML(g)}</div></div></div>`;
+  app.innerHTML=`<div class="wrap page n-page n-sal"${hyRoles(g)}>${gCarte(g)}<div class="n-corps"><div id="g-sal">${gSalonsHTML(g)}</div><div id="g-mem">${gMembresHTML(g)}</div></div></div>`;
   gCoteWire(app.firstElementChild,id); hyDemande(g);
   DB.fetchPlayers(g.members).then(ch=>{ const m=document.getElementById('g-mem'), g2=gById(id); if(ch&&m&&g2&&location.hash==='#/salons/'+id) m.innerHTML=gMembresHTML(g2); }).catch(()=>{}); }
 let GMSGS={};   // messages du groupe ouvert
 /* ---- v28 — Salons dans un groupe, façon Discord (#général, #ranked…) ----
    Le groupe garde ses salons dans channels = { c1:'ranked', c2:'tournois', … } : 8 salons au plus, créés par le créateur du groupe.
+   v93 — une communauté peut en avoir 12 au niveau 2 de Hype, et 16 au niveau 3 (hySalons, js/hype.js). Si elle redescend, ceux qu'elle a restent, mais on n'en ajoute plus.
    Un message porte ch = l'identifiant de son salon ; sans ch (tous les anciens messages), il est dans #général.
    Si un salon est supprimé, ses messages ne sont pas effacés : ils reviennent dans #général (sa case reste, vide : channels.c1 = '').
-   Règles Firebase : v15 (le champ ch d'un message doit être un salon du groupe). */
-const CHAN_MAX=8, CHAN_IDS=['c1','c2','c3','c4','c5','c6','c7','c8'], GCH={};   // GCH[groupe] = le salon ouvert ('' = #général)
+   Règles Firebase : v15 (le champ ch d'un message doit être un salon du groupe) ; de c9 à c16, il faut celles de Hype. */
+const CHAN_IDS=Array.from({length:16},(_,i)=>'c'+(i+1)), GCH={};   // GCH[groupe] = le salon ouvert ('' = #général)
 const chanName = v => String(v==null?'':v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,20);
 const gChans = g => { const c=g&&g.channels&&typeof g.channels==='object'&&!Array.isArray(g.channels)?g.channels:{}; return CHAN_IDS.filter(k=>typeof c[k]==='string'&&chanName(c[k])).map(k=>[k,chanName(c[k])]); };
 const gChan = g => { const cur=g?GCH[g.id]||'':''; return cur&&gChans(g).some(c=>c[0]===cur)?cur:''; };   // le salon ouvert, s'il existe toujours
@@ -211,11 +212,11 @@ const gPh = g => `Message dans #${(gChans(g).find(x=>x[0]===gChan(g))||[0,'gén�
 function gChansRefresh(id){ const g=gById(id); if(!g) return; const s=document.getElementById('g-sal'); if(s) s.innerHTML=gSalonsHTML(g); if(location.hash!=='#/groupe/'+id) return;
   const t=document.getElementById('ginfo'), i=document.getElementById('chatin'); if(t) t.innerHTML=gTeteHTML(g); if(i){ i.placeholder=navPhone()?'Message…':gPh(g); i.setAttribute('aria-label',gPh(g)); } renderGroupChat(id); }
 // Créer, renommer, supprimer des salons (créateur du groupe)
-function gChansDialog(id){ const g=gById(id); if(!g||g.owner!==myId()) return; const cs=gChans(g);
-  modal(`<h3>Salons du groupe</h3><p class="muted">Des salons pour ranger les discussions, comme sur Discord. #général existe toujours. ${CHAN_MAX} salons au plus.</p>
+function gChansDialog(id){ const g=gById(id); if(!g||g.owner!==myId()) return; const cs=gChans(g), max=hySalons(g);
+  modal(`<h3>Salons du groupe</h3><p class="muted">Des salons pour ranger les discussions, comme sur Discord. #général existe toujours. ${max} salons au plus.</p>
     <div class="g-chan-list"><div class="g-chan-row"><span class="g-chan-hash">#</span><b>général</b><span class="muted">par défaut</span></div>
       ${cs.map(c=>`<div class="g-chan-row"><span class="g-chan-hash">#</span><input type="text" data-chan-name="${c[0]}" value="${esc(c[1])}" maxlength="20" autocomplete="off" aria-label="Nom du salon ${esc(c[1])}"><button type="button" class="linkbtn" data-chan-del="${c[0]}">Supprimer</button></div>`).join('')}</div>
-    ${cs.length<CHAN_MAX?`<div class="g-chan-new"><span class="g-chan-hash">#</span><input type="text" id="g-chan-new" maxlength="20" placeholder="nouveau-salon (ex. ranked)" autocomplete="off" aria-label="Nom du nouveau salon"></div>`:''}
+    ${cs.length<max?`<div class="g-chan-new"><span class="g-chan-hash">#</span><input type="text" id="g-chan-new" maxlength="20" placeholder="nouveau-salon (ex. ranked)" autocomplete="off" aria-label="Nom du nouveau salon"></div>`:''}
     <p class="muted g-chan-note">Lettres, chiffres et tirets. Si tu supprimes un salon, ses messages ne sont pas effacés : ils reviennent dans #général.</p>
     <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Annuler</button><button class="btn btn-ac" type="button" id="g-chan-ok">Enregistrer</button></div>`, d=>{
     const gone=new Set();
@@ -226,7 +227,7 @@ function gChansDialog(id){ const g=gById(id); if(!g||g.owner!==myId()) return; c
       for(const i of d.querySelectorAll('[data-chan-name]')){ const k=i.dataset.chanName, n=chanName(i.value); if(gone.has(k)) continue; if(!n||seen.has(n)){ toast(n?`Deux salons ne peuvent pas s'appeler #${n}.`:'Un salon doit avoir un nom.',3000); i.focus(); return; } seen.add(n); out[k]=n; }
       const nw=d.querySelector('#g-chan-new'), nn=nw?chanName(nw.value):'';
       if(nw&&nw.value.trim()&&!nn){ toast('Utilise des lettres ou des chiffres pour le nom du salon.',3000); nw.focus(); return; }
-      if(nn){ if(seen.has(nn)){ toast(`Le salon #${nn} existe déjà.`,3000); nw.focus(); return; } const free=CHAN_IDS.find(k=>!(k in out))||CHAN_IDS.find(k=>out[k]===''&&!gone.has(k))||CHAN_IDS.find(k=>out[k]===''); if(!free){ toast(`${CHAN_MAX} salons au plus.`); return; } out[free]=nn; }
+      if(nn){ if(seen.has(nn)){ toast(`Le salon #${nn} existe déjà.`,3000); nw.focus(); return; } const L=CHAN_IDS.slice(0,max), free=L.find(k=>!(k in out))||L.find(k=>out[k]===''&&!gone.has(k))||L.find(k=>out[k]===''); if(!free){ toast(`${max} salons au plus.`); return; } out[free]=nn; }
       ev.currentTarget.disabled=true;
       if(await DB.setGroupChannels(id,out)){ d.close(); toast('Salons enregistrés'); gChansRefresh(id); } else ev.currentTarget.disabled=false; }; }); }
 function renderGroupChat(id){ const box=document.getElementById('chatbox'), g=gById(id); if(!box||!g) return; setTimeout(photoWatch,0); setTimeout(stickerWatch,0); const me=myId(), cur=gChan(g), msgs=(GMSGS[id]||[]).filter(m=>!S.blocked.includes(m.from)&&gMsgChan(g,m)===cur), was=bubbleSeen(box);
@@ -251,7 +252,7 @@ function groupInfo(id){ const g=gById(id); if(!g) return; const me=myId(), role=
     ${g.desc?`<p class="g-desc">${esc(g.desc)}</p>`:''}
     <div class="g-acts">${g.members.length<GROUP_MAX?'<button class="btn btn-sm btn-ac" id="g-invite">Ajouter des mates</button>':''}${admin?'<button class="btn btn-sm" id="g-edit">Modifier</button>':''}${hyModere(g)}</div>
     ${(g.invited||[]).length?`<p class="muted g-wait">${g.invited.length} invitation${g.invited.length>1?'s':''} en attente : ${g.invited.slice(0,6).map(u=>{ const p=gPlayer(u); return esc(p?p.name:'un joueur'); }).join(', ')}${g.invited.length>6?'…':''}</p>`:''}
-    <b class="g-sub">Membres</b><div class="g-members">${mem.map(u=>{ const p=gPlayer(u), r=gRole(g,u), isMe=u===me;
+    <b class="g-sub">Membres</b><div class="g-members"${hyRoles(g)}>${mem.map(u=>{ const p=gPlayer(u), r=gRole(g,u), isMe=u===me;
       const acts = !isMe&&u!==g.owner&&(admin||(role==='mod'&&!r)), nm=p?p.name:'ce joueur';
       return `<div class="nrow n-mb${p?plqOn(p):''}">${p?`${plq(p)}<a class="n-lk" href="#/${isMe?'profil':'joueur/'+esc(u)}" data-close>`:'<span class="n-lk">'}<span class="n-ph">${p?avatar(p,40)+(isMe||isOnline(p)?'<i></i>':''):'<span class="av" style="width:40px;height:40px;--h:220">?</span>'}</span><div><b${r?` class="r-${r}"`:''}><span class="r-name">${p?esc(p.name):'Joueur'}</span>${ROLE_TAG[r]||''}${isMe?'<span class="muted">(toi)</span>':''}</b>${p&&!isMe?playLine(p)||(pStatus(p)?`<small>${esc(pStatus(p))}</small>`:''):''}</div>${p?'</a>':'</span>'}${acts?`<button class="n-rond" type="button" data-gact="${esc(u)}" data-nom="${esc(nm)}" aria-haspopup="menu" aria-expanded="false" aria-label="Actions pour ${esc(nm)}" title="Actions">${NI.points}</button>`:''}</div>`; }).join('')}</div>
     <div class="dlg-actions">${admin?'<button class="btn btn-danger" id="g-del">Supprimer le groupe</button>':'<button class="btn btn-ghost" id="g-leave">Quitter le groupe</button>'}<button class="btn" data-close>Fermer</button></div>`, d=>{
@@ -282,7 +283,7 @@ function groupInvite(id,fromInfo){ const g=gById(id); if(!g) return; const can=m
    En haut : des catégories (les jeux des groupes) et une recherche. Puis un grand titre, les plus grandes communautés, un tri, et une grille de cartes :
    une bannière, la photo du groupe à cheval dessus, le nom, « jeu · membres », la description.
    Une communauté = un groupe public qui existe déjà : rien de nouveau n'est enregistré (v30 : cmPool, les groupes publics, les miens compris).
-   La bannière est dessinée à partir du nom du groupe. Avec des Hype (js/hype.js), le créateur choisit la sienne, puis une animation (<i class="cm-deco" data-deco="…">).
+   La bannière est dessinée à partir du nom du groupe. Avec des Hype (js/hype.js), le créateur choisit la sienne, qui peut bouger au niveau 2.
    v30 — « exactement comme Root » (demande d'Aki) : toutes les communautés publiques, les siennes comprises (marquées « Membre »), en grandes cartes ;
    des bannières en couleurs (jamais violettes) avec le nom du groupe en grand ; plus de rangée « Tes communautés » (ses groupes sont dans la colonne de gauche et dans Messages). */
 const CM={ cat:'', q:'', sort:'members' };
@@ -290,7 +291,7 @@ const CM_HUES=[4,14,26,38,50,140,152,166,180,194,206,218,348];   // des teintes 
 const cmHue = g => { let h=0; for(const c of String(g.name||g.id)) h=(h*33+c.charCodeAt(0))%9973; return CM_HUES[h%CM_HUES.length]; };
 // les communautés qu'on peut découvrir : les groupes publics, y compris les miens (jamais un groupe privé, un groupe dont on a été retiré, ou celui d'un joueur bloqué)
 const cmPool = () => GROUPS.filter(g=>!g.private&&!(g.kicked||[]).includes(myId())&&!S.blocked.includes(g.owner));
-const cmBanner = (g,niv=hyNiv(g)) => { const b=hyBan(g,niv); return `<div class="cm-banner${b.cl}" style="--h:${b.h}${b.st}"${b.at}>${hyDeco(g,niv)}<span class="cm-bt" aria-hidden="true">${esc(g.name)}</span>${gIn(g)?'<em class="cm-in">Membre</em>':''}</div>`; };   // niv : son niveau Hype (js/hype.js)
+const cmBanner = (g,niv=hyNiv(g)) => { const b=hyBan(g,niv); return `<div class="cm-banner${b.cl}" style="--h:${b.h}${b.st}"${b.at}><span class="cm-bt" aria-hidden="true">${esc(g.name)}</span>${gIn(g)?'<em class="cm-in">Membre</em>':''}</div>`; };   // niv : son niveau Hype (js/hype.js)
 const cmGame = g => String(g.game||'').trim();
 const cmMeta = g => `${esc(cmGame(g)||'Tous les jeux')} · ${g.members.length} membre${g.members.length>1?'s':''}`;
 function cmList(){ const q=CM.q.trim().toLowerCase(); let l=cmPool();
@@ -302,7 +303,7 @@ function cmCats(){ const n={}; cmPool().forEach(g=>{ const k=cmGame(g); if(k) n[
 const cmCard = g => `<article class="cm-card" data-cm="${esc(g.id)}" tabindex="0" role="button" aria-label="${esc(g.name)}, ${cmMeta(g)}${gIn(g)?', tu es membre':''}">
     ${cmBanner(g)}
     <div class="cm-body"><span class="cm-av">${gAvatar(g,56)}</span>
-      <h3>${esc(g.name)}</h3><span class="cm-meta">${cmMeta(g)}</span>${g.desc?`<p class="cm-desc">${esc(g.desc)}</p>`:''}</div></article>`;
+      <h3>${esc(g.name)}${hyEtin(g)}</h3><span class="cm-meta">${cmMeta(g)}</span>${g.desc?`<p class="cm-desc">${esc(g.desc)}</p>`:''}</div></article>`;
 function cmGridHTML(){ const une=CM.cat||CM.q.trim()?[]:hyUnes(), l=cmList().filter(g=>!une.includes(g)); if(!l.length&&une.length) return '';   // déjà tout en haut, dans « Mises en avant »
   return l.length ? l.slice(0,60).map(g=>cmCard(g)).join('')
     : `<div class="empty cm-none"><h3>${cmPool().length?'Aucune communauté ne correspond':'Pas encore de communauté publique'}</h3><p class="muted">${cmPool().length?'Essaie une autre catégorie ou un autre mot.':'Crée la première : un groupe public apparaît ici, et tout le monde peut le rejoindre.'}</p>${S.me?'<button class="btn btn-ac" type="button" data-g-new>Créer une communauté</button>':''}</div>`; }
@@ -333,7 +334,7 @@ function viewCommus(){
 function cmPreview(id){ const g=gById(id); if(!g) return; const inn=gIn(g), full=g.members.length>=GROUP_MAX, kicked=(g.kicked||[]).includes(myId());
   const mem=g.members.slice(0,6).map(u=>gPlayer(u)).filter(Boolean);
   modal(`<div class="cm-pv">${cmBanner(g)}<span class="cm-av">${gAvatar(g,64)}</span>
-      <h3>${esc(g.name)}</h3><span class="cm-meta">${cmMeta(g)}${full?' · complet':''}</span>${g.desc?`<p class="cm-pv-desc">${esc(g.desc)}</p>`:''}
+      <h3>${esc(g.name)}${hyEtin(g)}</h3><span class="cm-meta">${cmMeta(g)}${full?' · complet':''}</span>${g.desc?`<p class="cm-pv-desc">${esc(g.desc)}</p>`:''}
       ${mem.length?`<div class="cm-pv-mem" aria-label="Quelques membres">${mem.map(p=>avatar(p,30)).join('')}${g.members.length>mem.length?`<span class="muted">+${g.members.length-mem.length}</span>`:''}</div>`:''}</div>
     <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close>Fermer</button>${inn?`<a class="btn btn-ac" href="${gHref(g.id)}" data-close>Ouvrir</a>`:kicked?'<span class="muted">Tu ne peux plus rejoindre ce groupe.</span>':full?'<span class="muted">Complet</span>':!S.me?'<a class="btn btn-ac" href="#/inscription" data-close>Créer mon compte</a>':'<button class="btn btn-ac" type="button" id="cm-join">Rejoindre</button>'}</div>`,
     d=>d.querySelector('#cm-join')?.addEventListener('click',async ev=>{ const b=ev.currentTarget; b.disabled=true; if(await DB.joinGroup(g.id)){ d.close(); toast('Tu as rejoint le groupe'); location.hash=gHref(g.id); } else b.disabled=false; }), 'cm-dlg'); }
