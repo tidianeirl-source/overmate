@@ -48,7 +48,14 @@ const AILE='<i class="ai" aria-hidden="true"></i>';   // v95 — à l'écran, la
 const FLAME_STEPS=[10,30,100,365], FLAME_FROM=2, FLAME_WARN_HOUR=18;   // la flamme s'affiche à partir de 2 jours ; sablier à partir de 18 h si la journée n'est pas validée
 let DAY_SHIFT=0;   // si l'horloge du téléphone est fausse, le serveur refuse la flamme : on se recale d'un jour (voir DB.sendMessage)
 const dayNow = () => Math.floor(Date.now()/86400000)+DAY_SHIFT;
-function flameState(id){ const s=(S.streaks||{})[id]; if(!s||!AUTH_LIVE) return null; const t=dayNow(), me=DB.uid();
+/* v96 — L'essai des ailes, pour les modérateurs (Aki : « fait en sorte qu'on puisse tester le système de flamme en nous les donnant nous-mêmes »). La carte est dans la page Modération.
+   On choisit un mate, un nombre de jours et où en est la journée : l'aile s'affiche partout comme une vraie, sur cet écran seulement.
+   Rien n'est enregistré, et l'essai n'entre jamais dans S.streaks : DB.sendMessage s'en sert pour compter les jours, un vrai message écrirait donc un faux nombre dans la base. */
+const AILE_E={ id:'', n:10, e:'fait', on:false };   // le mate, les jours, la journée, et si l'essai est en cours. En mémoire : tout s'en va quand Coopô se ferme ou quand on se déconnecte
+const AILE_JOUR={ fait:{t:"C'est validé",done:true,mine:true,his:true,warn:false}, moi:{t:"À moi d'écrire",done:false,mine:false,his:true,warn:false}, lui:{t:"À mon mate d'écrire",done:false,mine:true,his:false,warn:false}, fin:{t:"Elle va s'envoler",done:false,mine:false,his:true,warn:true} };
+// vraie : sans l'essai (les rappels de flameCheck, qui s'enregistrent, ne parlent que des vraies ailes)
+function flameState(id,vraie){ if(!vraie&&AILE_E.on&&AILE_E.id===id&&isAdmin()) return {count:AILE_E.n,alive:true,...AILE_JOUR[AILE_E.e]};
+  const s=(S.streaks||{})[id]; if(!s||!AUTH_LIVE) return null; const t=dayNow(), me=DB.uid();
   const alive=s.both>=t-1&&s.count>0, done=s.both===t, mine=(s.last||{})[me]===t, his=(s.last||{})[id]===t;
   return { count:alive?s.count:0, alive, done, mine, his, warn:alive&&!done&&new Date().getUTCHours()>=FLAME_WARN_HOUR }; }
 function flameTag(id){ const f=flameState(id); if(!f||f.count<FLAME_FROM) return '';
@@ -60,17 +67,34 @@ function flameHint(id,name){ const f=flameState(id); if(!f) return '';
   if(f.count===1&&!f.done) return `Écrivez-vous encore aujourd'hui tous les deux pour gagner une aile ${AILE}`;
   return ''; }
 // Palier atteint (10, 30, 100, 365 jours) : petite fête. v75 — plus de plaque à gagner (choix d'Aki) ; ceux qui en ont gagné une la gardent.
-function flameMilestone(id){ const s=(S.streaks||{})[id]; if(!s||s.both<dayNow()-1) return; const p=PLAYERS.find(x=>x.id===id);
+function flameMilestone(id){ const s=(S.streaks||{})[id]; if(!s||s.both<dayNow()-1) return;
   S.flameSeen=S.flameSeen||{}; const seen=S.flameSeen[id]||0, step=FLAME_STEPS.filter(n=>s.count>=n).pop(); if(!step) return;
   if(seen>=step) return; S.flameSeen[id]=step; save();
   if(s.count!==step||!DB._streakReady) return;   // on ne fête que le jour même du palier
-  setTimeout(()=>{ try{ burst(innerWidth/2,innerHeight*.4); }catch(e){}
-    modal(`<div class="flame-party"><span class="flame-big ai" aria-hidden="true"></span><h3>${step} jours d'affilée${p?` avec ${esc(p.name)}`:''} !</h3>
-      <p class="muted">Vous vous êtes écrit chaque jour pendant ${step} jours. Continuez comme ça !</p></div>
-      <div class="dlg-actions"><button class="btn btn-ghost" data-close>Fermer</button><a class="btn btn-ac" href="#/messages/${encodeURIComponent(id)}" data-close>Écrire${p?` à ${esc(p.name)}`:''}</a></div>`); },600); }
+  setTimeout(()=>flameFete(id,step),600); }
+function flameFete(id,step){ const p=PLAYERS.find(x=>x.id===id); try{ burst(innerWidth/2,innerHeight*.4); }catch(e){}
+  modal(`<div class="flame-party"><span class="flame-big ai" aria-hidden="true"></span><h3>${step} jours d'affilée${p?` avec ${esc(p.name)}`:''} !</h3>
+    <p class="muted">Vous vous êtes écrit chaque jour pendant ${step} jours. Continuez comme ça !</p></div>
+    <div class="dlg-actions"><button class="btn btn-ghost" data-close>Fermer</button><a class="btn btn-ac" href="#/messages/${encodeURIComponent(id)}" data-close>Écrire${p?` à ${esc(p.name)}`:''}</a></div>`); }
+const flameRappel = (n,p) => `⏳ Ton aile de ${n} jours avec ${p.name} s'envole à minuit : écris-lui !`;
 // Rappel : une flamme va s'éteindre et c'est à moi d'écrire (une fois par jour et par mate, quand Coopô est ouvert)
 function flameCheck(){ if(!AUTH_LIVE||!S.me||new Date().getUTCHours()<FLAME_WARN_HOUR) return; const t=dayNow(); S.flameNudged=S.flameNudged||{};
-  Object.keys(S.streaks||{}).forEach(id=>{ const f=flameState(id), p=PLAYERS.find(x=>x.id===id); if(!f||!p||!isMate(id)||f.count<FLAME_FROM||f.done||f.mine||S.flameNudged[id]===t) return;
-    S.flameNudged[id]=t; const n={type:'flame',from:id,text:`⏳ Ton aile de ${f.count} jours avec ${p.name} s'envole à minuit : écris-lui !`};
+  Object.keys(S.streaks||{}).forEach(id=>{ const f=flameState(id,true), p=PLAYERS.find(x=>x.id===id); if(!f||!p||!isMate(id)||f.count<FLAME_FROM||f.done||f.mine||S.flameNudged[id]===t) return;
+    S.flameNudged[id]=t; const n={type:'flame',from:id,text:flameRappel(f.count,p)};
     notify({...n,toast:location.hash!=='#/messages/'+id}); deviceNotify(n); }); save(); }
 setInterval(flameCheck,20*60e3);   // tourne aussi quand l'appli est en arrière-plan : c'est là que la notification du téléphone sert
+/* ---- v96 — La carte « Les ailes » de la page Modération ---- */
+function aileCorps(){ const a=AILE_E, M=mTri(), p=M.find(x=>x.id===a.id)||M[0]; if(!p||p.id!==a.id) Object.assign(a,{id:p?p.id:'',on:false});   // le mate choisi n'est plus là : l'essai s'arrête
+  const dit=`<div class="admin-head"><div><b>Essayer les ailes</b><span class="muted">${p?"Donne-toi une aile avec un mate, pour voir comment elle s'affiche. Elle ne se voit que sur ton écran : rien n'est enregistré, et votre vraie aile ne change pas.":"Il te faut au moins un mate pour en essayer une."}</span></div></div>`; if(!p) return dit;
+  const choix=(k,nom,L)=>`<div class="field"><label for="ai-${k}">${nom}</label><select id="ai-${k}" data-k="${k}">${L.map(([v,t])=>`<option value="${esc(String(v))}"${v===a[k]?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
+  const J=[...new Set([FLAME_FROM,...FLAME_STEPS.flatMap(n=>[n-1,n]),a.n])].sort((x,y)=>x-y);   // chaque palier, et la veille
+  return dit+`<div class="tk-essai">${choix('id','Avec',M.map(x=>[x.id,x.name]))}${choix('n',"Jours d'affilée",J.map(n=>[n,n+' jours']))}${choix('e',"Aujourd'hui",Object.entries(AILE_JOUR).map(([k,x])=>[k,x.t]))}${a.on?'':'<button class="btn btn-sm btn-ac" type="button" id="ai-go">Me donner cette aile</button>'}</div>
+    ${a.on?`<p class="ai-dit" role="status">${flameTag(a.id)}<span>Essai en cours avec ${esc(p.name)}.</span></p><div class="nact"><button class="btn btn-sm btn-ac" type="button" id="ai-plus">Un jour de plus</button><a class="btn btn-sm" href="#/messages/${esc(a.id)}">Voir la conversation</a><button class="btn btn-sm" type="button" id="ai-fin">Arrêter l'essai</button></div>`:''}`; }
+const aileCarte = () => `<h3 class="on-world adm-h">Les ailes</h3><section class="panel admin-row" id="ai-essai">${aileCorps()}</section>`;
+function aileBranche(){ const s=document.getElementById('ai-essai'), a=AILE_E; if(!s) return;
+  // la carte se redessine, le bouton touché garde le clavier ; un palier se fête et le rappel du soir se montre, comme pour une vraie aile
+  const voir=id=>{ s.innerHTML=aileCorps(); aileBranche(); const b=document.getElementById(id); if(b) b.focus({preventScroll:true}); if(!a.on) return;
+    if(a.e==='fait'&&FLAME_STEPS.includes(a.n)) flameFete(a.id,a.n); else if(a.e==='fin'){ const p=PLAYERS.find(x=>x.id===a.id); if(p) toast(flameRappel(a.n,p),4500); } };
+  s.querySelectorAll('select').forEach(c=>c.onchange=()=>{ const k=c.dataset.k; a[k]=k==='n'?+c.value:c.value; if(a.on) voir(c.id); });
+  const clic=(id,f)=>{ const b=document.getElementById(id); if(b) b.onclick=f; };
+  clic('ai-go',()=>{ a.on=true; voir('ai-plus'); }); clic('ai-plus',()=>{ a.n++; a.e='fait'; voir('ai-plus'); }); clic('ai-fin',()=>{ a.on=false; voir('ai-go'); }); }
