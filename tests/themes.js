@@ -19,7 +19,8 @@ ok(/\(plaques\|bannieres\|themes[|)]/.test(sw), 'sw.js garde les images des thè
 
 const entre = async (o, mem) => { const r = await launch(o); r.images = []; r.page.on('request', q => { const m = q.url().match(/\/themes\/([\w-]+)\.webp/); if (m) r.images.push(m[1]); });
   if (mem) await r.page.addInitScript(m => Object.defineProperty(navigator, 'deviceMemory', { configurable: true, get: () => m }), mem);
-  const sd = mkSeed(); sd.db['purchases/a01'] = { pack: true }; sd.db['requests/a03_a01'] = { from: 'a03', to: 'a01', participants: ['a03', 'a01'], status: 'accepted', at: Date.now() - 9e6 };
+  const sd = mkSeed(); sd.db['purchases/a01'] = { pack: true }; for (let i = 3; i <= 16; i++) { const u = 'a' + String(i).padStart(2, '0'); sd.db[`requests/${u}_a01`] = { from: u, to: 'a01', participants: [u, 'a01'], status: 'accepted', at: Date.now() - 9e6 }; }   // v98 : assez de conversations pour que la page des messages défile
+ 
   await seed(r.page, sd.db, sd.users); await open(r.page, '', 400); await r.page.evaluate(() => window.__mock.signIn('a01@test.ci'));
   await r.page.waitForFunction(() => document.body.classList.contains('has-profile') && !document.documentElement.classList.contains('splash-on'), null, { timeout: 20000 }); await r.page.waitForTimeout(300); await r.page.evaluate(() => { const d = document.getElementById('dlg'); if (d && d.open) d.close(); }); return r; };
 const pose = async (page, t) => { await page.evaluate(t => { applySkin(t); route(); }, t); await page.waitForTimeout(450); };

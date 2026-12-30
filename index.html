@@ -4050,13 +4050,13 @@ html.lite .hz-lever > svg{ animation:none; } @media (prefers-reduced-motion:redu
 </style><!-- fin coopo-horizon -->
 <style id="coopo-accueil">
 /* ==== v97 — Là où l'on arrive (js/accueil.js) ====
-   Téléphone : la liste des messages. Au-dessus (.sn-haut), mes mates en ligne et ce qui m'attend ; dessous (.sn-bas), des joueurs pour moi, le prochain tournoi et « À la une ».
-   Ordinateur : la page « Mates », à droite de mes contacts.
+   Téléphone : la liste des messages, avec mes mates en ligne et ce qui m'attend au-dessus (.sn-haut).
+   Ordinateur : la page « Mates », à droite de mes contacts, avec aussi des joueurs pour moi, le prochain tournoi et « À la une ».
    --vif et --sur-vif : la couleur qui attire l'œil (« Je suis dispo »). Ce bloc passe après coopo-coque. */
 html.nv{ --vif:#D4FF3F; --sur-vif:#12140A; }
 html.nv.nv.nv.nv.nv body .home{ max-width:none !important; padding:0 !important; }
 html.nv .sn-haut:not([hidden]){ display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin:0 0 14px; } html.nv .sn-haut > .n-bande{ margin-bottom:0; } html.nv .sn-haut > .n-pil{ min-height:46px; } html.nv.nv .sn-haut .n-t{ margin-top:4px; }
-html.nv.nv .home :is(.n-corps,.sn-bas) > section > .n-t{ margin-top:24px; }
+html.nv.nv .home .n-corps > section > .n-t{ margin-top:24px; }
 
 /* mes mates en ligne : ma photo d'abord (un appui, et je suis dispo) */
 html.nv.nv .n-bande > .lb-m{ flex:none; width:66px; padding:0; border:0; display:grid; justify-items:center; background:none; color:var(--n-tx); font:inherit; text-align:center; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent; } html.nv .lb-m:active{ transform:scale(.96); }
@@ -4089,7 +4089,7 @@ html.nv.nv .lb-u b{ display:block; max-width:none; white-space:normal; font:600 
 html.nv .lb-ui{ flex:none; width:46px; height:46px; border-radius:13px; display:grid; place-items:center; background:var(--n-ac); color:var(--n-on-ac); } html.nv .lb-ui svg{ width:24px; height:24px; } html.nv .lb-bw{ width:26px; height:26px; border-radius:50%; background:linear-gradient(90deg,#fff 50%,#141416 50%); box-shadow:0 0 0 2.5px var(--n-on-ac); }
 html.nv.nv .n-bande > .lb-u.plq-on{ --plq-r:16px; background:none; } html.nv.nv .lb-u.plq-on span{ max-width:150px; }
 
-@media (max-width:345px){ html.nv .lb-e{ gap:11px; padding:12px; } html.nv .lb-e > i{ display:none; } html.nv.nv .lb-att .n-d{ gap:0; } html.nv.nv.nv .lb-att .n-d small{ font-size:12.5px; letter-spacing:-.01em; } }
+@media (max-width:345px){ html.nv.nv .lb-att .n-d{ gap:0; } html.nv.nv.nv .lb-att .n-d small{ font-size:12.5px; letter-spacing:-.01em; } }
 
 /* ---- Ordinateur : la page « Mates » ---- */
 html.nv .lb-h{ flex:1 1 0; min-width:0; } html.nv .lb-h p{ margin:2px 0 0; font:500 14.5px/1.3 var(--fb); color:var(--n-mu); }
@@ -4287,14 +4287,14 @@ html.nv:not([data-skin="defaut"]):not([data-skin="sombre"]) .p-bas{ background:l
 <body>
 <!-- v75 — Avec la balise de sécurité de la page (Content-Security-Policy, en haut), Chrome ne regarde pas la suite d'avance : il demandait les fichiers du code un par un, chacun attendant le précédent.
      Annoncés ici, ils partent tous ensemble : sur une connexion mobile lente, le site est prêt en 3 s au lieu de 8,5. Mêmes fichiers, même ordre, même ?v= que les <script> plus bas (tests/coherence.js). -->
-<link rel="preload" as="script" href="js/ouverture.js?v=97"><link rel="preload" as="script" href="js/base.js?v=97"><link rel="preload" as="script" href="js/navigation.js?v=97"><link rel="preload" as="script" href="js/coque.js?v=97"><link rel="preload" as="script" href="js/bannieres.js?v=97"><link rel="preload" as="script" href="js/pages.js?v=97"><link rel="preload" as="script" href="js/fiche.js?v=97"><link rel="preload" as="script" href="js/accueil.js?v=97"><link rel="preload" as="script" href="js/themes.js?v=97"><link rel="preload" as="script" href="js/boutique.js?v=97"><link rel="preload" as="script" href="js/appareil.js?v=97"><link rel="preload" as="script" href="js/apparence.js?v=97"><link rel="preload" as="script" href="js/connexion.js?v=97"><link rel="preload" as="script" href="js/mates.js?v=97"><link rel="preload" as="script" href="js/cherche.js?v=97"><link rel="preload" as="script" href="js/messages.js?v=97"><link rel="preload" as="script" href="js/appels.js?v=97"><link rel="preload" as="script" href="js/medias.js?v=97"><link rel="preload" as="script" href="js/sessions-flammes.js?v=97"><link rel="preload" as="script" href="js/groupes.js?v=97"><link rel="preload" as="script" href="js/hype.js?v=97"><link rel="preload" as="script" href="js/horizon.js?v=97"><link rel="preload" as="script" href="js/communaute.js?v=97"><link rel="preload" as="script" href="js/pages-infos.js?v=97"><link rel="preload" as="script" href="js/firebase.js?v=97"><link rel="preload" as="script" href="js/demarrage.js?v=97">
+<link rel="preload" as="script" href="js/ouverture.js?v=98"><link rel="preload" as="script" href="js/base.js?v=98"><link rel="preload" as="script" href="js/navigation.js?v=98"><link rel="preload" as="script" href="js/coque.js?v=98"><link rel="preload" as="script" href="js/bannieres.js?v=98"><link rel="preload" as="script" href="js/pages.js?v=98"><link rel="preload" as="script" href="js/fiche.js?v=98"><link rel="preload" as="script" href="js/accueil.js?v=98"><link rel="preload" as="script" href="js/themes.js?v=98"><link rel="preload" as="script" href="js/boutique.js?v=98"><link rel="preload" as="script" href="js/appareil.js?v=98"><link rel="preload" as="script" href="js/apparence.js?v=98"><link rel="preload" as="script" href="js/connexion.js?v=98"><link rel="preload" as="script" href="js/mates.js?v=98"><link rel="preload" as="script" href="js/cherche.js?v=98"><link rel="preload" as="script" href="js/messages.js?v=98"><link rel="preload" as="script" href="js/appels.js?v=98"><link rel="preload" as="script" href="js/medias.js?v=98"><link rel="preload" as="script" href="js/sessions-flammes.js?v=98"><link rel="preload" as="script" href="js/groupes.js?v=98"><link rel="preload" as="script" href="js/hype.js?v=98"><link rel="preload" as="script" href="js/horizon.js?v=98"><link rel="preload" as="script" href="js/communaute.js?v=98"><link rel="preload" as="script" href="js/pages-infos.js?v=98"><link rel="preload" as="script" href="js/firebase.js?v=98"><link rel="preload" as="script" href="js/demarrage.js?v=98">
 <!-- L'écran d'ouverture : js/ouverture.js, chargé avant tout le reste, y dessine un des dix logos animés sur téléphone ou une des huit scènes sur ordinateur. Sans lui, le logo fixe reste affiché. -->
 <div id="splash" role="status" aria-live="polite">
   <svg class="sp-logo" viewBox="-23.5 -27 360 360" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" transform="translate(156.5 153) scale(.975) translate(-156.5 -153)" d="M 218.7417 19.1943 C 203.5353 13.5325, 185.6913 15.2392, 173.6353 23.5207 C 167.5507 27.8597, 163.1614 33.0621, 151.8856 49.9924 C 135.9535 73.5875, 134.6741 74.0035, 102.4917 64.5451 C 77.4312 57.3511, 70.4887 56.576, 56.632 59.7764 C 23.0082 67.6146, 1.117 109.1312, 15.8497 137.6134 C 21.7894 149.1256, 30.2827 155.4149, 56.3376 167.6864 C 78.0356 177.9043, 78.7212 179.9168, 69.4138 208.8377 C 62.2207 230.8965, 61.1296 236.3864, 61.9525 246.5611 C 65.1407 288.2389, 123.7862 304.662, 154.3929 272.4497 C 156.7857 269.9052, 163.0651 260.8289, 168.7115 251.849 C 184.8642 226.0718, 186.1936 225.5692, 213.1155 235.3391 C 239.7776 244.959, 248.046 246.0377, 262.6625 242.1212 C 294.5409 233.5062, 313.4107 190.8226, 296.6682 165.2215 C 290.841 156.3146, 284.1896 151.4351, 263.0282 140.4878 C 233.2529 125.26, 233.4493 125.7198, 246.1817 96.4668 C 253.9764 78.5659, 255.981 71.2939, 255.5874 62.1755 C 254.6772 43.7521, 240.6469 27.4534, 218.7417 19.1943 M 183.1581 102.2267 C 181.8885 103.2258, 178.1163 106.3595, 174.7172 109.2468 C 154.9462 125.8912, 141.3628 129.0185, 116.4219 122.8172 C 108.7401 120.9225, 106.8679 120.7653, 105.7081 122.1742 C 104.6349 123.633, 105.2875 124.7026, 111.7683 131.6775 C 129.8154 151.2191, 133.0998 162.9303, 128.1003 190.9898 C 125.5304 205.4409, 126.3964 205.9409, 137.6765 196.4032 C 158.5074 178.5231, 169.3856 175.6815, 197.2817 181.1641 C 211.223 184.017, 212.5426 182.9313, 205.2092 175.2333 C 183.7882 152.9355, 179.9878 140.118, 185.7971 111.2559 C 187.7624 101.6519, 186.9304 99.093, 183.1581 102.2267"/></svg>
   <div class="sp-ecran" id="sp-ecran" aria-hidden="true"></div>
   <div class="sp-txt"><p id="sp-tip"></p><p id="sp-msg">Chargement…</p></div>
 </div>
-<script src="js/ouverture.js?v=97"></script>
+<script src="js/ouverture.js?v=98"></script>
 <script>/* garde-fou (il ne dépend d'aucun fichier) : un fichier de js/ n'arrive pas, le navigateur est trop vieux pour le lire, ou rien n'a démarré au bout de 12 secondes → un message et un bouton, jamais une page vide.
    Chaque fichier est indispensable, sauf ouverture.js (le dessin de cet écran). Si le site finit par arriver, le message s'en va tout seul ; si le réseau revient, la page se recharge.
    tard : une seconde et demie après, une page restée vide compte aussi (elle peut l'être un court instant : redirection vers la connexion). */
@@ -4331,32 +4331,32 @@ addEventListener('online',function(){if(p)location.reload();});})();</script>
 
 <!-- v22 — Le code du site est dans js/ : ces fichiers sont chargés dans cet ordre et se partagent tout ce qu'ils déclarent.
      ?v=77 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
-<script src="js/base.js?v=97"></script>
-<script src="js/navigation.js?v=97"></script>
-<script src="js/coque.js?v=97"></script>
-<script src="js/bannieres.js?v=97"></script>
-<script src="js/pages.js?v=97"></script>
-<script src="js/fiche.js?v=97"></script>
-<script src="js/accueil.js?v=97"></script>
-<script src="js/themes.js?v=97"></script>
-<script src="js/boutique.js?v=97"></script>
-<script src="js/appareil.js?v=97"></script>
-<script src="js/apparence.js?v=97"></script>
-<script src="js/connexion.js?v=97"></script>
-<script src="js/mates.js?v=97"></script>
-<script src="js/cherche.js?v=97"></script>
-<script src="js/messages.js?v=97"></script>
-<script src="js/appels.js?v=97"></script>
-<script src="js/medias.js?v=97"></script>
-<script src="js/sessions-flammes.js?v=97"></script>
-<script src="js/groupes.js?v=97"></script>
-<script src="js/hype.js?v=97"></script>
-<script src="js/horizon.js?v=97"></script>
-<script src="js/communaute.js?v=97"></script>
-<script src="js/pages-infos.js?v=97"></script>
-<script src="js/firebase.js?v=97"></script>
+<script src="js/base.js?v=98"></script>
+<script src="js/navigation.js?v=98"></script>
+<script src="js/coque.js?v=98"></script>
+<script src="js/bannieres.js?v=98"></script>
+<script src="js/pages.js?v=98"></script>
+<script src="js/fiche.js?v=98"></script>
+<script src="js/accueil.js?v=98"></script>
+<script src="js/themes.js?v=98"></script>
+<script src="js/boutique.js?v=98"></script>
+<script src="js/appareil.js?v=98"></script>
+<script src="js/apparence.js?v=98"></script>
+<script src="js/connexion.js?v=98"></script>
+<script src="js/mates.js?v=98"></script>
+<script src="js/cherche.js?v=98"></script>
+<script src="js/messages.js?v=98"></script>
+<script src="js/appels.js?v=98"></script>
+<script src="js/medias.js?v=98"></script>
+<script src="js/sessions-flammes.js?v=98"></script>
+<script src="js/groupes.js?v=98"></script>
+<script src="js/hype.js?v=98"></script>
+<script src="js/horizon.js?v=98"></script>
+<script src="js/communaute.js?v=98"></script>
+<script src="js/pages-infos.js?v=98"></script>
+<script src="js/firebase.js?v=98"></script>
 <script>/* v92 — Dans l'appli Windows seulement : l'onglet « Jeux » et ce qui la relie au site (pc/appli.js). Un navigateur ne demande jamais ces deux fichiers. */
-if(window.COOPO_PC)document.write('<link rel="stylesheet" href="pc/appli.css?v=97"><script src="pc/appli.js?v=97"><\/script>');</script>
-<script src="js/demarrage.js?v=97"></script>
+if(window.COOPO_PC)document.write('<link rel="stylesheet" href="pc/appli.css?v=98"><script src="pc/appli.js?v=98"><\/script>');</script>
+<script src="js/demarrage.js?v=98"></script>
 </body>
 </html>

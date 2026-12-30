@@ -12,7 +12,7 @@ const moveOn = (page, sel, x, y, type = 'pointermove') => page.evaluate(([sel, x
 async function boot(W, H, motion = true) {
   const b = await launch({ width: W, height: H, mobile: W < 800, touch: W < 800, motion });
   const sd = mkSeed(); const now = Date.now(); sd.db['purchases/a01'] = { pack: true };
-  sd.db['requests/a01_a03'] = { from: 'a01', to: 'a03', participants: ['a01', 'a03'], status: 'accepted', at: now - 1e6 };
+  for (let i = 3; i <= 16; i++) { const u = 'a' + String(i).padStart(2, '0'); sd.db[`requests/a01_${u}`] = { from: 'a01', to: u, participants: ['a01', u], status: 'accepted', at: now - 1e6 }; }   // v98 — assez de conversations pour que la page défile sur téléphone : il n'y a plus rien dessous
   sd.db['chats/a01_a03/messages/m1'] = { from: 'a03', text: 'Salut !', at: now - 9e5 };
   await seed(b.page, sd.db, sd.users);
   await open(b.page, '', 600); await b.page.evaluate(() => window.__mock.signIn('a01@test.ci')); await b.page.waitForTimeout(1300);
