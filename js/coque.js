@@ -1,6 +1,6 @@
 /* Coopô — js/coque.js
-   La coque de l'application, dans la disposition de Root : la colonne de gauche (téléphone) ou les onglets du haut (ordinateur),
-   le profil et la cloche en bas, le menu de la fusée, la feuille « + », le haut des pages, l'accueil d'un groupe et la page des notifications.
+   La coque de l'application, dans la disposition de Root : la barre de gauche (la même sur téléphone et sur ordinateur depuis la version 97),
+   le profil et la cloche en bas, la colonne des contacts à côté (ordinateur), le menu de la fusée, la feuille « + », le haut des pages, l'accueil d'un groupe et la page des notifications.
    Les fichiers de js/ sont chargés l'un après l'autre par index.html, dans l'ordre de la liste qui s'y trouve.
    Ce sont des scripts classiques (pas des modules) : ce que chacun déclare est partagé avec tous les autres. */
 const nIco=(d,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -21,32 +21,47 @@ const NI={
 };
 NI.envoye=nIco('<path d="M5 12.5l4.5 4.5L19 7.5"/>',2.4); NI.vu=nIco('<path d="M2 12.7l4.300 4.300L15 8.300M11.500 16l1.200 1L21.800 8"/>',2.4);
 NI.cloche=nIco('<path d="M6 10a6 6 0 0 1 12 0c0 4 1.300 5.600 2 6.400.300.400 0 1-.500 1h-15c-.500 0-.800-.600-.500-1 .700-.800 2-2.400 2-6.400z"/><path d="M9.800 20.300a2.400 2.400 0 0 0 4.400 0"/>');
-/* ---- La colonne (téléphone) ou les onglets du haut (ordinateur) : le même contenu, posé autrement par les styles ---- */
-const NAV=[['accueil','Accueil'],['messages','Messages'],['matchs','Matchs']];
-const NAV_PARENT={recherche:'matchs',chercher:'matchs',joueur:'',parametres:'profil',inventaire:'boutique','faux-paiement':'boutique',paiement:'boutique',aide:'profil',contact:'profil',app:'profil',cgu:'profil',confidentialite:'profil',cookies:'profil',remboursement:'profil',moderation:'profil',groupe:'grp',salons:'grp',hype:'grp',horizon:'',groupes:'explorer'};   // page secondaire → onglet allumé
-const CQ_RAIL=['accueil','messages','matchs','salons'];   // téléphone : les pages qui gardent la colonne et le profil en bas ; les autres prennent tout l'écran
+/* ---- La barre de gauche ----
+   v97 — sur ordinateur, elle remplace les onglets du haut (Aki : « on remet les éléments en barre latérale sur la gauche ») ; son premier bouton y porte le logo, et mène à mes contacts. */
+const NAV=[['messages','Messages'],['matchs','Matchs']];
+const NAV_PARENT={recherche:'matchs',chercher:'matchs',joueur:'',parametres:'profil',mates:'messages',horizon:'messages',boutique:'messages',inventaire:'messages','faux-paiement':'messages',paiement:'messages',aide:'profil',contact:'profil',app:'profil',cgu:'profil',confidentialite:'profil',cookies:'profil',remboursement:'profil',moderation:'profil',groupe:'grp',salons:'grp',hype:'grp',groupes:'explorer'};   // page secondaire → onglet allumé
+const CQ_RAIL=['messages','matchs','salons'];   // téléphone : les pages qui gardent la barre et le profil en bas ; les autres prennent tout l'écran
+const CQ_COTE=['messages','mates','horizon','boutique','inventaire'];   // ordinateur : les pages à côté de mes contacts (js/messages.js)
+const cqCote = name => !navPhone()&&!!S.auth&&profileComplete()&&CQ_COTE.includes(name);
+// v97 — où l'on arrive : la liste de mes messages (téléphone), ou mes contacts avec Horizon à droite (ordinateur ; la page « Mates » tant qu'Horizon est fermé)
+const cqEntree = () => navPhone()?'#/messages':hzEntree()?'#/horizon':'#/mates';
 const gHref = id => (navPhone()?'#/salons/':'#/groupe/')+encodeURIComponent(id);   // téléphone : l'accueil du groupe (ses salons) ; ordinateur : sa discussion, les salons sont à côté
 const cqGid = () => { const m=location.hash.match(/^#\/(?:groupe|salons)\/([^/?]+)/); return m&&m[1]!=='nouveau'?decodeURIComponent(m[1]):''; };
 function railGroups(){ if(!S.auth||!S.me) return ''; const cur=cqGid();
   return gPinSort(gMine()).map(g=>{ const on=cur===g.id, u=gLoud(g)&&!on;
-    return `<a class="cq-t cq-g${u?' neuf':''}" href="${gHref(g.id)}" title="${esc(g.name)}" aria-label="Groupe ${esc(g.name)}${u?' (nouveaux messages)':''}"${on?' aria-current="page"':''}><i class="cq-lu" aria-hidden="true"></i><i class="cq-ic">${gAvatar(g,48)}</i><span>${esc(g.name)}</span></a>`; }).join('')+cqPlusPc(); }
+    return `<a class="cq-t cq-g${u?' neuf':''}" href="${gHref(g.id)}" title="${esc(g.name)}" aria-label="Groupe ${esc(g.name)}${u?' (nouveaux messages)':''}"${on?' aria-current="page"':''}><i class="cq-lu" aria-hidden="true"></i><i class="cq-ic">${gAvatar(g,48)}</i><span>${esc(g.name)}</span></a>`; }).join(''); }
 const cqInv = () => { try{ return gInvites().length; }catch(e){ return 0; } };
-const cqPlusPc = () => `<button class="cq-t cq-plus-pc" type="button" data-cq-plus aria-label="Groupes : rejoindre ou créer" title="Rejoindre ou créer un groupe">${NI.plus}</button>`;
-const railGroupsRefresh = () => { const el=document.getElementById('sr-groups'); if(el){ const y=el.scrollTop, x=el.scrollLeft; el.innerHTML=railGroups(); el.scrollTop=y; el.scrollLeft=x; } railPlusSync(); };
+const railGroupsRefresh = () => { const el=document.getElementById('sr-groups'); if(el){ const y=el.scrollTop; el.innerHTML=railGroups(); el.scrollTop=y; } railPlusSync(); };
 function railPlusSync(){ const n=cqInv(); document.querySelectorAll('[data-cq-plus]').forEach(b=>{ let i=b.querySelector('.cq-inv'); if(!n){ if(i) i.remove(); return; } if(!i){ i=document.createElement('span'); i.className='cq-inv'; b.appendChild(i); } i.textContent=n>9?'9+':n; i.setAttribute('aria-label',n>1?`${n} invitations`:'1 invitation'); }); }
 function renderNav(active){
-  const on=NAV_PARENT[active]!=null?NAV_PARENT[active]:active, cur=r=>r===on?' aria-current="page"':'', ic={accueil:LOGO,messages:NI.msg,matchs:NI.mate,jeux:NI.jeux}, me=S.me?publicMe():null;
-  const el=document.getElementById('coque'), old=document.getElementById('sr-groups'), oy=old?old.scrollTop:0, ox=old?old.scrollLeft:0;
-  if(el) el.innerHTML=`<div class="cq-main">${NAV.map(([r,l])=>`<a class="cq-t" href="#/${r}" data-nav="${r}" title="${l}" aria-label="${l}"${cur(r)}><i class="cq-lu" aria-hidden="true"></i><i class="cq-ic">${ic[r]}</i><span>${l}</span></a>`).join('')}<i class="cq-sep" aria-hidden="true"></i></div>
+  const on=NAV_PARENT[active]!=null?NAV_PARENT[active]:active, cur=r=>r===on?' aria-current="page"':'', ic={messages:NI.msg+LOGO,matchs:NI.mate,jeux:NI.jeux}, me=S.me?publicMe():null;
+  const el=document.getElementById('coque'), old=document.getElementById('sr-groups'), oy=old?old.scrollTop:0;
+  if(el) el.innerHTML=`<div class="cq-main">${NAV.map(([r,l])=>`<a class="cq-t" href="${r==='messages'?cqEntree():'#/'+r}" data-nav="${r}" title="${l}" aria-label="${l}"${cur(r)}><i class="cq-lu" aria-hidden="true"></i><i class="cq-ic">${ic[r]}</i><span>${l}</span></a>`).join('')}<i class="cq-sep" aria-hidden="true"></i></div>
     <div class="cq-gr" id="sr-groups" role="group" aria-label="Mes groupes">${railGroups()}</div>
-    <div class="cq-bas"><button class="cq-rond" type="button" data-cq-fusee aria-haspopup="menu" aria-expanded="false" aria-label="Explorer Coopô">${NI.fusee}</button><button class="cq-rond" type="button" data-cq-plus aria-label="Groupes : rejoindre ou créer">${NI.plus}</button></div>
-    <div class="cq-tray"><a class="cq-tb" href="#/recherche" aria-label="Chercher un joueur" title="Chercher un joueur"${active==='recherche'?' aria-current="page"':''}>${NI.cherche}</a><button class="cq-tb" type="button" data-cq-fusee aria-haspopup="menu" aria-expanded="false" aria-label="Explorer Coopô" title="Explorer"${on==='explorer'?' aria-current="page"':''}>${NI.fusee}</button>${hzEntree()?`<a class="cq-tb hz-ac" href="#/horizon" aria-label="Horizon" title="Horizon"${active==='horizon'?' aria-current="page"':''}>${HZ_SVG}</a>`:''}<a class="cq-tb" href="#/boutique" aria-label="Boutique" title="Boutique"${cur('boutique')}>${NI.boutique}</a><button class="cq-tb notif-btn" type="button" aria-label="Notifications" title="Notifications"></button><a class="cq-tb" href="#/profil" aria-label="Mon profil" title="Mon profil"${cur('profil')}>${me?`<span class="cq-ph">${avatar(me,32)}<i aria-hidden="true"></i></span>`:nIco(ICONS.profil)}</a></div>`;
-  { const g=document.getElementById('sr-groups'); if(g){ g.scrollTop=oy; g.scrollLeft=ox; const c=g.querySelector('[aria-current]'); if(c&&!old) c.scrollIntoView({block:'nearest',inline:'nearest'}); } }
-  // Mon profil et la cloche, en bas (téléphone). v74 — ma plaque est le fond de mon profil ; réécrit seulement s'il a changé, sinon elle repartirait de zéro à chaque page
-  const mo=document.getElementById('cq-moi'), moi=me?`<a class="cq-pf${plqOn(me,1)}" href="#/profil" aria-label="Mon profil">${plq(me)}<span class="cq-ph">${avatar(me,36)}<i aria-hidden="true"></i></span><div><b><span>${esc(me.name)}</span>${NI.droite}</b><small>${esc(cqEtat())}</small></div></a><button class="cq-rond notif-btn" type="button" aria-label="Notifications"></button>`:'';
+    <div class="cq-bas"><button class="cq-rond" type="button" data-cq-fusee aria-haspopup="menu" aria-expanded="false" aria-label="Explorer Coopô" title="Explorer"${on==='explorer'?' aria-current="page"':''}>${NI.fusee}</button><button class="cq-rond" type="button" data-cq-plus aria-label="Groupes : rejoindre ou créer" title="Rejoindre ou créer un groupe">${NI.plus}</button></div>`;
+  { const g=document.getElementById('sr-groups'); if(g){ g.scrollTop=oy; const c=g.querySelector('[aria-current]'); if(c&&!old) c.scrollIntoView({block:'nearest'}); } }
+  // Mon profil et la cloche, en bas ; sur ordinateur, le profil n'est que ma photo, et il se déplie sous la colonne des contacts, avec les réglages. v74 — ma plaque est le fond de mon profil ; réécrit seulement s'il a changé, sinon elle repartirait de zéro à chaque page
+  const mo=document.getElementById('cq-moi'), moi=me?`<a class="cq-pf${plqOn(me,1)}" href="#/profil" aria-label="Mon profil">${plq(me)}<span class="cq-ph">${avatar(me,36)}<i aria-hidden="true"></i></span><div><b><span>${esc(me.name)}</span>${NI.droite}</b><small>${esc(cqEtat())}</small></div></a><button class="cq-rond notif-btn" type="button" aria-label="Notifications" title="Notifications"></button><a class="cq-reg" href="#/parametres" aria-label="Réglages" title="Réglages">${NI.engrenage}</a>`:'';
   if(mo&&mo._html!==moi){ mo.innerHTML=moi; mo._html=moi; cqPlaque(); }
+  { const a=mo&&mo.querySelector('.cq-pf'); if(a){ if(on==='profil') a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); } }
   renderNotifBadge();
 }
+/* v97 — ordinateur : la barre ne montre que des dessins. Le nom d'un bouton s'écrit à côté quand la souris passe dessus, ou quand le clavier y arrive. (Le nom est dans « title » ; il passe dans data-nom, sinon le navigateur l'écrirait une seconde fois.) */
+let CQ_NOM=null, CQ_TU='';   // CQ_TU : le bouton qu'on vient de toucher se tait tant que la souris n'en est pas partie
+function cqNom(b){ if(CQ_NOM&&CQ_NOM.b===b) return; if(CQ_NOM){ CQ_NOM.n.remove(); CQ_NOM=null; } if(!b||navPhone()) return;
+  if(b.title){ b.dataset.nom=b.title; b.removeAttribute('title'); } if(!b.dataset.nom) return;
+  const n=document.createElement('div'), r=b.getBoundingClientRect(); n.className='cq-nom'; n.setAttribute('aria-hidden','true'); n.textContent=b.dataset.nom; n.style.cssText=`left:${r.right+12}px;top:${r.top+r.height/2}px`; document.body.appendChild(n); CQ_NOM={b,n}; }
+const cqNomDe = e => { const t=e.target; return t&&t.closest?t.closest('#coque :is(a,button),#cq-moi .cq-rond'):null; };
+const cqNomLu = b => b?b.title||b.dataset.nom||'':'';
+document.addEventListener('pointerover',e=>{ if(e.pointerType!=='mouse') return; const b=cqNomDe(e); if(cqNomLu(b)!==CQ_TU) CQ_TU=''; if(!CQ_TU&&(CQ_NOM||b)) cqNom(b); });
+document.addEventListener('pointerdown',e=>{ CQ_TU=cqNomLu(cqNomDe(e)); });
+document.addEventListener('focusin',e=>{ const b=cqNomDe(e); if(b&&b.matches(':focus-visible')) cqNom(b); else if(CQ_NOM) cqNom(null); });
+['pointerdown','scroll','hashchange','resize','focusout'].forEach(n=>addEventListener(n,()=>{ if(CQ_NOM) cqNom(null); },true)); document.documentElement.addEventListener('pointerleave',()=>cqNom(null));
 // Le choix de cet appareil ne concerne que la plaque sous mon nom, en bas du panneau.
 const cqPlaqueAnimee = () => S.plateMotion!==false;
 function cqPlaque(){ document.querySelector('#cq-moi .cq-pf')?.classList.toggle('plq-repos',!cqPlaqueAnimee()); }
@@ -58,8 +73,8 @@ function cqMenuClose(){ if(!CQM) return; const {m,v,b,key}=CQM; CQM=null; docume
 function cqMenu(btn,items,label){ if(CQM){ const same=CQM.b===btn; cqMenuClose(); if(same) return; }
   const v=document.createElement('div'); v.className='cq-voile'; v.onclick=cqMenuClose; const m=document.createElement('div'); m.className='cq-menu'; m.setAttribute('role','menu'); if(label) m.setAttribute('aria-label',label);
   m.innerHTML=items.map(([ic,t,to,n,rg],i)=>typeof to==='string'?`<a role="menuitem" href="${esc(to)}"${rg?' class="rouge"':''}>${ic}<span>${t}</span>${n?`<span class="n-pt">${n}</span>`:''}</a>`:`<button role="menuitem" type="button" data-i="${i}"${rg?' class="rouge"':''}>${ic}<span>${t}</span></button>`).join('');
-  (btn.closest('dialog')||document.body).append(v,m); const r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight, up=r.top-h-8>=8&&r.bottom+h+8>innerHeight, x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2>innerWidth/2?r.right-w:r.left)), y=Math.max(8,Math.min(up?r.top-h-8:r.bottom+8,innerHeight-h-8));
-  m.style.cssText=`left:${x}px;top:${y}px;--ox:${r.left+r.width/2-x}px;--oy:${up?'100%':'0%'}`; btn.setAttribute('aria-expanded','true');
+  (btn.closest('dialog')||document.body).append(v,m); const r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight, cote=!navPhone()&&!!btn.closest('#coque'), up=r.top-h-8>=8&&r.bottom+h+8>innerHeight, x=cote?r.right+16:Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2>innerWidth/2?r.right-w:r.left)), y=Math.max(8,Math.min(cote?r.top:up?r.top-h-8:r.bottom+8,innerHeight-h-8));   // « cote » : depuis la barre de l'ordinateur, le menu s'ouvre à sa droite, sans cacher les autres boutons
+  m.style.cssText=`left:${x}px;top:${y}px;--ox:${cote?0:r.left+r.width/2-x}px;--oy:${cote?r.top+r.height/2-y+'px':up?'100%':'0%'}`; btn.setAttribute('aria-expanded','true');
   m.addEventListener('click',e=>{ const t=e.target.closest('[role="menuitem"]'); if(!t) return; const f=t.dataset.i!=null&&items[+t.dataset.i][2]; cqMenuClose(); if(f) f(); });
   const key=e=>{ const its=[...m.children], k=its.indexOf(document.activeElement); if(e.key==='Escape'){ e.preventDefault(); cqMenuClose(); btn.focus(); } else if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Tab'){ e.preventDefault(); const d=e.key==='ArrowUp'||(e.key==='Tab'&&e.shiftKey)?-1:1; its[k<0?(d>0?0:its.length-1):(k+d+its.length)%its.length].focus(); } };
   document.addEventListener('keydown',key,true); CQM={m,v,b:btn,key}; }
@@ -83,15 +98,17 @@ function feuille(titre,html,onOpen,cls){ modal(`<header class="n-f-h"><h3 tabind
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-cq-fusee],[data-cq-plus]'); if(!t) return; if(t.matches('[data-cq-plus]')){ cqMenuClose(); cqPlus(); } else cqFusee(t); });
 /* ---- Le haut des pages : retour, grand titre, boutons ronds ----
    nHaut() l'écrit ; cqPage() l'ajoute aux pages plus anciennes (elles ont un .page-head et parfois un lien .back). */
-const nRet = (href,attr) => `<a class="n-ret${attr?' '+attr:''}" href="${href||'#/accueil'}" data-back aria-label="Retour">${NI.retour}</a>`;   // v72 — le lien ne sert que s'il n'y a pas de page d'avant (navRetour)
+const nRet = (href,attr) => `<a class="n-ret${attr?' '+attr:''}" href="${href||'#/messages'}" data-back aria-label="Retour">${NI.retour}</a>`;   // v72 — le lien ne sert que s'il n'y a pas de page d'avant (navRetour)
 const nHaut = (titre,o={}) => `<header class="n-h${o.cls?' '+o.cls:''}">${o.ret===false?'':nRet(typeof o.ret==='string'?o.ret:'',o.pc?'':'n-tel')}<h1>${titre}</h1>${o.act||''}</header>`;
 // Ce que la page contient, écrit sur <body> : les styles s'en servent (les vieux navigateurs ne connaissent pas « :has »)
 function cqPose(){ const c=document.body.classList, a=(k,s)=>c.toggle(k,!!app.querySelector(s)); a('a-conv','.chat-page,.dm-shell'); a('a-form','.form-actions'); a('a-ob','.ob-actions'); a('a-cartes','.ch-page,.ch-entree'); a('a-hype','.hy-page'); const u=document.getElementById('nav-under'); c.toggle('a-dessous',!!u); c.toggle('a-dessous-plein',!!u&&u.classList.contains('plein')); }
-function cqPage(name,arg){ document.body.classList.toggle('cq-plein',!(CQ_RAIL.includes(name)&&!(name==='messages'&&arg))); fichePose(); cqInerte(); cqTete(); POND.sync(); couleurSysteme(); }
+function cqPage(name,arg){ document.body.classList.toggle('cq-plein',!(CQ_RAIL.includes(name)&&!(name==='messages'&&arg))); fichePose(); cqInerte(); cqTete(); dmSideMaj(); dmFit(); POND.sync(); couleurSysteme(); }
 // Téléphone, page en plein écran : la colonne est cachée dessous. Le clavier et les lecteurs d'écran ne doivent pas tomber sur ses boutons.
 const CQ_TEL=matchMedia('(max-width:999px)');
 function cqInerte(){ const c=document.getElementById('coque'); if(c) c.inert=CQ_TEL.matches&&document.body.classList.contains('cq-plein'); }
-if(CQ_TEL.addEventListener) CQ_TEL.addEventListener('change',cqInerte);
+// La tablette tourne, ou la fenêtre passe d'une taille à l'autre : la page où l'on arrive n'est pas la même, et la barre, la colonne des contacts et le profil se posent autrement
+if(CQ_TEL.addEventListener) CQ_TEL.addEventListener('change',()=>{ if(!document.body.classList.contains('has-profile')){ cqInerte(); return; } if(/^#\/(messages|mates)$/.test(location.hash)){ route(); return; }
+  const name=document.body.dataset.route; document.body.classList.toggle('a-cote',cqCote(name)); cqPage(name,location.hash.split('/')[2]); renderNav(name); });
 document.addEventListener('touchstart',()=>{},{passive:true});   // iPhone : sans écouteur tactile, Safari ne montre pas qu'un bouton est enfoncé (:active)
 function cqTete(){ cqPose(); const rail=!document.body.classList.contains('cq-plein');
   const o=app.querySelector('.n-ong [aria-current="page"],.n-ong [aria-selected="true"]'); if(o&&!o.dataset.vu){ const n=o.parentElement; o.dataset.vu='1'; n.scrollLeft=o.offsetLeft-(n.clientWidth-o.offsetWidth)/2; }   // l'onglet choisi est toujours visible

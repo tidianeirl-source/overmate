@@ -11,11 +11,11 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/ouverture.js` | L'écran d'ouverture : dix logos animés sur téléphone, huit écrans dessinés sur ordinateur, un tiré au hasard à chaque ouverture (`OUVERTURE`). Chargé avant tout le reste, il ne dépend d'aucun autre fichier. |
 | `js/base.js` | Configuration, données de démo, moteur de compatibilité, état local (`S`, `save`), composants d'affichage (`avatar`, `toast`, fenêtres). `protege(f)` : lance f sans jamais arrêter la suite, l'erreur reste dans la console. |
 | `js/navigation.js` | `route()` qui affiche chaque page (une page qui plante laisse sa place à un message, les menus et les messages continuent), glissement du doigt pour revenir en arrière, animations après affichage. |
-| `js/coque.js` | Ce qui entoure les pages : la colonne de gauche (téléphone) ou les onglets du haut (ordinateur), le profil et la cloche en bas, les menus de la fusée et du « + », le haut des pages, la page des notifications. |
+| `js/coque.js` | Ce qui entoure les pages : la barre de gauche, le profil et la cloche en bas, les menus de la fusée et du « + », le haut des pages, la page des notifications ; et où l'on arrive en ouvrant Coopô (`cqEntree`). |
 | `js/bannieres.js` | La bannière d'un profil (un dessin, une couleur ou une image du joueur), la couleur de sa fiche, et la feuille « Ta bannière » pour choisir la sienne (`setBan`). La bannière animée d'une communauté : lire un GIF, l'alléger, le jouer (`banPlanche`, `banTour`). |
 | `js/pages.js` | Mon profil (`viewProfileHub` : ses quatre onglets, sa barre du bas), la liste des plus compatibles (`#/matchs/liste`), recherche, réglages (`viewSettings` : une rubrique par adresse `#/parametres/<rubrique>`). |
 | `js/fiche.js` | La fiche d'un joueur (`#/joueur/<id>`) : tout son profil, mes notes, sa plaque, les actions. Sur téléphone, une feuille qui monte du bas et qu'on tire pour la fermer. |
-| `js/accueil.js` | L'accueil, « le lobby » (`#/accueil`) : mes cartes, celle que je touche remplit la scène, « Je suis dispo » ; dessous, ce qui m'attend, des joueurs, mes groupes, le tournoi et « À la une ». Il suit en direct (`lbMaj`). |
+| `js/accueil.js` | Là où l'on arrive : la page « Mates » de l'ordinateur (`#/mates`), et ce qu'elle partage avec la liste des messages du téléphone : mes mates en ligne, « Je suis dispo », ce qui m'attend, des joueurs, le tournoi et « À la une ». Tout suit en direct (`lbMaj`). |
 | `js/themes.js` | Les décors des thèmes : ce qui bouge dans les paysages (`PAYSAGES`), les effets animés, les carpes koï de Lotus (`POND`). |
 | `js/boutique.js` | Boutique, paiement, inventaire, retour de paiement. |
 | `js/appareil.js` | Notifications du téléphone et « push », parrainage, appli installable, enregistrement du service worker. |
@@ -23,7 +23,7 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/connexion.js` | Connexion Google et e-mail (Firebase Authentication), inscription ; dit à l'écran d'ouverture quand le site est prêt (`splashSync`). |
 | `js/mates.js` | Langues, rangs des jeux, demandes de mate, mates épinglés, notifications. |
 | `js/cherche.js` | L'onglet Matchs (`#/matchs`) : un paquet de cartes et un bouton. « Chercher un mate » (`#/chercher`) : les cartes des joueurs se retournent, la dernière est celle du meilleur mate ; un petit bouton ouvre ensuite la liste. |
-| `js/messages.js` | Messages privés, « Vu » et « écrit… », historique des appels. |
+| `js/messages.js` | Messages privés : la liste (téléphone, là où l'on arrive), la colonne des contacts (ordinateur), une conversation, « Vu » et « écrit… », historique des appels. |
 | `js/appels.js` | Appels vocaux, sonnerie, haut-parleur. |
 | `js/medias.js` | Photos, stickers, messages vocaux, modifier ou supprimer un message, réactions. |
 | `js/sessions-flammes.js` | Sessions d'un soir, et l'aile de deux mates qui s'écrivent chaque jour (les anciennes « flammes » : le code et la base gardent ce nom). |

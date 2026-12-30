@@ -109,7 +109,7 @@ const rowMuted = (kind,id) => { try{ return rowPrefs().mute.includes(kind+':'+id
 const gPinned = id => { try{ return rowPrefs().gpins.includes(id); }catch(e){ return false; } };
 const clearedAt = id => { try{ return +rowPrefs().cleared[id]||0; }catch(e){ return 0; } };   // conversation « supprimée » de mon côté : les messages d'avant cette heure sont cachés ici
 const gPinSort = list => list.filter(g=>gPinned(g.id)).concat(list.filter(g=>!gPinned(g.id)));
-function rowRefresh(){ renderNotifBadge(); if(/^#\/(messages|groupe|salons(\/.*)?)$/.test(location.hash)){ const y=pgY(); route(); pgTo(y); } else dmRefresh(); }
+function rowRefresh(){ renderNotifBadge(); if(/^#\/(messages|groupe|salons(\/.*)?)$/.test(location.hash)){ const y=pgY(); route(); pgTo(y); } else{ dmRefresh(); lbMaj(0); } }
 function toggleMute(kind,id){ const r=rowPrefs(), k=kind+':'+id, on=r.mute.includes(k); r.mute=on?r.mute.filter(x=>x!==k):[...r.mute,k].slice(-200); save();
   toast(kind==='g'?(on?'Notifications du groupe réactivées':'Notifications du groupe coupées'):(on?'Son réactivé pour cette conversation':'Conversation en sourdine')); }
 function toggleGPin(id){ const r=rowPrefs(), mine=r.gpins.filter(x=>{ const g=gById(x); return g&&gIn(g); }), on=mine.includes(id);   // un groupe quitté perd son épingle

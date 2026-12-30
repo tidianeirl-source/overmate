@@ -23,7 +23,7 @@ const { launch, seed, open, nav, overflow, mkSeed } = require('./lib');
   note('demande envoyée', [await toast(), await mdb(`d=>!!d['requests/a01_a03']&&d['requests/a01_a03'].status`), await mdb(`d=>Object.keys(d).filter(k=>k.startsWith('notifications/a03/')).length`), await mdb(`d=>d['limits/a01']`)]);
   note('contacts cachés avant acceptation', await page.evaluate(() => (document.querySelector('.pp-side .hint:last-of-type') || {}).textContent || document.querySelector('.pp-side').innerText.slice(0, 200)));
   // dispo
-  await nav(page, 'accueil'); await page.click('#dispo-go'); await page.waitForTimeout(200); await page.fill('#dp-note', 'Ranked ce soir'); await page.click('#dp-go'); await page.waitForTimeout(400);
+  await nav(page, 'messages'); await page.click('.home [data-dispo-go]'); await page.waitForTimeout(200); await page.fill('#dp-note', 'Ranked ce soir'); await page.click('#dp-go'); await page.waitForTimeout(400);
   note('dispo', [await toast(), await mdb(`d=>d['profiles/a01'].dispo&&d['profiles/a01'].dispo.game`)]);
   // annonce
   await nav(page, 'groupes/annonces'); await page.click('#newan'); await page.waitForTimeout(200); await page.fill('#an-t', 'Besoin de 2 joueurs <b>sérieux</b>'); await page.click('#an-ok'); await page.waitForTimeout(500);

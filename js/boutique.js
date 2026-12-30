@@ -298,13 +298,12 @@ const pcDuree = t => { const m=Math.max(1,Math.round((Date.now()-(+t||Date.now()
 const playSous = p => dispoActive(p) ? `dispo jusqu'à ${fmtUntil(p.dispo.until)}` : enJeu(p) ? pcDuree(p.dispo.since) : '';
 const playLine = p => { const g=playGame(p); return g?`<span class="play-st" title="${dispoActive(p)?`Dispo pour ${esc(g)} jusqu'à ${fmtUntil(p.dispo.until)}`:`Joue à ${esc(g)} ${playSous(p)}`}">${PLAY_SVG}<span>Joue à ${esc(g)}</span></span>`:''; };
 const playMark = p => { const g=playGame(p); return g?`<span class="play-mk" title="Joue à ${esc(g)}">${PLAY_SVG}<span class="sr-only">joue à ${esc(g)}</span></span>`:''; };
-const dispoList = () => visible().filter(dispoActive).sort((a,b)=>{ const sa=S.me&&S.me.games.includes(a.dispo.game)?1:0, sb=S.me&&S.me.games.includes(b.dispo.game)?1:0; if(sa!==sb) return sb-sa; return (S.me?compat(S.me,b).pct-compat(S.me,a).pct:0); });
 const fmtUntil = ts => new Date(ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 function dispoModal(){
   if(!S.me) { location.hash='#/inscription'; return; }
   const games=S.me.games.length?S.me.games:GAMES.slice(0,8);
   modal(`<h3>Je suis dispo maintenant</h3><p class="muted">Dis à quel jeu tu joues et pendant combien de temps : les joueurs compatibles te verront en tête de liste.</p>
-    <div class="field"><label for="dp-game">Jeu</label><select id="dp-game">${games.map(g=>`<option value="${esc(g)}"${g===LB.jeu?' selected':''}>${esc(g)}</option>`).join('')}</select></div>
+    <div class="field"><label for="dp-game">Jeu</label><select id="dp-game">${games.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select></div>
     <div class="field"><label>Pendant</label><div class="dp-durs">${DISPO_DUR.map(([v,l],i)=>`<button type="button" class="chip-btn${i===1?' on':''}" data-dur="${v}">${l}</button>`).join('')}</div></div>
     <div class="field"><label for="dp-note">Un mot (facultatif)</label><input id="dp-note" type="text" maxlength="60" placeholder="Ranked, vocal ok, chill…"></div>
     <div class="dlg-actions"><button class="btn btn-ghost" data-close>Annuler</button><button class="btn btn-ac" id="dp-go">Je suis dispo</button></div>`, d=>{

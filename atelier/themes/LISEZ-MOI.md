@@ -20,8 +20,8 @@ Des formes nettes et des couleurs à plat, comme Samouraï. Pas de brillant, pas
 
 | Nom | Où elle se voit | Taille |
 | --- | --- | --- |
-| `<thème>-p.webp` | téléphone : l'accueil et la colonne de gauche | 828 × 1656 |
-| `<thème>-l.webp` | ordinateur et tablette : l'accueil et la barre du haut | 1920 × 960 |
+| `<thème>-p.webp` | téléphone : le haut des messages et la barre de gauche | 828 × 1656 |
+| `<thème>-l.webp` | ordinateur et tablette : le haut de la page où l'on arrive et la barre de gauche | 1920 × 960 |
 | `<thème>-t.webp` | le haut des pages | 1600 × 320 |
 | `<thème>-s.webp` | le bas des pages | 1600 × 400 |
 | `<thème>-c.webp` | le dos des cartes (« Chercher un mate ») | 504 × 720 |
@@ -61,5 +61,5 @@ Des images posées sur le paysage : l'appareil les déplace sans rien redessiner
 ## Les règles
 
 - Le texte se lit partout : les titres passent devant le ciel, les chiffres sont dans des cases sombres. Vérifier sur 360, 768 et 1280 px de large.
-- « Je suis dispo » reste au-dessus de la barre du profil sur un téléphone de 360 × 740.
-- Aucune image de plus de 100 Ko ; moins de 260 Ko en tout pour l'accueil sur téléphone.
+- Ma première conversation se voit sans faire défiler sur un téléphone de 360 × 740.
+- Aucune image de plus de 100 Ko ; moins de 260 Ko en tout pour la page où l'on arrive sur téléphone.

@@ -141,7 +141,7 @@ function pcCouleur(){ try{ const r=document.documentElement, ouvre=r.classList.c
 function pcEncre(){ const s=document.getElementById('splash'), v=getComputedStyle(s).backgroundColor, h=pcHex(v), l=[1,3,5].reduce((a,i,k)=>a+parseInt(h.slice(i,i+2),16)*[.2126,.7152,.0722][k],0); return l>140?'#111114':'#FFFFFF'; }
 { const avant=couleurSysteme; couleurSysteme=function(){ avant(); pcCouleur(); }; }
 new MutationObserver(()=>{ requestAnimationFrame(pcCouleur); }).observe(document.body,{childList:true}); new MutationObserver(()=>pcCouleur()).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-skin']});
-{ const avant=renderNav; renderNav=function(a){ avant(a); const t=document.querySelector('#coque .cq-tray'); if(t&&PC.maj&&!t.querySelector('.pc-maj')) t.insertAdjacentHTML('afterbegin',`<button class="pc-maj" type="button" data-pc="maj">${PC.majEnCours?'Un instant…':'Mettre à jour'}</button>`); }; }
+{ const avant=renderNav; renderNav=function(a){ avant(a); const t=document.getElementById('coque'); if(t&&PC.maj) t.insertAdjacentHTML('beforeend',`<button class="pc-maj" type="button" data-pc="maj">${PC.majEnCours?'Un instant…':'Mettre à jour'}</button>`); }; }
 
 /* ---- Les notifications : celles de Windows ----
    Quand Coopô est à l'écran et qu'on s'en sert, rien ne s'affiche en plus. Elles passent par l'appli, qui les montre avec son nom et son icône. */
@@ -200,7 +200,7 @@ const PC_RECU={
   google:pcGoogle,
   alerte(m){ if(m.quoi==='refuse'){ if(CALL&&CALL.role==='in'&&CALL.status==='ringing') endCall('refused'); return; } if(m.quoi==='repond'){ acceptCall(); return; } const va=String(m.va||''); if(/^#\/[\w/:.-]*$/.test(va)&&va!==location.hash) location.hash=va; },
   fen(m){ pcBoutons(m.boutons); if('actif' in m){ PC.actif=!!m.actif; if(PC.actif) pcDit({t:'range',a:'tout'}); } },
-  maj(m){ PC.majEnCours=false; if(m.erreur){ toast("La mise à jour n'a pas pu se faire. Elle sera proposée à la prochaine ouverture.",4000); PC.maj=''; } else PC.maj=String(m.v||''); renderNav(document.body.dataset.route||'accueil'); if(location.hash==='#/parametres/appli') route(); },
+  maj(m){ PC.majEnCours=false; if(m.erreur){ toast("La mise à jour n'a pas pu se faire. Elle sera proposée à la prochaine ouverture.",4000); PC.maj=''; } else PC.maj=String(m.v||''); renderNav(document.body.dataset.route||'messages'); if(location.hash==='#/parametres/appli') route(); },
   // L'appli se ferme : mes mates voient tout de suite que je suis parti
   async fin(){ try{ const t=[]; if(DB.live&&S.me){ if(S.me.dispo&&S.me.dispo.pc){ S.me.dispo=null; save(); t.push(DB.setDispo(null)); } t.push(DB.setPresence(false)); } await Promise.race([Promise.all(t),new Promise(r=>setTimeout(r,1600))]); }catch(e){} pcDit({t:'fini'}); } };
 COOPO_PC.ecoute(m=>{ const f=m&&PC_RECU[m.t]; if(f) protege(()=>f(m)); });

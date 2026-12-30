@@ -1,22 +1,10 @@
 /* Coopô — js/navigation.js
-   Navigation : menus, barre du bas, route() qui affiche chaque page, glissement des conversations, animations après affichage.
+   Navigation : route() qui affiche chaque page, glissement des conversations, animations après affichage.
    Les fichiers de js/ sont chargés l'un après l'autre par index.html, dans l'ordre de la liste qui s'y trouve.
    Ce sont des scripts classiques (pas des modules) : ce que chacun déclare est partagé avec tous les autres. */
 /* =========================================================
    6. NAVIGATION
    ========================================================= */
-const ICONS = {
-  accueil:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-  profil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
-  matchs:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
-  recherche:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
-  groupes:'<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.8-4 3.5-6 6.5-6s5.7 2 6.5 6M15 14c2.8 0 5.2 1.6 6.5 5"/>',
-  messages:'<path d="M4 5h16v11H9l-5 4z"/>',
-  groupe:'<path d="M3 4.5h12v8.5H7.5L3 16.5z"/><path d="M18 8.5h3v11L17.5 16H10v-3"/>',   // deux bulles : la discussion à plusieurs
-  moderation:'<path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.2 10"/>',
-  boutique:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
-  parametres:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
-};
 // LOGO_MASK (l’étincelle Coopô) est défini dans l'en-tête de la page, avant le premier affichage
 const LOGO='<i class="logo-mark" aria-hidden="true"></i>';
 // Badge de certification des modérateurs
@@ -42,7 +30,7 @@ const OFFLINE_OK=['bienvenue','cgu','confidentialite','cookies','remboursement',
    Chaque page de l'historique garde la liste des pages vues avant elle dans cette visite (history.state.fil).
    La flèche recule donc pour de vrai. Elle n'ouvre jamais une page de plus : sinon deux pages se renvoient l'une à l'autre sans fin (versions 68 à 71).
    Elle saute les pages de passage (paiement, connexion…) et ne sort jamais de Coopô. Sans page d'avant, elle mène à la page du dessus (son lien). */
-const FIL={ avant:[], ici:'', tour:0, remp:false, part:false, recul:false };   // recul : on est revenu sur une page déjà vue (l'accueil rouvre alors la même carte)
+const FIL={ avant:[], ici:'', tour:0, remp:false, part:false, recul:false };   // recul : on est revenu sur une page déjà vue
 const FIL_PASSAGE=/^#\/(paiement|faux-paiement|connexion|inscription|bienvenue)(\/|$)/;   // on passe par ces pages, on n'y revient pas
 const filHash = () => location.hash||'#/accueil';
 const filEcrit = () => { try{ history.replaceState({...(history.state||{}),fil:FIL.avant},''); }catch(e){} };
@@ -77,7 +65,7 @@ function pageCassee(){
   app.innerHTML=`<div class="wrap page"><div class="empty" role="alert"><h3>Cette page n'a pas pu s'afficher</h3><p class="muted">Réessaie, ou va sur une autre page.</p><button class="btn btn-ac" type="button" data-recharge>Réessayer</button></div></div>`; }
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('[data-recharge]')) location.reload(); });
 function dessinePage(){
-  const [, name='accueil', arg] = location.hash.split('/');
+  let [, name='accueil', arg] = location.hash.split('/');
   if(!(name==='messages'&&arg)) DB.stopChat(); if(name!=='groupe') DB.stopGroup();   // on n'écoute une conversation que lorsqu'elle est ouverte
   if(NET_FAIL && !OFFLINE_OK.includes(name) && (S.auth||['connexion','inscription','contact'].includes(name))){ document.body.classList.toggle('logged-out',!S.auth); netFailView(); renderNav(''); return; }
   if(!S.auth && !PUBLIC_ROUTES.includes(name)){
@@ -97,27 +85,33 @@ function dessinePage(){
   }
   document.body.classList.toggle('no-profile', !!S.auth && !profileComplete());
   document.body.classList.toggle('has-profile', !!S.auth && profileComplete());
-  const views={accueil:viewHome, connexion:()=>viewAuth('login'), inscription:()=>viewAuth('signup'), profil:viewProfile, matchs:viewMatches, recherche:viewSearch, chercher:viewCherche, parametres:viewSettings, joueur:viewPlayer,
+  const views={mates:viewMates, connexion:()=>viewAuth('login'), inscription:()=>viewAuth('signup'), profil:viewProfile, matchs:viewMatches, recherche:viewSearch, chercher:viewCherche, parametres:viewSettings, joueur:viewPlayer,
     messages:viewMessages, groupes:viewSquads, groupe:viewGroup, salons:viewSalons, hype:viewHype, horizon:viewHorizon, notifications:viewNotifs, aide:viewHelp, cgu:()=>viewLegal('cgu'), confidentialite:()=>viewLegal('privacy'), cookies:viewCookies, remboursement:viewRefund, contact:viewContact, app:viewApp, bienvenue:viewWelcome, paiement:viewPayment, 'faux-paiement':viewFakePay, boutique:viewShop, inventaire:viewInventory, moderation:viewAdmin, ...window.PC_VUES};   // PC_VUES : l'onglet « Jeux », seulement dans l'appli Windows (pc/appli.js)
-  if(name.startsWith('@')){ let nm=''; try{ nm=decodeURIComponent(name.slice(1)).toLowerCase(); }catch(e){} const p=PLAYERS.find(x=>x.name.toLowerCase()===nm); document.body.classList.remove('is-home'); document.body.dataset.route='joueur'; dessine(()=>viewPlayer(S.me&&S.me.name.toLowerCase()===nm?'me':(p?p.id:'?'))); cqPage('joueur'); renderNav(''); pgTo(0); app.firstElementChild?.classList.add('page-in'); animateAfterRender(); return; }
-  const v = views[name] || viewHome;
+  // v97 — l'ancien accueil (#/accueil : l'adresse des applis déjà installées), une adresse inconnue, et la page d'arrivée de l'autre taille d'écran mènent là où l'on arrive, sans laisser une page de plus derrière
+  if(!name.startsWith('@')&&(!views[name]||(navPhone()?name==='mates':name==='messages'&&!arg))){
+    if(!navPhone()&&dataPending()) name='messages';   // ordinateur : on attend de savoir si Horizon est là pour ce joueur
+    else{ const h=cqEntree(); if(FIL.avant[FIL.avant.length-1]===h&&!FIL.recul){ filRecule(1); return; } filAdresse(h); name=h.slice(2); arg=undefined; } }
+  if(name.startsWith('@')){ let nm=''; try{ nm=decodeURIComponent(name.slice(1)).toLowerCase(); }catch(e){} const p=PLAYERS.find(x=>x.name.toLowerCase()===nm); document.body.classList.remove('is-home','a-cote'); document.body.dataset.route='joueur'; dessine(()=>viewPlayer(S.me&&S.me.name.toLowerCase()===nm?'me':(p?p.id:'?'))); cqPage('joueur'); renderNav(''); pgTo(0); app.firstElementChild?.classList.add('page-in'); animateAfterRender(); return; }
+  const v = views[name];
   clearInterval(scTimer);
   const navH=location.hash||'#/accueil';
   // v21 — la même page qui se redessine (nouvelles données) : on note ce qui était déjà apparu, pour ne rien refaire apparaître
   const again=NAVX.prev===navH, shown=again?[...app.querySelectorAll('.reveal')].map(el=>el.classList.contains('in')):null;
   navBefore(navH);   // v18 — vers une conversation : la page qu'on quitte passe dessous
-  document.body.classList.toggle('is-home', v===viewHome);
-  document.body.dataset.route = views[name] ? name : 'accueil';   // la page affichée : sert à ne montrer la cloche et la boutique que là où elles servent
+  document.body.classList.toggle('is-home', name==='mates'||(name==='messages'&&!arg&&navPhone()));   // la page où l'on arrive (js/accueil.js)
+  document.body.classList.toggle('a-cote', cqCote(name));
+  document.body.dataset.route = name;
   dessine(()=>v(arg),again);
   { // pages de lecture : tout ce qui suit le titre est posé sur une « feuille » (lisible sur n'importe quel décor)
     const lg=app.querySelector('.wrap.page.legal'); if(lg && !lg.querySelector(':scope > .sheet')){ const kids=[...lg.children].filter(c=>!c.matches('.back,.page-head'));
       if(kids.length && kids.some(c=>!c.matches('.panel'))){ const sh=document.createElement('div'); sh.className='sheet'; kids[0].before(sh); kids.forEach(k=>sh.appendChild(k)); } } }
-  protege(()=>cqPage(views[name]?name:'accueil',arg));   // v68 — la colonne reste ou s'en va (téléphone), et le haut de la page prend la forme commune
-  protege(()=>renderNav(name==='joueur'&&NAVX.from?NAVX.from.split('/')[1]:views[name]?name:'accueil'));   // v80 — même sans menus, la page doit apparaître ; sous une fiche, l'onglet de la page d'avant reste choisi
+  protege(()=>cqPage(name,arg));   // v68 — la barre reste ou s'en va (téléphone), et le haut de la page prend la forme commune
+  protege(()=>renderNav(name==='joueur'&&NAVX.from?NAVX.from.split('/')[1]:name));   // v80 — même sans menus, la page doit apparaître ; sous une fiche, l'onglet de la page d'avant reste choisi
   pgTo(0);
   const prevH=NAVX.prev, slid=navAfter(navH);   // v18 — entrée dans une conversation, ou retour en glissant : pas d'autre animation de page
   // v19 — pas d'animation de page non plus quand la même page se redessine (nouvelles données), ni d'une conversation à l'autre (Messages, Groupes)
-  const calm = slid || prevH===navH || (MSG_AREA.test(prevH)&&MSG_AREA.test(navH));
+  // v97 — ni quand mes contacts restent à côté (ordinateur) : seule la page de droite change
+  const calm = slid || prevH===navH || (MSG_AREA.test(prevH)&&MSG_AREA.test(navH)) || (cqCote(name)&&cqCote((prevH||'').split('/')[1]));
   if(!again){ PAGE_T0=performance.now(); PAGE_IN=!calm; }   // v21 — l'heure où la page est apparue, et si elle est entrée en fondu
   if(!calm||(again&&PAGE_IN)) app.firstElementChild?.classList.add('page-in');
   animateAfterRender(app, again?PAGE_T0:0);
@@ -148,7 +142,7 @@ const chatHash = h => /^#\/(messages|groupe)\/[^/]+$/.test(h||'') && h!=='#/grou
 const chatParent = h => h&&h.startsWith('#/groupe/') ? '#/salons/'+h.slice(9) : '#/messages';   // v68 — d'une discussion de groupe, on revient à l'accueil du groupe (ses salons)
 const navBusy = () => NAVX.drag || NAVX.leaving || !!NAVX.anim;   // un glissement est en cours : la page attend avant de se redessiner
 const NAV_EASE='cubic-bezier(.23,1,.32,1)';
-// Une copie figée d'un élément fixe (barre du haut, barre du bas), telle qu'on la voyait
+// Une copie figée d'un élément fixe, telle qu'on la voyait
 function navFreeze(el){ const r=el.getBoundingClientRect(), k=el.cloneNode(true), a=[el,...el.querySelectorAll('*')], b=[k,...k.querySelectorAll('*')];
   a.forEach((s,i)=>{ const t=b[i], cs=getComputedStyle(s); if(!t) return; t.removeAttribute('id'); t.style.setProperty('display',cs.display,'important');
     if(cs.position==='absolute') ['top','right','left'].forEach(p=>t.style.setProperty(p,cs[p],'important')); });

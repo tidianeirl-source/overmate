@@ -42,8 +42,8 @@ const parties = [
           log(rendu, id + ' au centre, en blanc sur noir, avec une animation');
         }
         await fini(page); const b = await reste(page); await page.waitForTimeout(150);
-        if (taille.touch) await page.tap('#coque a[href="#/messages"]'); else await page.click('#coque a[href="#/messages"]'); await page.waitForTimeout(250); const h = await page.evaluate(() => location.hash);
-        log(a.id === id && !a.calme && !a.cache && a.dedans && /…$/.test(a.msg) && net(b) && h === '#/messages' && !err.length, `${id}, ${nom} : il cache la page qui se prépare, s'ouvre, et la page répond`, { a, b, h, err }); await page.close();
+        if (taille.touch) await page.tap('#coque a[href="#/matchs"]'); else await page.click('#coque a[href="#/matchs"]'); await page.waitForTimeout(250); const h = await page.evaluate(() => location.hash);
+        log(a.id === id && !a.calme && !a.cache && a.dedans && /…$/.test(a.msg) && net(b) && h === '#/matchs' && !err.length, `${id}, ${nom} : il cache la page qui se prépare, s'ouvre, et la page répond`, { a, b, h, err }); await page.close();
       }
     } finally { await browser.close(); } })),
   async log => {   // 3. animations réduites, et mode léger
@@ -62,7 +62,7 @@ const parties = [
     const { page, browser, log: l } = await arrive({ ...TEL, motion: true }, false); try {
       await page.goto(ORIGIN + '/index.html'); await fini(page); const a = await page.evaluate(() => [location.hash, S.auth, document.getElementById('sp-tip').textContent]); log(a[0] === '#/bienvenue' && !a[1], 'visiteur : l\'écran s\'ouvre sur la présentation', a);
       await page.evaluate(() => { window.__E = []; new MutationObserver(() => { const s = document.getElementById('splash'); if (s.dataset.ecran) __E.push(s.dataset.ecran + '/' + document.getElementById('sp-msg').textContent); }).observe(document.getElementById('splash'), { attributes: true }); window.__mock.signIn('a01@test.ci'); });
-      await page.waitForFunction(() => document.body.classList.contains('has-profile')); await fini(page); const b = await page.evaluate(() => [location.hash, __E[0] || '']); log(b[0] === '#/accueil' && !!b[1], 'il se connecte : un nouvel écran, puis l\'accueil', b); log(net(await reste(page)), 'rien ne reste derrière', await reste(page)); log(!l.errors.length, 'aucune erreur', l.errors);
+      await page.waitForFunction(() => document.body.classList.contains('has-profile')); await fini(page); const b = await page.evaluate(() => [location.hash, __E[0] || '']); log(b[0] === '#/messages' && !!b[1], 'il se connecte : un nouvel écran, puis ses messages', b); log(net(await reste(page)), 'rien ne reste derrière', await reste(page)); log(!l.errors.length, 'aucune erreur', l.errors);
     } finally { await browser.close(); } },
   async log => {   // 6a. un dessin qui plante au départ, puis au moment de s'ouvrir
     const { page, browser } = await arrive({ ...ORDI, motion: true }); try {
@@ -71,7 +71,7 @@ const parties = [
       await page.evaluate(() => { window.__casse = true; window.COOPO_ECRAN = 'escouade'; splashShow(); Element.prototype.getAnimations = () => { throw new Error('trop vieux'); }; }); await fini(page); const r = await page.evaluate(() => [document.documentElement.classList.contains('splash-on'), document.getElementById('sp-ecran').children.length]); log(!r[0] && !r[1], 'il plante en s\'ouvrant : la page s\'ouvre quand même', r);
     } finally { await browser.close(); } },
   async log => {   // 6b. le fichier n'arrive pas
-    const { page, browser, context } = await arrive(TEL); try { await context.route('**/js/ouverture.js*', r => r.fulfill({ status: 404, body: '' })); await page.reload(); await fini(page); const r = await page.evaluate(() => [typeof window.OUVERTURE, location.hash, document.getElementById('app').children.length]); log(r[0] === 'undefined' && r[1] === '#/accueil' && r[2] > 0, 'sans js/ouverture.js, le site s\'ouvre', r); } finally { await browser.close(); } },
+    const { page, browser, context } = await arrive(TEL); try { await context.route('**/js/ouverture.js*', r => r.fulfill({ status: 404, body: '' })); await page.reload(); await fini(page); const r = await page.evaluate(() => [typeof window.OUVERTURE, location.hash, document.getElementById('app').children.length]); log(r[0] === 'undefined' && r[1] === '#/messages' && r[2] > 0, 'sans js/ouverture.js, le site s\'ouvre', r); } finally { await browser.close(); } },
   async log => {   // 6c. personne ne regarde : on ne fait pas attendre
     const { page, browser } = await arrive({ ...TEL, motion: true }); try { await page.addInitScript(() => { window.COOPO_ECRAN = 'spirale'; Object.defineProperty(document, 'hidden', { get: () => true }); }); await page.reload(); const t = await page.evaluate(async () => { const t0 = performance.now(); while (!document.getElementById('splash').classList.contains('gone') && performance.now() - t0 < 6000) await new Promise(z => setTimeout(z, 20)); return performance.now() - t0; }); log(t < 3000 && net(await reste(page)), 'page cachée : l\'écran s\'enlève sans jouer sa fin', t); } finally { await browser.close(); } },
   async log => {   // 6d. le site ne démarre pas : l'écran se retire, et le message de secours est derrière (v80 : tout de suite ; avant, au bout de 12 secondes, sur une page vide). La suite est dans tests/pannes.js.

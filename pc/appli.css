@@ -1,19 +1,19 @@
 /* Coopô — pc/appli.css
-   Les styles de l'appli Windows : la barre du haut qui sert à déplacer la fenêtre, et l'onglet « Jeux ». Chargé seulement dans l'appli, avec pc/appli.js. */
+   Les styles de l'appli Windows : la bande du haut, qui sert à déplacer la fenêtre, et l'onglet « Jeux ». Chargé seulement dans l'appli, avec pc/appli.js. */
 
 /* ---- La fenêtre ----
-   On l'attrape par la barre du haut. Les boutons réduire, agrandir et fermer sont dessinés par l'appli, en haut à droite (138 × 40 points) : rien de la page ne doit se mettre dessous. */
-html.pc{ --pc-bt:138px; }
-html.pc body.has-profile .cq{ app-region:drag; }
-html.pc :is(.cq-main > *,.cq-gr,.cq-tray > *,dialog,.cq-menu,.mm-menu,.toast,#photo-view button,#call-ov button){ app-region:no-drag; }   /* .cq-gr et non ses liens : ceux qui dépassent, cachés, empêcheraient d'attraper la barre */
-html.pc.nv.nv.nv body #coque.cq .cq-tray{ margin-right:calc(var(--pc-bt) - 4px); padding-left:84px; }   /* un vrai vide avant la recherche : c'est là qu'on attrape la fenêtre, même avec beaucoup de groupes */
-/* sans la barre (ouverture, connexion, inscription), une bande vide la remplace : la page est dans son panneau, dessous, comme quand on est connecté */
+   On l'attrape par une bande vide de 40 points, tout en haut de toutes les pages (v97 ; c'était la barre du haut avant). Les boutons réduire, agrandir et fermer sont dessinés par l'appli, en haut à droite (138 × 40 points) : rien de la page ne doit se mettre dessous.
+   La barre de gauche, les contacts et le panneau commencent sous la bande : --n-top, ou --n-haut quand la fenêtre est étroite (la disposition du téléphone, sous 1 000 points). */
+html.pc{ --pc-bt:138px; } html.pc.nv{ --n-top:40px; } @media (max-width:999px){ html.pc.nv{ --n-haut:40px; } html.pc.nv body.cq-plein{ --n-haut:0px; } html.pc.nv.nv.nv.nv.nv body.has-profile:is(.cq-plein,.cq-fiche) .frame{ top:40px; } html.pc.nv.nv.nv.nv body .chat-page{ top:40px; height:calc(var(--vvh,100dvh) - 40px) !important; } }
+html.pc body::before{ content:""; position:fixed; left:0; top:0; right:var(--pc-bt); height:40px; z-index:1; pointer-events:none; background:var(--cq-om,none); box-shadow:var(--pc-bt) 0 0 var(--cq-om,transparent); app-region:drag; }   /* dans les thèmes de la boutique, elle a la couleur de la barre, posée sur le paysage */
+html.pc :is(dialog,.cq-menu,.mm-menu,.toast,.pc-maj,#photo-view button,#call-ov button){ app-region:no-drag; }
+html.pc.nv.nv.nv body.has-profile .cq{ top:40px; padding-top:4px; } html.pc.nv[data-skin="soft"]{ --cq-om:rgba(var(--w-top),.62); } html.pc.nv.nv.nv[data-skin="soft"] body.has-profile .cq{ background:var(--cq-om); }
+/* sans la barre (ouverture, connexion, inscription), la page est aussi dans son panneau, sous la bande */
 html.pc.nv.nv.nv body:not(.has-profile) .frame{ left:8px; right:8px; top:40px; bottom:8px; border:1px solid var(--n-trait); border-radius:14px; }
-html.pc body:not(.has-profile)::before, html.pc body.logged-out::before{ content:""; position:fixed; left:0; top:0; right:var(--pc-bt); height:40px; z-index:0; pointer-events:none; app-region:drag; }
 html.pc :is(a[href="#/app"],body[data-route="connexion"] .n-ret){ display:none; }   /* on est déjà dans l'appli, et la connexion est la première page */
 /* ce qui se ferme en haut à droite se décale sous les boutons de la fenêtre */
 html.pc #photo-view button{ top:52px; }
-html.pc .pc-maj{ flex:none; height:34px; margin-right:8px; padding:0 14px; border:0; border-radius:10px; background:#D4FF3F; color:#12140A; font:700 13.5px/1 var(--fb); cursor:pointer; } html.pc .pc-maj:hover{ filter:brightness(1.05); } html.pc .pc-maj:disabled{ opacity:.7; }
+html.pc .pc-maj{ position:fixed; z-index:9; right:calc(var(--pc-bt) + 8px); top:4px; height:32px; padding:0 14px; border:0; border-radius:10px; background:#D4FF3F; color:#12140A; font:700 13.5px/1 var(--fb); cursor:pointer; } html.pc .pc-maj:hover{ filter:brightness(1.05); } html.pc .pc-maj:disabled{ opacity:.7; }
 
 /* ---- La connexion Google ---- */
 html.pc.nv .gbtn{ border-radius:0; overflow:visible; }

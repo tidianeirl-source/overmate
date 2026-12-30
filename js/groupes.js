@@ -72,7 +72,6 @@ function viewGroupsHome(openNew){
     ${pub.length?`<div class="n-lignes">${pub.slice(0,8).map(g=>`<div class="nf-dem">${gAvatar(g,48)}<div><b>${esc(g.name)}</b><small>${esc(g.game||'Tous les jeux')} · ${g.members.length}/${GROUP_MAX}</small></div><div class="nf-act">${g.members.length>=GROUP_MAX?'<small>Complet</small>':`<button class="btn btn-sm" type="button" data-gjoin="${esc(g.id)}">Rejoindre</button>`}</div></div>`).join('')}</div>`:'<p class="n-mu">Aucun autre groupe public pour le moment.</p>'}</div></div>`;
   app.querySelectorAll('[data-g-new]').forEach(b=>b.onclick=()=>groupForm());
   gInvWire(app,()=>viewGroupsHome());
-  dmFit();
   if(openNew) groupForm();
   else DB.loadGroups().then(ch=>{ if(ch&&location.hash==='#/groupe'&&!(dlg&&dlg.open)) viewGroupsHome(); });   // les groupes ont peut-être changé depuis le dernier passage
 }
@@ -142,7 +141,6 @@ function viewGroup(id){ EDIT=null; chatMotif();
   if(!gIn(g)){ const invited=(g.invited||[]).includes(myId());
     app.innerHTML=`<div class="wrap page n-page g-join-page">${nHaut('Groupe',{ret:'#/groupes/communautes',pc:1})}<section class="n-corps g-join n-gc">${cmBanner(g)}<div class="n-gc-av">${gAvatar(g,64)}</div><h2>${esc(g.name)}${hyEtin(g)}</h2><p class="n-gc-m">${esc(g.game||'Tous les jeux')} · ${g.members.length} membre${g.members.length>1?'s':''} · ${g.private?'privé':'public'}</p>${g.desc?`<p class="n-gc-d">${esc(g.desc)}</p>`:''}
       ${(g.kicked||[]).includes(myId())?'<p class="muted">Tu ne peux plus rejoindre ce groupe.</p>':g.members.length>=GROUP_MAX?'<p class="muted">Ce groupe est complet.</p>':(!g.private||invited)?'<button class="n-pil ac" id="gjoin">Rejoindre le groupe</button>':'<p class="muted">Ce groupe est privé : il faut une invitation.</p>'}${hyModere(g)}</section></div>`;
-    dmFit();
     document.getElementById('gjoin')?.addEventListener('click',async ev=>{ ev.currentTarget.disabled=true; if(await DB.joinGroup(id)){ toast('Tu as rejoint le groupe'); route(); } else ev.currentTarget.disabled=false; }); return; }
   (S.gseen=S.gseen||{})[id]=Date.now(); save(); renderNotifBadge();
   app.innerHTML=`<div class="dm-shell g-shell"${hyRoles(g)}>${gCote(g)}<div class="wrap page chat-page"><div class="chat-head">${nRet('#/salons/'+id,'back')}<button class="chat-who g-who" type="button" id="ginfo">${gTeteHTML(g)}</button>

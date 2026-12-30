@@ -107,15 +107,14 @@ async function swipe(page, cdp, x0, x1, y, steps = 14, pause = 16, hold = false,
     await swipe(page, cdp, 40, 300, 420, 16, 20); await page.waitForTimeout(800);
     const dir2 = await st(page);
     ok(`${skin} · conversation ouverte directement : rien dessous au départ, le geste mène à la liste`, dir.chat && !dir.under && dir2.hash === '#/messages' && !dir2.under, { dir, dir2 });
-    // depuis l'accueil (« Écrire » d'un mate) : la vraie page d'accueil revient, sur la même carte, la rangée au même endroit (v78 : le lobby, avant c'étaient les affiches)
-    await nav(page, 'accueil', 900);
-    const h0 = await page.evaluate(() => { document.querySelector('.home [data-lb="carte:a07"]').click(); return LB.vu; }); await page.waitForTimeout(900);
-    const hg = await page.evaluate(() => Math.round(document.querySelector('.home .lb-l').scrollLeft));
-    await page.evaluate(() => document.querySelector('.home .lb-a a.plein').click()); await page.waitForTimeout(700);
+    // depuis la photo d'un mate, en haut des messages : la vraie page revient, la rangée des mates au même endroit (v97 : avant, c'était l'accueil)
+    await nav(page, 'matchs', 500); await nav(page, 'messages', 900);
+    const hg = await page.evaluate(() => { pgTo(0); const b = document.querySelector('.home .lb-rang'); b.scrollLeft = 90; return Math.round(b.scrollLeft); }); await page.waitForTimeout(500);
+    await page.evaluate(() => document.querySelector('.home .lb-rang a[href="#/messages/a07"]').click()); await page.waitForTimeout(700);
     const h1 = await st(page);
     await swipe(page, cdp, 40, 300, 420, 16, 20); await page.waitForTimeout(800);
-    const h2 = await page.evaluate(() => ({ hash: location.hash, carte: LB.vu, g: Math.round(document.querySelector('.home .lb-l').scrollLeft), titre: document.querySelector('.home .lb-x h2').textContent, under: !!document.getElementById('nav-under') }));
-    ok(`${skin} · depuis l'accueil : retour sur l'accueil, même carte, au même endroit`, h0 === 'a07' && hg > 60 && h1.hash === '#/messages/a07' && h1.underList && h2.hash === '#/accueil' && h2.carte === 'a07' && h2.titre === 'Gbaka_225' && Math.abs(h2.g - hg) <= 2 && !h2.under, { h0, hg, h1, h2 });
+    const h2 = await page.evaluate(() => ({ hash: location.hash, g: Math.round(document.querySelector('.home .lb-rang').scrollLeft), y: Math.round(pgY()), under: !!document.getElementById('nav-under') }));
+    ok(`${skin} · depuis la rangée des mates : retour sur les messages, la rangée au même endroit`, hg > 40 && h1.hash === '#/messages/a07' && h1.underList && h2.hash === '#/messages' && Math.abs(h2.g - hg) <= 2 && !h2.y && !h2.under, { hg, h1, h2 });
     // pas de débordement, pas d'erreur
     const of = await overflow(page); if (of.bad.length || of.scrollW > of.w) ok(`${skin} · débordement`, false, of);
     ok(`${skin} · erreurs JS`, !log.errors.length, log.errors);

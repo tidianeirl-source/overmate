@@ -61,14 +61,15 @@ const ESSAIS = [
     await nav(page, 'inventaire', 600); await appuie(page, '.inv-acts [data-use-plate=""]'); await page.waitForTimeout(500); await nav(page, 'messages', 600); m = await moi(page); ok(m.vu && !m.pq && !m.plq && m.h === 52, `${n} : plaque retirée, mon profil du bas redevient simple`, m);
   }],
   ['ordinateur', PC, async (page, n) => {
-    await appuie(page, '#coque [data-nav="messages"]'); await attend(page, '#/messages'); const l0 = await liste(page); ok(l0.n === 5 && !l0.avec.length, `${n} : dans la liste des messages, aucune plaque`, l0);
+    await appuie(page, '#coque [data-nav="messages"]'); await attend(page, '#/mates'); const l0 = await liste(page); ok(l0.n === 5 && !l0.avec.length, `${n} : dans mes contacts, aucune plaque`, l0);
     await appuie(page, '.dm-side a[href="#/messages/a02"]'); await attend(page, '#/messages/a02'); let l = await liste(page), t = await tete(page); ok(l.avec.join() === 'a02' && t && t.pq === 'foudre' && t.partout, `${n} : conversation ouverte, la plaque se montre sur sa ligne et sur toute la barre du haut, et nulle part ailleurs`, { l, t });
     ok(l.y.join() === l0.y.join() && l.h.join() === l0.h.join(), `${n} : la liste ne bouge pas quand la plaque apparaît`, { avant: l0.y, apres: l.y }); await page.screenshot({ path: 'shots/plaques-pc.png' });
     await appuie(page, '.dm-side a[href="#/messages/a05"]'); await attend(page, '#/messages/a05'); l = await liste(page); ok(l.avec.join() === 'a05', `${n} : une autre conversation, la plaque suit`, l);
     await page.evaluate(() => window.__mock.set('chats/a01_a05/messages/zz1', { from: 'a05', text: 'Tu es là ?', at: Date.now() })); await page.waitForTimeout(700); l = await liste(page); ok(l.avec.join() === 'a05', `${n} : un message arrive, rien ne change dans la liste`, l);
     await appuie(page, '.dm-side a[href="#/messages/a03"]'); await attend(page, '#/messages/a03'); l = await liste(page); ok(!l.avec.length && await page.evaluate(() => document.querySelector('.n-m[aria-current]').getAttribute('href') === '#/messages/a03'), `${n} : mate sans plaque, sa ligne est simplement marquée`, l);
     await appuie(page, '.dm-side a[href="#/messages/a04"]'); await attend(page, '#/messages/a04'); t = await tete(page); ok(t && t.nom && t.statut && !t.cache && t.points[1], `${n} : le long statut est écrit après le pseudo, et finit par « … »`, t);
-    const m = await moi(page); ok(!m.vu && !await page.evaluate(() => document.querySelectorAll('.cq-tray .plq').length), `${n} : ma petite photo en haut à droite ne change pas`, m);
+    const m = await moi(page); ok(m.vu && m.pq === 'foudre' && m.plq === 1 && m.dessin > 200 && m.halo !== 'none' && m.c === 'rgb(255, 255, 255)', `${n} : ma plaque est dans mon profil, sous mes contacts, et mon statut se lit dessus`, m);   // v97 — avant, une petite photo en haut à droite, sans plaque
+    await nav(page, 'matchs', 700); const s = await page.evaluate(() => { const e = document.querySelector('#cq-moi .cq-pf'), q = e.querySelector('.plq'), r = e.getBoundingClientRect(); return { l: Math.round(r.width), plaque: !!q && getComputedStyle(q).display !== 'none' && !!q.getClientRects().length, photo: Math.round(e.querySelector('.av').getBoundingClientRect().width) }; }); ok(s.l <= 56 && s.photo >= 36, `${n} : sans mes contacts à côté, il ne reste que ma photo dans la barre`, s);
   }],
 ];
 (async () => { require('fs').mkdirSync('shots', { recursive: true });

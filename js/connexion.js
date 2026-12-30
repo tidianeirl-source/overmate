@@ -49,7 +49,7 @@ async function initAuth(){
 }
 addEventListener('online',()=>{ if(NET_FAIL) initAuth(); });
 function netFailView(){
-  document.body.classList.remove('is-home');
+  document.body.classList.remove('is-home','a-cote');
   app.innerHTML=`<div class="wrap page"><div class="empty"><h3>Connexion impossible</h3><p class="muted">Coopô n'arrive pas à joindre ses serveurs. Vérifie ta connexion internet : la page réessaie toute seule.</p><button class="btn btn-ac" type="button" id="net-retry">Réessayer maintenant</button></div></div>`;
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('#net-retry'); if(b){ b.disabled=true; b.textContent='Nouvel essai…'; initAuth(); } });
@@ -95,9 +95,9 @@ const suggestName = n => (n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const SPLASH={ el:document.getElementById('splash'), t0:performance.now(), max:9000, revu:false, on:true, armed:false, gaveUp:false, fonts:false, t1:0, t2:0, t3:0 };
 try{ SPLASH.revu=!!sessionStorage.getItem('coopo_splash'); }catch(e){}   // page rechargée dans la même visite : l'écran reste moins longtemps
 let AUTH_SETTLED=false;   // Firebase a dit si une session existe ou non
-// Sur un retour à l’accueil, le profil et les droits sont déjà vérifiés.
+// Sur un retour à la page où l'on arrive (téléphone : mes messages), le profil et les droits sont déjà vérifiés.
 // Les groupes, les annonces et les tournois peuvent encore arriver.
-const lobbyPret = () => navPhone() && SPLASH.lobbyUid===S.auth.uid && document.body.classList.contains('is-home') && !!document.querySelector('#app .home .lb');
+const lobbyPret = () => navPhone() && SPLASH.lobbyUid===S.auth.uid && document.body.classList.contains('is-home') && !!document.querySelector('#app .home');
 const splashPending = () => AUTH_LIVE && !NET_FAIL && !!S.auth && (!AUTH_SETTLED || (DB.live && !DB._loaded && !lobbyPret()));
 function splashMsg(t){ const m=document.getElementById('sp-msg'); if(m&&m.textContent!==t) m.textContent=t; }
 function splashEtape(n){ if(window.OUVERTURE) OUVERTURE.etape(n); }   // 1 : le site est là ; 2 : le compte est connu ; 3 : les matchs arrivent

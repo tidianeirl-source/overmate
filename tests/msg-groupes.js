@@ -47,7 +47,7 @@ const TEL = async skin => {
     ok(`${skin} · le filtre « En ligne » reste quand la liste se redessine`, s.chip === 'online' && s.rows.length === n0 && n0 >= 1, s);
     await ev(page, () => document.querySelector('#sn-list .n-m[href="#/messages/a02"], #sn-list .n-m:not([hidden])').click()); await page.waitForTimeout(800); await ev(page, () => history.back()); await page.waitForTimeout(800); s = await listState(page);
     ok(`${skin} · retour d'une conversation : toujours le même filtre`, s.hash === '#/messages' && s.chip === 'online', s);
-    await nav(page, 'accueil', 600); await nav(page, 'messages', 800); s = await listState(page);
+    await nav(page, 'matchs', 600); await nav(page, 'messages', 800); s = await listState(page);
     ok(`${skin} · en revenant d'une autre page : tous les messages`, s.chip === 'all' && s.rows.length === 6, s);
     // un groupe : sa page, puis un salon
     await page.click('#sr-groups [href="#/salons/g3"]'); await page.waitForTimeout(800);
@@ -73,7 +73,7 @@ const TEL = async skin => {
     // un message arrive dans un groupe : sa marque revient
     await nav(page, 'salons/g4', 700); await page.click('#g-sal [data-chan]'); await page.waitForTimeout(900); await nav(page, 'messages', 800); const lu = (await listState(page)).gr;
     await ev(page, () => { const g = window.__mock.db['groups/g4']; window.__mock.set('groups/g4', { ...g, lastAt: Date.now() + 2000 }); DB._lastMine = 0; });
-    await nav(page, 'accueil', 500); await nav(page, 'messages', 1200); s = await listState(page);
+    await nav(page, 'matchs', 500); await nav(page, 'messages', 1200); s = await listState(page);
     ok(`${skin} · nouveau message dans un groupe : sa marque de nouveauté revient dans la colonne`, /g4(,|$)/.test(lu) && s.gr.includes('g4!'), { lu, gr: s.gr });
     // quitter un groupe sur téléphone : retour à Messages, il n'est plus dans la colonne
     await nav(page, 'groupe/g3', 900); await page.click('#ginfo'); await page.waitForTimeout(500); await page.click('#g-leave'); await page.waitForTimeout(150); await page.click('#g-leave'); await page.waitForTimeout(1200); s = await listState(page);
@@ -86,11 +86,11 @@ const PETIT = async W => { const { browser, page, log } = await setup({ width: W
     ok(`${W} px · Messages : pas de débordement, titre sur une ligne`, !of.bad.length && of.scrollW <= of.w && h.full && h.h < 40, { of, h }); ok(`${W} px · erreurs JS`, !log.errors.length, log.errors); await browser.close(); };
 const SEUL = async () => { const { browser, page, log } = await setup({ width: 360, height: 740, mobile: true, touch: true }, 'defaut', 'a30');
     await nav(page, 'messages', 1000); const e = await ev(page, () => ({ t: (document.querySelector('.dm-list-page .n-vide h3') || {}).textContent, btns: [...document.querySelectorAll('.dm-list-page .n-vide .btn')].map(b => b.textContent.trim()).join() }));
-    ok('aucun mate : « Chercher un mate » et « Explorer les communautés »', e.t === 'Aucun mate trouvé' && e.btns === 'Chercher un mate,Explorer les communautés', e); ok('erreurs JS (sans mate)', !log.errors.length, log.errors); await browser.close(); };
+    ok('aucun mate : « Chercher un mate » et « Explorer les communautés »', e.t === 'Pas encore de mate' && e.btns === 'Chercher un mate,Explorer les communautés', e); ok('erreurs JS (sans mate)', !log.errors.length, log.errors); await browser.close(); };
 const PC = async () => { const { browser, page, log } = await setup({ width: 1280, height: 800 });
     await nav(page, 'messages', 1000);
     const d = await ev(page, () => { const vis = sel => [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length).length; return { mates: vis('#dm-side .n-m'), filtres: vis('[data-snf]'), gr: vis('#sr-groups .cq-g'), nav: [...document.querySelectorAll('#coque .cq-main a')].map(a => a.dataset.nav).join() }; });
-    ok('ordinateur : les mates à gauche, mes groupes dans les onglets du haut', d.mates === 6 && !d.filtres && d.gr === 2 && d.nav === 'accueil,messages,matchs', d);
+    ok('ordinateur : mes contacts à côté, mes groupes dans la barre de gauche', d.mates === 6 && !d.filtres && d.gr === 2 && d.nav === 'messages,matchs', d);
     await nav(page, 'groupe/g3', 1000);
     const g = await ev(page, () => { const x = e => Math.round(document.querySelector(e).getBoundingClientRect().left); return { back: getComputedStyle(document.querySelector('.chat-head .back')).display, sal: x('#g-sal'), chat: x('#chatbox'), mem: document.querySelectorAll('#g-mem .n-mb').length }; });
     ok('ordinateur : groupe ouvert avec ses salons à gauche de la discussion, sans bouton retour', g.back === 'none' && g.sal < g.chat && g.mem === 2, g);

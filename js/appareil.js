@@ -1,5 +1,5 @@
 /* Coopô — js/appareil.js
-   Notifications du téléphone et « push », rappels de l'accueil, parrainage, appli installable, service worker.
+   Notifications du téléphone et « push », le rappel pour compléter le profil, parrainage, appli installable, service worker.
    Les fichiers de js/ sont chargés l'un après l'autre par index.html, dans l'ordre de la liste qui s'y trouve.
    Ce sont des scripts classiques (pas des modules) : ce que chacun déclare est partagé avec tous les autres. */
 /* ---- Notifications de l'appareil (quand Coopô est ouverte en arrière-plan) ---- */
@@ -56,7 +56,7 @@ function notifBanHTML(){ try{ if(!pushCan()||Notification.permission!=='default'
 document.addEventListener('click',async e=>{ const on=e.target.closest('[data-nb-on]'), x=e.target.closest('[data-nb-x]'); if(!on&&!x) return;
   try{ localStorage.setItem(NB_KEY,'1'); }catch(er){} document.getElementById('nt-ban')?.remove(); if(on) await notifyEnable(); });
 
-/* ---- Accueil : rappel pour compléter le profil, et jeux les plus joués ---- */
+/* ---- Le rappel pour compléter le profil, et les jeux les plus joués ---- */
 function profileNudge(){
   if(!S.me) return '';
   if(S.langAsk) return `<a class="nudge" href="#/profil/modifier"><div><b>Choisis tes langues</b><span>La liste des langues a changé : une de tes langues n'y est plus. Choisis celles que tu parles en jeu.</span></div><span class="nudge-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a>`;
