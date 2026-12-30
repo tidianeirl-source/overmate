@@ -87,10 +87,10 @@ const DB = {
       const inventory=db.collection('purchases').doc(uid);
       this._unsub.push(inventory.onSnapshot(snap=>{
         if(this.uid()!==uid || !snap.exists || snap.metadata?.fromCache) return;
-        const x=snap.data(), gift=x.referral;
-        if(!gift || (gift.pending===refGift().pending && gift.theme===refGift().theme && gift.legacy===refGift().legacy)) return;
-        this.readInventory(x); save(); refRefresh();
-        if(refReady()) toast('Ton thème gratuit t’attend dans ton inventaire.');
+        const x=snap.data(), gift=x.referral, cadeau=!!gift&&!(gift.pending===refGift().pending && gift.theme===refGift().theme && gift.legacy===refGift().legacy), hz=HZ.ouvert&&hzCle(x.horizon)!==hzCle(hzMoi());   // v94 — et Horizon : payé, offert par un mate, prolongé
+        if(!cadeau&&!hz) return;
+        this.readInventory(x); save(); if(hz) hzRecoit(x.horizon||{});
+        if(cadeau){ refRefresh(); if(refReady()) toast('Ton thème gratuit t’attend dans ton inventaire.'); }
       },lerr));
       this._unsub.push(db.collection('notifications').doc(uid).collection('items').orderBy('at','desc').limit(40).onSnapshot(snap=>{ let gNew=false;
         snap.docChanges().forEach(ch=>{ const n=ch.doc.data(); if(!n) return; const ex=S.notifs.find(x=>x.id===ch.doc.id);
@@ -144,7 +144,7 @@ const DB = {
       try{ await db.collection('usernames').doc(lower).set({uid}); }   // en premier : si le pseudo appartient à un autre compte, rien d'autre n'est écrit
       catch(e){ if(String(e&&e.code).includes('permission')){ this._saveErr='name'; return false; } throw e; }
       await db.collection('private').doc(uid).set({dob,tags:me.tags||{},updatedAt:Date.now()},{mergeFields:['dob','tags','updatedAt']});
-      const {banned,hidden,rejoue,moderator,dispo,skin,ban,gtag,createdAt,discord,discordPublic,whatsapp,socials,suspendedUntil,...safe}=pub;   // champs de la modération : jamais renvoyés par le joueur (et la bannière et le tag ont leur propre enregistrement)
+      const {banned,hidden,rejoue,moderator,dispo,skin,ban,gtag,hz,createdAt,discord,discordPublic,whatsapp,socials,suspendedUntil,...safe}=pub;   // champs de la modération : jamais renvoyés par le joueur (et la bannière et le tag ont leur propre enregistrement)
       const data={...safe,tags:publicTags(me),nameLower:lower,ageGroup:ageGroup(me),privacy:{tags:!!S.privacy.tags,online:!!S.privacy.online},online:!!S.privacy.online,lastSeen:S.privacy.online?Date.now():0,updatedAt:Date.now()};
       if(ageGroup(me)==='minor') await this.syncGameTags(me.tags||{});   // v7 — les pseudos en jeu d'un 13-17 ans sont rangés à part
       if(renamed) data.nameAt=Date.now(); else if(lastName) data.nameAt=lastName; else delete data.nameAt;
@@ -423,10 +423,14 @@ const DB = {
   savePlate(id){ if(!this.live&&AUTH_LIVE){ this.ready().then(ok=>{ if(ok) this.savePlate(id); }); return; } if(!this.live||!this.uid()||!S.me) return;
     this.db.collection('profiles').doc(this.uid()).update({plate:id||''}).catch(e=>{ console.error(e); toast("La plaque n'a pas pu être enregistrée en ligne."); }); },
   // v83 — Bannières : le profil garde une couleur, un dessin, ou la date de l'image ; l'image elle-même est à part (banners/{uid}), lue seulement quand on ouvre un profil
-  async saveBanner(b,src){ if(!this.live){ if(!AUTH_LIVE) return true; if(!(await this.ready())) return false; } if(!this.uid()) return false; const uid=this.uid(), db=this.db;
-    try{ if(src) await db.collection('banners').doc(uid).set({src,at:b.v});
+  // v94 — si elle bouge (Horizon), ses images sont encore à part (banners/{uid}/anim/gif) : lues seulement quand elle est à l'écran, et que le joueur a Horizon
+  pBan(id){ return this.db.collection('banners').doc(this.toUid(id)).collection('anim').doc('gif'); },
+  async saveBanner(b,src,anim){ if(!this.live){ if(!AUTH_LIVE) return true; if(!(await this.ready())) return false; } if(!this.uid()) return false; const uid=this.uid(), db=this.db;
+    const avant=banOf(S.me)||{};
+    try{ if(anim) await this.pBan('me').set({...anim,at:b.v}); if(src) await db.collection('banners').doc(uid).set({src,at:b.v});
       await db.collection('profiles').doc(uid).update({ban:b||firebase.firestore.FieldValue.delete()});
-      if(!src&&!(b&&b.v)&&(banOf(S.me)||{}).v) db.collection('banners').doc(uid).delete().catch(e=>console.error(e));   // mon ancienne image ne sert plus (v86 : gardée si je n'ai rien changé)
+      if(avant.a&&!(b&&b.a)) this.pBan('me').delete().catch(e=>console.error(e));
+      if(!src&&!(b&&b.v)&&avant.v) db.collection('banners').doc(uid).delete().catch(e=>console.error(e));   // mon ancienne image ne sert plus (v86 : gardée si je n'ai rien changé)
       return true; }catch(e){ console.error(e); return false; } },
   async loadBanner(id){ if(!this.live) return ''; try{ const g=/^g:(.+)$/.exec(id), d=await (g?this.gBan(g[1]):this.db.collection('banners').doc(this.toUid(id))).get(); return d.exists?String(d.data().src||''):''; }catch(e){ return ''; } },
   // Les images sont-elles acceptées ? Seulement si la règle « banners » est publiée dans Firebase : sinon le bouton « Importer une image » reste caché.
@@ -442,7 +446,7 @@ const DB = {
     if(ok&&this.live){ const vide=q=>this.gBan(id,q).delete().catch(e=>console.error(e)); if(avant.v&&!(b&&b.v)) vide('image'); if(avant.a&&!(b&&b.a)) vide('anim'); }   // ce qui ne sert plus
     return ok; },
   // les images d'une bannière animée : d'abord la copie gardée par Firebase sur l'appareil (elle peut peser 300 000 caractères), puis la base
-  async loadAnim(id,v){ if(!this.live) return null; for(const source of ['cache','server']){ try{ const d=await this.gBan(id,'anim').get({source}); if(d.exists&&+d.data().at===v) return d.data(); }catch(e){} } return null; },
+  async loadAnim(id,v){ if(!this.live) return null; for(const source of ['cache','server']){ try{ const d=await (id.startsWith('p:')?this.pBan(id.slice(2)):this.gBan(id,'anim')).get({source}); if(d.exists&&+d.data().at===v) return d.data(); }catch(e){} } return null; },
   // v93 — les autres choix du créateur (Hype) : le tag et la couleur des rôles, groups/{id}.plus ; et le tag que je porte, profiles/{uid}.gtag
   setGroupPlus(id,plus){ return this._gUpdate(id,()=>({plus}),g=>{ g.plus=plus; }); },
   async saveTag(gid){ if(!this.live){ if(!AUTH_LIVE) return true; if(!(await this.ready())) return false; } if(!this.uid()||!S.me) return false; try{ await this.db.collection('profiles').doc(this.uid()).update({gtag:gid||''}); return true; }catch(e){ console.error(e); return false; } },
@@ -466,7 +470,7 @@ const DB = {
       if(data.done) drop();
     }catch(e){ console.error(e); } }, // garder le lien si le réseau est coupé
   readInventory(x){
-    S.owned={pack:!!x.pack,themes:Array.isArray(x.themes)?x.themes:[],plates:Array.isArray(x.plates)?x.plates:[],referral:x.referral||null,hype:Array.isArray(x.hype)?x.hype:[]};
+    S.owned={pack:!!x.pack,themes:Array.isArray(x.themes)?x.themes:[],plates:Array.isArray(x.plates)?x.plates:[],referral:x.referral||null,hype:Array.isArray(x.hype)?x.hype:[],horizon:x.horizon||null};
   },
   async loadPurchases(){
     const uid=this.uid(); if(!this.live||!uid) return;
@@ -497,7 +501,7 @@ const DB = {
         ...GROUPS.filter(g=>g.owner!==uid&&g.members.includes(uid)).map(g=>quiet(db.collection('groups').doc(g.id).update({members:F.arrayRemove(uid),mods:F.arrayRemove(uid)}))),
         quiet(db.collection('streaks').where('members','array-contains',uid).get().then(q=>Promise.all(q.docs.map(x=>x.ref.delete())))),
         quiet(db.collection('gametags').doc(uid).delete()),   // v7 — pseudos en jeu rangés à part (13-17 ans)
-        quiet(db.collection('banners').doc(uid).delete()),   // v83 — ma bannière importée
+        quiet(db.collection('banners').doc(uid).delete()), ...((banOf(S.me)||{}).a?[quiet(this.pBan('me').delete())]:[]),   // v83 — ma bannière importée
         ...ANNONCES.filter(a=>a.by===uid).map(a=>quiet(db.collection('boards').doc(a.ageGroup).collection('annonces').doc(a.id).delete())),
         ...ANNONCES.filter(a=>a.by!==uid&&(a.replies||[]).includes(uid)).map(a=>quiet(db.collection('boards').doc(a.ageGroup).collection('annonces').doc(a.id).update({replies:F.arrayRemove(uid)}))),
         ...TOURNOIS.filter(t=>(t.players||[]).includes(uid)).map(t=>{ const u={players:F.arrayRemove(uid)}; u['entries.'+uid]=F.delete(); return quiet(db.collection('boards').doc(t.ageGroup).collection('tournois').doc(t.id).update(u)); }) ]);
@@ -509,7 +513,7 @@ const DB = {
     }catch(e){ console.error(e); return false; } },
   async adminHide(id,hidden){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; try{ await this.db.collection('profiles').doc(id).update({hidden}); return true; }catch(e){ console.error(e); return false; } },
   async adminBan(id,banned){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; try{ await this.db.collection('profiles').doc(id).update({banned,hidden:banned}); return true; }catch(e){ console.error(e); return false; } },
-  async adminBanner(id){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; try{ await this.db.collection('banners').doc(id).delete(); return true; }catch(e){ console.error(e); return false; } },   // v83 — l'image s'en va, la couleur reste
+  async adminBanner(id){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; try{ await this.db.collection('banners').doc(id).delete(); if((banOf(PLAYERS.find(p=>p.id===id))||{}).a) await this.pBan(id).delete(); return true; }catch(e){ console.error(e); return false; } },   // v83 — l'image s'en va, la couleur reste
   async adminGroupBanner(id){ if(!this.live&&AUTH_LIVE) await this.ready(); if(!this.live) return !AUTH_LIVE; try{ await this.gBan(id).delete(); if((banOf(gById(id))||{}).a) await this.gBan(id,'anim').delete(); return true; }catch(e){ console.error(e); return false; } },   // v86 — pareil, pour une communauté
   adminGroupTag(id){ return this._gUpdate(id,F=>({'plus.tag':F.delete()}),g=>{ if(g.plus) delete g.plus.tag; }); },   // v93 — un tag déplacé : la modération l'enlève
   // v9 — suspension : date de fin en millisecondes (0 = levée)

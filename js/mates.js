@@ -229,11 +229,11 @@ function renderNotifBadge(){ const n=unreadCount(); try{ if('setAppBadge' in nav
   document.querySelectorAll('[data-nav="messages"]').forEach(a=>badge(a,um,um+(um>1?' messages non lus':' message non lu')));   // v68 — chaque groupe a son onglet, avec sa marque de nouveauté
   try{ railPlusSync(); }catch(e){} }   // les invitations aux groupes : sur le « + »
 const ago = t => { const m=Math.round((Date.now()-t)/60000); return m<1?'à l\'instant':m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`; };
-function notifLink(n){ return n.type==='message'?'#/messages/'+n.from : n.type==='squad'?'#/groupes/sessions' : n.type==='group'&&n.gid?'#/groupe/'+n.gid : n.type==='flame'?'#/messages/'+n.from : n.type==='annonce'?'#/groupes/annonces' : n.from?'#/joueur/'+n.from : '#/matchs'; }
+function notifLink(n){ return n.type==='message'?'#/messages/'+n.from : n.type==='squad'?'#/groupes/sessions' : n.type==='group'&&n.gid?'#/groupe/'+n.gid : n.type==='flame'?'#/messages/'+n.from : n.type==='annonce'?'#/groupes/annonces' : n.type==='horizon'?'#/horizon' : n.from?'#/joueur/'+n.from : '#/matchs'; }
 /* v68 — Les notifications ont leur page (#/notifications), avec des onglets : tout, demandes de mate, messages, groupes, parties.
    Sur ordinateur, la cloche ouvre la même page dans le panneau. Un second appui sur la cloche revient en arrière. */
 const NF_T=[['','Toutes'],['demandes','Demandes'],['messages','Messages'],['groupes','Groupes'],['parties','Parties']];
-const nfKind = n => n.type==='message'||n.type==='flame'?'messages':n.type==='group'?'groupes':n.type==='squad'||n.type==='annonce'?'parties':'demandes';
+const nfKind = n => n.type==='message'||n.type==='flame'?'messages':n.type==='group'?'groupes':n.type==='squad'||n.type==='annonce'?'parties':n.type==='horizon'?'horizon':'demandes';
 const nfText = (n,p) => { const t=sansVideo(n.text).replace(/ ([?!:;»])/g,'\u00a0$1'), nm=p&&p.name;   // l'espace avant « ? » ne se coupe pas en fin de ligne
   return nm&&t.startsWith(nm)?`<b>${esc(nm)}</b>${esc(t.slice(nm.length))}`:esc(t); };
 function viewNotifs(tab){ if(dataPending()) return loadingView('Notifications'); if(!S.me) return needProfile('Notifications');

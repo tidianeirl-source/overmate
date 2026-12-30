@@ -9,10 +9,10 @@ const SHOP = { enabled:true, api:'https://coopo-paiement.vercel.app/api', region
 // Prix par devise : theme/premium/pack = thèmes · p1..p5 = plaques (couleur, dégradé ou motif, brillant, édition limitée, illustrée) · k4 = toutes les plaques · hype = un Hype
 // v75 — Le serveur de paiement envoie ses prix (payInit) et ce sont eux qui s'affichent : le prix montré est toujours le prix encaissé. Ceux d'ici servent seulement s'il ne répond pas : les garder pareils que les siens (lib/catalogue.js du serveur).
 const CURRENCIES = {
-  XOF:{ label:'F CFA (BCEAO)', unit:'F CFA', theme:2000,  premium:3000,  pack:9000,  p1:500, p2:800, p3:1000, p4:5000, p5:1500, k4:6000, hype:500, countries:['CI','SN','ML','BF','BJ','TG','NE'] },
-  XAF:{ label:'F CFA (BEAC)',  unit:'F CFA', theme:2000,  premium:3000,  pack:9000,  p1:500, p2:800, p3:1000, p4:5000, p5:1500, k4:6000, hype:500, countries:['CM','GA','CG'] },
-  GNF:{ label:'Franc guinéen', unit:'GNF',   theme:28000, premium:42000, pack:126000, p1:7000, p2:11000, p3:14000, p4:70000, p5:21000, k4:84000, hype:7000, countries:['GN'] },
-  CDF:{ label:'Franc congolais', unit:'FC',  theme:10000, premium:15000, pack:45000, p1:2500, p2:4000, p3:5000, p4:25000, p5:7500, k4:30000, hype:2500, countries:['CD'] },
+  XOF:{ label:'F CFA (BCEAO)', unit:'F CFA', theme:2000,  premium:3000,  pack:9000,  p1:500, p2:800, p3:1000, p4:5000, p5:1500, k4:6000, hype:500, hz1:1000, hz3:2700, hz12:9000, countries:['CI','SN','ML','BF','BJ','TG','NE'] },
+  XAF:{ label:'F CFA (BEAC)',  unit:'F CFA', theme:2000,  premium:3000,  pack:9000,  p1:500, p2:800, p3:1000, p4:5000, p5:1500, k4:6000, hype:500, hz1:1000, hz3:2700, hz12:9000, countries:['CM','GA','CG'] },
+  GNF:{ label:'Franc guinéen', unit:'GNF',   theme:28000, premium:42000, pack:126000, p1:7000, p2:11000, p3:14000, p4:70000, p5:21000, k4:84000, hype:7000, hz1:14000, hz3:37800, hz12:126000, countries:['GN'] },
+  CDF:{ label:'Franc congolais', unit:'FC',  theme:10000, premium:15000, pack:45000, p1:2500, p2:4000, p3:5000, p4:25000, p5:7500, k4:30000, hype:2500, hz1:5000, hz3:13500, hz12:45000, countries:['CD'] },
 };
 const curOK = c => !SHOP.currencies || SHOP.currencies.includes(c);
 function curCode(){
@@ -123,21 +123,23 @@ function platePreview(id){ const pl=PLATES[id]; if(!pl) return; const me={...pub
 const PAY={ mode:'off', label:'', loaded:false, mail:false };   // mail : après un achat, le serveur envoie un ticket par e-mail
 // v75 — Le serveur envoie aussi ses prix et ce qu'il vend : le prix affiché est celui qui sera encaissé, et une plaque (ou le pack) « Bientôt » passe en vente dès qu'il la connaît.
 function payCatalogue(j){
-  for(const [c,P] of Object.entries(j.prices||{})) if(CURRENCIES[c]) for(const k of ['theme','premium','pack','p1','p2','p3','p4','p5','k4','hype']) if(Number.isInteger(P[k])&&P[k]>0) CURRENCIES[c][k]=P[k];
+  for(const [c,P] of Object.entries(j.prices||{})) if(CURRENCIES[c]) for(const k of ['theme','premium','pack','p1','p2','p3','p4','p5','k4','hype','hz1','hz3','hz12']) if(Number.isInteger(P[k])&&P[k]>0) CURRENCIES[c][k]=P[k];
   for(const [L,ids] of [[PLATES,j.plates],[PPACKS,j.packs]]) if(Array.isArray(ids)) ids.forEach(id=>{ if(L[id]) delete L[id].soon; });
   const h=j.hype; HY.vente=!!h&&typeof h==='object'; if(HY.vente) for(const k of ['jours','max']) if(Number.isInteger(h[k])&&h[k]>0) HY[k]=h[k];   // Hype : en vente ou non (js/hype.js)
+  const z=j.horizon; HZ.vente=!!z&&typeof z==='object'; if(HZ.vente&&Number.isInteger(z.essai)&&z.essai>0) HZ.essai=z.essai;   // Horizon : pareil (js/horizon.js)
   PAY.mail=j.mail===true; }
 async function payInit(){ if(PAY.loaded||PAY._busy||!SHOP.api||!AUTH_LIVE) return; PAY._busy=true;
   try{ const r=await fetch(SHOP.api.replace(/\/$/,'')+'/config'); if(r.ok){ const j=await r.json();
       if(j&&(j.mode==='test'||j.mode==='live')){ PAY.mode=j.mode; PAY.label=String(j.label||'').slice(0,60);
         if(Array.isArray(j.currencies)){ const cs=j.currencies.filter(c=>CURRENCIES[c]); if(cs.length) SHOP.currencies=cs; } } if(j) payCatalogue(j); } }catch(e){}
   PAY.loaded=true; PAY._busy=false;
-  if(/^#\/(boutique|inventaire)/.test(location.hash)){ const y=pgY(); route(); pgTo(y); } else hyMaj(); }
+  if(/^#\/(boutique|inventaire)/.test(location.hash)){ const y=pgY(); route(); pgTo(y); } else { hyMaj(); hzMaj(); } }
 const canPay = () => PAY.mode==='live' || (PAY.mode==='test' && isAdmin());
 const TEST_NOTE='<div class="test-note" role="note"><b>Mode test</b><span>Faux paiement : aucun argent n\'est débité. Réservé à la modération, pour vérifier que tout marche.</span></div>';
-// Description d'un article : 'theme:<id>', 'pack' (tous les thèmes), 'plate:<id>', 'ppack:<id>', 'hype:<groupe>:<combien>'
+// Description d'un article : 'theme:<id>', 'pack' (tous les thèmes), 'plate:<id>', 'ppack:<id>', 'hype:<groupe>:<combien>', 'horizon:<mois>' (et ':<joueur>' si c'est un cadeau)
 function itemInfo(item,cur=curCode()){ const [k,id,nb]=String(item).split(':');
   if(k==='hype'){ const g=gById(id), n=+nb; return Number.isInteger(n)&&n>0?{title:n+' Hype',desc:`Pour ${g?`«\u00a0${g.name}\u00a0»`:'une communauté'}, pendant ${HY.jours} jours.`,price:n*price('hype',cur)}:null; }
+  if(k==='horizon'){ const d=HZ_DUREES.find(x=>String(x[0])===id), p=nb&&PLAYERS.find(x=>x.id===nb); return d?{title:'Horizon, '+d[1],desc:nb?`Offert à ${p?p.name:'un mate'}.`:'Tu paies une seule fois\u00a0: rien n\'est prélevé tout seul.',price:price('hz'+id,cur)}:null; }
   if(k==='theme'&&SKINS[id]&&PAID_SKINS.includes(id)) return {title:'Thème '+SKINS[id].label,desc:SKINS[id].desc,price:skinPrice(id,cur)};
   if(k==='pack') return {title:'Tous les thèmes',desc:`Les ${PAID_SKINS.length} thèmes payants d'un coup.`,price:price('pack',cur)};
   if(k==='plate'&&PLATES[id]&&platePrice(id,cur)) return {title:'Plaque '+PLATES[id].label,desc:'Un bandeau animé derrière ton pseudo, visible par tous les joueurs.',price:platePrice(id,cur)};
@@ -158,7 +160,7 @@ function buy(item){ const inf=itemInfo(item); if(!inf) return;
     <div class="buy-line"><span>À payer</span><strong id="buy-price">${money(inf.price,cur)}</strong></div>
     ${minor?`<label class="buy-consent"><input type="checkbox" id="buy-parent"> Un parent ou tuteur est d'accord avec cet achat.</label>`:''}
     ${ticketCase()}
-    <p class="muted buy-note">${PAY.mode==='test'?'Tu vas arriver sur une page de faux paiement.':`Paiement sécurisé${PAY.label?' par '+esc(PAY.label):''}.`} ${item.startsWith('hype:')?'Un Hype reste à la communauté.':'L\'achat est lié à ton compte.'} <a href="#/remboursement" data-close>Politique de remboursement</a>.</p>
+    <p class="muted buy-note">${PAY.mode==='test'?'Tu vas arriver sur une page de faux paiement.':`Paiement sécurisé${PAY.label?' par '+esc(PAY.label):''}.`} ${item.startsWith('hype:')?'Un Hype reste à la communauté.':/^horizon:\d+:/.test(item)?'Horizon va sur le compte de ton mate.':'L\'achat est lié à ton compte.'} <a href="#/remboursement" data-close>Politique de remboursement</a>.</p>
     <p class="ferr" id="buy-err" role="alert"></p>
     <div class="dlg-actions"><button class="btn btn-ghost" data-close>Annuler</button><button class="btn btn-ac" id="buy-go">Payer</button></div>`, d=>{
     const sel=d.querySelector('#buy-cur'); if(sel) sel.onchange=()=>{ cur=sel.value; S.currency=cur; save(); d.querySelector('#buy-price').textContent=money(itemInfo(item,cur).price,cur); };
@@ -209,7 +211,7 @@ function viewShop(tab){
   else if(tab==='packs') body=`<div class="shop-grid shop-grid-wide">${['pack',...Object.keys(PPACKS).filter(k=>!PPACKS[k].soon).map(k=>'ppack:'+k)].map(packCard).join('')}</div>`;
   app.innerHTML=`<div class="wrap page n-page n-large shop">${nHaut('Boutique',{ret:'#/profil'})}${shopOng(tab)}<div class="n-corps">
       ${many?`<div class="field shop-cur"><label for="shop-cur">Devise</label><select id="shop-cur">${Object.entries(CURRENCIES).filter(([k])=>curOK(k)).map(([k,v])=>`<option value="${k}" ${k===curCode()?'selected':''}>${v.label}</option>`).join('')}</select></div>`:''}
-    ${PAY.mode==='test'&&isAdmin()?TEST_NOTE.replace('</div>','<button class="btn btn-sm" data-shop-buy="plate:rubis">Essayer un faux achat</button></div>'):''}${body}</div></div>`;
+    ${PAY.mode==='test'&&isAdmin()?TEST_NOTE.replace('</div>','<button class="btn btn-sm" data-shop-buy="plate:rubis">Essayer un faux achat</button></div>'):''}${HZ.ouvert?`<nav class="n-menu" aria-label="Horizon">${hzLigne()}</nav>`:''}${body}</div></div>`;
   plqWatch();
 }
 /* ---- Inventaire : tout ce que le joueur possède, à équiper en un clic (idée de Neko) ---- */
@@ -257,6 +259,8 @@ function viewPayment(tx){
       if(hy&&r.status==='paid'){ await Promise.all([DB.loadPurchases(),DB.loadGroups(true)]); const g=gById(hy[1]), n=+hy[2]||1, niv=g?hyNiv(g):0;
         app.innerHTML=box('Merci !',`${n>1?`Tes ${n} Hype font monter`:'Ton Hype fait monter'} ${g?`«\u00a0${esc(g.name)}\u00a0»`:'ta communauté'} pendant ${HY.jours} jours.${niv?` Elle est au niveau ${niv}.`:''}`,g?`<a class="btn btn-ac" href="${gHref(g.id)}">Voir ma communauté</a>`:''); ticketPart(tx); return; }
       if(hy&&r.status==='review'){ app.innerHTML=box('Paiement en vérification','Ton paiement est arrivé, mais la communauté n\'existe peut-être plus : rien ne lui a été donné. Écris-nous via «\u00a0Nous écrire\u00a0» avec la référence '+esc(tx)+', et on te rembourse.'); return; }
+      if(r.status==='paid'&&String(r.item||'').startsWith('horizon:')){ await DB.loadPurchases(); const qui=String(r.item).split(':')[2], p=qui&&PLAYERS.find(x=>x.id===qui); hzPose();
+        app.innerHTML=box('Merci !',qui?`${p?esc(p.name):'Ton mate'} a maintenant Horizon.`:`Horizon est à toi jusqu'au ${hzDate(hzFin(S.me))}.`,`<a class="btn btn-ac" href="#/horizon">${qui?'Revenir à Horizon':'Choisir mon fond'}</a>`); ticketPart(tx); return; }
       if(r.status==='paid'){ await DB.loadPurchases(); const item=String(r.item||''), [k,id]=item.split(':'), inf=itemInfo(item);
         if(k==='theme'&&SKINS[id]){ applySkin(id,true); DB.saveSkin(id); } else if(k==='plate'&&PLATES[id]&&ownsPlate(id)) setPlate(id);
         app.innerHTML=box('Merci, c\'est débloqué !', k==='theme'?`Le thème ${esc(SKINS[id]?.label||id)} est à toi et vient d'être activé.`:k==='plate'?`La plaque ${esc(PLATES[id]?.label||id)} est à toi et vient d'être équipée.`:`${esc(inf?inf.title:'Ton achat')} : tout est à toi. Retrouve-le dans ton inventaire.`,'<a class="btn btn-ac" href="#/inventaire">Voir mon inventaire</a>'); ticketPart(tx); return; }

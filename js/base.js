@@ -145,7 +145,7 @@ const protege = f => { try{ f(); }catch(e){ signale(e); } };
 // L'élan d'un doigt qui glisse (points par milliseconde), mesuré sur la fin de son geste : un doigt posé un instant avant son petit coup n'est pas un doigt lent (v87). pts : [heure, position], du plus ancien au plus récent
 const elanDoigt = pts => { const n=pts.length, b=pts[n-1], a=pts.find((p,i)=>b[0]-p[0]<=100||i>=n-2); return (b[1]-a[1])/Math.max(24,b[0]-a[0]); };
 const KEY='matematch.v1';
-const fresh = () => ({ skin:'defaut', auth:null, profiles:{}, accounts:{}, dobs:{}, requests:[], notifs:[], chats:{}, squads:[], joined:[], ratings:{}, unread:{}, hidden:[], banned:[], sort:'compat', me:null, mates:[], blocked:[], reports:[], weights:null, notes:{}, notesDue:'',
+const fresh = () => ({ skin:'defaut', auth:null, profiles:{}, accounts:{}, dobs:{}, requests:[], notifs:[], chats:{}, squads:[], joined:[], ratings:{}, unread:{}, hidden:[], banned:[], sort:'compat', me:null, mates:[], blocked:[], reports:[], weights:null, notes:{}, notesDue:'', fond:'',
   privacy:{ tags:true, online:true } });
 // v80 — la mémoire de l'appareil est vérifiée ici, une fois pour toutes : ce qui n'a pas la forme prévue dans fresh() repart de zéro, une ligne vide s'en va (tout revient de Firebase). Le reste est gardé tel quel.
 let S = (()=>{ const f=fresh(); try{ const s={...f,...JSON.parse(localStorage.getItem(KEY))};
