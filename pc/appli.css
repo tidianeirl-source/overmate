@@ -17,7 +17,7 @@ html.pc .pc-maj{ flex:none; height:34px; margin-right:8px; padding:0 14px; borde
 
 /* ---- La connexion Google ---- */
 html.pc.nv .gbtn{ border-radius:0; overflow:visible; }
-html.pc .pc-gb{ width:100%; max-width:400px; height:46px; padding:0 18px; border:1px solid #C9CBD3; border-radius:23px; display:inline-flex; align-items:center; justify-content:center; gap:12px; background:#fff; color:#1F1F1F; font:600 15px/1 var(--fb); cursor:pointer; }
+html.pc .pc-gb{ width:100%; max-width:400px; height:46px; padding:0 18px; border:1px solid #C9CBD3; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; gap:12px; background:#fff; color:#1F1F1F; font:600 15px/1 var(--fb); cursor:pointer; }
 html.pc .pc-gb svg{ width:19px; height:19px; } html.pc .pc-gb:hover{ background:#F6F7F9; } html.pc .pc-gb:disabled{ opacity:.65; cursor:default; }
 html.pc .pc-g{ width:100%; max-width:400px; padding:14px 18px; border-radius:16px; display:grid; gap:4px; justify-items:center; text-align:center; background:var(--n-b1); color:var(--n-tx); font:500 14.5px/1.45 var(--fb); } html.pc .pc-g b{ font-size:16px; } html.pc .pc-g span{ color:var(--n-mu); } html.pc .pc-g button{ margin-top:4px; min-height:32px; }
 

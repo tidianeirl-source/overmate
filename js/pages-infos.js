@@ -266,6 +266,7 @@ function viewAdmin(){
     ${HZ.ouvert?'':`<h3 class="on-world adm-h">Horizon</h3>
     <section class="panel admin-row"><div class="admin-head"><div><b>Pas encore en vente</b><span class="muted">L'abonnement des joueurs. Eux ne voient rien ; toi, tu peux ouvrir sa page.</span></div>
       <div class="nact"><a class="btn btn-sm" href="#/horizon">Voir l'aperçu</a></div></div></section>`}
+    ${aileCarte()}
     ${AUTH_LIVE&&SHOP.api?`<h3 class="on-world adm-h">Le ticket par e-mail</h3>
     <section class="panel admin-row"><div class="admin-head"><div><b>Voir ce qu'un joueur reçoit</b><span class="muted">C'est l'e-mail qui part quand un achat est payé. Ton essai part à l'adresse de ton compte : rien n'est acheté, rien n'est débité.<span id="tk-etat"></span></span></div></div>
       <div class="tk-essai"><div class="field"><label for="tk-article">Article</label><select id="tk-article">${ticketArticles()}</select></div><button class="btn btn-sm" id="tk-go" type="button">M'envoyer un essai</button></div><p class="muted" id="tk-out" role="status"></p></section>`:''}
@@ -295,7 +296,7 @@ function viewAdmin(){
   if(q) q.oninput=()=>{ const t=q.value.trim().toLowerCase(); const hits=t.length<2?[]:PLAYERS.filter(p=>String(p.name||'').toLowerCase().includes(t)).slice(0,8);
     res.innerHTML=hits.map(p=>`<a class="adm-hit" href="#/joueur/${esc(p.id)}">${avatar(p,36)}<span><b>${esc(p.name)}${modBadge(p)}</b><small class="muted">${isMod(p)?'Modérateur':modState(p).txt}</small></span></a>`).join('')
       || (t.length<2?'':'<p class="muted">Aucun joueur à ce nom.</p>'); };
-  document.getElementById('hy-voir')?.addEventListener('click',hyApercu);
+  document.getElementById('hy-voir')?.addEventListener('click',hyApercu); aileBranche();
   const tk=document.getElementById('tk-go'), tkDit=t=>{ const e=document.getElementById('tk-out'); if(e) e.textContent=t; };   // la page peut s'être redessinée entre-temps
   if(tk){ payInit().then(()=>{ const e=document.getElementById('tk-etat'); if(e&&PAY.loaded&&!PAY.mail) e.textContent=' Pour l\'instant, les joueurs n\'en reçoivent pas.'; });
     tk.onclick=async()=>{ tk.disabled=true; tkDit('Envoi en cours…');

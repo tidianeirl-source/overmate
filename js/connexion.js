@@ -75,7 +75,7 @@ function renderGoogleButtons(root=document){
   root.querySelectorAll('.gbtn').forEach(el=>{
     if(inApp){ el.innerHTML=`<div class="inapp-note"><b>Connexion Google indisponible ici</b><span>Tu es dans le navigateur d'une appli (TikTok, WhatsApp…). Inscris-toi avec ton e-mail juste en dessous, ou <button class="linklike" type="button" data-install-go>ouvre Coopô dans Chrome ou Safari</button>.</span></div>`; el.classList.add('is-inapp'); return; }
     if(AUTH_LIVE){
-      if(_gsiReady){ el.innerHTML=''; const w=gsiPlace(el); el.dataset.w=w; google.accounts.id.renderButton(el,{ theme:'outline', size:'large', shape:'pill', text:'continue_with', locale:'fr', width:w }); }
+      if(_gsiReady){ el.innerHTML=''; const w=gsiPlace(el); el.dataset.w=w; google.accounts.id.renderButton(el,{ theme:'outline', size:'large', shape:'rectangular', text:'continue_with', locale:'fr', width:w }); }
       else if(!el.firstChild) el.innerHTML=`<button type="button" class="btn btn-ghost" disabled>Connexion Google…</button>`;   // en attendant le bouton officiel (jamais le bouton de démo sur le site en ligne)
     } else if(!el.firstChild){
       el.innerHTML=`<button type="button" class="btn btn-ghost demo-g">Continuer avec Google <small>(démo)</small></button>`;
@@ -158,7 +158,7 @@ function clearSession(){
   DB._loaded=false; DB._checked=false; DB._notifReady=false; DB._refWait=false; DB._miss={};
   S.auth=null; S.me=null; S.rewards=null; S.owned=null;
   if(AUTH_LIVE){ try{ localStorage.removeItem('coopo_cache'); }catch(e){} PLAYERS.length=0; ADMINS.length=0; ANNONCES=[]; TOURNOIS=[];
-    S.requests=[]; S.notifs=[]; S.chats={}; S.unread={}; S.ratings={}; S.rated={}; S.blocked=[]; S.hidden=[]; S.banned=[]; S.reports=[]; S.squads=[]; S.joined=[]; S.profiles={}; S.dobs={}; S.streaks={}; S.gseen={}; S.flameSeen={}; S.flameNudged={}; S.pins=[]; S.seenBy={}; S.callLog=[]; hzPart(); }
+    S.requests=[]; S.notifs=[]; S.chats={}; S.unread={}; S.ratings={}; S.rated={}; S.blocked=[]; S.hidden=[]; S.banned=[]; S.reports=[]; S.squads=[]; S.joined=[]; S.profiles={}; S.dobs={}; S.streaks={}; S.gseen={}; S.flameSeen={}; S.flameNudged={}; S.pins=[]; S.seenBy={}; S.callLog=[]; hzPart(); AILE_E.on=false; AILE_E.id=''; }
   save(); splashSync();   // plus de compte à attendre : l'écran d'ouverture se retire
 }
 function onSignedOut(){ clearSession(); applySkin('defaut'); splashSync(); navRemplace('#/connexion'); }

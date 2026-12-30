@@ -1,9 +1,7 @@
-// v68 — Les arrondis de la nouvelle interface (disposition de Root, choisie par Aki le 27 décembre 2026).
-//   (v30, « moins d'arrondis » : 8 px partout. Root a des boutons en pilule et des boutons ronds : Coopô les reprend, et deux réglages les commandent,
-//   --n-pil pour les boutons longs et --n-car pour les cartes, en haut du bloc de styles « coopo-68 ».)
+// Les arrondis de l'interface. v68 : disposition de Root. v96 : « je trouve que les boutons sont un peu trop ronds » (Aki) : plus de bouton en pilule ni de bouton en cercle.
+//   Trois réglages commandent tout, en haut du bloc de styles « coopo-coque » : --n-pil (boutons longs), --n-rd (boutons à icône), --n-car (cartes).
 // 1. Les sept thèmes ont les mêmes coins : cartes, fenêtres et panneau.
-// 2. Sur plusieurs pages (Coopô et Sombre, téléphone et ordinateur) : aucun bloc n'a un coin de plus de 20 px,
-//    et seuls les boutons, les filtres et la barre du profil sont en pilule (jamais un champ).
+// 2. Sur plusieurs pages (Coopô et Sombre, téléphone et ordinateur) : aucun bloc n'a un coin de plus de 20 px, aucun n'est en pilule, et aucun bouton n'est rond.
 // 3. Un seul réglage change tous les boutons longs. Les photos sont des carrés arrondis. Les interrupteurs et les nombres restent ronds.
 const { launch, seed, open, nav, mkSeed } = require('./lib');
 const out = []; const ok = (n, c, x) => out.push((c ? 'OK   ' : 'ÉCHEC') + ' ' + n + (x !== undefined && !c ? ' → ' + JSON.stringify(x).slice(0, 700) : ''));
@@ -20,7 +18,6 @@ const SWEEP = () => {
     if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
     const v = px(e); if (v.pct !== undefined || !v.px) continue;
     if (e.closest('.plq, .plq-chip, svg, canvas, #world, #koi, #world-top, .art, .fx, #fx, .orbs, .p-av, .mp-av, .n-gc-av, .cf-pill, .set-pc-msg')) continue;   // plaques (dessins), décors
-    if (v.px && e.matches('.btn,.n-pil,.n-f,.chip,.cq-pf,.n-carte-l,.n-suite,.p-modif')) continue;   // les pilules voulues (v95 : « Modifier le profil », sur mon profil, est un bouton comme les autres)
     const name = (e.tagName.toLowerCase() + '.' + [...e.classList].join('.')).slice(0, 60);
     const pill = v.px >= Math.min(r.width, r.height) / 2 - 0.5;
     if (pill) { if (r.width > r.height * 1.6 && r.height >= 26 && !e.matches(ROND)) pills.push(name + ' ' + Math.round(r.width) + '×' + Math.round(r.height)); }
@@ -28,6 +25,13 @@ const SWEEP = () => {
   }
   return { big: [...new Set(big)], pills: [...new Set(pills)] };
 };
+// v96 — ce qui se touche, avec un fond ou un cadre : un coin d'au moins 38 % de la hauteur fait un rond ou une pilule. Restent ronds : interrupteurs, pastilles de couleur, bulles de statut.
+const RONDS = () => { const L = [], plein = c => c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c);
+  for (const e of document.querySelectorAll('button,a,select,summary,label,[role=button],[role=tab],.btn')) { if (e.closest('svg,.plq') || e.matches('.mp-bubble,.p-bulle,.ban-c,.hy-pal button')) continue; const s = getComputedStyle(e); if (s.visibility === 'hidden' || +s.opacity === 0) continue;
+    for (const x of [e, ...[...e.querySelectorAll('i,span')].slice(0, 6)]) { const c = getComputedStyle(x), b = x.getBoundingClientRect(); if (b.width < 27 || b.height < 27 || x.closest('.av')) continue;
+      if (!(plein(c.backgroundColor) || c.backgroundImage !== 'none' || (parseFloat(c.borderTopWidth) > 0 && plein(c.borderTopColor)))) continue; const v = c.borderTopLeftRadius, m = Math.min(b.width, b.height), p = /%/.test(v) ? parseFloat(v) / 100 * m : parseFloat(v) || 0;
+      if (Math.min(p, m / 2) / m >= .38) L.push((e.tagName.toLowerCase() + '.' + [...e.classList].join('.') + (x === e ? '' : ' > ' + x.tagName.toLowerCase())).slice(0, 60) + ' ' + Math.round(b.width) + '×' + Math.round(b.height) + ' ' + v); } }
+  return [...new Set(L)]; };
 const mk = () => { const sd = mkSeed(), db = sd.db, now = Date.now();
   ['a02', 'a03', 'a05', 'a07'].forEach(u => { db['requests/' + u + '_a01'] = { from: u, to: 'a01', participants: [u, 'a01'], status: 'accepted', at: now - 9e6 }; });
   db['groups/g3'] = { name: 'MODO', desc: '', game: 'Free Fire', image: '', private: false, owner: 'a03', mods: ['a05'], members: ['a01', 'a03', 'a05', 'a07'], invited: [], kicked: [], ageGroup: 'adult', at: now - 3e6, lastAt: now - 1000 };
@@ -57,8 +61,8 @@ const mk = () => { const sd = mkSeed(), db = sd.db, now = Date.now();
     for (const s of ['defaut', 'sombre']) {
       const bad = [];
       for (const h of PAGES) { await nav(page, h, 900); await skin(s); await page.waitForTimeout(250);
-        const r = await ev(SWEEP); if (r.big.length || r.pills.length) bad.push({ h, ...r }); }
-      ok(`${dev} ${s} : sur ${PAGES.length} pages, aucun bloc avec un coin de plus de 20 px, aucune pilule à part les boutons et les filtres`, !bad.length, bad);
+        const r = await ev(SWEEP), ronds = await ev(RONDS); if (r.big.length || r.pills.length || ronds.length) bad.push({ h, ...r, ronds }); }
+      ok(`${dev} ${s} : sur ${PAGES.length} pages, aucun bloc avec un coin de plus de 20 px, aucune pilule, aucun bouton rond`, !bad.length, bad);
     }
     // ---- 3 : ce qui reste rond
     await skin('defaut'); await nav(page, tel ? 'messages' : 'messages/a03', 1000);

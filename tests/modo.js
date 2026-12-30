@@ -1,5 +1,5 @@
 // Modération (suspendre, masquer, bannir depuis le profil ; page Modération : recherche, messages reçus, suspendus et bannis),
-// « Retirer des mates » en vrai bouton, Aide : « Signaler un bug » et « Nous écrire »
+// l'essai des ailes, « Retirer des mates » en vrai bouton, Aide : « Signaler un bug » et « Nous écrire »
 const { launch, seed, open, nav, overflow, mkSeed } = require('./lib');
 const W = +(process.env.W || 360), H = +(process.env.H || 740), SHOT = process.env.SHOT || '', SKIN = process.env.SKIN || '';
 (async () => {
@@ -83,6 +83,36 @@ const W = +(process.env.W || 360), H = +(process.env.H || 740), SHOT = process.e
     check(r.some(x => x.startsWith('hide:a08:Rétablir')), 'le profil masqué est dans la liste, avec « Rétablir le profil »');
     await page.click('[data-sanc="hide"][data-id="a08"]'); await page.waitForTimeout(700); p = await dbv('profiles/a08'); check(p.hidden === false, 'profil rétabli depuis la liste'); }, 300);
 
+  // ---- v96 : l'essai des ailes. Le modérateur se donne une aile avec un mate ; elle s'affiche comme une vraie, et rien n'est enregistré ----
+  const aile = () => ev(() => { const f = flameState('a03'); return { n: f ? f.count : 0, vraie: S.streaks.a03 || null, notifs: S.notifs.length, rappel: S.flameNudged.a03 || 0, vus: (S.flameSeen || {}).a03 || 0 }; });
+  const flammes = w0 => ev(w0 => window.__mock.writes.slice(w0).filter(w => /^streaks\//.test(w.path)).map(w => w.data), w0);
+  let w0 = 0;
+  await step('ailes : me donner une aile de 9 jours', async () => { await nav(page, 'moderation', 1300); w0 = await ev(() => window.__mock.writes.length);
+    const c = await ev(() => ({ mates: [...document.querySelectorAll('#ai-id option')].map(o => o.value).join(), jours: [...document.querySelectorAll('#ai-n option')].map(o => o.value).join() }));
+    check(c.mates === 'a03' && c.jours === '2,9,10,29,30,99,100,364,365', 'la carte propose mes mates, et chaque palier avec sa veille : ' + JSON.stringify(c));
+    const a0 = await aile(); check(a0.n === 0 && !a0.vraie, 'avant l\'essai : pas d\'aile');
+    await page.selectOption('#ai-n', '9'); const pas = await aile(); check(pas.n === 0, 'choisir un nombre ne donne rien tant qu\'on n\'a pas touché le bouton');
+    await page.click('#ai-go'); await page.waitForTimeout(250); const a = await aile();
+    check(a.n === 9 && !a.vraie, 'aile de 9 jours à l\'écran, et S.streaks n\'a pas bougé'); check(!(await ev(() => document.getElementById('dlg').open)), 'neuf jours ne se fêtent pas'); }, 300);
+  await step('ailes : partout où une vraie se verrait', async () => { const vu = [];
+    await nav(page, 'messages', 800); vu.push(await ev(() => (document.querySelector('.n-l[href="#/messages/a03"] .n-fl') || {}).textContent || ''));
+    await nav(page, 'profil', 800); vu.push(await ev(() => (document.querySelector('.p-ai') || {}).textContent.trim()));
+    await nav(page, 'joueur/a03', 900); vu.push(await ev(() => ([...document.querySelectorAll('.n-fiche span[title="Votre aile"]')][0] || {}).textContent.trim()));
+    await nav(page, 'messages/a03', 900); vu.push(await ev(() => document.getElementById('flame-hint').textContent));
+    out.push('   ' + vu.join(' | ')); check(vu[0] === '9' && vu[1] === '9' && /9 jours d'affilée/.test(vu[2]) && /9 jours d'affilée\. C'est validé/.test(vu[3]), 'liste des messages, mon profil, sa fiche, la conversation'); }, 300);
+  await step('ailes : un jour de plus, la fête des 10 jours', async () => { await nav(page, 'moderation', 1300); await page.click('#ai-plus'); await page.waitForTimeout(600);
+    const r = await ev(() => ({ t: (document.querySelector('#dlg .flame-party h3') || {}).textContent || '', dessin: !!document.querySelector('#dlg .flame-big.ai') })); const a = await aile();
+    check(/^10 jours d'affilée avec .+ !$/.test(r.t) && r.dessin && a.n === 10, 'la fenêtre s\'ouvre : ' + r.t); check(a.vus === 0, 'le vrai palier reste à fêter le jour venu'); await page.click('#dlg [data-close]'); }, 400);
+  await step('ailes : le sablier et le rappel du soir', async () => { await page.selectOption('#ai-e', 'fin'); await page.waitForTimeout(250);
+    const t = await ev(() => document.getElementById('toast').textContent), a = await aile(); check(/⏳ Ton aile de 10 jours avec .+ s'envole à minuit/.test(t), 'le rappel : ' + t); check(a.notifs === 0 && !a.rappel, 'aucune notification gardée');
+    await nav(page, 'messages/a03', 900); const h = await ev(() => document.getElementById('flame-hint').textContent); check(/⏳ Réponds avant minuit/.test(h), 'la conversation : ' + h); }, 300);
+  await step('ailes : un vrai message pendant l\'essai', async () => { check((await flammes(w0)).length === 0, 'l\'essai n\'a rien écrit dans la base');
+    await page.fill('#chatin', 'On joue ce soir ?'); await page.press('#chatin', 'Enter'); await page.waitForTimeout(1500); const l = await flammes(w0); out.push('   écrit : ' + JSON.stringify(l));
+    check(l.length === 1 && l[0].count === 0 && l[0].both === 0, 'le vrai compteur part du vrai jour, pas des 10 jours de l\'essai'); }, 300);
+  await step('ailes : arrêter', async () => { await nav(page, 'moderation', 1300); await page.click('#ai-fin'); await page.waitForTimeout(250); const a = await aile();
+    check(a.n === 0 && !!a.vraie, 'plus d\'aile d\'essai ; la vraie ligne est toujours là'); const b = await ev(() => document.activeElement.id); check(b === 'ai-go', 'le bouton « Me donner cette aile » revient, et garde le clavier');
+    await page.click('#ai-go'); await page.waitForTimeout(700); await ev(() => document.getElementById('dlg').close()); }, 300);
+
   await step('retirer un mate (bouton)', async () => { await nav(page, 'joueur/a03', 800); await page.click('#unmate'); await page.waitForTimeout(250);
     const t = await ev(() => document.querySelector('#dlg h3').textContent); check(/Retirer .* de tes mates/.test(t), 'confirmation : ' + t);
     await page.click('#uok'); await page.waitForTimeout(700); const q = await dbv('requests/a03_a02'); check(!q || q.status !== 'accepted', 'mate retiré');
@@ -90,6 +120,8 @@ const W = +(process.env.W || 360), H = +(process.env.H || 740), SHOT = process.e
 
   // ---- joueur normal ----
   await ev(() => signOut()); await page.waitForTimeout(900); await signIn('a01');
+  await step('ailes : pour un joueur, rien', async () => { const r = await ev(() => { const on = AILE_E.on; Object.assign(AILE_E, { id: 'a03', n: 50, on: true }); const f = flameState('a03'); AILE_E.on = false; return { on, n: f ? f.count : 0 }; });
+    check(!r.on, 'l\'essai s\'est arrêté en se déconnectant'); check(r.n !== 50, 'un joueur ne peut pas se donner une aile'); });
   await step('joueur : pas de panneau de modération', async () => { await nav(page, 'joueur/a06', 800); const r = await ev(() => !!document.querySelector('.mod-box')); check(!r, 'aucun bouton de sanction pour un joueur'); });
   await step('joueur : un compte suspendu n\'apparaît plus', async () => { await nav(page, 'joueur/a09', 700);
     const r = await ev(() => ({ t: document.querySelector('.empty h3') ? document.querySelector('.empty h3').textContent : '', inMatches: visible().some(p => p.id === 'a09') }));
