@@ -1,6 +1,6 @@
 /* Coopô — js/accueil.js
    Là où l'on arrive. Téléphone : la liste de mes messages (#/messages, écrite dans js/messages.js). Ordinateur : la page « Mates » (#/mates), à droite de mes contacts.
-   Ici : la page « Mates », et ce que les deux ont en commun (mes mates en ligne, « Je suis dispo », ce qui m'attend, des joueurs pour moi, le prochain tournoi, à la une).
+   Ici : la page « Mates », et ce que les deux ont en commun (mes mates en ligne, « Je suis dispo », ce qui m'attend). Des joueurs pour moi, le prochain tournoi et « À la une » : ordinateur seulement (v98).
    Les fichiers de js/ sont chargés l'un après l'autre par index.html, dans l'ordre de la liste qui s'y trouve.
    Ce sont des scripts classiques (pas des modules) : ce que chacun déclare est partagé avec tous les autres.
 
@@ -34,7 +34,7 @@ function lbTeinte(p){ const src=p.avatar&&p.avatar.src; if(!src) return pTeinte(
     const h=teinteDe(x.getImageData(0,0,16,16).data); if(h==null) return; LB_T[k]=h; banTeintes(p,h); }catch(e){} }; i.src=src;
   return LB_T[k]; }
 
-/* ---- Les morceaux, communs aux deux pages ---- */
+/* ---- Les morceaux ---- */
 const lbPhoto = (p,s) => `<span class="n-ph">${avatar(p,s)}${lbOn(p)?'<i></i>':''}</span>`;
 const lbTitre = (t,lien='') => `<div class="n-t"><span>${t}</span>${lien}</div>`;
 const lbPlace = l => Math.max(2,Math.floor((PAN.clientWidth-36)/(l+12)));   // ordinateur : combien de cases de cette largeur tiennent sur une ligne de la page
@@ -55,7 +55,7 @@ const lbBlocAttend = (W,max=99) => W.length?`<section class="lb-att">${lbTitre(`
 // Une carte : une photo, un pseudo, un bouton. Un joueur pour moi : notre compatibilité et « Duo ? ». Un de mes mates (page Mates) : ce qu'il fait, et « Écrire ».
 function lbCarte(p,mate){ const r=lbOn(p);
   return `<div class="lb-p${mate&&!r?' off':''}" data-cle="${p.id}"><a href="#/joueur/${p.id}"><span class="lb-ph">${avatar(p,96)}</span>${mate?(r===2?'<em class="vif">Dispo</em>':''):`<em>${compat(S.me,p).pct}<small>%</small></em>`}<span class="lb-pn${plqOn(p)}">${plq(p)}<b>${esc(p.name)}</b><small>${r?'<i></i>':''}<span>${esc(mate?lbEtat(p):r===2?p.dispo.game:(p.games||[])[0]||'')}</span></small></span></a>${mate?`<a class="lb-pa" href="#/messages/${p.id}" aria-label="Écrire à ${esc(p.name)}">Écrire</a>`:reqWith(p.id)?'<span class="lb-pa fait">Envoyée</span>':`<button class="lb-pa" type="button" data-lb="duo:${p.id}" aria-label="Duo avec ${esc(p.name)} ?">Duo ?</button>`}</div>`; }
-function lbBlocPour(){ const P=lbPour().slice(0,navPhone()?8:lbPlace(140));
+function lbBlocPour(){ const P=lbPour().slice(0,lbPlace(140));
   return `<section class="lb-pour">${lbTitre('Des joueurs pour toi',P.length?`<a href="${CH_LISTE}">Tout voir</a>`:'')}${P.length?`<div class="n-bande" data-bande="joueurs">${P.map(p=>lbCarte(p)).join('')}</div>`:'<div class="n-bloc"><p>Pas de nouveau joueur pour l\'instant. Invite tes amis : chaque inscrit peut devenir ton mate.</p><button class="btn btn-sm btn-ac" type="button" data-ref-share>Inviter mes amis</button></div>'}</section>`; }
 function lbConcours(t){ const d=new Date(t.date); return `<a class="lb-e" href="#/groupes/tournois"><span class="lb-ed"><strong>${d.getDate()}</strong>${esc(d.toLocaleDateString('fr-FR',{month:'short'}))}</span><span><small>Tournoi · ${esc(t.game)}</small><b>${esc(t.title)}</b><small>${(t.players||[]).length}/${+t.max||0} inscrits</small></span><i>${NI.coupe}</i></a>`; }
 const lbBlocUne = () => `<section class="lb-une">${lbTitre('À la une')}<div class="n-bande" data-bande="une">${lbUne()}</div></section>`;
@@ -74,9 +74,9 @@ function lbUne(){ const L=[], sk=S.skin, neuf=j=>Date.now()<Date.parse(j+'T23:59
   if(canCall()&&neuf('2027-01-31')) L.push({ic:NI.tel,t:"Appelle jusqu'à 4 mates",s:'Touche « Ajouter » en appel',a:'href="#/messages"'});
   if(neuf('2027-01-15')) L.push({ic:'<i class="lb-bw"></i>',t:sk==='defaut'?'Essaie le thème Sombre':sk==='sombre'?'Repasse en clair':'Coopô en noir et blanc',s:sk==='defaut'||sk==='sombre'?'Un appui pour changer':'Voir mes thèmes',a:sk==='defaut'?'data-use-skin="sombre"':sk==='sombre'?'data-use-skin="defaut"':'href="#/inventaire"'});
   L.push([{ic:NI.annonce,t:'Publie une annonce',s:'« Je cherche 2 joueurs ce soir »',a:'href="#/groupes/annonces"'},{ic:NI.membres,t:'Crée ton groupe',s:'Messages, vocaux et appels',a:'href="#/groupe"'},{ic:PIN_SVG,t:'Épingle tes mates préférés',s:'Garde le doigt sur un mate',a:'href="#/messages"'}][Math.floor(Date.now()/864e5)%3]);
-  return L.slice(0,navPhone()?7:lbPlace(220)).map(x=>{ const b=x.a.startsWith('href')?'a':'button', P=x.plq?{plate:x.plq}:null; return `<${b}${b==='a'?'':' type="button"'} class="lb-u${P?plqOn(P):''}" ${x.a}>${P?plq(P):`<i class="lb-ui">${x.ic}</i>`}<span><b>${x.t}</b><small>${x.s}</small></span></${b}>`; }).join(''); }
+  return L.slice(0,lbPlace(220)).map(x=>{ const b=x.a.startsWith('href')?'a':'button', P=x.plq?{plate:x.plq}:null; return `<${b}${b==='a'?'':' type="button"'} class="lb-u${P?plqOn(P):''}" ${x.a}>${P?plq(P):`<i class="lb-ui">${x.ic}</i>`}<span><b>${x.t}</b><small>${x.s}</small></span></${b}>`; }).join(''); }
 
-/* ---- La page « Mates » (#/mates) : ordinateur seulement, à droite de mes contacts. Sur téléphone, tout ça est dans la liste des messages. ---- */
+/* ---- La page « Mates » (#/mates) : ordinateur seulement, à droite de mes contacts. Le téléphone n'en a que le haut, dans la liste des messages. ---- */
 function viewMates(){ if(navPhone()){ navRemplace('#/messages'); return; } if(dataPending()) return loadingView('Mates'); if(!S.me) return needProfile('Mates');
   lbArrive(); lbDessine(); }
 function lbPage(){ const M=lbMates(), n=M.filter(lbOn).length, L=(n?M.slice(0,n):M).slice(0,lbPlace(140)*(n?2:1));

@@ -30,7 +30,8 @@ function dmFit(){ const on=document.querySelector('#dm-side .n-lignes [aria-curr
 /* Liste des messages sur téléphone : les mates, le message le plus récent en haut (les mates épinglés d'abord).
    v68 — comme dans Root, les groupes ne sont plus dans cette liste : chacun a sa photo dans la colonne de gauche, et les invitations sont sur le « + ».
    (Sur ordinateur, les mêmes lignes sont dans la colonne des contacts : dmSideInner.)
-   v97 — c'est la page où l'on arrive sur téléphone. Autour de la liste : mes mates en ligne et ce qui m'attend au-dessus ; des joueurs pour moi, le tournoi et « À la une » en dessous (js/accueil.js). */
+   v97 — c'est la page où l'on arrive sur téléphone. Au-dessus de la liste : mes mates en ligne et ce qui m'attend (js/accueil.js).
+   v98 — rien en dessous : les joueurs proposés, le tournoi et « À la une » ne sont plus que sur ordinateur, page « Mates ». */
 const CHAT_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
 // v25 — petites marques après le nom dans les listes : épinglé, en sourdine
 const rowMarks = (kind,id) => ((kind==='c'?isPinned(id):gPinned(id))?PIN_SVG+'<span class="sr-only">épinglé</span>':'')+(rowMuted(kind,id)?MUTE_IC+'<span class="sr-only">en sourdine</span>':'');
@@ -47,9 +48,8 @@ function snPage(){ const M=mTri(), nU=M.filter(p=>S.unread[p.id]&&!rowMuted('c',
     <div class="n-corps"><label class="n-filtre" id="sn-qw"${SN_O?'':' hidden'}><span class="sr-only">Chercher une conversation</span><input id="sn-q" type="search" placeholder="Chercher une conversation" autocomplete="off" value="${esc(SN_Q)}">${NI.cherche}</label>
     <div class="sn-haut"${SN_O?' hidden':''}>${notifBanHTML()}${lbRang()}${lbDispo()}${lbBlocAttend(lbAttend(),2)}${M.length?chBouton(''):''}</div>
     ${M.length?`<div class="n-filtres" role="group" aria-label="Filtrer les conversations">${chip('all','Tous')}${chip('unread','Non lus',nU)}${chip('online','En ligne')}${chip('flame',`${AILE}<span class="sr-only">Ailes</span>`)}</div><div class="n-lignes" id="sn-list">${M.map(p=>mLigne(p,'')).join('')}</div><p class="n-mu n-rien" id="sn-none" hidden>Aucune conversation ici.</p>${M.length>=3&&!pins().length?`<p class="n-mu n-astuce">Garde le doigt sur un mate pour l'épingler, le mettre en sourdine ou le bloquer.</p>`:''}`
-      :`<div class="n-vide"><h3>Pas encore de mate</h3><p>Envoie une demande à un joueur compatible. Dès qu'il accepte, vous discutez ici.</p><a class="btn btn-ac" href="#/chercher" data-cherche>Chercher un mate</a><span class="n-mu">ou</span><a class="btn btn-ghost" href="#/groupes/communautes">Explorer les communautés</a></div>`}
-    <div class="sn-bas"${SN_O||SN_F!=='all'?' hidden':''}>${lbBlocPour()}${lbBlocTournoi()}${lbBlocUne()}</div></div>`; }
-// Le filtre et la recherche cachent les autres conversations (et, dans snPage, ce qui entoure la liste)
+      :`<div class="n-vide"><h3>Pas encore de mate</h3><p>Envoie une demande à un joueur compatible. Dès qu'il accepte, vous discutez ici.</p><a class="btn btn-ac" href="#/chercher" data-cherche>Chercher un mate</a><span class="n-mu">ou</span><a class="btn btn-ghost" href="#/groupes/communautes">Explorer les communautés</a></div>`}</div>`; }
+// Le filtre et la recherche cachent les autres conversations (la recherche cache aussi, dans snPage, ce qui est au-dessus de la liste)
 function snFiltre(){ const list=document.getElementById('sn-list'), t=SN_Q.trim().toLowerCase(); if(!list) return; let n=0;
   list.querySelectorAll('.n-m').forEach(r=>{ const ok=(SN_F==='all'||(' '+r.dataset.f+' ').includes(' '+SN_F+' '))&&(!t||r.dataset.n.includes(t)); r.hidden=!ok; if(ok) n++; }); document.getElementById('sn-none').hidden=n>0; }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.home [data-snf],#sn-find'); if(!b) return;
