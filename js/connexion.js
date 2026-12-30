@@ -35,6 +35,7 @@ async function initAuth(){
     if(!window.firebase) await loadScript(`https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-app-compat.js`);
     if(!firebase.auth) await loadScript(`https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-auth-compat.js`);
     if(!firebase.apps||!firebase.apps.length) firebase.initializeApp(AUTH.firebase);
+    firebase.auth().languageCode='fr';   // v92 — les e-mails de Firebase (confirmer son adresse, changer son mot de passe) partent en français
     if(!(await DB.init())) throw new Error('Firestore indisponible');
     const wasDown=NET_FAIL; NET_FAIL=false; _authTries=0;
     if(!_authBound){ _authBound=true; firebase.auth().onAuthStateChanged(u=>{

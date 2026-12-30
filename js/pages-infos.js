@@ -145,7 +145,7 @@ function viewWelcome(){
       <h1>Trouve des joueurs avec qui <span>jouer ce soir</span></h1>
       <p>Des gamers d'Afrique francophone qui jouent aux mêmes jeux, aux mêmes heures et avec le même style que toi.</p>
       <div class="wl-cta"><a class="n-pil ac" href="#/inscription">Créer mon compte gratuit</a><a class="n-pil fil" href="#/connexion">J'ai déjà un compte</a></div>
-      <small class="wl-kicker">Gratuit · dès 13 ans · profils modérés</small>
+      <small class="wl-kicker">Gratuit · dès 13 ans · profils modérés</small>${surWindows()?`<a class="wl-pc" href="pc/">${PCW_SVG}Télécharger l'appli pour Windows</a>`:''}
     </section>
     <section class="wl-demo" aria-label="Exemple de matchs">
       ${ex.map(([i,n,g,c,h])=>`<div class="wl-card">${avatar({name:i,avatar:{hue:h}},46)}<div><b>${n}</b><span>${g}</span></div>${ring(+c,'ring-sm')}</div>`).join('')}

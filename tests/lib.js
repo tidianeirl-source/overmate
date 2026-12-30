@@ -5,7 +5,7 @@ const MOCK = fs.readFileSync(path.join(__dirname, 'fbmock.js'), 'utf8');
 const GSI = fs.readFileSync(path.join(__dirname, 'gsimock.js'), 'utf8');
 const ORIGIN = 'https://coopo.test';
 const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.css': 'text/css' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.css': 'text/css', '.svg': 'image/svg+xml' };
 
 async function launch(opts = {}) {
   const browser = await chromium.launch({ args: opts.args || [] });
@@ -14,7 +14,7 @@ async function launch(opts = {}) {
   await context.route('**/*', async route => {
     const url = route.request().url(), u = new URL(url);
     if (u.origin === ORIGIN) {
-      let p = u.pathname === '/' ? '/index.html' : u.pathname;
+      let p = u.pathname.replace(/\/$/, '/index.html');
       if (p === '/blank.html') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>blank</title>' });
       const f = path.join(REPO, p);
       if (fs.existsSync(f)) return route.fulfill({ contentType: TYPES[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });

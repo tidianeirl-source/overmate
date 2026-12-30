@@ -33,7 +33,7 @@ const FCM_VAPID='BPxo2lfyQraUCGxMm-JUZSKFVOJhxeN-XLoy_yS_uS-iOmMhEfA-IwIjRtTcelg
 const PUSH_KEY='coopo_push';   // l'adresse de cet appareil (pour la retirer quand on désactive)
 const pushTok = () => { try{ return localStorage.getItem(PUSH_KEY)||''; }catch(e){ return ''; } };
 const pushTokSet = v => { try{ v?localStorage.setItem(PUSH_KEY,v):localStorage.removeItem(PUSH_KEY); }catch(e){} };
-const pushCan = () => AUTH_LIVE&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const pushCan = () => !window.COOPO_PC&&AUTH_LIVE&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 async function pushMessaging(){ if(!pushCan()) return null; if(!DB.live&&!(await DB.ready())) return null;
   if(!firebase.messaging) await loadScript(`https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-messaging-compat.js`);
   if(!firebase.messaging||!(await firebase.messaging.isSupported())) return null; return firebase.messaging(); }
@@ -142,6 +142,9 @@ document.addEventListener('click',e=>{ if(e.target.closest('#ref-share,[data-ref
 
 /* ---- Application installable (PWA) ---- */
 let _installEvt=null;
+// v92 — sur un ordinateur Windows, « installer » veut dire l'appli Windows (page pc/), et plus l'icône du navigateur. Dans l'appli elle-même : rien à proposer.
+const surWindows=()=>!window.COOPO_PC&&/Windows NT/.test(navigator.userAgent)&&!matchMedia('(pointer:coarse) and (max-width:999px)').matches;
+const PCW_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="3.500" width="19" height="13.500" rx="2.600"/><path d="M12 6.800v6m-2.700-2.600L12 12.900l2.700-2.700M8 20.500h8"/></svg>';
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); _installEvt=e; refreshInstallUI(); });
@@ -202,17 +205,18 @@ function installModal(){
   });
 }
 function installHTML(){
+  if(surWindows()) return `<p class="hint">Coopô a son appli pour Windows : une icône, sa fenêtre à elle, et l'onglet Jeux en plus. Même compte, mêmes mates.</p><a class="btn btn-ac" href="pc/">Télécharger pour Windows</a>`;
   if(isStandalone()) return `<p class="hint">Coopô est déjà installée sur cet appareil. Merci !</p>`;
   if(_installEvt) return `<p class="hint">Ajoute Coopô à ton écran d'accueil : elle s'ouvre comme une vraie application, en plein écran.</p><button class="btn btn-ac" type="button" id="install-app">Installer l'application</button>`;
   return `<p class="hint">Ajoute Coopô à ton écran d'accueil : elle s'ouvre comme une vraie application, en plein écran.</p><button class="btn btn-ac" type="button" data-install-go>Installer l'application</button>`;
 }
 function viewApp(){
-  app.innerHTML=`<div class="wrap page legal">${backAuto()}<div class="page-head"><div><h2>L'application Coopô</h2><p>Installe Coopô sur ton téléphone : une icône sur ton écran d'accueil, l'ouverture en plein écran, sans passer par le navigateur.</p></div></div>
+  app.innerHTML=`<div class="wrap page legal">${backAuto()}<div class="page-head"><div><h2>L'application Coopô</h2><p>${surWindows()?'Sur ton PC, et sur ton téléphone. Pour le téléphone, ouvre Coopô dans Chrome ou Safari, puis reviens sur cette page.':"Installe Coopô sur ton téléphone : une icône sur ton écran d'accueil, l'ouverture en plein écran, sans passer par le navigateur."}</p></div></div>
     <section class="panel" data-install-box>${installHTML()}</section></div>`;
 }
 function refreshInstallUI(){ document.querySelectorAll('[data-install-box]').forEach(b=>b.innerHTML=installHTML()); document.querySelectorAll('[data-install-foot]').forEach(b=>b.hidden=isStandalone()); }
 setTimeout(refreshInstallUI,0);
-document.addEventListener('click',e=>{ if(!e.target.closest('[data-install-go]')) return; if(_installEvt){ try{ _installEvt.prompt(); _installEvt.userChoice.finally(()=>{ _installEvt=null; refreshInstallUI(); }); }catch(x){ installModal(); } } else installModal(); });
+document.addEventListener('click',e=>{ if(!e.target.closest('[data-install-go]')) return; if(surWindows()){ location.href='pc/'; return; } if(_installEvt){ try{ _installEvt.prompt(); _installEvt.userChoice.finally(()=>{ _installEvt=null; refreshInstallUI(); }); }catch(x){ installModal(); } } else installModal(); });
 document.addEventListener('click',async e=>{ if(!e.target.closest('#install-app')||!_installEvt) return;
   _installEvt.prompt(); try{ await _installEvt.userChoice; }catch(x){} _installEvt=null; refreshInstallUI(); });
 try{ if('serviceWorker' in navigator && location.protocol==='https:' && !/claude|claudeusercontent/.test(location.hostname)) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }catch(e){}

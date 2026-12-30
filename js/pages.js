@@ -452,7 +452,7 @@ const setBlocked = () => PLAYERS.filter(p=>S.blocked.includes(p.id));
 // les rubriques, par groupe : [clé (#/parametres/<clé>), titre, nombre à afficher]
 const setGroups = () => [
   ['Mon compte',[['profil','Mon profil'],['confidentialite','Confidentialité'],['bloques','Joueurs bloqués',setBlocked().length],['compte','Compte']]],
-  ["L'appli",[['apparence','Thème et affichage'],['notifications','Notifications'],['appli','Installer Coopô']]],
+  ["L'appli",[['apparence','Thème et affichage'],['notifications','Notifications'],['appli',window.COOPO_PC?'Coopô sur ce PC':'Installer Coopô']]],
   ['Plus',[['parrainage','Inviter des amis'],['aide','Aide et infos'],...(isAdmin()?[['moderation','Modération']]:[])]] ];
 // une ligne de réglage : son titre, sa valeur ou son explication, et à droite ce qu'on peut faire
 const setRow = (t,v,act='') => `<div class="set-row"><div class="set-row-t"><b>${t}</b>${v?`<span>${v}</span>`:''}</div>${act?`<div class="set-row-a">${act}</div>`:''}</div>`;
@@ -471,7 +471,7 @@ const SET_BODY={
           <div class="mp-body">
             <button class="set-pc-name" type="button" data-set-edit="name" aria-label="Changer de pseudo"><b>${esc(me.name)}</b>${modBadge(me)}${setSvg(SET_PEN,'set-pen')}</button>
             <button class="set-pc-bio" type="button" data-set-edit="bio" aria-label="Changer ta bio">${bio?`<span class="mp-bio">${esc(bio)}</span>`:'<span class="muted">Ajoute une bio</span>'}${setSvg(SET_PEN,'set-pen')}</button>
-            ${pg?`<section class="mp-sec mp-play"><h4>Joue à</h4><div class="mp-play-in">${PLAY_SVG}<span><b>${esc(pg)}</b><small>dispo jusqu'à ${fmtUntil(me.dispo.until)}</small></span></div></section>`:''}
+            ${pg?`<section class="mp-sec mp-play"><h4>Joue à</h4><div class="mp-play-in">${PLAY_SVG}<span><b>${esc(pg)}</b><small>${playSous(me)}</small></span></div></section>`:''}
             <div class="set-pc-msg" aria-hidden="true">Écrire à @${esc(me.name)}</div></div></div>
         <p class="hint">C'est ce que les autres joueurs voient de toi. Touche ta bannière, ta photo, ton pseudo ou ta bio pour les changer.</p></div>
       <div class="set-col">

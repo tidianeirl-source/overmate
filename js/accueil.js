@@ -13,7 +13,7 @@ const LB={ vu:'', p:null, rang:0, fixe:false, calme:false, jeu:'', dem:new Set()
 
 /* ---- Les données ---- */
 const lbOn = p => dispoActive(p)?2:isOnline(p)?1:0;   // 2 : dispo, 1 : en ligne, 0 : hors ligne
-const lbEtat = p => { const r=lbOn(p), t=+p.lastSeen||0; return r===2?String(p.dispo.game||'Dispo'):r?'En ligne':t&&Date.now()-t<30*864e5?shortAgo(t):'Hors ligne'; };
+const lbEtat = p => { const r=lbOn(p), t=+p.lastSeen||0; return r===2?String(p.dispo.game||'Dispo'):r?(enJeu(p)?`Joue à ${enJeu(p)}`:'En ligne'):t&&Date.now()-t<30*864e5?shortAgo(t):'Hors ligne'; };
 const lbMates = () => matesList().map(p=>({p,r:lbOn(p),at:(lastMsg(p.id)||{}).at||0})).sort((a,b)=>b.r-a.r||b.at-a.at).map(x=>x.p);   // dispo, puis en ligne, puis les derniers à qui j'ai parlé
 // Des joueurs pour moi : pas encore mes mates, et de mon groupe d'âge seulement (comme « Chercher un mate »). Dispo ou en ligne : ils passent devant.
 const lbPour = () => ranked().filter(({p})=>{ const q=reqWith(p.id); return (!q||(q.status==='pending'&&LB.dem.has(p.id)))&&!LB.non.has(p.id)&&canAsk(p)&&!crossAge(p); }).map(({p,c})=>({p,n:c.pct+[0,12,28][lbOn(p)]})).sort((a,b)=>b.n-a.n).map(x=>x.p);
@@ -59,7 +59,7 @@ function lbFiche(x){ const p=x.p, F=lbFlammes(); let s, t, d='', a, c='';
     a=`<a class="lb-b plein ch-go" href="#/chercher" data-cherche>${NI.cartes}<span>Chercher<i> un mate</i></span></a><a class="lb-b petit" href="#/inventaire">${NI.sac}<span>Ma plaque</span></a>`;
     c=(N?k(N,'en ligne',CH_LISTE):'')+(D?k(D,'dispo',CH_LISTE):'')+(F.length?k(`<i>🔥</i>${F.length}`,F.length>1?'flammes':'flamme','#/messages'):M?k(M,M>1?'mates':'mate','#/messages'):''); }
   else{ const r=lbOn(p), cp=compat(S.me,p), n=cp.common.games.length, st=pStatus(p), voir=`<a class="lb-r" href="#/joueur/${p.id}" aria-label="Voir le profil de ${esc(p.name)}" title="Profil">${NI.carte}</a>`;
-    t=esc(p.name); d=st?esc(st):x.k==='mate'||!(p.games||[]).length?'':`Joue à ${esc(p.games.slice(0,2).join(' et '))}`; s=r===2?`Dispo · ${esc(p.dispo.game)}`:r?'En ligne':esc(seenTxt(p));
+    t=esc(p.name); d=st?esc(st):x.k==='mate'||!(p.games||[]).length?'':`Joue à ${esc(p.games.slice(0,2).join(' et '))}`; s=r===2?`Dispo · ${esc(p.dispo.game)}`:r?esc(lbEtat(p)):esc(seenTxt(p));
     if(x.k==='mate'){ const m=lastMsg(p.id), f=(F.find(y=>y.p===p)||{}).f;
       a=`<a class="lb-b plein" href="#/messages/${p.id}">${NI.msg}<span>${x.n?'Répondre':'Écrire'}</span></a>${canCall()&&AUTH_LIVE?`<button class="lb-r" type="button" data-lb="appel:${p.id}" aria-label="Appeler ${esc(p.name)}" title="Appel vocal">${NI.tel}</button>`:''}${voir}`;
       c=(m?k(`${m.from==='me'?'Toi : ':''}${esc(m.text||'Nouveau message')}`,esc(ago(m.at)),'#/messages/'+p.id,true):'')+(f?k(`<i>${f.warn?'⏳':'🔥'}</i>${f.count}`,"jours d'affilée"):'')+k(`${cp.pct} %`,'compatible'); }
@@ -97,6 +97,7 @@ function lbConcours(t){ const d=new Date(t.date); return `<a class="lb-e" href="
 /* À la une : ce qui te sert d'abord, une annonce, les nouveautés, le parrainage, puis une astuce (une différente chaque jour).
    Une nouveauté disparaît toute seule après sa date. Pour en ajouter une : L.push({ t:titre, s:petite phrase, ic:dessin ou plq:plaque, a:attributs du lien ou du bouton }). */
 function lbUne(){ const L=[], sk=S.skin, neuf=j=>Date.now()<Date.parse(j+'T23:59:59Z'); let nt=false; try{ nt='Notification' in window&&Notification.permission!=='denied'&&!(S.notifyOn&&Notification.permission==='granted'); }catch(e){}
+  if(surWindows()&&neuf('2027-02-28')) L.push({ic:PCW_SVG,t:'Coopô a son appli pour PC',s:'Avec tes jeux et tes mates',a:'href="pc/"'});
   if(nt) L.push({ic:NI.cloche,t:'Active les notifications',s:'Même quand Coopô est fermée',a:'href="#/parametres/notifications"'});
   if(!Object.values(S.me.tags||{}).some(Boolean)) L.push({ic:NI.carte,t:'Ajoute tes pseudos en jeu',s:'Tes mates te retrouvent',a:'href="#/profil/modifier"'});
   annoncesAll().filter(a=>!isMine(a)).slice(0,1).forEach(a=>{ const p=PLAYERS.find(x=>x.id===a.by), n=+a.need||1; L.push({ic:NI.annonce,t:`${esc(p?p.name:a.byName||'Un joueur')} cherche ${n} joueur${n>1?'s':''}`,s:esc(a.game),a:'href="#/groupes/annonces"'}); });

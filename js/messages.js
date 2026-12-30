@@ -184,7 +184,7 @@ function mateSide(p){ if(!p||!S.me) return '';
       <div class="mp-name"><b>${esc(p.name)}</b>${modBadge(p)}</div>
       <div class="mp-sub">${on?'En ligne':esc(seenTxt(p))}${p.country?` · ${esc(L(COUNTRIES,p.country))}`:''}</div>
       ${bio?sec('À propos',`<p class="mp-bio">${esc(bio)}</p>`):''}
-      ${pg?`<section class="mp-sec mp-play"><h4>Joue à</h4><div class="mp-play-in">${PLAY_SVG}<span><b>${esc(pg)}</b><small>dispo jusqu'à ${fmtUntil(p.dispo.until)}</small></span></div></section>`:''}
+      ${pg?`<section class="mp-sec mp-play"><h4>Joue à</h4><div class="mp-play-in">${PLAY_SVG}<span><b>${esc(pg)}</b><small>${playSous(p)}</small></span></div></section>`:''}
       ${sec('Compatibilité',`<div class="mp-compat"><b>${c.pct}<small>%</small></b><span>${c.common.games.length?`${c.common.games.length} jeu${c.common.games.length>1?'x':''} en commun`:'Aucun jeu en commun'}${c.common.hours.length?` · mêmes horaires`:''}</span></div>${c.common.games.length?`<div class="mp-chips">${c.common.games.map(g=>`<span>${esc(g)}</span>`).join('')}</div>`:''}`)}
       ${f&&f.count>=FLAME_FROM?sec('Votre flamme',`<p class="mp-flame">${f.warn?'⏳':'🔥'} <b>${f.count} jours</b> d'affilée</p>`):''}
       ${groups.length?sec(`Groupes en commun · ${groups.length}`,`<div class="mp-groups">${groups.map(g=>`<a href="${gHref(g.id)}" title="${esc(g.name)}">${gAvatar(g,32)}<span>${esc(g.name)}</span></a>`).join('')}</div>`):''}
