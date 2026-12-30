@@ -1,24 +1,21 @@
 /* Coopô — js/accueil.js
    Là où l'on arrive. Téléphone : la liste de mes messages (#/messages, écrite dans js/messages.js). Ordinateur : la page « Mates » (#/mates), à droite de mes contacts.
-   Ici : la page « Mates », et ce que les deux ont en commun (mes mates en ligne, « Je suis dispo », ce qui m'attend). Des joueurs pour moi, le prochain tournoi et « À la une » : ordinateur seulement (v98).
+   Ici : la page « Mates », et ce que les deux ont en commun (mes mates en ligne, « Je suis dispo », ce qui m'attend).
    Les fichiers de js/ sont chargés l'un après l'autre par index.html, dans l'ordre de la liste qui s'y trouve.
    Ce sont des scripts classiques (pas des modules) : ce que chacun déclare est partagé avec tous les autres.
 
    v97 — l'ancien accueil, « le lobby », n'existe plus (Aki : « tomber direct sur la messagerie quand on rentre dans l'application »).
    Son adresse, #/accueil, mène à la page où l'on arrive : c'est celle des applis déjà installées, ne pas l'enlever.
+   v98 (téléphone), v99 (ordinateur) — plus de joueurs proposés, de tournoi ni de « À la une » (Aki : « Retire cette partie », « Retirer aussi sur PC ») : seulement mes mates. Le reste est dans Matchs, la fusée, mon profil et les réglages.
    Rien n'est lu ni enregistré en plus dans Firebase. Styles : bloc coopo-accueil d'index.html (tous les noms commencent par lb-). */
-const LB={ dem:new Set(), non:new Set(), doigt:0, bouge:0, maj:0 };
-/* dem : les « Duo ? » envoyés d'ici (la carte reste, avec « Envoyée ») · non : les demandes refusées d'ici · doigt, bouge : un doigt est posé, quelque chose défile · maj : la minuterie */
+const LB={ doigt:0, bouge:0, maj:0 };   // doigt, bouge : un doigt est posé, quelque chose défile · maj : la minuterie
 
 /* ---- Les données ---- */
 const lbOn = p => dispoActive(p)?2:isOnline(p)?1:0;   // 2 : dispo, 1 : en ligne, 0 : hors ligne
 const lbEtat = p => { const r=lbOn(p), t=+p.lastSeen||0; return r===2?String(p.dispo.game||'Dispo'):r?(enJeu(p)?`Joue à ${enJeu(p)}`:'En ligne'):t&&Date.now()-t<30*864e5?shortAgo(t):'Hors ligne'; };
 const lbMates = () => matesList().map(p=>({p,r:lbOn(p),at:(lastMsg(p.id)||{}).at||0})).sort((a,b)=>b.r-a.r||b.at-a.at).map(x=>x.p);   // dispo, puis en ligne, puis les derniers à qui j'ai parlé
-// Des joueurs pour moi : pas encore mes mates, et de mon groupe d'âge seulement (comme « Chercher un mate »). Dispo ou en ligne : ils passent devant.
-const lbPour = () => ranked().filter(({p})=>{ const q=reqWith(p.id); return (!q||(q.status==='pending'&&LB.dem.has(p.id)))&&!LB.non.has(p.id)&&canAsk(p)&&!crossAge(p); }).map(({p,c})=>({p,n:c.pct+[0,12,28][lbOn(p)]})).sort((a,b)=>b.n-a.n).map(x=>x.p);
-const lbTournoi = () => { try{ return tournoisAll().find(x=>x.status==='open'&&x.date>Date.now()&&tournoiOpenTo(x)); }catch(e){ return null; } };
-// Ce qui m'attend : les demandes, une aile à garder ce soir, les invitations. Les messages non lus n'y sont pas : ils sont dans la liste, et chaque groupe a sa marque dans la colonne.
-function lbAttend(){ const L=[];
+// Ce qui m'attend : un thème gratuit à choisir (parrainage), les demandes, une aile à garder ce soir, les invitations. Les messages non lus n'y sont pas : ils sont dans la liste, et chaque groupe a sa marque dans la colonne.
+function lbAttend(){ const L=refReady()?[{k:'cadeau'}]:[];
   pendingReceived().sort((a,b)=>(+b.at||0)-(+a.at||0)).forEach(r=>{ const p=PLAYERS.find(x=>x.id===r.from); if(p) L.push({k:'demande',p}); });
   matesList().forEach(p=>{ const f=flameState(p.id); if(f&&f.warn&&!f.mine&&f.count>=FLAME_FROM&&!S.unread[p.id]) L.push({k:'flamme',p,f}); });
   gInvites().forEach(g=>L.push({k:'invit',g}));
@@ -37,7 +34,6 @@ function lbTeinte(p){ const src=p.avatar&&p.avatar.src; if(!src) return pTeinte(
 /* ---- Les morceaux ---- */
 const lbPhoto = (p,s) => `<span class="n-ph">${avatar(p,s)}${lbOn(p)?'<i></i>':''}</span>`;
 const lbTitre = (t,lien='') => `<div class="n-t"><span>${t}</span>${lien}</div>`;
-const lbPlace = l => Math.max(2,Math.floor((PAN.clientWidth-36)/(l+12)));   // ordinateur : combien de cases de cette largeur tiennent sur une ligne de la page
 // « Je suis dispo » : le bouton (ordinateur ; sur téléphone, c'est ma photo), ou jusqu'à quand je le suis
 function lbDispo(bouton){ if(!dispoActive(S.me)) return bouton?`<button class="lb-go" type="button" id="dispo-go">${NI.eclair}Je suis dispo</button>`:'';
   return `<div class="lb-go on" role="status"><span class="dot-live"></span><div><b>Tu es dispo · ${esc(S.me.dispo.game)}</b><small>Jusqu'à ${fmtUntil(S.me.dispo.until)}</small></div><button type="button" id="dispo-stop">Arrêter</button></div>`; }
@@ -46,46 +42,31 @@ function lbRang(){ const on=dispoActive(S.me), M=lbMates(), n=M.filter(lbOn).len
   return `<div class="n-bande lb-rang" data-bande="mates"><button class="lb-m moi${on?' on':''}" type="button" data-dispo-go aria-label="${on?'Tu es dispo : changer':'Dire que je suis dispo'}"><span class="n-ph">${avatar(publicMe(),56)}<i>${NI.eclair}</i></span><b>${on?'Dispo':'Dispo ?'}</b></button>`
     +M.slice(0,Math.max(n,6)).map(p=>`<a class="lb-m${lbOn(p)?'':' off'}" href="#/messages/${p.id}" aria-label="${esc(p.name)}, ${esc(lbEtat(p))}">${lbPhoto(p,56)}<b>${esc(p.name)}</b></a>`).join('')
     +`<button class="lb-m plus" type="button" data-ref-share><span class="n-ph">${NI.mateplus}</span><b>Inviter</b></button></div>`; }
-function lbLigne(x){ const p=x.p, g=x.g, nom=`<b><span>${esc((p||g).name)}</span>${p?modBadge(p):''}</b>`;
+function lbLigne(x){ if(x.k==='cadeau') return `<a class="n-l neuf" href="#/parametres/parrainage"><span class="n-ph lb-cad">${NI.cadeau}</span><div><b><span>Thème gratuit</span></b><small>Grâce à ton ami</small></div><span class="lb-fl">${NI.droite}</span></a>`;
+  const p=x.p, g=x.g, nom=`<b><span>${esc((p||g).name)}</span>${p?modBadge(p):''}</b>`;
   if(x.k==='demande') return `<div class="n-l n-d"><a class="n-lk" href="#/joueur/${p.id}">${lbPhoto(p,44)}<div>${nom}<small>Veut être ton mate</small></div></a><button class="n-rond" type="button" data-lb="non:${p.id}" aria-label="Refuser ${esc(p.name)}" title="Refuser">${NI.croix}</button><button class="n-rond lb-oui" type="button" data-lb="oui:${p.id}" aria-label="Accepter ${esc(p.name)}" title="Accepter">${NI.envoye}</button></div>`;
   if(x.k==='flamme') return `<a class="n-l neuf" href="#/messages/${p.id}">${lbPhoto(p,44)}<div>${nom}<small>Écris avant minuit</small></div><span class="lb-fl">⏳ ${x.f.count}</span></a>`;
   return `<div class="n-l n-d"><span class="n-lk">${gAvatar(g,44)}<div>${nom}<small>T'invite dans le groupe</small></div></span><button class="btn btn-sm btn-ac" type="button" data-gjoin="${esc(g.id)}">Rejoindre</button></div>`; }
 // max : sur téléphone, les deux premières lignes seulement, pour que mes conversations restent en haut de l'écran
 const lbBlocAttend = (W,max=99) => W.length?`<section class="lb-att">${lbTitre(`Ce qui t'attend – ${W.length}`,W.length>max?'<a href="#/notifications">Tout voir</a>':'')}<div class="n-lignes">${W.slice(0,max).map(lbLigne).join('')}</div></section>`:'';
-// Une carte : une photo, un pseudo, un bouton. Un joueur pour moi : notre compatibilité et « Duo ? ». Un de mes mates (page Mates) : ce qu'il fait, et « Écrire ».
-function lbCarte(p,mate){ const r=lbOn(p);
-  return `<div class="lb-p${mate&&!r?' off':''}" data-cle="${p.id}"><a href="#/joueur/${p.id}"><span class="lb-ph">${avatar(p,96)}</span>${mate?(r===2?'<em class="vif">Dispo</em>':''):`<em>${compat(S.me,p).pct}<small>%</small></em>`}<span class="lb-pn${plqOn(p)}">${plq(p)}<b>${esc(p.name)}</b><small>${r?'<i></i>':''}<span>${esc(mate?lbEtat(p):r===2?p.dispo.game:(p.games||[])[0]||'')}</span></small></span></a>${mate?`<a class="lb-pa" href="#/messages/${p.id}" aria-label="Écrire à ${esc(p.name)}">Écrire</a>`:reqWith(p.id)?'<span class="lb-pa fait">Envoyée</span>':`<button class="lb-pa" type="button" data-lb="duo:${p.id}" aria-label="Duo avec ${esc(p.name)} ?">Duo ?</button>`}</div>`; }
-function lbBlocPour(){ const P=lbPour().slice(0,lbPlace(140));
-  return `<section class="lb-pour">${lbTitre('Des joueurs pour toi',P.length?`<a href="${CH_LISTE}">Tout voir</a>`:'')}${P.length?`<div class="n-bande" data-bande="joueurs">${P.map(p=>lbCarte(p)).join('')}</div>`:'<div class="n-bloc"><p>Pas de nouveau joueur pour l\'instant. Invite tes amis : chaque inscrit peut devenir ton mate.</p><button class="btn btn-sm btn-ac" type="button" data-ref-share>Inviter mes amis</button></div>'}</section>`; }
-function lbConcours(t){ const d=new Date(t.date); return `<a class="lb-e" href="#/groupes/tournois"><span class="lb-ed"><strong>${d.getDate()}</strong>${esc(d.toLocaleDateString('fr-FR',{month:'short'}))}</span><span><small>Tournoi · ${esc(t.game)}</small><b>${esc(t.title)}</b><small>${(t.players||[]).length}/${+t.max||0} inscrits</small></span><i>${NI.coupe}</i></a>`; }
-const lbBlocUne = () => `<section class="lb-une">${lbTitre('À la une')}<div class="n-bande" data-bande="une">${lbUne()}</div></section>`;
-const lbBlocTournoi = () => { const t=lbTournoi(); return t?lbConcours(t):''; };
-/* À la une : ce qui te sert d'abord, une annonce, les nouveautés, le parrainage, puis une astuce (une différente chaque jour).
-   Une nouveauté disparaît toute seule après sa date. Pour en ajouter une : L.push({ t:titre, s:petite phrase, ic:dessin ou plq:plaque, a:attributs du lien ou du bouton }). */
-function lbUne(){ const L=[], sk=S.skin, neuf=j=>Date.now()<Date.parse(j+'T23:59:59Z'); let nt=false; try{ nt='Notification' in window&&Notification.permission!=='denied'&&!(S.notifyOn&&Notification.permission==='granted'); }catch(e){}
-  if(surWindows()&&neuf('2027-02-28')) L.push({ic:PCW_SVG,t:'Coopô a son appli pour PC',s:'Avec tes jeux et tes mates',a:'href="pc/"'});
-  if(nt) L.push({ic:NI.cloche,t:'Active les notifications',s:'Même quand Coopô est fermée',a:'href="#/parametres/notifications"'});
-  if(!Object.values(S.me.tags||{}).some(Boolean)) L.push({ic:NI.carte,t:'Ajoute tes pseudos en jeu',s:'Tes mates te retrouvent',a:'href="#/profil/modifier"'});
-  annoncesAll().filter(a=>!isMine(a)).slice(0,1).forEach(a=>{ const p=PLAYERS.find(x=>x.id===a.by), n=+a.need||1; L.push({ic:NI.annonce,t:`${esc(p?p.name:a.byName||'Un joueur')} cherche ${n} joueur${n>1?'s':''}`,s:esc(a.game),a:'href="#/groupes/annonces"'}); });
-  if(neuf('2027-01-31')&&!banOf(S.me)) L.push({ic:IMG_SVG,t:'Mets une bannière à ton profil',s:'12 dessins, 9 couleurs',a:'data-ban-choix'});
-  if(neuf('2027-01-31')) L.push({plq:'lagune',t:'Les plaques changent de look',s:'De petits décors qui bougent',a:'href="#/boutique/plaques"'});
-  if(refReady()) L.unshift({ic:NI.cadeau,t:'Choisis ton thème gratuit',s:'Ton ami a rejoint Coopô',a:'href="#/parametres/parrainage"'});
-  else if(refAvailable()) L.push({ic:NI.cadeau,t:'Invite un ami',s:'Un thème au choix, une seule fois',a:'data-ref-share'});
-  if(canCall()&&neuf('2027-01-31')) L.push({ic:NI.tel,t:"Appelle jusqu'à 4 mates",s:'Touche « Ajouter » en appel',a:'href="#/messages"'});
-  if(neuf('2027-01-15')) L.push({ic:'<i class="lb-bw"></i>',t:sk==='defaut'?'Essaie le thème Sombre':sk==='sombre'?'Repasse en clair':'Coopô en noir et blanc',s:sk==='defaut'||sk==='sombre'?'Un appui pour changer':'Voir mes thèmes',a:sk==='defaut'?'data-use-skin="sombre"':sk==='sombre'?'data-use-skin="defaut"':'href="#/inventaire"'});
-  L.push([{ic:NI.annonce,t:'Publie une annonce',s:'« Je cherche 2 joueurs ce soir »',a:'href="#/groupes/annonces"'},{ic:NI.membres,t:'Crée ton groupe',s:'Messages, vocaux et appels',a:'href="#/groupe"'},{ic:PIN_SVG,t:'Épingle tes mates préférés',s:'Garde le doigt sur un mate',a:'href="#/messages"'}][Math.floor(Date.now()/864e5)%3]);
-  return L.slice(0,lbPlace(220)).map(x=>{ const b=x.a.startsWith('href')?'a':'button', P=x.plq?{plate:x.plq}:null; return `<${b}${b==='a'?'':' type="button"'} class="lb-u${P?plqOn(P):''}" ${x.a}>${P?plq(P):`<i class="lb-ui">${x.ic}</i>`}<span><b>${x.t}</b><small>${x.s}</small></span></${b}>`; }).join(''); }
+// Une carte de la page « Mates » : un de mes mates, ce qu'il fait, et « Écrire »
+function lbCarte(p){ const r=lbOn(p);
+  return `<div class="lb-p${r?'':' off'}" data-cle="${p.id}"><a href="#/joueur/${p.id}"><span class="lb-ph">${avatar(p,96)}</span>${r===2?'<em>Dispo</em>':''}<span class="lb-pn${plqOn(p)}">${plq(p)}<b>${esc(p.name)}</b><small>${r?'<i></i>':''}<span>${esc(lbEtat(p))}</span></small></span></a><a class="lb-pa" href="#/messages/${p.id}" aria-label="Écrire à ${esc(p.name)}">Écrire</a></div>`; }
+const lbCartes = (k,t,L) => L.length?`<section class="lb-mates" data-cle="${k}">${lbTitre(`${t} – ${L.length}`)}<div class="n-bande">${L.map(lbCarte).join('')}</div></section>`:'';
+// Pas encore de mate : la même chose sur téléphone (messages) et sur ordinateur (page « Mates »)
+const lbVide = t => `<div class="n-vide"><h3>Pas encore de mate</h3><p>Envoie une demande à un joueur compatible. Dès qu'il accepte, ${t}.</p><a class="btn btn-ac" href="#/chercher" data-cherche>Chercher un mate</a><span class="n-mu">ou</span><a class="btn btn-ghost" href="#/groupes/communautes">Explorer les communautés</a></div>`;
 
 /* ---- La page « Mates » (#/mates) : ordinateur seulement, à droite de mes contacts. Le téléphone n'en a que le haut, dans la liste des messages. ---- */
 function viewMates(){ if(navPhone()){ navRemplace('#/messages'); return; } if(dataPending()) return loadingView('Mates'); if(!S.me) return needProfile('Mates');
   lbArrive(); lbDessine(); }
-function lbPage(){ const M=lbMates(), n=M.filter(lbOn).length, L=(n?M.slice(0,n):M).slice(0,lbPlace(140)*(n?2:1));
-  return `<header class="n-h"><div class="lb-h"><h1>Mates</h1><p>${n?`${n} en ligne`:M.length?'Personne en ligne pour le moment':'Ton premier mate est peut-être juste en dessous'}</p></div>${lbDispo(1)}<a class="n-rond" href="#/recherche" aria-label="Chercher un joueur" title="Chercher un joueur">${NI.cherche}</a></header>
-    <div class="n-corps">${lbBlocAttend(lbAttend())}${M.length?`<section class="lb-mates">${lbTitre(n?`En ligne – ${n}`:'Tes mates')}<div class="n-bande" data-bande="mates">${L.map(p=>lbCarte(p,1)).join('')}</div></section>`:''}${lbBlocPour()}${lbBlocTournoi()}${lbBlocUne()}</div>`; }
+// Tous mes mates : ceux en ligne, puis les autres
+function lbPage(){ const M=lbMates(), n=M.filter(lbOn).length;
+  return `<header class="n-h"><div class="lb-h"><h1>Mates</h1>${M.length?`<p>${n?`${n} en ligne`:'Personne en ligne pour le moment'}</p>`:''}</div>${lbDispo(1)}<a class="n-rond" href="#/recherche" aria-label="Chercher un joueur" title="Chercher un joueur">${NI.cherche}</a></header>
+    <div class="n-corps">${lbBlocAttend(lbAttend())}${lbCartes('ici','En ligne',M.slice(0,n))}${lbCartes('loin',n?'Hors ligne':'Tes mates',M.slice(n))}${M.length?'':lbVide('tu le retrouves ici')}</div>`; }
 
 /* ---- Dessiner, et suivre en direct ---- */
-// On arrive (pas en revenant en arrière) : les « Envoyée » d'avant s'en vont, et les joueurs et mes groupes sont relus s'ils datent
-function lbArrive(){ if(!document.querySelector('.home')&&!FIL.recul) LB.dem.clear(); if(!DB.live||!DB._loaded||NAVX.prev===location.hash) return;
+// On arrive : les joueurs et mes groupes sont relus s'ils datent
+function lbArrive(){ if(!DB.live||!DB._loaded||NAVX.prev===location.hash) return;
   DB.refreshPlayers().then(ch=>{ if(ch) lbMaj(0); }).catch(()=>{});
   const sig=gSig(); DB.loadMyGroups().then(ch=>{ if(!ch||gSig()===sig) return; renderNotifBadge(); railGroupsRefresh(); lbMaj(0); }).catch(()=>{}); }   // quelqu'un m'a peut-être ajouté à un groupe, ou invité
 function lbDessine(){ const tel=navPhone(), h=tel?snPage():lbPage(), av=document.querySelector('.home');   // av : la page déjà affichée, ou celle qui attend sous une conversation
@@ -112,11 +93,9 @@ function lbMaj(ms=150){ clearTimeout(LB.maj); const c=document.body.classList; i
 /* ---- Les gestes ---- */
 const LB_FAIT={
   oui:id=>{ answerRequest(id,true); lbDessine(); dmSideMaj(); },
-  non:id=>{ LB.non.add(id); answerRequest(id,false); lbDessine(); dmSideMaj(); },
-  duo:id=>{ const p=PLAYERS.find(x=>x.id===id); if(!p||!canAsk(p)||reqWith(id)) return; LB.dem.add(id); sendRequest(p); lbDessine(); }
+  non:id=>{ answerRequest(id,false); lbDessine(); dmSideMaj(); }
 };
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.home [data-lb]'); if(!b) return; const [quoi,id]=b.dataset.lb.split(':'); LB_FAIT[quoi](id); });
 ['touchstart','mousedown'].forEach(n=>document.addEventListener(n,e=>{ if(e.target.closest&&e.target.closest('.home,#dm-side')) LB.doigt=Date.now(); },{passive:true}));   // « touch » et pas « pointer » : le navigateur annule celui-ci dès que ça défile, même si le doigt reste posé
 ['touchend','touchcancel','mouseup'].forEach(n=>addEventListener(n,()=>{ if(LB.doigt){ LB.doigt=0; LB.bouge=Date.now(); } },{passive:true}));
 document.addEventListener('scroll',()=>{ LB.bouge=Date.now(); },{capture:true,passive:true});
-addEventListener('resize',()=>{ if(!navPhone()) lbMaj(200); });   // la fenêtre change de taille : le nombre de cartes sur une ligne aussi
