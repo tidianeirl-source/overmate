@@ -127,7 +127,7 @@ addEventListener('hashchange',()=>{ if(HZP.fond!=null&&!location.hash.startsWith
 
 /* ---- Essayer, prendre, offrir ---- */
 async function hzServeur(d){ if(!DB.live||!DB.fns){ toast('Le serveur n\'est pas prêt. Réessaie dans un instant.'); return null; } try{ return (await DB.fns.httpsCallable('horizon')(d)).data||{}; }catch(e){ toast((e&&e.message)||'Ça n\'a pas marché. Réessaie dans un instant.'); return null; } }
-function hzRecoit(h){ if(h&&typeof h==='object'){ S.owned={...S.owned,horizon:h}; if(S.me) S.me.hz=+h.fin||0; } save(); hzMaj(); renderNav(''); }   // le serveur a écrit : le soleil et le reste se montrent tout de suite
+function hzRecoit(h){ if(h&&typeof h==='object'){ S.owned={...S.owned,horizon:h}; if(S.me) S.me.hz=+h.fin||0; } save(); hzMaj(); }   // le serveur a écrit : la page Horizon et le fond suivent tout de suite, le soleil dès la page suivante
 const hzPasEncore = () => `<button class="btn" type="button" disabled>${HZ.ouvert?'Pas en vente en ce moment':'Pas encore en vente'}</button>`;
 function hzEssayer(){ const vend=HZ.ouvert&&HZ.vente, sur=!vend||mailVerifie();
   feuille(`${HZ.essai} jours offerts`,`<p>Tu essaies Horizon une seule fois. Au bout de ${HZ.essai} jours, ça s'arrête tout seul et tu ne paies rien.</p>${hzParleHype()?'<p class="hint">Le Hype offert n\'est pas dans l\'essai.</p>':''}${sur?'':'<p class="hint">Vérifie d\'abord ton adresse e-mail\u00a0: l\'essai marche une fois par joueur.</p>'}

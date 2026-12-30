@@ -179,7 +179,7 @@ function viewCookies(){
 /* ---- Politique de remboursement ---- */
 function viewRefund(){
   app.innerHTML=`<div class="wrap page legal">${backAuto()}<div class="page-head"><div><h2>Politique de remboursement</h2><p>Dernière mise à jour : octobre 2026</p></div></div>
-    <h3>Ce qui est vendu</h3><p>Coopô vend des thèmes visuels, à l'unité ou en pack${HY.ouvert?', des Hype, qu\'on offre à une communauté':''}${HZ.ouvert?', et Horizon, un abonnement pour 1, 3 ou 12 mois':''}. Ce sont des contenus numériques, débloqués sur ton compte dès que le paiement est confirmé. Ils changent seulement l'apparence du site et ne donnent aucun avantage pour trouver des mates.</p>
+    <h3>Ce qui est vendu</h3><p>Coopô vend des thèmes visuels, à l'unité ou en pack${HY.ouvert?(HZ.ouvert?', ':', et ')+'des Hype, qu\'on offre à une communauté':''}${HZ.ouvert?', et Horizon, un abonnement pour 1, 3 ou 12 mois':''}. Ce sont des contenus numériques, débloqués sur ton compte dès que le paiement est confirmé. Ils changent seulement l'apparence du site et ne donnent aucun avantage pour trouver des mates.</p>
     <h3>Satisfait ou remboursé pendant 14 jours</h3><p>Tu peux demander le remboursement d'un achat dans les <b>14 jours</b> qui suivent le paiement, même si tu as simplement changé d'avis. Le thème remboursé est alors retiré de ton compte.${HY.ouvert?' Un Hype remboursé est retiré de la communauté.':''}${HZ.ouvert?' Un Horizon remboursé s\'arrête tout de suite.':''}</p>
     <h3>Remboursement intégral à tout moment</h3>
     <p><b>Paiement débité sans déblocage</b> : si le thème n'apparaît pas sur ton compte, nous le débloquons ou nous te remboursons, au choix.</p>
