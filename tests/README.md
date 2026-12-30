@@ -29,6 +29,7 @@ Compte environ 15 minutes pour tout (moins de 5 en en lançant huit à la fois).
 - Ce qui compte, c'est la **comparaison avec la version d'avant**. Quelques lignes ⚠ existent déjà sur `main` (par exemple des avertissements du navigateur sur Firebase) : elles ne sont pas un problème tant qu'elles restent les mêmes.
 - `nav-test` prend une mesure à 90 ms, en plein glissement de page : elle varie d'une fois à l'autre, même sans rien changer.
 - `appli` joue l'appli Windows : une fausse appli (`window.COOPO_PC`) écoute la page et lui répond. `pagepc` ouvre la page de téléchargement sur onze tailles d'écran ; aucun fichier n'est vraiment téléchargé.
+- `hype` ouvre Hype à la main (`HY.ouvert`), avec un faux serveur de paiement, et vérifie d'abord que rien ne se voit tant qu'il est fermé. Pour n'essayer qu'une partie : `SEUL=tag node tests/hype.js`.
 - `coherence` vérifie que `index.html` et `sw.js` parlent des mêmes fichiers `js/`, dans le même ordre, avec le même numéro de version.
 
 ## Les fichiers

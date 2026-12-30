@@ -6,7 +6,7 @@
    - Firebase, Google, CinetPay et les polices ne sont jamais mis en cache ici. */
 // v22 — Le code du site est dans js/ : à chaque mise en ligne, changer V ici ET le ?v= des balises <script> d'index.html (même nombre).
 // Ainsi une page est toujours servie avec le code de sa version (jamais une page neuve avec un vieux fichier gardé en cache).
-const V = 92;
+const V = 93;
 const CACHE = 'coopo-v' + V;
 const PLAQUES = 'coopo-plaques-1';   // v75 — les images des plaques, (v83) des bannières et (v90) des thèmes : gardées d'une version à l'autre, pour ne pas les retélécharger à chaque mise en ligne
 const WAIT_MS = 3000;
@@ -62,7 +62,7 @@ self.addEventListener('fetch', e => {
     e.waitUntil(net.then(() => saved, () => {}));           // la mise à jour du cache se termine même si la page est déjà affichée
     return;
   }
-  if (pc || /\/(plaques|bannieres|themes)\//.test(url.pathname)) {   // plaques, bannières, thèmes, décors des jeux : chargés quand on en voit un, puis gardés (un dessin qui change change aussi son « ?v= »)
+  if (pc || /\/(plaques|bannieres|themes|hype)\//.test(url.pathname)) {   // plaques, bannières, thèmes, cristaux de Hype, décors des jeux : chargés quand on en voit un, puis gardés (un dessin qui change change aussi son « ?v= »)
     e.respondWith((async () => {
       let c = null; try { c = await caches.open(/\/appli\./.test(url.pathname) ? CACHE : PLAQUES); const hit = await c.match(req); if (hit) return hit; } catch (err) {}
       const res = await fetch(req); if (c && res.ok) e.waitUntil(c.put(req, res.clone()).catch(() => {}));

@@ -278,6 +278,7 @@ function refreshAfterData(){
   const h=location.hash||'#/accueil';
   if(waiting || (!typing && /^#\/(accueil|matchs|groupes|messages|notifications|salons|profil|moderation|joueur|recherche|parametres)?(\/|$)/.test(h) && !/^#\/profil\/./.test(h))) { const y=pgY(); route(); pgTo(y); }
   else if(h==='#/chercher') chMaj();   // v73 — une recherche en cours n'est pas coupée : seuls les boutons de la carte se mettent à jour
+  else if(h.startsWith('#/hype/')) hyPageMaj();   // v93 — pareil sur la page Hype : l'image qu'on essaie reste en place
 }
 // Profil venu de Firestore : on complète les champs manquants pour qu'aucune page ne plante
 function normP(p){ p=p||{}; { const b=banOf(p); if(b) p.ban=b; else delete p.ban; } ['games','hours','days','platforms','langs'].forEach(k=>{ if(!Array.isArray(p[k])) p[k]=[]; }); ['tags','ranks','roles'].forEach(k=>{ if(!p[k]||typeof p[k]!=='object') p[k]={}; });

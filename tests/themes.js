@@ -15,7 +15,7 @@ ok(demandees.length > 40 && JSON.stringify(demandees) === JSON.stringify(dossier
 ok(!/url\(themes\/[\w-]+\.webp\)/.test(html), 'chaque adresse a son « ?v= » (à changer quand le dessin change)');
 { const ko = f => fs.statSync(path.join(REPO, 'themes', f)).size / 1024, lourdes = dossier.filter(f => ko(f) > 100), tel = PAYSAGES.map(t => [t, Math.round(dossier.filter(f => f.startsWith(t) && !/-(l|c|t|s)\.webp$/.test(f)).reduce((s, f) => s + ko(f), 0))]);
   ok(!lourdes.length, 'aucune image de plus de 100 Ko', lourdes); ok(tel.every(([, k]) => k < 260), 'l\'accueil d\'un thème pèse moins de 260 Ko sur téléphone (' + tel.map(x => x.join(' ')).join(', ') + ')', tel); }
-ok(/\\\/\(plaques\|bannieres\|themes\)\\\//.test(sw), 'sw.js garde les images des thèmes d\'une version à l\'autre');
+ok(/\(plaques\|bannieres\|themes[|)]/.test(sw), 'sw.js garde les images des thèmes d\'une version à l\'autre');
 
 const entre = async (o, mem) => { const r = await launch(o); r.images = []; r.page.on('request', q => { const m = q.url().match(/\/themes\/([\w-]+)\.webp/); if (m) r.images.push(m[1]); });
   if (mem) await r.page.addInitScript(m => Object.defineProperty(navigator, 'deviceMemory', { configurable: true, get: () => m }), mem);
