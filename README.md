@@ -29,6 +29,7 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/sessions-flammes.js` | Sessions d'un soir, flammes des mates. |
 | `js/groupes.js` | Groupes : création, invitations, discussion. |
 | `js/hype.js` | Hype : ce que les membres d'une communauté lui offrent, et ce qu'elle y gagne (sa bannière, une bannière animée, une mise en avant, des salons, un tag, des rôles en couleurs). La page `#/hype/<id>`. Pas encore en vente : `HY.ouvert` vaut `false`, seuls les modérateurs ont un aperçu. |
+| `js/horizon.js` | Horizon, l'abonnement des joueurs : sa page (`#/horizon`), l'essai de 7 jours, le soleil à côté du pseudo, le fond des conversations, la bannière de profil animée, le Hype offert. Pas encore en vente : `HZ.ouvert` vaut `false`, seuls les modérateurs ont un aperçu. |
 | `js/communaute.js` | Annonces « Je cherche », tournois, partage de profil. |
 | `js/pages-infos.js` | Aide, CGU, confidentialité, cookies, remboursement, « Nous écrire », modération, premiers pas. |
 | `js/firebase.js` | `DB` : toutes les lectures et écritures de la base de données Firestore. |
@@ -40,6 +41,8 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `atelier/bannieres/` | L'atelier qui dessine les images de `bannieres/`. |
 | `hype/` | Les cristaux de la page Hype (`cristaux.svg`). |
 | `atelier/hype/` | L'atelier qui taille ces cristaux dans l'étincelle du logo. |
+| `horizon/` | Le soleil et les éclats de la page Horizon (`cristaux.svg`). |
+| `atelier/horizon/` | L'atelier qui les taille, et ce qu'il faut faire pour ouvrir Horizon. |
 | `themes/` | Les paysages de quatre thèmes (Samouraï, Lo-fi, Esthétique, Lotus), en images, et les vignettes de la boutique (`vignettes.webp`). |
 | `atelier/themes/` | L'atelier qui dessine les images de `themes/`, et les styles des paysages (`paysages.css`, posés dans `index.html` par `poser.js`). |
 | `emails/` | Les images du ticket envoyé par e-mail après un achat (`emails/v1/`). **Ne jamais les renommer ni les effacer** : les tickets déjà reçus vont les chercher là. |
@@ -57,7 +60,7 @@ Les fichiers de `js/` sont des scripts classiques, pas des modules : `index.html
 
 Changer le numéro de version au même endroit dans les deux fichiers :
 
-- `sw.js` : `const V = 93;`
-- `index.html` : le `?v=93` de chaque balise `<script src="js/…">`, et des `<link rel="preload">` qui préparent ces mêmes fichiers
+- `sw.js` : `const V = 94;`
+- `index.html` : le `?v=94` de chaque balise `<script src="js/…">`, et des `<link rel="preload">` qui préparent ces mêmes fichiers
 
 Ainsi, la page et son code vont toujours ensemble : jamais une page neuve avec un vieux fichier gardé en cache.

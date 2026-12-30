@@ -158,7 +158,7 @@ function clearSession(){
   DB._loaded=false; DB._checked=false; DB._notifReady=false; DB._refWait=false; DB._miss={};
   S.auth=null; S.me=null; S.rewards=null; S.owned=null;
   if(AUTH_LIVE){ try{ localStorage.removeItem('coopo_cache'); }catch(e){} PLAYERS.length=0; ADMINS.length=0; ANNONCES=[]; TOURNOIS=[];
-    S.requests=[]; S.notifs=[]; S.chats={}; S.unread={}; S.ratings={}; S.rated={}; S.blocked=[]; S.hidden=[]; S.banned=[]; S.reports=[]; S.squads=[]; S.joined=[]; S.profiles={}; S.dobs={}; S.streaks={}; S.gseen={}; S.flameSeen={}; S.flameNudged={}; S.pins=[]; S.seenBy={}; S.callLog=[]; }
+    S.requests=[]; S.notifs=[]; S.chats={}; S.unread={}; S.ratings={}; S.rated={}; S.blocked=[]; S.hidden=[]; S.banned=[]; S.reports=[]; S.squads=[]; S.joined=[]; S.profiles={}; S.dobs={}; S.streaks={}; S.gseen={}; S.flameSeen={}; S.flameNudged={}; S.pins=[]; S.seenBy={}; S.callLog=[]; hzPart(); }
   save(); splashSync();   // plus de compte à attendre : l'écran d'ouverture se retire
 }
 function onSignedOut(){ clearSession(); applySkin('defaut'); splashSync(); navRemplace('#/connexion'); }

@@ -141,9 +141,10 @@ function hyOublie(){ if(HYP.im) URL.revokeObjectURL(HYP.im.url); HYP.im=null; HY
 addEventListener('hashchange',()=>{ if(HYP.id&&!location.hash.startsWith('#/hype/')){ hyOublie(); HYP.id=''; } });   // la page est quittée : l'image essayée ne reste pas en mémoire
 
 // Les dessins des cristaux (hype/cristaux.svg) : lus une fois, quand la page s'ouvre. S'ils n'arrivent pas, la page est entière sans eux.
-let _hyK=null;
-function hyTaille(){ _hyK=_hyK||fetch('hype/cristaux.svg?v=1').then(r=>r.ok?r.text():Promise.reject(r.status)).then(t=>new DOMParser().parseFromString(t,'image/svg+xml')).catch(()=>{ _hyK=null; });
-  _hyK.then(x=>{ if(x) document.querySelectorAll('[data-hy-k]:empty').forEach(s=>{ const k=x.getElementById('hy-'+s.dataset.hyK); if(!k) return; s.setAttribute('viewBox',k.getAttribute('viewBox')); k.childNodes.forEach(n=>s.appendChild(document.importNode(n,true))); }); }); }
+const PIERRES={};
+function taillePierres(url,c){ const P=PIERRES[c]=PIERRES[c]||fetch(url).then(r=>r.ok?r.text():Promise.reject(r.status)).then(t=>new DOMParser().parseFromString(t,'image/svg+xml')).catch(()=>{ delete PIERRES[c]; });   // c : « hy » pour Hype, « hz » pour Horizon
+  P.then(x=>{ if(x) document.querySelectorAll(`[data-${c}-k]:empty`).forEach(s=>{ const k=x.getElementById(c+'-'+s.getAttribute(`data-${c}-k`)); if(!k) return; s.setAttribute('viewBox',k.getAttribute('viewBox')); k.childNodes.forEach(n=>s.appendChild(document.importNode(n,true))); }); }); }
+const hyTaille = () => taillePierres('hype/cristaux.svg?v=1','hy');
 // Les lettres les plus épaisses du titre (Coopô ne charge d'habitude que 600 et 700). Le fichier est le même : seule sa description est demandée en plus.
 function hyPolice(){ if(document.getElementById('hy-police')||!getComputedStyle(document.documentElement).getPropertyValue('--fd').includes('Outfit')) return; const l=document.createElement('link'); l.id='hy-police'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Outfit:wght@800;900&display=swap'; document.head.appendChild(l); }
 
@@ -156,7 +157,7 @@ function hyOffrir(id){ const g=hyDe(id); if(!g) return; const L=hyListe(g), t=hy
   feuille(`Offrir des Hype à ${esc(g.name)}`,`<div class="hy-jg" aria-hidden="true">${'<i></i>'.repeat(HY_SEUILS[2])}</div>
     <div class="hy-cb"><div><button class="n-rond" type="button" data-hy-n="-1" aria-label="Un de moins">−</button><output id="hy-n" aria-live="polite">1</output><button class="n-rond" type="button" data-hy-n="1" aria-label="Un de plus">+</button></div><p id="hy-ph" aria-live="polite"></p></div>
     <p class="hint hy-dit">Un Hype dure ${HY.jours} jours. Il reste à la communauté, même si tu la quittes.${hyVieux(g)?' Créée par un 13-17 ans, elle ne peut avoir ni image ni bannière animée.':''}</p>
-    <div class="dlg-actions">${vend?'<button class="btn btn-ac" type="button" id="hy-go"></button>':`<button class="btn" type="button" disabled>${HY.ouvert?'Pas en vente en ce moment':'Pas encore en vente'}</button>`}</div>`,d=>{ const $=q=>d.querySelector(q);
+    <div class="dlg-actions">${id!=='exemple'&&hzHypePret()?`<button class="btn btn-ac" type="button" data-hz-donne="${esc(g.id)}">Donner mon Hype du mois</button>`:''}${vend?'<button class="btn btn-ac" type="button" id="hy-go"></button>':`<button class="btn" type="button" disabled>${HY.ouvert?'Pas en vente en ce moment':'Pas encore en vente'}</button>`}</div>`,d=>{ const $=q=>d.querySelector(q);
       const compte=()=>{ d.querySelectorAll('.hy-jg i').forEach((x,i)=>{ x.className=(i<t?'on':i<t+n?'plus':'')+(HY_SEUILS.includes(i+1)?' pause':''); }); $('#hy-n').textContent=n; $('#hy-ph').innerHTML=hyPhrase(L,n); if(vend) $('#hy-go').textContent=`Offrir ${n} Hype · ${money(n*price('hype'))}`; $('[data-hy-n="-1"]').disabled=n<=1; $('[data-hy-n="1"]').disabled=n>=HY.max; };
       compte(); d.querySelectorAll('[data-hy-n]').forEach(b=>b.onclick=()=>{ n=Math.min(HY.max,Math.max(1,n+ +b.dataset.hyN)); compte(); }); $('#hy-go')?.addEventListener('click',()=>buy(`hype:${g.id}:${n}`)); },'hy-fe'); }
 

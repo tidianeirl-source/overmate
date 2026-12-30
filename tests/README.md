@@ -30,6 +30,7 @@ Compte environ 15 minutes pour tout (moins de 5 en en lançant huit à la fois).
 - `nav-test` prend une mesure à 90 ms, en plein glissement de page : elle varie d'une fois à l'autre, même sans rien changer.
 - `appli` joue l'appli Windows : une fausse appli (`window.COOPO_PC`) écoute la page et lui répond. `pagepc` ouvre la page de téléchargement sur onze tailles d'écran ; aucun fichier n'est vraiment téléchargé.
 - `hype` ouvre Hype à la main (`HY.ouvert`), avec un faux serveur de paiement, et vérifie d'abord que rien ne se voit tant qu'il est fermé. Pour n'essayer qu'une partie : `SEUL=tag node tests/hype.js`.
+- `horizon` fait pareil pour Horizon (`HZ.ouvert`) : d'abord que rien ne se voit tant qu'il est fermé, puis l'essai, les achats, le fond des conversations (le contraste de chaque texte dans les sept thèmes, et sur une photo noire et blanche), la bannière animée. `SEUL='fond' node tests/horizon.js` n'en lance qu'une partie.
 - `coherence` vérifie que `index.html` et `sw.js` parlent des mêmes fichiers `js/`, dans le même ordre, avec le même numéro de version.
 
 ## Les fichiers

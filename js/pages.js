@@ -48,7 +48,7 @@ function viewProfileHub(){
     <div class="n-corps"><div class="p-jeux">${(S.me.games||[]).map(g=>`<span>${esc(g)}</span>`).join('')}</div>${bio?`<p class="p-bio">${esc(bio)}</p>`:''}
     <div class="p-act"><a class="n-pil" href="#/profil/modifier">${NI.crayon}Modifier</a><button class="n-pil${dispoActive(S.me)?'':' vif'}" type="button" ${dispoActive(S.me)?'id="dispo-stop"':'data-dispo-go'}>${NI.eclair}${dispoActive(S.me)?'Ne plus être dispo':'Je suis dispo'}</button></div>
     <section class="p-offre"><h2>Coopô <em>à ton style</em></h2><p>Change les couleurs de ton Coopô avec un thème, et mets une plaque derrière ton pseudo.</p><a class="n-pil ac" href="#/boutique">${NI.boutique}Voir la boutique</a></section>
-    <nav class="n-menu" aria-label="Mon compte">${nLien(NI.sac,'Inventaire','#/inventaire',{sous:`Thème actuel : ${esc((SKINS[S.skin]||SKINS.defaut).label)}`})}${refReady()?nLien(NI.cadeau,'Choisir mon thème gratuit','#/parametres/parrainage'):nLien(NI.cadeau,'Inviter des amis','data-ref-share',{sous:refAvailable()?'Un thème au choix, une seule fois':''})}${nLien(NI.partage,'Partager mon profil','data-share-profile')}</nav>
+    <nav class="n-menu" aria-label="Mon compte">${nLien(NI.sac,'Inventaire','#/inventaire',{sous:`Thème actuel : ${esc((SKINS[S.skin]||SKINS.defaut).label)}`})}${hzLigne()}${refReady()?nLien(NI.cadeau,'Choisir mon thème gratuit','#/parametres/parrainage'):nLien(NI.cadeau,'Inviter des amis','data-ref-share',{sous:refAvailable()?'Un thème au choix, une seule fois':''})}${nLien(NI.partage,'Partager mon profil','data-share-profile')}</nav>
     <nav class="n-menu" aria-label="Réglages et aide">${nLien(NI.engrenage,'Réglages','#/parametres')}${nLien(NI.aide,'Aide','#/aide')}${isAdmin()?nLien(NI.bouclier,'Modération','#/moderation'):''}${S.auth?nLien(NI.sortie,'Se déconnecter','data-signout',{rouge:1}):''}</nav></div></div>`;
   app.querySelector('[data-p-statut]').onclick=()=>setEdit('status',()=>route());
 }
@@ -270,6 +270,7 @@ function publicMe(){ return {...S.me, online:S.privacy.online, lastSeen:Date.now
 let _lastRefresh=0, _refT=0;
 function refreshAfterData(){
   splashSync();   // les données sont là : l'écran d'ouverture peut se retirer
+  hzPrevient();   // v94 — Horizon finit bientôt ?
   if((document.body.classList.contains('is-home') && lbOccupe()) || navBusy()){ clearTimeout(_refT); _refT=setTimeout(refreshAfterData,950); return; }   // un doigt est posé sur l'accueil, ou une conversation glisse (v18) : on redessine juste après
   // Un écran de chargement (squelette) est affiché : on le remplace toujours par la vraie page, quelle que soit la page
   const waiting=!!document.querySelector('#app [aria-busy="true"]');
@@ -278,6 +279,7 @@ function refreshAfterData(){
   const h=location.hash||'#/accueil';
   if(waiting || (!typing && /^#\/(accueil|matchs|groupes|messages|notifications|salons|profil|moderation|joueur|recherche|parametres)?(\/|$)/.test(h) && !/^#\/profil\/./.test(h))) { const y=pgY(); route(); pgTo(y); }
   else if(h==='#/chercher') chMaj();   // v73 — une recherche en cours n'est pas coupée : seuls les boutons de la carte se mettent à jour
+  else if(h.startsWith('#/horizon')) hzMaj();
   else if(h.startsWith('#/hype/')) hyPageMaj();   // v93 — pareil sur la page Hype : l'image qu'on essaie reste en place
 }
 // Profil venu de Firestore : on complète les champs manquants pour qu'aucune page ne plante
@@ -505,7 +507,7 @@ const SET_BODY={
         ${setRow('Thème',esc((SKINS[S.skin]||SKINS.defaut).label),'<a class="btn btn-sm" href="#/inventaire">Changer</a>')}
         ${setRow('Plaque nominative',pl?esc(PLATES[pl].label):'Aucune','<a class="btn btn-sm" href="#/inventaire">Changer</a>')}
         ${setGo('href="#/boutique"','Boutique','De nouveaux thèmes et de nouvelles plaques.')}</div>
-      <h3 class="set-h">Affichage</h3><div class="set-card set-pad">
+      ${hzReglage()}<h3 class="set-h">Affichage</h3><div class="set-card set-pad">
         <div class="toggle"><div><label for="set-plate-motion" class="lbl">Animer ma plaque en continu</label><p id="plate-motion-hint" class="hint">Sur téléphone, derrière ton nom et ton statut en bas de l’écran.<span class="set-motion-info">La plaque reste fixe en mode léger ou si les animations sont réduites.</span></p></div><input class="switch" type="checkbox" id="set-plate-motion" aria-describedby="plate-motion-hint" ${cqPlaqueAnimee()?'checked':''}></div>
         <div class="toggle"><div><label for="set-lite" class="lbl">Mode léger</label><p class="hint">Moins d'animations : plus fluide sur les petits téléphones, et la batterie tient mieux.</p></div><input class="switch" type="checkbox" id="set-lite" ${liteOn()?'checked':''}></div></div>`; },
   notifications(){ return `<div class="set-card set-pad">${notifySettingHTML()}</div>`; },

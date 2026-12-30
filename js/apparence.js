@@ -92,7 +92,8 @@ function cmVagues(col,bg){ const r=22, W=2*r; let out=`<svg xmlns="http://www.w3
   for(let k=-3;k<=3;k++){ const y=k*r/2, x0=(k%2+2)%2?r:0; for(let j=-1;j<=1;j++){ const cx=x0+j*W; [1,.7,.4].forEach(f=>{ out+=`<circle cx="${cx}" cy="${y+r}" r="${(r*f).toFixed(1)}"/>`; }); } }
   return out+'</svg>'; }
 let _cmKey='', _cmCtx=null;
-function chatMotif(){ try{ const root=document.documentElement, cs=getComputedStyle(root), id=root.dataset.skin||'defaut';
+function chatMotif(){ if(typeof hzPose==='function') protege(hzPose);   // v94 — le fond choisi avec Horizon passe devant le motif du thème
+  try{ const root=document.documentElement, cs=getComputedStyle(root), id=root.dataset.skin||'defaut';
     const rgb=v=>{ const c=_cmCtx||(_cmCtx=document.createElement('canvas').getContext('2d')); c.fillStyle='#ffffff'; c.fillStyle=String(v||'').trim()||'#ffffff'; const h=c.fillStyle;
       if(h[0]==='#') return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); const m=h.match(/[\d.]+/g); return m?m.slice(0,3).map(Number):[255,255,255]; };
     const mix=(a,b,t)=>a.map((v,i)=>Math.round(v*t+b[i]*(1-t))), lum=c=>(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;

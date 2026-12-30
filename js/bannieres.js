@@ -38,7 +38,7 @@ function banTeintes(p,h){ document.querySelectorAll('[data-th]').forEach(el=>{ i
 // La bannière, prête à poser
 function pBanniere(p){ const b=banOf(p); let cl='', st=banStyle(p), at=b?'':` data-th="${esc(p.id)}"`;
   if(b&&b.m){ cl=' image'; st+=`;background-image:url(${banUrl(b.m)})`; }
-  else if(b&&b.v){ const src=BAN_IMG[p.id+':'+b.v]; if(src){ cl=' image'; st+=`;background-image:url(${src})`; } else { at=` data-ban="${esc(p.id)}" data-bv="${b.v}"`; banVoir(); } }
+  else if(b&&b.v){ const src=BAN_IMG[p.id+':'+b.v], an=b.a&&hzActif(p)?` data-anim="p:${esc(p.id)}" data-av="${b.v}"`:''; if(src){ cl=' image'; st+=`;background-image:url(${src})`; at=an; } else at=` data-ban="${esc(p.id)}" data-bv="${b.v}"${an}`; if(an||!src) banVoir(); }   // v94 — an : un GIF, qui bouge tant que ce joueur a Horizon
   else if(b&&b.c<0) cl=' noir';
   return `<div class="p-ban${cl}" style="${st}"${at}></div>`; }
 // Les images des joueurs arrivent quand leur bannière est affichée (une image introuvable laisse sa couleur)
@@ -53,7 +53,7 @@ function banNom(p){ const b=banOf(p); if(!b) return 'La couleur de ta photo'; if
    Une feuille : l'aperçu, mon image, les dessins, les couleurs. Le bouton « Importer une image » n'apparaît que si la base accepte les images (règle « banners » publiée dans Firebase).
    c : ce dont on change la bannière. Sans lui, c'est mon profil ; avec lui, une communauté (hyBanniere, dans js/hype.js). c.gif : ce qu'on lui dit de son GIF ; il bouge, au lieu de devenir une image fixe. */
 function setBan(after,c){ if(!S.me) return; c=c||{ titre:'Ta bannière', ban:banOf(S.me), p:ban=>({...publicMe(),ban}), av:n=>avatar(S.me,n), auto:'La couleur de ta photo', photo:1, mineur:ageGroup(S.me)==='minor',
-    image:()=>DB.canBanner(), garde:(n,src)=>DB.saveBanner(n,src).then(ok=>{ if(ok){ if(n) S.me.ban=n; else delete S.me.ban; if(src) BAN_IMG['me:'+n.v]=src; if(S.auth) S.profiles[S.auth.uid]=S.me; save(); } return ok; }) };
+    gif:hzActif(S.me)?'Ton GIF bougera tant que tu as Horizon.':'', image:()=>DB.canBanner(), garde:(n,src,anim)=>DB.saveBanner(n,src,anim).then(ok=>{ if(ok){ if(n) S.me.ban=n; else delete S.me.ban; if(src) BAN_IMG['me:'+n.v]=src; if(anim) BAN_PL['p:me:'+n.v]={...anim,at:n.v}; if(S.auth) S.profiles[S.auth.uid]=S.me; save(); } return ok; }) };
   const me=()=>c.p(ban); let ban=c.ban, im=null;   // im : une image choisie, pas encore enregistrée { url, w, h, x, y, t, g } (x et y : le cadrage, en % ; g : les images d'un GIF)
   const noms=Object.keys(BANS), carre=(k,v,plus,nom,dedans='')=>`<button type="button" class="${plus}" data-ban-${k}="${v}" aria-label="${nom}" title="${nom}">${dedans}</button>`;
   feuille(c.titre,`<div class="ban-vue"></div><p class="hint ban-cadre" hidden></p>
