@@ -58,7 +58,7 @@ const PR_VUE={
 };
 const prBarre = () => `<div class="p-bas"><nav class="p-barre" aria-label="Raccourcis">${[['inventaire','Inventaire',NI.sac],['boutique','Boutique',NI.boutique],...(hzEntree()?[['horizon','Horizon',HZ_SVG]]:[]),['parametres','Réglages',NI.engrenage]].map(([h,t,ic])=>`<a href="#/${h}">${ic}<span>${t}</span></a>`).join('')}</nav></div>`;
 // la croix, avec le nombre de notifications non lues : le même que sur la cloche, qu'on ne voit pas d'ici sur téléphone. renderNotifBadge la tient à jour.
-const prFerme = () => { const n=unreadCount(); return `<a class="p-ferme" href="#/accueil" data-back data-n="${n}" aria-label="Retour${n?`, ${n} notification${n>1?'s':''}`:''}">${NI.croix}${n?`<b aria-hidden="true">${n>99?'99+':n}</b>`:''}</a>`; };
+const prFerme = () => { const n=unreadCount(); return `<a class="p-ferme" href="#/messages" data-back data-n="${n}" aria-label="Retour${n?`, ${n} notification${n>1?'s':''}`:''}">${NI.croix}${n?`<b aria-hidden="true">${n>99?'99+':n}</b>`:''}</a>`; };
 function viewProfileHub(){ const avant=app.querySelector('.n-moi'); if(!avant&&!FIL.recul) PR_O='';
   const me=publicMe(), st=pStatus(me), mates=matesList().length, f=prAile(), bad=modBadge(me)+(f?`<span class="p-ai" title="Ta plus longue aile : ${f} jours d'affilée">${AILE}${f}</span>`:'');
   app.innerHTML=`<div class="wrap page n-page n-prof n-moi"><section class="p-tete"><button class="p-ban-t" type="button" data-ban-choix aria-label="Changer ma bannière">${pBanniere(me)}</button>
@@ -297,16 +297,17 @@ let _lastRefresh=0, _refT=0;
 function refreshAfterData(){
   splashSync();   // les données sont là : l'écran d'ouverture peut se retirer
   hzPrevient();   // v94 — Horizon finit bientôt ?
-  if((document.body.classList.contains('is-home') && lbOccupe()) || navBusy()){ clearTimeout(_refT); _refT=setTimeout(refreshAfterData,950); return; }   // un doigt est posé sur l'accueil, ou une conversation glisse (v18) : on redessine juste après
+  if((document.body.classList.contains('is-home') && lbOccupe()) || navBusy()){ clearTimeout(_refT); _refT=setTimeout(refreshAfterData,950); return; }   // un doigt est posé sur la page d'arrivée, ou une conversation glisse (v18) : on redessine juste après
   // Un écran de chargement (squelette) est affiché : on le remplace toujours par la vraie page, quelle que soit la page
   const waiting=!!document.querySelector('#app [aria-busy="true"]');
-  if(!waiting && Date.now()-_lastRefresh<800){ lbMaj(); return; } _lastRefresh=Date.now();   // v78 — trop tôt pour tout redessiner : l'accueil, lui, se met à jour un peu après
+  if(!waiting && Date.now()-_lastRefresh<800){ lbMaj(); return; } _lastRefresh=Date.now();   // v78 — trop tôt pour tout redessiner : la page d'arrivée, elle, se met à jour un peu après
   const a=document.activeElement, typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value;
   const h=location.hash||'#/accueil';
-  if(waiting || (!typing && /^#\/(accueil|matchs|groupes|messages|notifications|salons|profil|moderation|joueur|recherche|parametres)?(\/|$)/.test(h) && !/^#\/profil\/./.test(h))) { const y=pgY(); route(); pgTo(y); }
-  else if(h==='#/chercher') chMaj();   // v73 — une recherche en cours n'est pas coupée : seuls les boutons de la carte se mettent à jour
-  else if(h.startsWith('#/horizon')) hzMaj();
-  else if(h.startsWith('#/hype/')) hyPageMaj();   // v93 — pareil sur la page Hype : l'image qu'on essaie reste en place
+  if(waiting || (!typing && /^#\/(accueil|matchs|groupes|messages|mates|notifications|salons|profil|moderation|joueur|recherche|parametres)?(\/|$)/.test(h) && !/^#\/profil\/./.test(h))) { const y=pgY(); route(); pgTo(y); }
+  else{ dmRefresh();   // v97 — la barre et la colonne des contacts, à côté d'une page qui ne se redessine pas
+    if(h==='#/chercher') chMaj();   // v73 — une recherche en cours n'est pas coupée : seuls les boutons de la carte se mettent à jour
+    else if(h.startsWith('#/horizon')) hzMaj();
+    else if(h.startsWith('#/hype/')) hyPageMaj(); }   // v93 — pareil sur la page Hype : l'image qu'on essaie reste en place
 }
 // Profil venu de Firestore : on complète les champs manquants pour qu'aucune page ne plante
 function normP(p){ p=p||{}; { const b=banOf(p); if(b) p.ban=b; else delete p.ban; } ['games','hours','days','platforms','langs'].forEach(k=>{ if(!Array.isArray(p[k])) p[k]=[]; }); ['tags','ranks','roles'].forEach(k=>{ if(!p[k]||typeof p[k]!=='object') p[k]={}; });

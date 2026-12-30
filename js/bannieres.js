@@ -102,7 +102,7 @@ function banImage(im){ try{ const k=banCadre(im); for(const w of [1080,900,720,5
 /* ---- v93 — Les bannières animées (une communauté au niveau 2 de Hype) ----
    Un GIF peut peser 20 Mo : il ne part jamais tel quel. L'appareil du créateur en garde les quatre premières secondes, au plus quarante images, cadrées comme l'image fixe
    et rangées l'une sous l'autre dans une seule image, la planche : groups/{id}/banner/anim = { src, d, at }. d : la durée de chaque image, en millièmes de seconde.
-   L'image fixe est toujours enregistrée aussi : c'est elle qu'on voit au niveau 1, en mode léger, à l'accueil, et tant que la planche n'est pas arrivée. */
+   L'image fixe est toujours enregistrée aussi : c'est elle qu'on voit au niveau 1, en mode léger, et tant que la planche n'est pas arrivée. */
 const ANIM_MAX=300000, ANIM_NB=40, ANIM_PAS=100;   // 300 000 caractères au plus (environ 220 Ko), la même limite que dans les règles Firebase ; quarante images de 100 ms, donc quatre secondes
 const banSouffle = () => new Promise(ok=>setTimeout(ok,0));   // laisse l'écran répondre pendant un long travail
 // Le plan d'un GIF : sa taille, et où commence chacune de ses images. null si ce n'est pas un GIF.
@@ -148,7 +148,7 @@ const BAN_PL={}, BAN_JEU=new WeakMap(), BAN_VUES=new Set(), BAN_NB=4;   // les p
 let _banOeil=null;
 const banBouge = () => 'IntersectionObserver' in window&&!document.documentElement.classList.contains('lite')&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
 function banGuette(){ if(!banBouge()) return; _banOeil=_banOeil||new IntersectionObserver(es=>{ es.forEach(e=>BAN_VUES[e.isIntersecting?'add':'delete'](e.target)&&!e.isIntersecting&&banPause(e.target)); banTour(); });
-  document.querySelectorAll('[data-anim]').forEach(el=>{ if(BAN_JEU.has(el)||el.closest('.lb-g')) return; BAN_JEU.set(el,{i:0}); _banOeil.observe(el); }); }   // à l'accueil (.lb-g), les petites cartes restent fixes
+  document.querySelectorAll('[data-anim]').forEach(el=>{ if(BAN_JEU.has(el)) return; BAN_JEU.set(el,{i:0}); _banOeil.observe(el); }); }
 function banTour(){ const la=dlg.open&&dlg.querySelector('[data-anim]')?dlg:document; let n=0;   // une fenêtre ouverte avec sa bannière : celles de derrière attendent
   for(const el of BAN_VUES){ if(!el.isConnected){ BAN_VUES.delete(el); banPause(el); } else if(!la.contains(el)) banPause(el); else if(n++<BAN_NB&&!BAN_JEU.get(el).va) banJoue(el); } }
 function banPause(el){ const j=BAN_JEU.get(el); clearTimeout(j.t); j.va=false; j.p=null; }   // ses images prennent 12 Mo une fois ouvertes : on ne les garde que pour ce qu'on voit

@@ -1,5 +1,5 @@
 // v23 — Création du profil (« Bienvenue sur Coopô ») : pas de colonne de gauche sur ordinateur, la page prend toute la largeur.
-// Après la création du profil, la colonne revient. Téléphone inchangé. Un joueur qui a déjà son profil garde sa colonne dès l'ouverture.
+// Après la création du profil, la barre revient (v97 : à gauche aussi sur ordinateur, avec les contacts à côté quand on arrive). Téléphone inchangé. Un joueur qui a déjà son profil garde sa colonne dès l'ouverture.
 const { launch, seed, open, nav, mkSeed, overflow } = require('./lib');
 const OUT = process.env.OUT || 'shots-onb'; const fs = require('fs'); fs.mkdirSync(OUT, { recursive: true });
 const out = []; const ok = (n, c, x) => out.push((c ? 'OK   ' : 'ÉCHEC') + ' ' + n + (x !== undefined ? ' → ' + JSON.stringify(x).slice(0, 400) : ''));
@@ -37,7 +37,7 @@ const etat = page => page.evaluate(() => { const ob = document.querySelector('.o
     await page.click('[data-ob-hour]'); await page.click('[data-ob-style="both"]'); await page.click('#ob button[type=submit]'); await page.waitForTimeout(2600);
     await page.evaluate(() => { const d = document.getElementById('dlg'); if (d && d.open) d.close(); }); await page.waitForTimeout(400);
     e = await etat(page);
-    ok(`${dev} : profil créé → la navigation revient (${pc ? 'onglets en haut' : 'colonne à gauche, mon profil en bas'})`, !e.noProfile && e.rail === 'flex' && (pc ? e.ml === '8px' && e.tabbar === 'none' : e.ml === '64px' && e.tabbar === 'flex'), e);
+    ok(`${dev} : profil créé → la navigation revient (${pc ? 'barre à gauche, ma photo et la cloche en bas' : 'colonne à gauche, mon profil en bas'})`, !e.noProfile && e.rail === 'flex' && (pc ? e.ml === '72px' && e.tabbar === 'grid' : e.ml === '64px' && e.tabbar === 'flex'), e);
     await page.screenshot({ path: `${OUT}/${dev}-3-apres.png` });
     ok(`${dev} : aucune erreur`, !log.errors.length, log.errors);
     await browser.close();
@@ -49,13 +49,13 @@ const etat = page => page.evaluate(() => { const ob = document.querySelector('.o
     await open(page, '', 600);
     await page.evaluate(() => window.__mock.signIn('a01@test.ci')); await page.waitForTimeout(2600);
     await page.evaluate(() => { const d = document.getElementById('dlg'); if (d && d.open) d.close(); });
-    let e = await etat(page); ok('joueur avec profil (1re connexion) : colonne présente', e.rail === 'flex' && e.ml === '8px' && !e.noProfile, e);
+    let e = await etat(page); ok('joueur avec profil (1re connexion) : barre et contacts présents', e.rail === 'flex' && e.ml === '372px' && !e.noProfile, e);
     // il rouvre Coopô : on note chaque état de la page pendant l'ouverture
     await page.addInitScript(() => { window.__seen = []; const t0 = performance.now(); const tick = () => { if (document.body) window.__seen.push([Math.round(performance.now() - t0), document.body.classList.contains('no-profile'), document.body.classList.contains('logged-out')]); if (performance.now() - t0 < 4000) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
     await page.reload(); await page.waitForTimeout(3500);
     const seen = await page.evaluate(() => window.__seen); e = await etat(page);
     const np = seen.filter(x => x[1]).length;
-    ok('joueur avec profil qui rouvre Coopô : jamais d\'état « profil à créer », donc la colonne ne clignote pas', np === 0 && e.rail === 'flex' && e.ml === '8px', { np, images: seen.length, e });
+    ok('joueur avec profil qui rouvre Coopô : jamais d\'état « profil à créer », donc la colonne ne clignote pas', np === 0 && e.rail === 'flex' && e.ml === '372px', { np, images: seen.length, e });
     ok('joueur avec profil : aucune erreur', !log.errors.length, log.errors);
     await browser.close();
   }

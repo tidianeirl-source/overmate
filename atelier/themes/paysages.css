@@ -1,6 +1,6 @@
 /* ==== Les paysages de Samouraï, Lo-fi, Esthétique et Lotus, et les deux thèmes unis ====
    Soft n'est pas ici : il garde son dessin d'avant (choix d'Aki, 29 décembre 2026).
-   Chacun a son paysage, dessiné dans atelier/themes : derrière la colonne et la barre du haut (--sc), dans la scène de l'accueil (--sc),
+   Chacun a son paysage, dessiné dans atelier/themes : derrière la barre de gauche et en haut de la page où l'on arrive (--sc),
    en haut des pages (--sc-t), en bas des pages (--sc-s) et au dos des cartes (--sc-c). Ce qui bouge est à part (voir « Ce qui bouge ») ; dans Lotus, les carpes nagent sous les nénuphars.
    Une image ne se charge que si le thème est actif et la page ouverte. */
 html[data-skin="samurai"]{ --sc:url(themes/samurai-p.webp?v=1); --sc-t:url(themes/samurai-t.webp?v=1); --sc-s:url(themes/samurai-s.webp?v=1); --sc-c:url(themes/samurai-c.webp?v=1); --th-vif:#DB2B45; --th-svif:#FFFFFF; --th-fil:rgba(244,236,225,.62); --col0:.50; --col1:.10; --col2:.10; --te:172px; font-synthesis:none; }
@@ -9,42 +9,26 @@ html[data-skin="esth"]{ --sc:url(themes/esth-p.webp?v=1); --sc-t:url(themes/esth
 html[data-skin="ocean"]{ --sc:url(themes/ocean-p.webp?v=1); --sc-t:url(themes/ocean-t.webp?v=1); --sc-s:url(themes/ocean-s.webp?v=1); --sc-c:url(themes/ocean-c.webp?v=1); --th-vif:#3EE08D; --th-svif:#04263B; --th-fil:rgba(255,255,255,.5); --col0:.50; --col1:.0; --col2:.10; --te:172px; }
 @media (min-width:640px){ html[data-skin="samurai"]{ --sc:url(themes/samurai-l.webp?v=1); } html[data-skin="lofi"]{ --sc:url(themes/lofi-l.webp?v=1); } html[data-skin="esth"]{ --sc:url(themes/esth-l.webp?v=1); } html[data-skin="ocean"]{ --sc:url(themes/ocean-l.webp?v=1); } }
 
-/* ---- Le paysage : derrière la colonne et la barre du haut, et en haut de l'accueil, où le panneau est une fenêtre. Il reste en place quand la page défile.
-   --py-h sa hauteur ; --py-l sa largeur, comptée en hauteurs ; --py-u l'unité du dessin (voir ici() dans atelier/themes/outils.js) ; de --fen0 à --fen1, la fenêtre se referme et la scène de l'accueil continue le paysage ---- */
-/* téléphone : « Salut » se pose juste sous l'horizon (à 14,2 % du haut du paysage). Si l'écran n'est pas assez haut, l'accueil garde la hauteur d'avant (« Je suis dispo » ne descend pas sous la barre du profil) et le paysage remonte avec lui */
-§{ --lb-ht:clamp(118px,calc(100vh - 623px),calc(14.2vh + 47px)); --py-h:max(200vw,calc((100vh - var(--lb-ht) + 47px) * 1.1655)); --sc-y:calc(var(--lb-ht) - 47px - var(--py-h) * .142); --py-l:.5; --py-u:calc(var(--py-h) * .142); --fen0:calc(var(--py-h) * .165 + 28px + var(--sc-y,0px)); --fen1:calc(var(--fen0) + 112px); --fr:8px; }
-@media (min-width:640px){ §{ --lb-ht:118px; --py-h:max(100vh,50vw); --sc-y:0px; --py-l:2; --py-u:calc(var(--py-h) * .45); --fen0:calc(var(--py-h) * .54 + var(--sc-y,0px)); --fen1:calc(var(--fen0) + 120px); } }
+/* ---- Le paysage : derrière la barre de gauche, et en haut de la page où l'on arrive (mes messages sur téléphone, « Mates » sur ordinateur), où le panneau est une fenêtre. Il reste en place quand la page défile.
+   --lb-ht la hauteur de cette fenêtre, c'est le haut de la page (voir coopo-accueil) ; --py-h la hauteur du paysage ; --py-l sa largeur, comptée en hauteurs ; --py-u l'unité du dessin (voir ici() dans atelier/themes/outils.js) ; --fen1 le bas de la fenêtre dans l'écran ; --fr le haut du panneau dans l'écran ---- */
+/* téléphone : le titre se pose juste sous l'horizon (à 14,2 % du haut du paysage) */
+§{ --py-h:max(200vw,calc((100vh - var(--lb-ht) + 47px) * 1.1655)); --sc-y:calc(var(--lb-ht) + var(--fr) - 55px - var(--py-h) * .142); --py-l:.5; --py-u:calc(var(--py-h) * .142); --fr:var(--n-haut); --fen1:calc(var(--lb-ht) + var(--fr)); }
+/* tablette et ordinateur : l'horizon (à 45 % du haut du paysage) est au bas de la fenêtre. Le dessin n'est jamais plus grand que l'image, qui deviendrait floue ; dessous, il se fond dans la couleur du thème */
+@media (min-width:640px){ §{ --py-h:max(50vw,calc(var(--lb-ht) * 2.4),calc((var(--lb-ht) + var(--fr)) * 2.23)); --sc-y:calc(var(--lb-ht) + var(--fr) - 14px - var(--py-h) * .45); --py-l:2; --py-u:calc(var(--py-h) * .45); }
+  §.nv #world .py::before{ background:linear-gradient(180deg,transparent 76%,rgb(var(--w-top)) 98%),var(--sc) 0 0/100% 100% no-repeat; } }
+@media (min-width:1000px){ §{ --fr:calc(var(--n-top) + 1px); } }
 § :is(#world,#world-top){ position:fixed; } § :is(#world,#world-top) .w-cam{ height:100%; min-height:var(--w-h); transform:none !important; -webkit-mask-image:none; mask-image:none; } § #world .w-cam::after{ display:none; }
 § #world .w-art{ background:rgb(var(--w-top)); }   /* --w-h : la bande du haut, où nagent les carpes de Lotus en mode léger (worldScroll la lit dans min-height) */
 .py{ position:absolute; left:50%; top:var(--sc-y,0px); width:calc(var(--py-h) * var(--py-l)); height:var(--py-h); margin-left:calc(var(--py-h) * var(--py-l) / -2); }
 #world .py::before{ content:""; position:absolute; left:0; top:0; width:100%; height:100%; background:var(--sc) 0 0/100% 100% no-repeat; }
-@media (max-width:999px){ § body.has-profile .cq{ background:linear-gradient(180deg,rgba(var(--w-top),var(--col1)),rgba(var(--w-top),var(--col2))); } }
-@media (min-width:1000px){ § body.has-profile .cq{ background:rgba(var(--w-top),var(--col0)); } }
+§ body.has-profile .cq{ background:linear-gradient(180deg,rgba(var(--w-top),var(--col1)),rgba(var(--w-top),var(--col2))); }
+@media (min-width:640px){ §{ --cq-om:rgba(var(--w-top),var(--col0)); } § body.has-profile .cq{ background:var(--cq-om); } }
 
-/* ---- La scène de l'accueil : le paysage se voit en entier derrière ma carte. Sur la carte d'un autre joueur, sa couleur le recouvre et le haut reste visible ---- */
-§.nv.nv.nv.nv body.is-home.has-profile .frame{ background:linear-gradient(180deg,transparent 0,transparent calc(var(--fen1) - var(--fr)),var(--n-pan) calc(var(--fen1) - var(--fr) + 60px)) local; }
-§ .lb{ --vif:var(--th-vif); --sur-vif:var(--th-svif); --fond:hsl(var(--c)); } § .lb.toi{ --fond:rgb(var(--w-top)); }
-§ .lb::before{ display:block; opacity:1 !important; z-index:-2; left:calc(-1 * var(--n-col)); right:auto; top:calc(-1 * var(--n-haut) - 1px); bottom:auto; width:100vw; height:100vh; background:var(--sc) 50% var(--sc-y,0px)/auto var(--py-h) no-repeat;
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,transparent var(--fen0),#000 var(--fen1)); mask-image:linear-gradient(180deg,transparent 0,transparent var(--fen0),#000 var(--fen1)); }
-§ #nav-under .lb::before{ -webkit-mask-image:none; mask-image:none; }   /* la page d'avant, sous une conversation ou une fiche : elle n'a pas de fenêtre */
-§ .lb::after{ z-index:-1; transition:background-color .4s ease,opacity .4s ease; -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.30) 110px,#000 230px); mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.30) 110px,#000 230px); }
-§ .lb.toi::after{ opacity:0; }
-@media (min-width:1000px){ § .lb::before{ left:-9px; top:-57px; } }
-§.nv .home .lb .n-h{ min-height:var(--lb-ht); }
-/* dans les sept thèmes : le décor est plus grand que la scène, qui le coupe sans pouvoir défiler. Avec overflow:hidden seul, une touche du clavier ou un lecteur d'écran peut faire glisser le contenu */
-@supports (contain:paint){ html.nv .lb{ overflow:visible; contain:paint; } }
-/* très grand écran : le paysage remonte, pour que l'horizon reste au-dessus de « Prêt à jouer ? » (il est à 45 % de la hauteur de l'image) */
-@media (min-width:1000px){ §{ --lb-ht:clamp(96px,15vh,150px); --sc-y:min(0px,calc(480px - 45vh),calc(480px - 22.5vw)); --fr:57px; --fen0:min(530px,calc(var(--py-h) * .54 + var(--sc-y))); --fen1:calc(var(--fen0) + 100px); } }   /* la fenêtre s'arrête toujours avant le bas de la scène */
-/* tablette debout : le paysage a une hauteur fixe, pour la même raison, puis il se fond dans la couleur du thème */
-@media (min-width:640px) and (max-width:999px) and (min-height:701px){ §{ --py-h:680px; --fen0:360px; --fen1:440px; }
-  §.nv #world .py::before, §.nv .lb::before{ background:linear-gradient(180deg,transparent 550px,rgb(var(--w-top)) 680px),var(--sc) 50% 0/auto var(--py-h) no-repeat,rgb(var(--w-top)); }
-  § .lb.toi::after{ opacity:1; background:linear-gradient(180deg,transparent 280px,rgba(var(--w-top),.52) 350px); -webkit-mask-image:none; mask-image:none; } }
-/* un voile doux derrière « Salut », pour qu'il se lise aussi sur un ciel clair */
-§ .lb .lb-h{ position:relative; isolation:isolate; } § .lb .lb-h::before{ content:""; position:absolute; z-index:-1; left:-70px; top:-46px; width:380px; height:150px; background:radial-gradient(closest-side,rgba(var(--w-top),var(--vo,.50)),rgba(var(--w-top),calc(var(--vo,.50) * .6)) 45%,transparent); pointer-events:none; }
-@media (min-width:640px) and (max-width:999px){ html.nv[data-skin="samurai"]{ --vo:.96; } }
-/* les cases posées sur le paysage : du verre sombre, pour que les chiffres se lisent sur n'importe quel reflet */
-§ .lb :is(.lb-k,.lb-b.petit){ background:rgba(var(--w-top),.66); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); } §.nv.nv.nv.nv body .lb-j select:not(#_){ background:rgba(var(--w-top),.66); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
-§ .lb-c.plus{ background:rgba(var(--w-top),.70); }
+/* ---- Le haut de la page où l'on arrive : la fenêtre est nette, puis le panneau commence ---- */
+§{ --vif:var(--th-vif); --sur-vif:var(--th-svif); }
+§.nv.nv.nv.nv body.is-home.has-profile .frame{ background:linear-gradient(180deg,transparent var(--lb-ht),var(--n-pan) var(--lb-ht)) local; }
+/* la page d'avant, sous une conversation ou une fiche : elle n'a pas de fenêtre, elle porte le paysage */
+§.nv:not(.scrolled) #nav-under .home > .n-h{ background:var(--sc) calc(50vw - var(--py-h) * var(--py-l) / 2 - var(--n-col) - 1px) calc(var(--sc-y) - var(--fr) - 1px)/auto var(--py-h) no-repeat; }
 
 /* ---- Ce qui bouge : de petites images posées sur le paysage (voir PAYSAGES dans js/themes.js). Seuls « transform » et « opacity » changent : l'appareil n'a rien à redessiner ---- */
 .py-c,.py-s,.py-grille,.py-grille > i{ position:absolute; display:block; } .py-c{ background:0 0/100% 100% no-repeat; }
@@ -70,7 +54,7 @@ html[data-skin="ocean"]{ --sc:url(themes/ocean-p.webp?v=1); --sc-t:url(themes/oc
 .py-grille{ left:0; top:14.2%; width:100%; height:0; } .py-grille > i{ left:0; top:-3px; width:100%; height:6px; background:radial-gradient(50% 50% at 82% 50%,#FFD3EA,rgba(255,190,226,.72) 45%,rgba(255,180,222,0)); animation:pyLigne 26s linear calc(var(--n) * -2.3636s) infinite; }
 @media (min-width:640px){ .py-halo{ left:65.4%; top:24.3%; } .py-grille{ top:45%; } .py-grille > i{ background:radial-gradient(44% 50% at 66% 50%,#FFD3EA,rgba(255,190,226,.72) 45%,rgba(255,180,222,0)); } }
 /* @LIGNES : leur chemin, écrit par poser.js */
-/* petit appareil, mode léger ou « réduire les animations » : rien ne bouge. En pause quand la page défile, et hors de l'accueil */
+/* petit appareil, mode léger ou « réduire les animations » : rien ne bouge. En pause quand la page défile, et sur les autres pages */
 html:not(.world-live) .py *{ animation:none !important; } html.world-live.scrolled .py *, html body:not(.is-home) .py *{ animation-play-state:paused !important; }
 
 /* ---- Le haut des pages : le dessin est posé sur le panneau, le titre passe devant. Quand la page défile, la barre du titre redevient pleine ---- */
@@ -79,7 +63,6 @@ html:not(.world-live) .py *{ animation:none !important; } html.world-live.scroll
 §.nv.nv.nv.nv body.has-profile:not(.is-home):not(.a-conv):not(.cq-fiche) .frame{ background:var(--bande); }
 §:not(.scrolled) body.has-profile:not(.is-home):not(.a-conv):not(.cq-fiche) .frame .n-page > :is(.n-h,.n-ong){ background:none; }
 @media (max-width:999px){
-  §.nv.nv.nv.nv body.a-conv.has-profile:not(.cq-plein) .frame{ background:var(--bande); } §:not(.scrolled) body.a-conv.has-profile:not(.cq-plein) .frame .n-page > .n-h{ background:none; }
   §:not(.scrolled) body.has-profile:not(.is-home):not(.a-conv):not(.cq-fiche) .frame .n-page > .n-ong{ background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--n-pan) 86%,transparent) 42%); }
 }
 
@@ -100,10 +83,6 @@ html.nv[data-skin="sombre"]{ --n-fond:#000000; --n-pan:#121215; --n-b1:#1D1D22; 
 html.nv:is([data-skin="defaut"],[data-skin="sombre"]) body{ background:none !important; }
 /* la barre du téléphone (heure, batterie) a le gris de la colonne quand on la voit (voir couleurSysteme) */
 html.nv[data-skin="defaut"] body.has-profile:not(.cq-plein){ --barre:234,234,239; } @media (min-width:1000px){ html.nv[data-skin="defaut"] body.has-profile{ --barre:234,234,239; } }
-/* la scène de l'accueil : la grande étincelle de Coopô, à peine plus claire que le fond, à la place du halo vert du bas */
-html.nv:is([data-skin="defaut"],[data-skin="sombre"]) .lb::before{ left:auto; right:-92px; top:-58px; bottom:auto; width:356px; height:356px; background:#fff; opacity:.055; -webkit-mask:var(--logo) center/contain no-repeat; mask:var(--logo) center/contain no-repeat; }
-html.nv[data-skin="defaut"] .lb{ --nuit:#0F0F11; } html.nv[data-skin="sombre"] .lb{ --nuit:#1B1B20; }
-@media (min-width:1000px){ html.nv:is([data-skin="defaut"],[data-skin="sombre"]) .lb::before{ right:-60px; top:-150px; width:640px; height:640px; } }
 /* le paquet de cartes : celle du dessus est pleine, les deux autres sont de l'autre couleur */
 html.nv[data-skin="sombre"] :is(.ch-t2,.ch-t3) .ch-dos{ background:#2C2C33; } html.nv[data-skin="sombre"] :is(.ch-t2,.ch-t3) :is(.ch-marque,.ch-motif){ background:#D4FF3F; }
 html.nv[data-skin="defaut"] :is(.ch-t2,.ch-t3) .ch-dos{ background:#2A2A2E; }
@@ -121,8 +100,6 @@ html.nv .shop-prev-pk.pk-th{ display:grid; grid-template-columns:repeat(5,1fr); 
 html.nv.nv .shop-card .shop-foot .btn:disabled{ opacity:1; }
 /* Samouraï : les petits textes gris se lisent aussi sur les vagues des conversations */
 html.nv[data-skin="samurai"]{ --n-mu:#5C4843; }
-/* tablette : la colonne passe devant le ciel */
-@media (min-width:640px) and (max-width:999px){ §.nv body.has-profile .cq{ background:rgba(var(--w-top),.52); } }
 /* Lo-fi : sa police descend plus bas, le bas des « g » et des « p » était rogné dans les titres. La boîte est un peu plus haute, le titre reste à sa place */
 html.nv[data-skin="lofi"] .n-h :is(h1,h2){ line-height:1.35; margin:-.1em 0; } html.nv[data-skin="lofi"] :is(.lb-e,.f-haut) b{ line-height:1.3; margin:-.05em 0; }
 /* vieux navigateur sans color-mix : le fond des onglets, en plus simple */

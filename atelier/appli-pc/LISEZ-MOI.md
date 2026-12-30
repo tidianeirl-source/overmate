@@ -6,7 +6,7 @@ Un seul petit fichier (1,3 Mo) installe Coopô sur un PC, l'ouvre, le met à jou
 
 - Un **installateur**, comme Discord et Root (pas un « launcher ») : une page, un fichier, une petite fenêtre, et l'appli s'ouvre.
 - La petite fenêtre « Le clin d'œil » : fond noir, le logo ouvre les yeux, sourit et fait un clin d'œil pendant que la barre avance.
-- L'onglet « Jeux » reste, et l'appli s'ouvre sur l'accueil, comme le site.
+- L'onglet « Jeux » reste, et l'appli s'ouvre au même endroit que le site : l'accueil au début, mes contacts depuis la version 97.
 - La page de téléchargement « Vert vif ».
 - Pas d'entreprise déclarée, donc pas de signature : Windows affiche « Windows a protégé votre ordinateur ». La page de téléchargement explique quoi faire.
 

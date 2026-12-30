@@ -12,72 +12,69 @@ function lastMsg(id){ const ca=clearedAt(id), m=(S.chats[id]||[]).filter(x=>!ca|
 const mTri = () => { const at=p=>(lastMsg(p.id)||{}).at||0; return pinSort(matesList().sort((a,b)=>at(b)-at(a))); };   // le plus récent en haut, les mates épinglés d'abord
 function mLigne(p,key){ const l=lastMsg(p.id), u=S.unread[p.id]||0, on=isOnline(p), f=flameState(p.id), fl=f&&f.count>=FLAME_FROM, cur=key==='c:'+p.id, mu=rowMuted('c',p.id), vu=l&&l.from==='me'&&seenOf(p.id)>=l.at;
   return `<a class="n-l n-m${u&&!mu?' neuf':''}${cur?plqOn(p,1):''}" href="#/messages/${p.id}"${cur?' aria-current="page"':''} data-f="${u?'unread ':''}${on?'online ':''}${fl?'flame':''}" data-n="${esc(String(p.name||'').toLowerCase())}">${cur?plq(p):''}<span class="n-ph">${avatar(p,44)}${on?'<i title="En ligne"></i>':''}</span><div><b><span>${esc(p.name)}</span>${modBadge(p)}${rowMarks('c',p.id)}${fl?`<em class="n-fl" title="${f.count} jours d'affilée">${f.warn?'⏳':AILE}${f.count}</em>`:''}</b><small>${l?`${l.from==='me'?`<span class="n-toi">${vu?NI.vu:NI.envoye}<span class="sr-only">${vu?'Vu':'Envoyé'} : </span></span>`:''}${esc(l.text)}`:esc(helloLine(p))}</small></div><span class="n-fin">${l?`<time>${shortAgo(l.at)}</time>`:''}${u?`<span class="n-pt">${u>99?'99+':u}</span>`:''}</span></a>`; }
-function dmSideInner(key){ const m=mTri();
-  return `<header class="n-h">${'<h2>Messages</h2>'}${canCall()&&AUTH_LIVE?`<button class="n-rond" type="button" data-calls aria-label="Voir mes appels" title="Mes appels">${NI.tel}</button>`:''}</header>${chBouton('')}<i class="n-sep"></i><div class="n-lignes">${m.length?m.map(p=>mLigne(p,key)).join(''):'<p class="n-mu n-rien">Pas encore de mates.</p>'}</div>`; }
-const dmSide = key => `<nav class="dm-side" id="dm-side" aria-label="Messages privés" data-key="${esc(key||'')}">${dmSideInner(key)}</nav>`;
-const dmRefresh = () => { railGroupsRefresh(); const sd=document.getElementById('dm-side'); if(sd&&sd.offsetParent!==null){ const l=sd.querySelector('.n-lignes'), y=l?l.scrollTop:0; sd.innerHTML=dmSideInner(sd.dataset.key); const l2=sd.querySelector('.n-lignes'); if(l2) l2.scrollTop=y; } };
-// Place la colonne à la bonne hauteur : juste sous l'en-tête du site, jusqu'en bas de la fenêtre
-function dmFit(){ const on=document.querySelector('.dm-side [aria-current]'); if(on&&on.scrollIntoView&&on.offsetParent) on.scrollIntoView({block:'nearest'}); }
-{ let large=innerWidth>=1000; window.addEventListener('resize',()=>{ const on=innerWidth>=1000; if(on!==large){ large=on; if(on) dmRefresh(); } dmFit(); }); }   // la tablette tourne : la liste, cachée jusque-là, revient à jour
+/* v97 — Ordinateur : la colonne de mes contacts (#dm-side), à gauche de la page (Aki : « quand on clique sur le logo il y a les contacts, à droite l'abonnement Horizon »).
+   Elle est à côté du panneau, pas dedans : elle reste en place quand la page change. cqPage() la montre sur les pages de CQ_COTE (js/coque.js). */
+function dmSideInner(){ const R={inventaire:'boutique'}[document.body.dataset.route]||document.body.dataset.route, c=location.hash.match(/^#\/messages\/([^/?]+)/), key=c?'c:'+decodeURIComponent(c[1]):'', M=mTri(), nD=pendingReceived().length;
+  const l=(r,ic,t,n)=>`<a class="ct-l" href="#/${r}"${R===r?' aria-current="page"':''}><i>${ic}</i><span>${t}</span>${n?`<b class="n-pt" aria-label="${n>1?`${n} demandes`:'1 demande'}">${n>9?'9+':n}</b>`:''}</a>`;
+  return `${chBouton('')}<div class="ct-p">${l('mates',NI.membres,'Mates',nD)}${hzEntree()?l('horizon',HZ_SVG,'Horizon'):''}${l('boutique',NI.boutique,'Boutique')}</div>
+    <header class="n-h"><h2>Messages</h2>${canCall()&&AUTH_LIVE?`<button class="n-rond" type="button" data-calls aria-label="Voir mes appels" title="Mes appels">${NI.tel}</button>`:''}</header>
+    <div class="n-lignes">${dataPending()?'<i class="ct-sk"></i>'.repeat(6):M.length?M.map(p=>mLigne(p,key)).join(''):'<p class="n-mu n-rien">Pas encore de mates.</p>'}</div>`; }
+function dmSideMaj(){ const el=document.getElementById('dm-side'); if(el&&S.me&&document.body.classList.contains('a-cote')) lbPose(el,dmSideInner()); }
+const dmRefresh = () => { railGroupsRefresh(); dmSideMaj(); };
+// La conversation ouverte est toujours visible dans la colonne
+function dmFit(){ const on=document.querySelector('#dm-side .n-lignes [aria-current]'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest'}); }
 // Téléphone : la conversation prend exactement la hauteur visible, même quand le clavier est ouvert.
 // iPhone : en ouvrant le clavier, Safari pousse la page vers le haut (offsetTop). La conversation suit (--vvt), sinon son en-tête sort de l'écran.
 // Seulement clavier ouvert (la partie visible perd plus de 100 px) : zoomer avec deux doigts, ou le petit décalage qu'iOS 26 oublie parfois après la fermeture du clavier, ne doit pas la déplacer.
 (function(){ const vv=window.visualViewport; if(!vv) return; const pousse=()=>{ const cache=document.documentElement.clientHeight-vv.height; document.documentElement.style.setProperty('--vvt',(vv.scale<1.02&&cache>100?Math.max(0,Math.round(Math.min(vv.offsetTop,cache))):0)+'px'); }; const fit=()=>{ document.documentElement.style.setProperty('--vvh',Math.round(vv.height)+'px'); pousse(); const b=document.getElementById('chatbox'); if(b&&document.activeElement&&document.activeElement.id==='chatin') b.scrollTop=b.scrollHeight; }; vv.addEventListener('resize',fit); vv.addEventListener('scroll',pousse); fit(); })();
 /* Liste des messages sur téléphone : les mates, le message le plus récent en haut (les mates épinglés d'abord).
    v68 — comme dans Root, les groupes ne sont plus dans cette liste : chacun a sa photo dans la colonne de gauche, et les invitations sont sur le « + ».
-   (Sur ordinateur, les mêmes lignes sont à gauche de la discussion : dmSide.) */
+   (Sur ordinateur, les mêmes lignes sont dans la colonne des contacts : dmSideInner.)
+   v97 — c'est la page où l'on arrive sur téléphone. Autour de la liste : mes mates en ligne et ce qui m'attend au-dessus ; des joueurs pour moi, le tournoi et « À la une » en dessous (js/accueil.js). */
 const CHAT_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
 // v25 — petites marques après le nom dans les listes : épinglé, en sourdine
 const rowMarks = (kind,id) => ((kind==='c'?isPinned(id):gPinned(id))?PIN_SVG+'<span class="sr-only">épinglé</span>':'')+(rowMuted(kind,id)?MUTE_IC+'<span class="sr-only">en sourdine</span>':'');
 // v26 — une conversation sans message montre le jeu en commun (une raison d'écrire), sinon « Dis bonjour »
 function helloLine(p){ const pg=playGame(p); if(pg) return `🎮 Joue à ${pg}`; const mine=(S.me&&S.me.games)||[], both=(p.games||[]).filter(g=>mine.includes(g)); return both.length?`🎮 ${both[0]}${both.length>1?` +${both.length-1}`:''} en commun`:'Dis bonjour 👋'; }
 const shortAgo = t => ago(t).replace('il y a ','');
-let SN_F='all';   // v20 — le filtre choisi (Tous, Non lus, Groupes…) : gardé quand la liste se redessine et quand on revient d'une conversation
+let SN_F='all', SN_Q='', SN_O=false;   // v20 — le filtre choisi (Tous, Non lus…), v97 — ce que je cherche, et si le champ est ouvert : gardés quand la liste se redessine et quand on revient d'une conversation
 // v24 — bandeau de prudence entre un adulte et un 13-17 ans (conversations privées)
 const SHIELD_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>';
 const CHEV_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-function snList(mates){ const nU=mates.filter(p=>S.unread[p.id]&&!rowMuted('c',p.id)).length;
+function snPage(){ const M=mTri(), nU=M.filter(p=>S.unread[p.id]&&!rowMuted('c',p.id)).length;
   const chip=(k,l,n)=>`<button type="button" class="n-f" data-snf="${k}" aria-pressed="${k===SN_F}">${l}${n?` <b>${n}</b>`:''}</button>`;
-  return `${nHaut('Messages',{ret:false,act:`${canCall()&&AUTH_LIVE?`<button class="n-rond" type="button" data-calls aria-label="Voir mes appels" title="Mes appels">${NI.tel}</button>`:''}<button class="n-rond" type="button" id="sn-find" aria-label="Chercher une conversation" aria-expanded="false">${NI.cherche}</button>`})}
-    <div class="n-corps">${notifBanHTML()}<label class="n-filtre" id="sn-qw" hidden><span class="sr-only">Chercher une conversation</span><input id="sn-q" type="search" placeholder="Chercher une conversation" autocomplete="off">${NI.cherche}</label>
-    ${mates.length?chBouton(''):''}<i class="n-sep"></i>
-    ${mates.length?`<div class="n-filtres" role="group" aria-label="Filtrer les conversations">${chip('all','Tous')}${chip('unread','Non lus',nU)}${chip('online','En ligne')}${chip('flame',`${AILE}<span class="sr-only">Ailes</span>`)}</div><div class="n-lignes" id="sn-list">${mates.map(p=>mLigne(p,'')).join('')}</div><p class="n-mu n-rien" id="sn-none" hidden>Aucune conversation ici.</p>${mates.length>=3&&!pins().length?`<p class="n-mu n-astuce">Garde le doigt sur un mate pour l'épingler, le mettre en sourdine ou le bloquer.</p>`:''}`
-      :`<div class="n-vide"><h3>Aucun mate trouvé</h3><p>Envoie une demande à un joueur compatible. Dès qu'il accepte, vous discutez ici.</p><a class="btn btn-ac" href="#/chercher" data-cherche>Chercher un mate</a><span class="n-mu">ou</span><a class="btn btn-ghost" href="#/groupes/communautes">Explorer les communautés</a></div>`}</div>`; }
-function snWire(){ const list=document.getElementById('sn-list'), q=document.getElementById('sn-q'), qw=document.getElementById('sn-qw'), find=document.getElementById('sn-find');
-  const apply=()=>{ if(!list) return; const f=SN_F, t=(qw&&!qw.hidden?q.value:'').trim().toLowerCase(); let n=0;
-    list.querySelectorAll('.n-m').forEach(r=>{ const ok=(f==='all'||(' '+r.dataset.f+' ').includes(' '+f+' '))&&(!t||r.dataset.n.includes(t)); r.hidden=!ok; if(ok) n++; }); const none=document.getElementById('sn-none'); if(none) none.hidden=n>0; };
-  document.querySelectorAll('[data-snf]').forEach(c=>c.onclick=()=>{ SN_F=c.dataset.snf; document.querySelectorAll('[data-snf]').forEach(x=>x.setAttribute('aria-pressed',x===c)); apply(); });
-  if(find&&q){ find.onclick=()=>{ qw.hidden=!qw.hidden; find.setAttribute('aria-expanded',!qw.hidden); if(qw.hidden){ q.value=''; apply(); } else q.focus(); }; q.oninput=apply; }
-  apply(); }
-// v20 — redessine la liste des messages quand les groupes ont changé (sauf pendant une recherche, un glissement ou une fenêtre ouverte)
-function snRefresh(){ const q=document.getElementById('sn-q'); if(location.hash!=='#/messages'||(dlg&&dlg.open)||navBusy()||(q&&q.value)) return; const y=pgY(); viewMessages(); pgTo(y); }
+  return `${nHaut('Messages',{ret:false,cls:hzEntree()?'trois':'',act:`${hzEntree()?`<a class="n-rond hz-ac" href="#/horizon" aria-label="Horizon">${HZ_SVG}</a>`:''}${canCall()&&AUTH_LIVE?`<button class="n-rond" type="button" data-calls aria-label="Voir mes appels" title="Mes appels">${NI.tel}</button>`:''}${M.length?`<button class="n-rond" type="button" id="sn-find" aria-label="Chercher une conversation" aria-expanded="${SN_O}">${SN_O?NI.croix:NI.cherche}</button>`:''}`})}
+    <div class="n-corps"><label class="n-filtre" id="sn-qw"${SN_O?'':' hidden'}><span class="sr-only">Chercher une conversation</span><input id="sn-q" type="search" placeholder="Chercher une conversation" autocomplete="off" value="${esc(SN_Q)}">${NI.cherche}</label>
+    <div class="sn-haut"${SN_O?' hidden':''}>${notifBanHTML()}${lbRang()}${lbDispo()}${lbBlocAttend(lbAttend(),2)}${M.length?chBouton(''):''}</div>
+    ${M.length?`<div class="n-filtres" role="group" aria-label="Filtrer les conversations">${chip('all','Tous')}${chip('unread','Non lus',nU)}${chip('online','En ligne')}${chip('flame',`${AILE}<span class="sr-only">Ailes</span>`)}</div><div class="n-lignes" id="sn-list">${M.map(p=>mLigne(p,'')).join('')}</div><p class="n-mu n-rien" id="sn-none" hidden>Aucune conversation ici.</p>${M.length>=3&&!pins().length?`<p class="n-mu n-astuce">Garde le doigt sur un mate pour l'épingler, le mettre en sourdine ou le bloquer.</p>`:''}`
+      :`<div class="n-vide"><h3>Pas encore de mate</h3><p>Envoie une demande à un joueur compatible. Dès qu'il accepte, vous discutez ici.</p><a class="btn btn-ac" href="#/chercher" data-cherche>Chercher un mate</a><span class="n-mu">ou</span><a class="btn btn-ghost" href="#/groupes/communautes">Explorer les communautés</a></div>`}
+    <div class="sn-bas"${SN_O||SN_F!=='all'?' hidden':''}>${lbBlocPour()}${lbBlocTournoi()}${lbBlocUne()}</div></div>`; }
+// Le filtre et la recherche cachent les autres conversations (et, dans snPage, ce qui entoure la liste)
+function snFiltre(){ const list=document.getElementById('sn-list'), t=SN_Q.trim().toLowerCase(); if(!list) return; let n=0;
+  list.querySelectorAll('.n-m').forEach(r=>{ const ok=(SN_F==='all'||(' '+r.dataset.f+' ').includes(' '+SN_F+' '))&&(!t||r.dataset.n.includes(t)); r.hidden=!ok; if(ok) n++; }); document.getElementById('sn-none').hidden=n>0; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.home [data-snf],#sn-find'); if(!b) return;
+  if(b.dataset.snf){ SN_F=b.dataset.snf; lbDessine(); return; }
+  SN_O=!SN_O; SN_Q=''; const q=document.getElementById('sn-q'); q.value=''; lbDessine(); if(SN_O){ pgTo(0); q.focus(); } });
+document.addEventListener('input',e=>{ if(e.target.id==='sn-q'){ SN_Q=e.target.value; snFiltre(); } });
 function viewMessages(id){
-  if(dataPending()) return loadingView('Messages');
-  if(!S.me) return needProfile('Messages');
-  if(id) return viewChat(id);
-  if(!MSG_AREA.test(NAVX.prev||'')) SN_F='all';   // v20 — on arrive d'une autre page : tous les messages
-  const mates=mTri();
-  app.innerHTML=`<div class="dm-shell">${dmSide('')}<div class="dm-empty"><div class="n-vide"><h3>Choisis une conversation</h3><p>Tes mates sont dans la liste à gauche, tes groupes dans les onglets du haut.</p></div></div><div class="wrap page n-page dm-list-page">${snList(mates)}</div></div>`;
-  snWire();
-  dmFit();
-  // v20 — en arrivant sur la liste, mes groupes et mes invitations sont relus (quelques lectures, au plus toutes les 30 s) : la liste se redessine s'ils ont changé
-  if(NAVX.prev!==location.hash){ const sig=gSig(); DB.loadMyGroups().then(ch=>{ if(!ch||gSig()===sig) return; renderNotifBadge(); railGroupsRefresh(); snRefresh(); }).catch(()=>{}); }
+  if(!S.me) return dataPending()?loadingView('Messages'):needProfile('Messages');
+  if(id) return dataPending()?loadingView('Messages'):viewChat(id);
+  if(!navPhone()) return loadingView('Messages');   // ordinateur : dessinePage() mène à la page d'arrivée dès que mes données sont là
+  if(!MSG_AREA.test(NAVX.prev||'')){ SN_F='all'; SN_Q=''; SN_O=false; }   // v20 — on arrive d'une autre page : tous les messages
+  lbArrive(); lbDessine();   // v85 — sans attendre les groupes et les tournois : ils arrivent ensuite (lbMaj)
   // v15 — « Vu » dans la liste : pour les conversations où mon message est le dernier, on regarde si le mate l'a lu (12 au plus, une fois par minute)
-  { const need=mates.filter(p=>{ const lm=lastMsg(p.id); return lm&&lm.from==='me'&&!(seenOf(p.id)>=lm.at); }).slice(0,12).map(p=>p.id);
-    if(need.length) DB.peekSeen(need).then(ids=>{ if(location.hash!=='#/messages') return; (ids||[]).forEach(i=>{ const lm=lastMsg(i), st=document.querySelector(`#sn-list .n-m[href="#/messages/${CSS.escape(i)}"] .n-toi`);
-      if(st&&lm&&seenOf(i)>=lm.at) st.innerHTML=NI.vu+'<span class="sr-only">Vu : </span>'; }); }); }
+  if(DB._loaded){ const need=mTri().filter(p=>{ const lm=lastMsg(p.id); return lm&&lm.from==='me'&&!(seenOf(p.id)>=lm.at); }).slice(0,12).map(p=>p.id); if(need.length) DB.peekSeen(need).then(ids=>{ if((ids||[]).length) lbMaj(0); }); }
 }
 // v83 — le haut d'une discussion, façon Root : la plaque du mate en est le fond, d'un bord à l'autre. Sur téléphone, son statut est sur son profil (un appui sur son pseudo) ; ici il reste pour les lecteurs d'écran.
 function viewChat(id){ EDIT=null; chatMotif();
   const p=visible().find(x=>x.id===id);
   if(!p||!isMate(id)){ app.innerHTML=`<div class="wrap page"><div class="empty"><h3>Vous n'êtes pas encore mates</h3><p class="muted">Les messages s'ouvrent une fois la demande de mate acceptée.</p><a class="btn" href="#/messages">Retour aux messages</a></div></div>`; return; }
   S.unread[id]=0; { const seen=S.notifs.filter(n=>!n.read&&n.type==='message'&&n.from===id); seen.forEach(n=>n.read=true); DB.markRead(seen.map(n=>n.id)); } save(); renderNotifBadge();
-  app.innerHTML=`<div class="dm-shell">${dmSide('c:'+id)}<div class="wrap page chat-page"><div class="chat-head${plqOn(p,1)}">${plq(p)}${nRet('#/messages','back')}<a class="chat-who" href="#/joueur/${p.id}" title="Voir le profil"><span class="n-ph">${avatar(p,30)}${isOnline(p)?'<i></i>':''}</span><div><b><span>${esc(p.name)}</span>${modBadge(p)}<i class="n-chev">${NI.bas}</i></b><span class="muted">${dispoActive(p)?`Dispo · ${esc(p.dispo.game||'tous les jeux')}`:pStatus(p)?esc(pStatus(p)):isOnline(p)?'En ligne':esc(seenTxt(p)||'Hors ligne')}</span></div></a>${callBtns()}</div>
+  app.innerHTML=`<div class="dm-shell"><div class="wrap page chat-page"><div class="chat-head${plqOn(p,1)}">${plq(p)}${nRet('#/messages','back')}<a class="chat-who" href="#/joueur/${p.id}" title="Voir le profil"><span class="n-ph">${avatar(p,30)}${isOnline(p)?'<i></i>':''}</span><div><b><span>${esc(p.name)}</span>${modBadge(p)}<i class="n-chev">${NI.bas}</i></b><span class="muted">${dispoActive(p)?`Dispo · ${esc(p.dispo.game||'tous les jeux')}`:pStatus(p)?esc(pStatus(p)):isOnline(p)?'En ligne':esc(seenTxt(p)||'Hors ligne')}</span></div></a>${callBtns()}</div>
     <p class="flame-hint" id="flame-hint"></p>
     ${crossAge(p)?`<p class="age-safe" role="note">${SHIELD_SVG}<span>Ne partage jamais ton adresse, ton école ni ton numéro. Quelque chose te gêne&nbsp;? <button class="linkbtn" type="button" data-age-report>Signaler</button></span></p>`:''}
     <div class="chat-box" id="chatbox"></div>${typingHTML()}${qrHTML()}
     ${composerHTML('Message…',!minorP(p))}${cpanelHTML()}</div>${mateSide(p)}</div>`;
-  dmFit();
   app.querySelector('[data-age-report]')?.addEventListener('click',()=>reportDialog(p));   // v24 — bandeau de prudence : le même signalement que sur le profil
   // v11 — chaque envoi passe dans la file : un message par seconde au plus (règle Firebase), dans l'ordre, même avec plusieurs photos ou stickers d'affilée
   const here=()=>location.hash==='#/messages/'+id;

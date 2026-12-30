@@ -192,7 +192,8 @@ const WORLD_LAYERS={ 'cs-sky':[.22,0], 'cs-far':[.15,0], 'cs-mid':[.08,0], 'cs-n
 let _wLast=-1, _wTick=false, _wH=0, _wLayers=null, _wCam2=null;
 function worldScroll(force){
   _wTick=false; const w=document.getElementById('world'); if(!w) return;
-  const r=document.documentElement, y=NAVX.under&&NAVX.from?NAVX.y:pgY(); r.classList.toggle('scrolled', y>10);   // v18 — dans une conversation, le décor reste où était la page d'avant (on la revoit en glissant)
+  const r=document.documentElement, y=NAVX.under&&NAVX.from?NAVX.y:pgY(), h=document.querySelector('.home > .n-h'); r.classList.toggle('scrolled', y>(h?Math.max(10,h.offsetHeight-66):10));   // v97 — là où l'on arrive, le haut de la page est une fenêtre sur le décor : elle se referme quand il n'en reste que la ligne du titre
+    // v18 — dans une conversation, le décor reste où était la page d'avant (on la revoit en glissant)
   const par=!reduced(); if(r.classList.contains('world-par')!==par) r.classList.toggle('world-par',par);
   const cam=w.firstElementChild; if(force||!_wH){ _wH=(cam&&(Math.round(parseFloat(getComputedStyle(cam).minHeight))||cam.offsetHeight))||400;   // derrière un paysage, le cadre fait tout l'écran : la bande du haut est dans min-height
     _wLayers=[...w.querySelectorAll('.cs-l')].map(l=>[l,WORLD_LAYERS[[...l.classList].find(c=>WORLD_LAYERS[c])]]).filter(x=>x[1]); _wCam2=document.querySelector('#world-top > .w-cam'); }
@@ -205,7 +206,7 @@ function worldScroll(force){
   _wLayers.forEach(([l,k])=>{ l.style.transform=z?`translate3d(0,${(z*k[0]).toFixed(1)}px,0)`+(k[1]?` scale(${(1+z*k[1]).toFixed(4)})`:''):''; });
 }
 PAN.addEventListener('scroll',()=>{ if(!_wTick){ _wTick=true; requestAnimationFrame(()=>worldScroll()); } },{passive:true});
-// Le décor bouge en haut de l'accueil sur les ordinateurs, les iPhone et les Android de 4 Go et plus : un paysage ne demande presque aucun travail au processeur. L'ancien dessin de Soft est plus lourd : 8 Go et plus.
+// Le décor bouge en haut de la page où l'on arrive, sur les ordinateurs, les iPhone et les Android de 4 Go et plus : un paysage ne demande presque aucun travail au processeur. L'ancien dessin de Soft est plus lourd : 8 Go et plus.
 const WORLD_MEM=(()=>{ try{ return navigator.deviceMemory || ((navigator.hardwareConcurrency||4)>=4?8:0); }catch(e){ return 0; } })();
 function worldLive(){ document.documentElement.classList.toggle('world-live', WORLD_MEM>=(PAYSAGES[S.skin]?4:8) && !reduced()); }
 /* ---- Les carpes koï du thème Lotus (id : ocean) ----
@@ -252,7 +253,7 @@ const POND=(()=>{
     return false; }
   // Le doigt est-il sur l'eau ? On ne recalcule que lorsque l'élément survolé change.
   let wetEl=null, wetIs=false;
-  const openY=()=>document.body.classList.contains('is-home')?PAN.getBoundingClientRect().top+165-pgY():-1;   // jusqu'où le haut du panneau de l'accueil laisse voir l'eau
+  const openY=()=>{ const h=document.querySelector('#app > .home > .n-h'); return h?PAN.getBoundingClientRect().top+h.offsetHeight-pgY():-1; };   // jusqu'où le haut de la page où l'on arrive laisse voir l'eau
   const clear=(d,y)=>d==='pan'?y<openY():!d;
   const wet=(el,y)=>{ if(el!==wetEl){ wetEl=el; wetIs=dry(el); } return clear(wetIs,y); };
   // Ce point de l'écran : 0 = une carte ou un bouton · 1 = de l'eau avec du texte ou une icône dessus · 2 = de l'eau libre

@@ -28,7 +28,7 @@ function boardHead(tab,sub,action){
   const T=[['communautes','Communautés',0],['annonces','Annonces',nA],['sessions','Sessions',0],['tournois','Tournois',nT]];   // v27 — « Communautés » en premier : découvrir les groupes publics, à la façon de Root
   // v68 — comme dans Root : un grand titre, puis des onglets soulignés qui défilent de côté
   const act=(action||'').replace(/class="btn btn-ac"([^>]*)>([^<]*)</,(m,a,t)=>`class="btn btn-ac n-h-act"${a} aria-label="${t}" title="${t}">${NI.plus}<span>${t}</span><`);   // téléphone : un « + » rond ; ordinateur : le texte
-  return `${nHaut('Explorer',{ret:'#/accueil',act})}<nav class="n-ong board-tabs" aria-label="Explorer">${T.map(([k,l,n])=>`<a href="#/groupes/${k}"${tab===k?' aria-current="page"':''}>${l}${n?`<span class="n-pt">${n}</span>`:''}</a>`).join('')}</nav>
+  return `${nHaut('Explorer',{act})}<nav class="n-ong board-tabs" aria-label="Explorer">${T.map(([k,l,n])=>`<a href="#/groupes/${k}"${tab===k?' aria-current="page"':''}>${l}${n?`<span class="n-pt">${n}</span>`:''}</a>`).join('')}</nav>
     ${discordOK()?`<div class="discord-row"><span>Envie de parler en vocal ? Le serveur Discord COOPO est ouvert.</span>${discordBtn('btn btn-sm')}</div>`:''}`;
 }
 function viewSquads(tab){

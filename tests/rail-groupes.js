@@ -1,4 +1,4 @@
-// v68 — Mes groupes dans la colonne (téléphone) ou les onglets du haut (ordinateur), comme dans Root : une photo par groupe, puis le « + ».
+// v68 — Mes groupes dans la barre de gauche, comme dans Root : une photo par groupe, puis le « + ». (Sur ordinateur, c'étaient des onglets en haut jusqu'à la version 96.)
 // Le « + » ouvre une feuille : mes invitations, mes groupes, « Explorer » et « Créer un groupe ». Il porte le nombre d'invitations.
 const { launch, seed, open, nav, mkSeed } = require('./lib');
 const OUT = process.env.OUT || 'shots-railg'; const fs = require('fs'); fs.mkdirSync(OUT, { recursive: true });
@@ -14,7 +14,7 @@ function seedGroups() {
   return sd;
 }
 (async () => { await Promise.all([[1440, 900, 'ordinateur'], [999, 760, 'tablette'], [390, 844, 'téléphone']].map(async ([W, H, dev]) => {
-  const pc = W >= 1000, base = pc ? '#/groupe/' : '#/salons/', plusSel = pc ? '#coque .cq-plus-pc' : '#coque .cq-bas [data-cq-plus]';
+  const pc = W >= 1000, base = pc ? '#/groupe/' : '#/salons/', plusSel = '#coque .cq-bas [data-cq-plus]', arrivee = pc ? '#/mates' : '#/messages';
   const { browser, page, log } = await launch({ width: W, height: H, mobile: W < 800, touch: W < 800 }); const ev = (f, a) => page.evaluate(f, a);
   const rail = () => ev(s => { const v = e => !!e && e.getClientRects().length > 0, pl = document.querySelector(s); return { nav: [...document.querySelectorAll('#coque .cq-main a')].map(a => a.dataset.nav).join(), groupes: [...document.querySelectorAll('#sr-groups .cq-g')].map(a => a.getAttribute('href')).join(), neufs: [...document.querySelectorAll('#sr-groups .cq-g.neuf')].map(a => a.getAttribute('href')).join(),
     plus: v(pl), pastille: (pl && pl.querySelector('.cq-inv') || {}).textContent || '', hash: location.hash, vis: v(document.getElementById('coque')), msg: (document.querySelector('#coque [data-nav="messages"] .tb-badge') || {}).textContent || '' }; }, plusSel);
@@ -23,7 +23,7 @@ function seedGroups() {
   await ev(() => { const d = document.getElementById('dlg'); if (d && d.open) d.close(); });
   await nav(page, 'messages', 1200);
   let r = await rail();
-  ok(`${dev} : la colonne a Accueil, Messages et Matchs, puis mes groupes (le plus récent d'abord) et le « + »`, r.vis && r.nav === 'accueil,messages,matchs' && r.groupes === `${base}g3,${base}g4` && r.plus, r);
+  ok(`${dev} : la barre a Messages et Matchs, puis mes groupes (le plus récent d'abord) et le « + »`, r.vis && r.nav === 'messages,matchs' && r.groupes === `${base}g3,${base}g4` && r.plus, r);
   ok(`${dev} : un groupe avec du nouveau a sa marque ; Messages ne compte que les messages privés`, r.neufs.includes('g3') && r.msg === '', r);
   ok(`${dev} : une invitation → pastille 1 sur le « + »`, r.pastille === '1', r);
   await page.click(plusSel); await page.waitForTimeout(500);
@@ -36,9 +36,9 @@ function seedGroups() {
   ok(`${dev} : invitation refusée → la pastille disparaît, je ne suis plus invité`, !r.pastille && !(await ev(() => (window.__mock.db['groups/g2'].invited || []).includes('a01'))), r);
   await ev(() => { const g = document.getElementById('dlg'); if (g.open) g.close(); });
   // une invitation qui arrive pendant qu'on est ailleurs
-  await nav(page, 'accueil', 800);
+  await nav(page, 'matchs', 500); await nav(page, arrivee.slice(2), 800);
   await ev(() => { const g = GROUPS.find(x => x.id === 'g1'); g.invited = [...(g.invited || []), DB.uid()]; renderNotifBadge(); }); r = await rail();
-  ok(`${dev} : une invitation arrive → pastille 1 sur le « + », sans changer de page`, r.pastille === '1' && r.hash === '#/accueil', r);
+  ok(`${dev} : une invitation arrive → pastille 1 sur le « + », sans changer de page`, r.pastille === '1' && r.hash === arrivee, r);
   await ev(() => { const g = GROUPS.find(x => x.id === 'g1'); g.invited = g.invited.filter(u => u !== DB.uid()); renderNotifBadge(); }); r = await rail();
   ok(`${dev} : … et elle part quand l'invitation n'est plus là`, !r.pastille, r);
   await page.click(plusSel); await page.waitForTimeout(400); await page.click('#dlg [data-cq-creer]'); await page.waitForTimeout(500);
@@ -46,7 +46,7 @@ function seedGroups() {
   await ev(() => document.getElementById('dlg').close()); await page.waitForTimeout(200);
   // ouvrir un groupe depuis sa photo
   await page.click(`#sr-groups a[href="${base}g3"]`); await page.waitForTimeout(1300);
-  const g3 = await ev(() => ({ hash: location.hash, on: (document.querySelector('#sr-groups [aria-current="page"]') || {}).title || '', nom: (document.querySelector('.n-gc h2') || {}).textContent || '', salons: document.querySelectorAll('#g-sal [data-chan]').length, membres: document.querySelectorAll('#g-mem .n-mb').length }));
+  const g3 = await ev(() => ({ hash: location.hash, on: (document.querySelector('#sr-groups [aria-current="page"]') || { getAttribute: () => '' }).getAttribute('aria-label'), nom: (document.querySelector('.n-gc h2') || {}).textContent || '', salons: document.querySelectorAll('#g-sal [data-chan]').length, membres: document.querySelectorAll('#g-mem .n-mb').length }));
   ok(`${dev} : toucher la photo d'un groupe l'ouvre (${pc ? 'la discussion, avec ses salons et ses membres à côté' : 'sa page : ses salons et ses membres'}), et sa photo est marquée`, g3.hash === base + 'g3' && /campus/.test(g3.on) && /campus/.test(g3.nom) && g3.salons === 1 && g3.membres === 2, g3);
   if (!pc) { await page.click('#g-sal [data-chan]'); await page.waitForTimeout(1000); }
   r = await rail(); ok(`${dev} : groupe lu → plus de marque de nouveauté`, !r.neufs.includes('g3'), r);

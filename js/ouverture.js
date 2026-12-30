@@ -83,7 +83,7 @@ class Scene {
   anime(cible, images, ms, o = {}) { const { fin, ...reste } = o, a = cible.animate(images, { duration: ms, fill: 'both', easing: 'linear', ...reste }); if (fin) a.onfinish = () => { if (scene === this) fin(); }; return a; }
   /* la même chose pour la page qui est derrière : le panneau, la colonne et le profil bougent ensemble, comme une seule image */
   animeAppli(images, ms, o = {}) {
-    for (const e of document.querySelectorAll('body > .frame, #coque, #cq-moi')) { const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue; e.style.transformOrigin = `${this.W / 2 - r.left}px ${this.H / 2 - r.top}px`; this.appli.push([e, e.animate(images, { duration: ms, fill: 'both', ...o })]); }
+    for (const e of document.querySelectorAll('body > .frame, #coque, #cq-moi, #dm-side')) { const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue; e.style.transformOrigin = `${this.W / 2 - r.left}px ${this.H / 2 - r.top}px`; this.appli.push([e, e.animate(images, { duration: ms, fill: 'both', ...o })]); }
   }
   /* une toile de dessin à la netteté de l'écran ; net() la prépare avant chaque image.
      Si le téléphone peine, on dessine un peu moins fin plutôt que de saccader. Si ça n'aide pas, ou si ce n'était qu'un mauvais passage, on revient au dessin fin. */
@@ -110,7 +110,7 @@ class Scene {
 }
 
 /* ================= Le tirage au sort, l'arrivée et le départ ================= */
-const ASTUCES = ['Astuce : active « Je suis dispo maintenant » pour apparaître en tête de liste.', 'Astuce : plus ton profil est complet, plus tes matchs sont précis.', 'Astuce : invite un ami, vous gagnez tous les deux un thème.', 'Astuce : publie une annonce pour trouver des joueurs ce soir.', 'Bon à savoir : tes contacts ne sont visibles que par tes mates.', 'Astuce : installe Coopô sur ton écran d\'accueil, elle s\'ouvre comme une appli.'];
+const ASTUCES = ['Astuce : active « Je suis dispo maintenant » pour apparaître en tête de liste.', 'Astuce : plus ton profil est complet, plus tes matchs sont précis.', 'Astuce : invite un ami, tu gagnes un thème au choix.', 'Astuce : publie une annonce pour trouver des joueurs ce soir.', 'Bon à savoir : tes contacts ne sont visibles que par tes mates.', 'Astuce : installe Coopô sur ton écran d\'accueil, elle s\'ouvre comme une appli.'];
 const VUS = 'coopo_ecrans';   // les trois derniers écrans vus sur cet appareil : ils ne reviennent pas tout de suite
 let scene = null, sortie = null, filet = 0, tourne = 0;
 function tire(W, H) {

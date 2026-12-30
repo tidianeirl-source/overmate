@@ -1,4 +1,4 @@
-// L'accueil d'une session existante attend le compte mais pas la police ni les tournois.
+// Les messages d'une session existante (la page où l'on arrive, version 97) attendent le compte, mais pas la police ni les tournois.
 const {launch,seed,open,mkSeed,ORIGIN}=require('./lib');
 const assert=require('node:assert/strict');
 (async()=>{
@@ -15,6 +15,7 @@ const assert=require('node:assert/strict');
   const gate=new Promise(resolve=>{release=resolve;});
   try {
     const {db,users}=mkSeed(10,2);
+    db['requests/a02_a01']={from:'a02',to:'a01',participants:['a02','a01'],status:'accepted',at:Date.now()-9e6};
     await seed(page,db,users); await open(page);
     await page.evaluate(()=>window.__mock.signIn('a01@test.ci'));
     await page.waitForFunction(()=>DB._loaded && !SPLASH.on);
@@ -25,10 +26,10 @@ const assert=require('node:assert/strict');
       require('fs').readFileSync(require('path').join(process.env.REPO||require('path').resolve(__dirname,'..'),'js','demarrage.js'),'utf8')}));
     await page.goto(ORIGIN+'/?essai=1#/accueil',{waitUntil:'commit'});
     await page.waitForFunction(()=>window.suite && !document.documentElement.classList.contains('splash-on'),null,{timeout:6000});
-    assert.ok(await page.evaluate(()=>!DB._loaded && AUTH_SETTLED && DB.uid()==='a01' && !!document.querySelector('#app .home .lb')));
+    assert.ok(await page.evaluate(()=>!DB._loaded && AUTH_SETTLED && DB.uid()==='a01' && !!document.querySelector('#app .home #sn-list a[href="#/messages/a02"]')));
     release(); await page.evaluate(()=>window.suite());
     await page.waitForFunction(()=>DB._loaded && document.querySelector('#splash.gone'));
     assert.deepEqual(log.errors,[]);
-    console.log('OK accueil disponible avant la police et les tournois, après validation du profil');
+    console.log('OK messages disponibles avant la police et les tournois, après validation du profil');
   } finally {release(); await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
