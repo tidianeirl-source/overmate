@@ -51,7 +51,7 @@ const ESSAIS = [
     ok(!await toggle.isChecked() && await page.evaluate(() => JSON.parse(localStorage.getItem(KEY)).plateMotion === false), n + ' : préférence mémorisée', 0);
     await toggle.check(); await nav(page, 'messages', 650); b = await bouge(page);
     ok(b.anim && b.vue > .9, n + ' : animation rétablie', b);
-    await appuie(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await appuie(page, '.n-menu a[href="#/inventaire"]'); await attend(page, '#/inventaire'); await appuie(page, '[data-use-plate="rubis"]'); await page.waitForTimeout(500); await nav(page, 'messages', 600);
+    await appuie(page, '#cq-moi .cq-pf'); await attend(page, '#/profil'); await appuie(page, '.p-barre a[href="#/inventaire"]'); await attend(page, '#/inventaire'); await appuie(page, '[data-use-plate="rubis"]'); await page.waitForTimeout(500); await nav(page, 'messages', 600);
     let m = await moi(page); ok(m.pq === 'rubis' && m.plq === 1, `${n} : Rubis équipée, mon profil du bas change tout de suite`, m);
     await page.evaluate(() => { S.me.plate = 'pixel'; renderNav('messages'); }); await page.waitForTimeout(300); let a = await images(page); ok(a.length && a.every(x => x === 'running'), `${n} : Pixel, l'ancienne plaque faite image par image, bouge aussi`, a); await page.waitForTimeout(8300); a = await images(page); ok(a.length && a.every(x => x === 'running'), `${n} : Pixel bouge toujours après 8 s`, a);
     await nav(page, 'parametres/apparence', 600); await toggle.uncheck(); await nav(page, 'messages', 650);

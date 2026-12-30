@@ -44,6 +44,7 @@ function newSquad(){
      que dans le même envoi qu'un vrai message. On ne peut donc pas tricher en changeant l'heure de son téléphone.
    - both = dernier jour où les DEUX ont écrit ; count = nombre de jours d'affilée à ce moment-là.
    ========================================================= */
+const AILE='<i class="ai" aria-hidden="true"></i>';   // v95 — à l'écran, la flamme est devenue une aile, dessinée pour Coopô (--aile, dans les styles). Dans le code et dans la base, rien n'a changé de nom : streaks, flame…
 const FLAME_STEPS=[10,30,100,365], FLAME_FROM=2, FLAME_WARN_HOUR=18;   // la flamme s'affiche à partir de 2 jours ; sablier à partir de 18 h si la journée n'est pas validée
 let DAY_SHIFT=0;   // si l'horloge du téléphone est fausse, le serveur refuse la flamme : on se recale d'un jour (voir DB.sendMessage)
 const dayNow = () => Math.floor(Date.now()/86400000)+DAY_SHIFT;
@@ -51,12 +52,12 @@ function flameState(id){ const s=(S.streaks||{})[id]; if(!s||!AUTH_LIVE) return 
   const alive=s.both>=t-1&&s.count>0, done=s.both===t, mine=(s.last||{})[me]===t, his=(s.last||{})[id]===t;
   return { count:alive?s.count:0, alive, done, mine, his, warn:alive&&!done&&new Date().getUTCHours()>=FLAME_WARN_HOUR }; }
 function flameTag(id){ const f=flameState(id); if(!f||f.count<FLAME_FROM) return '';
-  return `<span class="flame${f.warn?' warn':''}" title="${f.count} jours d'affilée${f.warn?' · elle va s\'éteindre à minuit':''}">${f.warn?'⏳':'🔥'}<b>${f.count}</b></span>`; }
+  return `<span class="flame${f.warn?' warn':''}" title="${f.count} jours d'affilée${f.warn?' · elle va s\'envoler à minuit':''}">${f.warn?'⏳':AILE}<b>${f.count}</b></span>`; }
 // Phrase d'état sous une conversation
 function flameHint(id,name){ const f=flameState(id); if(!f) return '';
-  if(f.count>=FLAME_FROM&&!f.done) return `${f.warn?'⏳':'🔥'} ${f.mine?`${esc(name)} doit t'écrire`:f.his?'Réponds':'Écrivez-vous tous les deux'} avant minuit (heure d'Abidjan) pour garder votre flamme de ${f.count} jours.`;
-  if(f.count>=FLAME_FROM) return `🔥 ${f.count} jours d'affilée. C'est validé pour aujourd'hui.`;
-  if(f.count===1&&!f.done) return `Écrivez-vous encore aujourd'hui tous les deux pour allumer une flamme 🔥`;
+  if(f.count>=FLAME_FROM&&!f.done) return `${f.warn?'⏳':AILE} ${f.mine?`${esc(name)} doit t'écrire`:f.his?'Réponds':'Écrivez-vous tous les deux'} avant minuit (heure d'Abidjan) pour garder votre aile de ${f.count} jours.`;
+  if(f.count>=FLAME_FROM) return `${AILE} ${f.count} jours d'affilée. C'est validé pour aujourd'hui.`;
+  if(f.count===1&&!f.done) return `Écrivez-vous encore aujourd'hui tous les deux pour gagner une aile ${AILE}`;
   return ''; }
 // Palier atteint (10, 30, 100, 365 jours) : petite fête. v75 — plus de plaque à gagner (choix d'Aki) ; ceux qui en ont gagné une la gardent.
 function flameMilestone(id){ const s=(S.streaks||{})[id]; if(!s||s.both<dayNow()-1) return; const p=PLAYERS.find(x=>x.id===id);
@@ -64,12 +65,12 @@ function flameMilestone(id){ const s=(S.streaks||{})[id]; if(!s||s.both<dayNow()
   if(seen>=step) return; S.flameSeen[id]=step; save();
   if(s.count!==step||!DB._streakReady) return;   // on ne fête que le jour même du palier
   setTimeout(()=>{ try{ burst(innerWidth/2,innerHeight*.4); }catch(e){}
-    modal(`<div class="flame-party"><span class="flame-big" aria-hidden="true">🔥</span><h3>${step} jours d'affilée${p?` avec ${esc(p.name)}`:''} !</h3>
+    modal(`<div class="flame-party"><span class="flame-big ai" aria-hidden="true"></span><h3>${step} jours d'affilée${p?` avec ${esc(p.name)}`:''} !</h3>
       <p class="muted">Vous vous êtes écrit chaque jour pendant ${step} jours. Continuez comme ça !</p></div>
       <div class="dlg-actions"><button class="btn btn-ghost" data-close>Fermer</button><a class="btn btn-ac" href="#/messages/${encodeURIComponent(id)}" data-close>Écrire${p?` à ${esc(p.name)}`:''}</a></div>`); },600); }
 // Rappel : une flamme va s'éteindre et c'est à moi d'écrire (une fois par jour et par mate, quand Coopô est ouvert)
 function flameCheck(){ if(!AUTH_LIVE||!S.me||new Date().getUTCHours()<FLAME_WARN_HOUR) return; const t=dayNow(); S.flameNudged=S.flameNudged||{};
   Object.keys(S.streaks||{}).forEach(id=>{ const f=flameState(id), p=PLAYERS.find(x=>x.id===id); if(!f||!p||!isMate(id)||f.count<FLAME_FROM||f.done||f.mine||S.flameNudged[id]===t) return;
-    S.flameNudged[id]=t; const n={type:'flame',from:id,text:`⏳ Ta flamme de ${f.count} jours avec ${p.name} s'éteint à minuit : écris-lui !`};
+    S.flameNudged[id]=t; const n={type:'flame',from:id,text:`⏳ Ton aile de ${f.count} jours avec ${p.name} s'envole à minuit : écris-lui !`};
     notify({...n,toast:location.hash!=='#/messages/'+id}); deviceNotify(n); }); save(); }
 setInterval(flameCheck,20*60e3);   // tourne aussi quand l'appli est en arrière-plan : c'est là que la notification du téléphone sert

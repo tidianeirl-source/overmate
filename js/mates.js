@@ -227,6 +227,7 @@ function renderNotifBadge(){ const n=unreadCount(); try{ if('setAppBadge' in nav
   const um=Object.entries(S.unread||{}).reduce((a,[k,b])=>a+(rowMuted('c',k)?0:(+b||0)),0);   // messages non lus : pastille sur l'onglet Messages
   const badge=(a,k,label)=>{ let b=a.querySelector('.tb-badge'); if(!k){ if(b) b.remove(); return; } if(!b){ b=document.createElement('span'); b.className='tb-badge'; a.appendChild(b); } b.textContent=k>9?'9+':k; b.setAttribute('aria-label',label); };
   document.querySelectorAll('[data-nav="messages"]').forEach(a=>badge(a,um,um+(um>1?' messages non lus':' message non lu')));   // v68 — chaque groupe a son onglet, avec sa marque de nouveauté
+  const pf=document.querySelector('.p-ferme'); if(pf&&pf.dataset.n!==String(n)) pf.outerHTML=prFerme();   // v95 — et sur la croix de mon profil
   try{ railPlusSync(); }catch(e){} }   // les invitations aux groupes : sur le « + »
 const ago = t => { const m=Math.round((Date.now()-t)/60000); return m<1?'à l\'instant':m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`; };
 function notifLink(n){ return n.type==='message'?'#/messages/'+n.from : n.type==='squad'?'#/groupes/sessions' : n.type==='group'&&n.gid?'#/groupe/'+n.gid : n.type==='flame'?'#/messages/'+n.from : n.type==='annonce'?'#/groupes/annonces' : n.type==='horizon'?'#/horizon' : n.from?'#/joueur/'+n.from : '#/matchs'; }

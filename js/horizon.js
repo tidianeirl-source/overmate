@@ -13,8 +13,9 @@
    Pour ouvrir, et ce que le serveur doit faire : atelier/horizon/LISEZ-MOI.md. */
 const HZ={ ouvert:false, vente:false, essai:7, avant:3 };   // vente : dit par le serveur de paiement (payCatalogue) ; essai : sa durée, en jours ; avant : combien de jours avant la fin on prévient
 const HZ_DUREES=[[1,'1 mois'],[3,'3 mois'],[12,'1 an']];   // les trois durées ; leurs prix sont hz1, hz3 et hz12 dans CURRENCIES (js/boutique.js)
-const HZ_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.2a6 6 0 0 1 12 0z" fill="currentColor"/><path d="M2.6 19.6h18.8M12 3.6v3.2M4.3 7.6l2.2 2.1M19.7 7.6l-2.2 2.1" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';   // le petit soleil, à côté du pseudo
-const HZ_TRAIT=nIco('<path d="M2.5 17.5h19M6.5 17.5a5.5 5.5 0 0 1 11 0M12 5.5v2.6M4.9 9.6l1.8 1.7M19.1 9.6l-1.8 1.7M8.5 21h7"/>');   // le même, en traits fins, pour les boutons
+const HZ_SVG='<i class="hz-sol" aria-hidden="true"></i>';   // v95 — le petit soleil, en plusieurs tons : son dessin est dans les styles (--soleil), pour n'être chargé qu'une fois
+const HZ_TRAIT=nIco('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M5.4 18.6l1.8-1.8M16.8 7.2l1.8-1.8"/>');   // le même, en traits fins, pour les boutons
+const hzEntree = () => HZ.ouvert||isAdmin();   // v95 — qui voit les boutons d'Horizon : tout le monde quand il est ouvert, les modérateurs avant
 
 /* ---- Qui a Horizon ? ---- */
 const hzMoi = () => { const h=S.owned&&S.owned.horizon; return h&&typeof h==='object'&&!Array.isArray(h)?h:{}; };   // ce que le serveur a écrit pour moi
@@ -26,7 +27,7 @@ const hzEnEssai = () => hzActif(S.me)&&+hzMoi().essai>0&&hzMoi().hype==null;
 const hzDate = j => { const d=new Date(j*864e5); return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',timeZone:'UTC',...(d.getUTCFullYear()!==new Date().getUTCFullYear()?{year:'numeric'}:{})}); };
 const hzPrix = n => money(n).replace(/F CFA$/,'F');
 // Le soleil, à côté du pseudo (modBadge, js/navigation.js) : partout où un pseudo est écrit
-const hzSoleil = p => hzActif(p)?`<i class="hz-so" role="img" aria-label="A Horizon" title="Horizon">${HZ_SVG}</i>`:'';
+const hzSoleil = p => hzActif(p)?`<i class="hz-so" role="img" aria-label="A Horizon" title="Horizon"></i>`:'';
 
 /* ---- Le fond des conversations ----
    Un seul choix pour toutes mes conversations, privées et groupes. Il reste sur cet appareil : S.fond, et l'image à part (coopo_fond), pour ne pas alourdir la mémoire à chaque enregistrement.
@@ -91,7 +92,7 @@ function viewHorizon(){ if(dataPending()) return loadingView('Horizon'); if(!HZ.
   hyPolice(); if(HZ.ouvert) payInit(); const n=[...S.me.name].length, a=(l,c='')=>`<span class="hz-a ${c}">${l}</span>`, dit=(q,h,t)=>`<li>${a(q[0],q==='Aya'?'moi':'')}<p><b>${q}</b><small>${h}</small><br>${t}</p></li>`;
   const carte=(vis,t,p,k)=>`<article class="hz-av"><div class="hz-vis" aria-hidden="true">${vis}</div><h3>${t}</h3><p>${p}</p>${k?`<div class="hz-act" id="hz-${k}"></div>`:''}</article>`, li=(t,x,y)=>`<tr><th scope="row">${t}</th>${[x,y].map((v,i)=>`<td${i?' class="rc"':''}>${v===1?HY_I.oui:v===0?HY_I.non:v}</td>`).join('')}</tr>`;
   app.innerHTML=`<div class="wrap page n-page hy-page hz-page">
-    <div class="hz-nav"><a class="n-rond" href="#/profil" data-back aria-label="Retour">${NI.retour}</a><i>${HZ_TRAIT}</i><nav aria-label="Horizon">${[['accueil','Accueil'],['neuf','Nouveauté'],['avantages','Avantages'],['offres','Offres'],['comparer','Comparer']].map(([k,t],i)=>`<button type="button" data-hz-va="${k}"${i?'':' aria-current="true"'}>${t}</button>`).join('')}</nav><button class="btn" type="button" data-hz-cadeau aria-label="Offrir Horizon à un mate">${NI.cadeau}<span>Offrir à un mate</span></button></div>
+    <div class="hz-nav"><a class="n-rond" href="#/profil" data-back aria-label="Retour">${NI.retour}</a>${HZ_SVG}<nav aria-label="Horizon">${[['accueil','Accueil'],['neuf','Nouveauté'],['avantages','Avantages'],['offres','Offres'],['comparer','Comparer']].map(([k,t],i)=>`<button type="button" data-hz-va="${k}"${i?'':' aria-current="true"'}>${t}</button>`).join('')}</nav><button class="btn" type="button" data-hz-cadeau aria-label="Offrir Horizon à un mate">${NI.cadeau}<span>Offrir à un mate</span></button></div>
     <section class="hz-haut" id="hz-accueil">${hzK('a','e1')}${hzK('b','e2')}${hzK('c','e3')}${hzK('d','e4')}${hzK('e','e5')}${hzK('b','e6')}
       <div class="hz-in"><span class="hz-puce" id="hz-puce"></span><h1>Vois plus loin avec Horizon</h1><button class="btn btn-ac hz-gros" type="button" id="hz-go"></button><p class="hz-petit" id="hz-petit"></p></div>
       <div class="hz-lever" aria-hidden="true"><svg class="hy-k hz-k" data-hz-k="soleil"></svg></div></section>
@@ -99,7 +100,7 @@ function viewHorizon(){ if(dataPending()) return loadingView('Horizon'); if(!HZ.
       <div class="hz-ng"><div class="hz-nt"><span class="hy-pl">${HZ_TRAIT}Avec Horizon</span><h3>Ton fond, dans tes conversations.</h3><p>Un motif de Coopô ou une image à toi. Toi seul le vois, sur cet appareil.</p><div id="hz-choix"></div></div>
         <div class="hz-cv" aria-hidden="true"><div class="hz-cv-h">${a('K')}<p>Koffi<small>En ligne</small></p></div><div class="hz-cv-b" id="hz-conv"><ul>${dit('Koffi','20:41','T\'es dispo pour une ranked\u00a0?')}${dit('Aya','20:42','Oui, lance le groupe')}${dit('Koffi','20:42','Go, j\'invite aussi Moussa')}</ul></div><div class="hz-cv-e"><span>Message à Koffi</span></div></div></div></section>
     <section class="hy-bloc" id="hz-avantages"><div class="hz-tit"><h2>Le meilleur d'Horizon</h2></div><div class="hz-avs">
-      ${carte(`<span class="hz-ps${n>14?' tl':n>8?' l':''}">${avatar(S.me,72)}<b>${esc(S.me.name)}</b><i>${HZ_SVG}</i></span>`,'Un soleil à côté de ton pseudo','Dans les messages, dans les groupes et sur ton profil.')}
+      ${carte(`<span class="hz-ps${n>14?' tl':n>8?' l':''}">${avatar(S.me,72)}<b>${esc(S.me.name)}</b>${HZ_SVG}</span>`,'Un soleil à côté de ton pseudo','Dans les messages, dans les groupes et sur ton profil.')}
       ${carte(`<span class="hz-prf"><span class="hz-prf-b"><b>GIF</b></span><span class="hz-prf-c">${avatar(S.me,62)}<b>${esc(S.me.name)}</b></span></span>`,'Une bannière de profil animée','Mets le GIF que tu veux en haut de ton profil.','ban')}
       ${hzParleHype()?carte(`<span class="hz-hy">${hyK('a')}</span>`,'1 Hype offert chaque mois','Pour la communauté de ton choix.','hype'):''}</div></section>
     <section class="hy-bloc" id="hz-offres"><div class="hz-tit"><h2>Choisis ta durée</h2><p>Tu paies une seule fois. Coopô te prévient ${HZ.avant} jours avant la fin.</p></div>

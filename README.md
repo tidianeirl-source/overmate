@@ -13,7 +13,7 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/navigation.js` | `route()` qui affiche chaque page (une page qui plante laisse sa place à un message, les menus et les messages continuent), glissement du doigt pour revenir en arrière, animations après affichage. |
 | `js/coque.js` | Ce qui entoure les pages : la colonne de gauche (téléphone) ou les onglets du haut (ordinateur), le profil et la cloche en bas, les menus de la fusée et du « + », le haut des pages, la page des notifications. |
 | `js/bannieres.js` | La bannière d'un profil (un dessin, une couleur ou une image du joueur), la couleur de sa fiche, et la feuille « Ta bannière » pour choisir la sienne (`setBan`). La bannière animée d'une communauté : lire un GIF, l'alléger, le jouer (`banPlanche`, `banTour`). |
-| `js/pages.js` | Mon profil, la liste des plus compatibles (`#/matchs/liste`), recherche, réglages (`viewSettings` : une rubrique par adresse `#/parametres/<rubrique>`). |
+| `js/pages.js` | Mon profil (`viewProfileHub` : ses quatre onglets, sa barre du bas), la liste des plus compatibles (`#/matchs/liste`), recherche, réglages (`viewSettings` : une rubrique par adresse `#/parametres/<rubrique>`). |
 | `js/fiche.js` | La fiche d'un joueur (`#/joueur/<id>`) : tout son profil, mes notes, sa plaque, les actions. Sur téléphone, une feuille qui monte du bas et qu'on tire pour la fermer. |
 | `js/accueil.js` | L'accueil, « le lobby » (`#/accueil`) : mes cartes, celle que je touche remplit la scène, « Je suis dispo » ; dessous, ce qui m'attend, des joueurs, mes groupes, le tournoi et « À la une ». Il suit en direct (`lbMaj`). |
 | `js/themes.js` | Les décors des thèmes : ce qui bouge dans les paysages (`PAYSAGES`), les effets animés, les carpes koï de Lotus (`POND`). |
@@ -26,7 +26,7 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `js/messages.js` | Messages privés, « Vu » et « écrit… », historique des appels. |
 | `js/appels.js` | Appels vocaux, sonnerie, haut-parleur. |
 | `js/medias.js` | Photos, stickers, messages vocaux, modifier ou supprimer un message, réactions. |
-| `js/sessions-flammes.js` | Sessions d'un soir, flammes des mates. |
+| `js/sessions-flammes.js` | Sessions d'un soir, et l'aile de deux mates qui s'écrivent chaque jour (les anciennes « flammes » : le code et la base gardent ce nom). |
 | `js/groupes.js` | Groupes : création, invitations, discussion. |
 | `js/hype.js` | Hype : ce que les membres d'une communauté lui offrent, et ce qu'elle y gagne (sa bannière, une bannière animée, une mise en avant, des salons, un tag, des rôles en couleurs). La page `#/hype/<id>`. Pas encore en vente : `HY.ouvert` vaut `false`, seuls les modérateurs ont un aperçu. |
 | `js/horizon.js` | Horizon, l'abonnement des joueurs : sa page (`#/horizon`), l'essai de 7 jours, le soleil à côté du pseudo, le fond des conversations, la bannière de profil animée, le Hype offert. Pas encore en vente : `HZ.ouvert` vaut `false`, seuls les modérateurs ont un aperçu. |
@@ -43,6 +43,7 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `atelier/hype/` | L'atelier qui taille ces cristaux dans l'étincelle du logo. |
 | `horizon/` | Le soleil et les éclats de la page Horizon (`cristaux.svg`). |
 | `atelier/horizon/` | L'atelier qui les taille, et ce qu'il faut faire pour ouvrir Horizon. |
+| `atelier/petits-dessins/` | L'atelier du petit soleil d'Horizon et de l'aile des jours d'affilée, posés dans `index.html` (`--soleil`, `--aile`). |
 | `themes/` | Les paysages de quatre thèmes (Samouraï, Lo-fi, Esthétique, Lotus), en images, et les vignettes de la boutique (`vignettes.webp`). |
 | `atelier/themes/` | L'atelier qui dessine les images de `themes/`, et les styles des paysages (`paysages.css`, posés dans `index.html` par `poser.js`). |
 | `emails/` | Les images du ticket envoyé par e-mail après un achat (`emails/v1/`). **Ne jamais les renommer ni les effacer** : les tickets déjà reçus vont les chercher là. |

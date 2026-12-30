@@ -152,7 +152,7 @@ async function pcPhoto(p){ try{ const h=avatar(p,96), m=/^<img[^>]*\ssrc="([^"]+
     else { x.fillStyle=`hsl(${pTeinte(p)} 62% 38%)`; x.fillRect(0,0,n,n); x.fillStyle='#fff'; x.font='600 40px "Segoe UI",sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(String(p.name||'?').slice(0,2).toUpperCase(),n/2,n/2+2); }
     return c.toDataURL('image/png'); }catch(e){ return ''; } }
 const pcMate = id => PLAYERS.find(p=>p.id===id)||S.profiles[id]||null;
-deviceNotify=async function(n){ if(pcSourd()||document.hasFocus()) return; const p=pcMate(n.from), titres={request:'Nouvelle demande de mate',accepted:'Nouveau mate',message:p?p.name:'Nouveau message',annonce:'Réponse à ton annonce',flame:"Ta flamme va s'éteindre",group:'Invitation dans un groupe'};
+deviceNotify=async function(n){ if(pcSourd()||document.hasFocus()) return; const p=pcMate(n.from), titres={request:'Nouvelle demande de mate',accepted:'Nouveau mate',message:p?p.name:'Nouveau message',annonce:'Réponse à ton annonce',flame:"Ton aile va s'envoler",group:'Invitation dans un groupe'};
   let texte=sansVideo(n.text).slice(0,200); if(n.type==='message'&&p&&texte.startsWith(p.name+' : ')) texte=texte.slice(p.name.length+3);
   pcDit({t:'alerte',titre:titres[n.type]||'Coopô',texte,cle:'coopo-'+(n.type||'n')+'-'+(n.from||n.gid||''),va:n.type==='group'&&!n.gid?'#/groupes':notifLink(n),image:p?await pcPhoto(p):'',clignote:n.type==='message'||n.type==='request'}); };
 callNotify=async function(c,quoi){ const cle='call-'+c.pair, sonne=quoi==='ring'; if(!sonne) pcDit({t:'range',cle}); if(quoi==='end'||pcSourd()||document.hasFocus()) return; const p=pcMate(c.id), nom=callName(c), image=p?await pcPhoto(p):'';
