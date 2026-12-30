@@ -1,0 +1,81 @@
+/* Coopô — pc/appli.css
+   Les styles de l'appli Windows : la barre du haut qui sert à déplacer la fenêtre, et l'onglet « Jeux ». Chargé seulement dans l'appli, avec pc/appli.js. */
+
+/* ---- La fenêtre ----
+   On l'attrape par la barre du haut. Les boutons réduire, agrandir et fermer sont dessinés par l'appli, en haut à droite (138 × 40 points) : rien de la page ne doit se mettre dessous. */
+html.pc{ --pc-bt:138px; }
+html.pc body.has-profile .cq{ app-region:drag; }
+html.pc :is(.cq-main > *,.cq-gr,.cq-tray > *,dialog,.cq-menu,.mm-menu,.toast,#photo-view button,#call-ov button){ app-region:no-drag; }   /* .cq-gr et non ses liens : ceux qui dépassent, cachés, empêcheraient d'attraper la barre */
+html.pc.nv.nv.nv body #coque.cq .cq-tray{ margin-right:calc(var(--pc-bt) - 4px); padding-left:84px; }   /* un vrai vide avant la recherche : c'est là qu'on attrape la fenêtre, même avec beaucoup de groupes */
+/* sans la barre (ouverture, connexion, inscription), une bande vide la remplace : la page est dans son panneau, dessous, comme quand on est connecté */
+html.pc.nv.nv.nv body:not(.has-profile) .frame{ left:8px; right:8px; top:40px; bottom:8px; border:1px solid var(--n-trait); border-radius:14px; }
+html.pc body:not(.has-profile)::before, html.pc body.logged-out::before{ content:""; position:fixed; left:0; top:0; right:var(--pc-bt); height:40px; z-index:0; pointer-events:none; app-region:drag; }
+html.pc :is(a[href="#/app"],body[data-route="connexion"] .n-ret){ display:none; }   /* on est déjà dans l'appli, et la connexion est la première page */
+/* ce qui se ferme en haut à droite se décale sous les boutons de la fenêtre */
+html.pc #photo-view button{ top:52px; }
+html.pc .pc-maj{ flex:none; height:34px; margin-right:8px; padding:0 14px; border:0; border-radius:10px; background:#D4FF3F; color:#12140A; font:700 13.5px/1 var(--fb); cursor:pointer; } html.pc .pc-maj:hover{ filter:brightness(1.05); } html.pc .pc-maj:disabled{ opacity:.7; }
+
+/* ---- La connexion Google ---- */
+html.pc.nv .gbtn{ border-radius:0; overflow:visible; }
+html.pc .pc-gb{ width:100%; max-width:400px; height:46px; padding:0 18px; border:1px solid #C9CBD3; border-radius:23px; display:inline-flex; align-items:center; justify-content:center; gap:12px; background:#fff; color:#1F1F1F; font:600 15px/1 var(--fb); cursor:pointer; }
+html.pc .pc-gb svg{ width:19px; height:19px; } html.pc .pc-gb:hover{ background:#F6F7F9; } html.pc .pc-gb:disabled{ opacity:.65; cursor:default; }
+html.pc .pc-g{ width:100%; max-width:400px; padding:14px 18px; border-radius:16px; display:grid; gap:4px; justify-items:center; text-align:center; background:var(--n-b1); color:var(--n-tx); font:500 14.5px/1.45 var(--fb); } html.pc .pc-g b{ font-size:16px; } html.pc .pc-g span{ color:var(--n-mu); } html.pc .pc-g button{ margin-top:4px; min-height:32px; }
+
+/* ---- L'onglet Jeux ----
+   --u : un point du dessin. La page est dessinée pour 1424 × 812 ; pcMesure (appli.js) donne --px d'après la vraie taille. Les petits textes ne descendent jamais sous 12,5 points. */
+html.nv.nv.nv.nv.nv body[data-route="jeux"].has-profile .frame:has(.lj){ padding:0 !important; border:0; overflow:hidden; background:none; }
+html.pc body[data-route="jeux"] .frame > :is(.orbs,.foot,.install-foot,#ground){ display:none !important; }
+html.nv.nv.nv body[data-route="jeux"] #app:has(.lj){ position:static; width:auto; max-width:none; height:auto; margin:0; padding:0; }
+.lj{ --u:calc(var(--px,1) * 1px); position:absolute; inset:0; overflow:hidden; contain:paint; container-type:size; border-radius:14px; background:var(--bo); color:#fff; font-family:var(--fb); -webkit-user-select:none; user-select:none; animation:none !important; }
+.lj *{ box-sizing:border-box; } .lj :is(p,h1,h2){ margin:0; } .lj svg{ display:block; }
+html.nv.nv.nv[data-skin] body .lj :is(h1,h2){ color:#fff; font-family:var(--fd); font-weight:700; text-transform:none; text-shadow:none; background:none; -webkit-text-fill-color:currentColor; }
+.lj-fond, .lj-voile{ position:absolute; inset:0; overflow:hidden; border-radius:inherit; }
+.lj-voile{ background:linear-gradient(90deg,color-mix(in srgb,var(--bo) 84%,transparent),color-mix(in srgb,var(--bo) 56%,transparent) 36%,transparent 57%); }
+/* le décor couvre toute la page ; .lj-ic (l'icône d'un jeu sans décor à lui) se pose dans le soleil */
+.lj-sc{ position:absolute; left:50%; top:50%; width:max(100cqw,177.78cqh); aspect-ratio:16/9; transform:translate(-50%,-50%); } .lj-sc > img:first-child{ display:block; width:100%; height:100%; }
+.lj-sc > .lj-ic{ position:absolute; left:61.56%; top:41.33%; width:15%; aspect-ratio:1; object-fit:contain; transform:translate(-50%,-50%); } .lj-sc.vient{ animation:ljVient .38s ease both; } @keyframes ljVient{ from{ opacity:0; } }
+
+/* le nom du jeu et ses boutons */
+/* le nom s'arrête avant le milieu : à droite, il passerait sur le soleil, la lune ou le ballon du décor, et ne se lirait plus */
+.lj-txt{ position:absolute; left:calc(var(--u) * 52); top:calc(var(--u) * 62); width:calc(47cqw - var(--u) * 52); }
+.lj-s{ display:flex; align-items:center; gap:calc(var(--u) * 9); font:600 max(14px,calc(var(--u) * 17))/1.2 var(--fb); color:rgba(255,255,255,.92); } .lj-s i{ flex:none; width:calc(var(--u) * 10); height:calc(var(--u) * 10); border-radius:50%; background:#A8F03C; } .lj-s.part i{ background:#FFC93C; }
+html.nv.nv.nv.nv body .lj-txt h1{ margin:calc(var(--u) * 12) 0 0 calc(var(--u) * -4); font-size:calc(var(--u) * 112); line-height:1; letter-spacing:-.035em; white-space:nowrap; } html.nv.nv.nv.nv body .lj-txt h1.deux{ white-space:normal; max-width:14em; text-wrap:balance; line-height:1.04; }
+.lj-d{ margin-top:calc(var(--u) * 12) !important; max-width:36em; font:500 max(14px,calc(var(--u) * 18))/1.4 var(--fb); color:rgba(255,255,255,.88); }
+.lj-a{ display:flex; flex-wrap:wrap; gap:calc(var(--u) * 12); margin-top:calc(var(--u) * 28); }
+.lj-a > *{ height:max(48px,calc(var(--u) * 68)); border:0; border-radius:calc(var(--u) * 20); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .14s ease,filter .14s ease,background .14s ease; }
+.lj-play{ padding:0 calc(var(--u) * 34) 0 calc(var(--u) * 28); gap:calc(var(--u) * 12); background:#D4FF3F; color:#12140A; font:700 max(18px,calc(var(--u) * 25))/1 var(--fd); letter-spacing:-.01em; } .lj-play svg{ width:calc(var(--u) * 27); height:calc(var(--u) * 27); } .lj-play:hover{ filter:brightness(1.06); } .lj-play:active, .lj-b:active{ transform:scale(.97); }
+.lj-play.en{ background:rgba(168,240,60,.2); color:#D9FF8A; cursor:default; filter:none; } .lj-play[aria-busy]{ background:#fff; cursor:default; }
+.lj-tour{ width:calc(var(--u) * 22); height:calc(var(--u) * 22); border-radius:50%; border:3px solid rgba(18,20,10,.2); border-top-color:#12140A; animation:ljTour .8s linear infinite; } @keyframes ljTour{ to{ transform:rotate(1turn); } } html:is(.lite,.reduit) .lj-tour{ animation:none; }
+.lj-b{ padding:0 calc(var(--u) * 24); gap:calc(var(--u) * 10); background:color-mix(in srgb,var(--bo) 62%,rgba(255,255,255,.42)); color:#fff; font:700 max(15px,calc(var(--u) * 17.5))/1 var(--fb); } .lj-b:hover{ background:color-mix(in srgb,var(--bo) 50%,rgba(255,255,255,.52)); } .lj-b svg{ width:calc(var(--u) * 24); height:calc(var(--u) * 24); } .lj-a .lj-r{ width:max(48px,calc(var(--u) * 68)); padding:0; }
+.lj-sw{ position:relative; display:inline-flex; align-items:center; gap:calc(var(--u) * 12); margin-top:calc(var(--u) * 22); font:500 max(14px,calc(var(--u) * 15.5))/1.25 var(--fb); color:rgba(255,255,255,.92); cursor:pointer; } .lj-sw input{ position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
+.lj-sw i{ --k:max(1px,var(--u)); position:relative; flex:none; width:calc(var(--k) * 44); height:calc(var(--k) * 26); border-radius:calc(var(--k) * 13); background:rgba(255,255,255,.3); transition:background .16s ease; } .lj-sw i::after{ content:""; position:absolute; left:calc(var(--k) * 3); top:calc(var(--k) * 3); width:calc(var(--k) * 20); height:calc(var(--k) * 20); border-radius:50%; background:#fff; transition:transform .16s ease,background .16s ease; } .lj-sw input:checked + i{ background:#D4FF3F; } .lj-sw input:checked + i::after{ transform:translateX(calc(var(--k) * 18)); background:#12140A; }
+.lj-note{ max-width:34em; margin-top:calc(var(--u) * 22) !important; font:500 max(13.5px,calc(var(--u) * 15))/1.45 var(--fb); color:rgba(255,255,255,.84); } .lj-note a{ color:#fff; font-weight:700; }
+.lj :focus-visible{ outline:3px solid #fff; outline-offset:3px; } .lj-sw input:focus-visible + i{ outline:3px solid #fff; outline-offset:3px; }
+
+/* mes mates, à droite */
+.lj-m{ position:absolute; right:calc(var(--u) * 32); top:calc(var(--u) * 32); width:max(296px,calc(var(--u) * 372)); max-height:calc(100% - var(--u) * 378 - 12px); padding:max(14px,calc(var(--u) * 20)) max(12px,calc(var(--u) * 18)) max(12px,calc(var(--u) * 18)); border-radius:calc(var(--u) * 26); display:flex; flex-direction:column; background:var(--pa); }
+html.nv.nv.nv[data-skin] body .lj-m h2{ flex:none; padding:0 4px max(6px,calc(var(--u) * 10)); font-size:max(18px,calc(var(--u) * 22)); line-height:1.2; letter-spacing:-.02em; }
+.lj-ls{ flex:0 1 auto; min-height:0; overflow:hidden auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.3) transparent; } .lj-p{ padding:0 4px 4px; font:500 max(13.5px,calc(var(--u) * 15.5))/1.45 var(--fb); color:rgba(255,255,255,.78); }
+.lj-l{ display:flex; align-items:center; gap:max(10px,calc(var(--u) * 13)); padding:max(6px,calc(var(--u) * 9)) 4px; } .lj-l > div{ flex:1; min-width:0; } .lj-l b{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:700 max(14.5px,calc(var(--u) * 16.5))/1.3 var(--fb); } .lj-l small{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:500 max(12.5px,calc(var(--u) * 14))/1.35 var(--fb); color:rgba(255,255,255,.74); }
+.lj-m .lj-l button{ flex:none; height:max(34px,calc(var(--u) * 38)); padding:0 max(12px,calc(var(--u) * 15)); border:0; border-radius:12px; background:#fff; color:#141416; font:700 max(13px,calc(var(--u) * 14.5))/1 var(--fb); cursor:pointer; } .lj-m .lj-l button[data-lj="inviter"]{ background:rgba(255,255,255,.16); color:#fff; } .lj-m .lj-l button:hover{ background:#E9EAEE; } .lj-m .lj-l button[data-lj="inviter"]:hover{ background:rgba(255,255,255,.26); }
+.lj-ok{ flex:none; padding:0 12px; color:#A8F03C; font:700 13.5px/1 var(--fb); } .lj-ok svg{ width:20px; height:20px; }
+.lj-ph{ position:relative; flex:none; display:block; width:max(42px,calc(var(--u) * 50)); height:max(42px,calc(var(--u) * 50)); } .lj-ph > .av{ width:100% !important; height:100% !important; border-radius:30% !important; } .lj-ph > i{ position:absolute; right:-4px; bottom:-4px; width:max(15px,calc(var(--u) * 15)); height:max(15px,calc(var(--u) * 15)); border-radius:50%; background:#A8F03C; border:3px solid var(--pa); }
+.lj-ch{ flex:none; display:flex; align-items:center; justify-content:center; gap:10px; height:max(44px,calc(var(--u) * 50)); margin-top:max(8px,calc(var(--u) * 12)); border-radius:calc(var(--u) * 15); background:rgba(255,255,255,.13); color:#fff; font:700 max(14.5px,calc(var(--u) * 16))/1 var(--fb); text-decoration:none; } .lj-ch:hover{ background:rgba(255,255,255,.2); } .lj-ch svg{ width:max(22px,calc(var(--u) * 22)); height:max(22px,calc(var(--u) * 22)); }
+
+/* mes jeux, en bas : la carte choisie est plus grande, avec son cadre blanc */
+.lj-bas{ position:absolute; left:0; right:0; bottom:0; } .lj-rg{ display:flex; align-items:flex-end; gap:calc(var(--u) * 14); padding:calc(var(--u) * 12) calc(var(--u) * 32) calc(var(--u) * 26) calc(var(--u) * 52); overflow:auto hidden; scrollbar-width:none; scroll-padding:0 calc(var(--u) * 60); } .lj-rg::-webkit-scrollbar{ display:none; }
+.lj-c{ position:relative; flex:none; width:calc(var(--u) * 146); min-width:0; padding:0; border:0; border-radius:calc(var(--u) * 20); display:block; background:var(--pa); color:#fff; text-align:left; cursor:pointer; transition:width .2s cubic-bezier(.2,.8,.2,1),transform .16s ease; } .lj-c:hover{ transform:translateY(calc(var(--u) * -4)); } html:is(.lite,.reduit) .lj-c{ transition:none; }
+.lj-im{ position:relative; display:block; aspect-ratio:4/5; overflow:hidden; border-radius:calc(var(--u) * 20) calc(var(--u) * 20) 0 0; } .lj-im > img:first-child{ display:block; width:100%; height:100%; object-fit:cover; } .lj-im > .lj-ic{ position:absolute; left:50%; top:41.4%; width:44%; aspect-ratio:1; object-fit:contain; transform:translate(-50%,-50%); }
+.lj-n{ display:block; padding:calc(var(--u) * 10) calc(var(--u) * 9) calc(var(--u) * 12); } .lj-n b{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:700 max(12.5px,calc(var(--u) * 14))/1.25 var(--fb); letter-spacing:-.015em; } .lj-n small{ display:flex; align-items:center; gap:6px; margin-top:2px; font:500 max(12px,calc(var(--u) * 13))/1.3 var(--fb); color:rgba(255,255,255,.78); } .lj-n small i{ flex:none; width:max(8px,calc(var(--u) * 8)); height:max(8px,calc(var(--u) * 8)); border-radius:50%; background:#A8F03C; }
+.lj-c.ici{ width:calc(var(--u) * 196); margin:0 calc(var(--u) * 8); box-shadow:0 0 0 calc(var(--u) * 4) var(--bo),0 0 0 calc(var(--u) * 8) #fff; transform:none; } .lj-c.ici:focus-visible{ outline:none; box-shadow:0 0 0 calc(var(--u) * 4) var(--bo),0 0 0 calc(var(--u) * 8) #D4FF3F; } .lj-c.ici .lj-n b{ font-size:max(14px,calc(var(--u) * 18)); } .lj-c.ici .lj-n{ padding:calc(var(--u) * 11) calc(var(--u) * 15) calc(var(--u) * 14); }
+.lj-c.lj-plus{ height:calc(var(--u) * 194); display:grid; place-content:center; justify-items:center; gap:calc(var(--u) * 10); background:color-mix(in srgb,var(--bo) 82%,transparent); border:2px dashed rgba(255,255,255,.55); text-align:center; font:700 max(13px,calc(var(--u) * 14.5))/1.2 var(--fb); } .lj-plus svg{ width:calc(var(--u) * 30); height:calc(var(--u) * 30); }
+.lj-fl{ position:absolute; z-index:2; top:50%; width:max(44px,calc(var(--u) * 44)); height:max(44px,calc(var(--u) * 44)); padding:0; border:0; border-radius:50%; display:grid; place-items:center; background:#fff; color:#141416; box-shadow:0 0 0 4px var(--bo); cursor:pointer; } .lj-fl.g{ left:12px; } .lj-fl.g svg{ transform:scaleX(-1); } .lj-fl.d{ right:12px; } .lj-fl svg{ width:50%; height:50%; } .lj-fl[hidden]{ display:none; }
+.lj.vide .lj-bas{ display:none; }
+
+/* « Inviter » : la feuille de mes mates */
+.lj-dit{ margin:0 0 10px !important; color:var(--n-mu); font-size:14.5px; } .lj-inv{ --pa:var(--n-pan); display:grid; } .lj-inv .lj-l{ gap:12px; padding:7px 2px; } .lj-inv .lj-ph{ width:44px; height:44px; } .lj-inv .lj-l b{ font-size:15.5px; } .lj-inv .lj-l small{ font-size:13.5px; color:var(--n-mu); } .lj-inv .lj-ok{ color:var(--n-mu); }
+/* ---- L'écran d'appel : une grande case par mate, à la couleur de sa photo ---- */
+html.pc #call-ov{ padding-top:48px; }   /* la place des boutons de la fenêtre */
+html.pc #call-ov .co-who.multi{ max-width:1180px; } html.pc .co-grid{ grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:12px; }
+html.pc :is(.co-p,#call-ov .co-who:not(.multi)){ background:hsl(var(--c,240 6% 9%)); transition:background-color .25s; } html.pc #call-ov .co-who:not(.multi){ max-width:1180px; } html.pc #call-ov .co-who:not(.multi) .co-state{ color:rgba(255,255,255,.88); }
+html.pc #call-ov :is(.co-p,.co-who) > .av{ width:clamp(96px,19vh,176px) !important; height:clamp(96px,19vh,176px) !important; font-size:clamp(34px,6.4vh,60px) !important; border-radius:26% !important; } html.pc .co-p{ gap:16px; border-radius:24px; } html.pc .co-p span{ font-size:20px; } html.pc .co-p small{ margin-top:-8px; font-size:14px; }

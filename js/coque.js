@@ -35,7 +35,7 @@ const cqPlusPc = () => `<button class="cq-t cq-plus-pc" type="button" data-cq-pl
 const railGroupsRefresh = () => { const el=document.getElementById('sr-groups'); if(el){ const y=el.scrollTop, x=el.scrollLeft; el.innerHTML=railGroups(); el.scrollTop=y; el.scrollLeft=x; } railPlusSync(); };
 function railPlusSync(){ const n=cqInv(); document.querySelectorAll('[data-cq-plus]').forEach(b=>{ let i=b.querySelector('.cq-inv'); if(!n){ if(i) i.remove(); return; } if(!i){ i=document.createElement('span'); i.className='cq-inv'; b.appendChild(i); } i.textContent=n>9?'9+':n; i.setAttribute('aria-label',n>1?`${n} invitations`:'1 invitation'); }); }
 function renderNav(active){
-  const on=NAV_PARENT[active]!=null?NAV_PARENT[active]:active, cur=r=>r===on?' aria-current="page"':'', ic={accueil:LOGO,messages:NI.msg,matchs:NI.mate}, me=S.me?publicMe():null;
+  const on=NAV_PARENT[active]!=null?NAV_PARENT[active]:active, cur=r=>r===on?' aria-current="page"':'', ic={accueil:LOGO,messages:NI.msg,matchs:NI.mate,jeux:NI.jeux}, me=S.me?publicMe():null;
   const el=document.getElementById('coque'), old=document.getElementById('sr-groups'), oy=old?old.scrollTop:0, ox=old?old.scrollLeft:0;
   if(el) el.innerHTML=`<div class="cq-main">${NAV.map(([r,l])=>`<a class="cq-t" href="#/${r}" data-nav="${r}" title="${l}" aria-label="${l}"${cur(r)}><i class="cq-lu" aria-hidden="true"></i><i class="cq-ic">${ic[r]}</i><span>${l}</span></a>`).join('')}<i class="cq-sep" aria-hidden="true"></i></div>
     <div class="cq-gr" id="sr-groups" role="group" aria-label="Mes groupes">${railGroups()}</div>

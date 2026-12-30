@@ -15,7 +15,9 @@ async function entre(o, hash, connecte = true) { const r = await launch(o), sd =
   await r.page.evaluate(() => { const d = document.getElementById('dlg'); if (d && d.open) d.close(); document.getElementById('toast').classList.remove('show'); }); return r; }
 const ouvert = async page => { await page.waitForFunction(() => !document.documentElement.classList.contains('splash-on'), null, { timeout: 15000 }); await page.waitForTimeout(500); };   // l'écran d'ouverture est parti
 const ici = page => page.evaluate(() => location.hash || '#/accueil');
-const attend = async (page, h) => { const bon = await page.waitForFunction(h => (location.hash || '#/accueil') === h, h, { timeout: 2500 }).then(() => true, () => false); await page.waitForTimeout(260); return bon; };
+// v92 — l'adresse change un instant avant la page : sur un ordinateur chargé, l'appui suivant partait là où était la flèche de la page d'avant
+const dessinee = page => page.waitForFunction(() => typeof NAVX === 'undefined' || NAVX.prev === (location.hash || '#/accueil'), null, { timeout: 2500 }).catch(() => {});
+const attend = async (page, h) => { const bon = await page.waitForFunction(h => (location.hash || '#/accueil') === h, h, { timeout: 2500 }).then(() => true, () => false); await dessinee(page); await page.waitForTimeout(260); return bon; };
 // un vrai appui sur l'élément visible
 const toucher = async (page, sel) => { const p = await page.evaluate(s => { const e = [...document.querySelectorAll(s)].find(e => e.getClientRects().length && !e.closest('[inert]')); if (!e) return null; e.scrollIntoView({ block: 'center', inline: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel); if (!p) throw new Error('absent : ' + sel); await page.waitForTimeout(80); await page.touchscreen.tap(p[0], p[1]); };
 // la flèche, si on la voit et si rien ne la couvre ; et la colonne (accueil, messages, matchs, groupes), qui est une sortie aussi
@@ -23,7 +25,7 @@ const sortie = page => page.evaluate(() => { const vue = e => { const r = e.getB
   const f = [...document.querySelectorAll('#app .n-ret, #app [data-back]')].find(vue), c = document.getElementById('coque'), r = f && f.getBoundingClientRect(); if (!c) return { fleche: null, colonne: false };   // sorti de Coopô
   return { fleche: r ? [r.left + r.width / 2, r.top + r.height / 2] : null, colonne: !document.body.classList.contains('cq-plein') && c.getBoundingClientRect().width > 0 }; });
 // on appuie sur la flèche jusqu'à ressortir ; rend les pages traversées
-const ressort = async (page, max = 9) => { const T = []; for (let k = 0; k < max; k++) { const s = await sortie(page); if (!s.fleche) { if (!s.colonne) T.push('COINCÉ'); break; } if (s.colonne) break; const h = await ici(page); await page.touchscreen.tap(s.fleche[0], s.fleche[1]); await page.waitForFunction(h => (location.hash || '#/accueil') !== h, h, { timeout: 2500 }).catch(() => {}); await page.waitForTimeout(330); T.push(await ici(page)); if (T.at(-1) === h) { T.push('RIEN NE BOUGE'); break; } } return T; };
+const ressort = async (page, max = 9) => { const T = []; for (let k = 0; k < max; k++) { const s = await sortie(page); if (!s.fleche) { if (!s.colonne) T.push('COINCÉ'); break; } if (s.colonne) break; const h = await ici(page); await page.touchscreen.tap(s.fleche[0], s.fleche[1]); await page.waitForFunction(h => (location.hash || '#/accueil') !== h, h, { timeout: 2500 }).catch(() => {}); await dessinee(page); await page.waitForTimeout(330); T.push(await ici(page)); if (T.at(-1) === h) { T.push('RIEN NE BOUGE'); break; } } return T; };
 const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const ESSAIS = [

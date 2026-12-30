@@ -32,5 +32,12 @@ ok('icônes du logo à 30° disponibles et de la taille annoncée', icones.every
 }));
 ok('nouvelle icône sur iOS et dans le cache', html.includes('href="icons/v4/apple-touch-icon.png"') && sw.includes('./icons/v4/'));
 ok('même logo dans le menu et le fichier SVG', Buffer.from(html.match(/var LOGO_MASK='data:image\/svg\+xml;base64,([^']+)'/)[1],'base64').toString().trim() === fs.readFileSync(path.join(REPO,'icons/v4/logo.svg'),'utf8').trim());
+// v92 — l'appli Windows : ses deux fichiers suivent la version, un navigateur ne les demande pas, et chaque jeu a son décor
+const lj = fs.readFileSync(path.join(REPO, 'pc', 'appli.js'), 'utf8'), chargeur = html.match(/if\(window\.COOPO_PC\)document\.write\('<link rel="stylesheet" href="pc\/appli\.css\?v=(\d+)"><script src="pc\/appli\.js\?v=(\d+)"><\\\/script>'\);<\/script>\s*<script src="js\/demarrage\.js/);
+ok('l\'appli Windows charge ses fichiers juste avant demarrage.js, avec la même version', !!chargeur && +chargeur[1] === V && +chargeur[2] === V, chargeur && chargeur.slice(1));
+ok('ses fichiers ne sont demandés nulle part ailleurs', (html.match(/pc\/appli\./g) || []).length === 3 && !/pc\/appli/.test(sw.match(/const SHELL = .*/)[0]), (html.match(/pc\/appli\./g) || []).length);
+const tons = Object.fromEntries([...lj.slice(lj.indexOf('const PC_TONS'), lj.indexOf('const PC_DV')).matchAll(/(\w+):\['(#\w{6})','(#\w{6})','([\d,]+)'\]/g)].map(m => [m[1], [m[2], m[3], m[4].replace(/,/g, ' ')]]));
+const { JEUX } = require(path.join(REPO, 'atelier', 'appli-pc', 'decors', 'scenes.js')), dessins = fs.readdirSync(path.join(REPO, 'pc', 'jeux')).sort();
+ok('chaque jeu a son décor, avec les couleurs de l\'atelier', JSON.stringify(dessins) === JSON.stringify(Object.keys(JEUX).map(k => k + '.svg').sort()) && Object.entries(JEUX).every(([k, d]) => tons[k] && JSON.stringify(tons[k]) === JSON.stringify([d[2], d[3], d[4]])), Object.keys(JEUX).filter(k => !tons[k] || JSON.stringify(tons[k]) !== JSON.stringify([JEUX[k][2], JEUX[k][3], JEUX[k][4]])));
 console.log(out.join('\n'));
 const ko = out.filter(l => l.startsWith('ÉCHEC')).length; console.log(ko ? ko + ' échec(s)' : 'tout est bon');

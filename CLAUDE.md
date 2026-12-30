@@ -33,6 +33,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 - **Paiements** : serveur sur Vercel (projet `coopo-paiement`, dépôt privé `tidianeirl-source/coopo-paiement`), prestataire SasPay. Ce sont de **vrais paiements**. Les prix et les articles en vente sont dans `lib/catalogue.js` ; le site les reçoit de ce serveur. Avant d'y toucher : `node tests/commandes.js` (fausse base, aucun vrai paiement, aucun e-mail).
 - **E-mails** : une adresse Gmail pour Coopô, créée par Aki (500 par jour). Son adresse et son code ne sont que dans Vercel (`GMAIL_ADRESSE`, `GMAIL_CODE`) : ne les écrire nulle part, et ne jamais envoyer d'e-mail soi-même. Voir la version 88.
 - **Appels** : relais Cloudflare.
+- **Appli pour PC** : un installateur pour Windows et sa page, `pc/` (version 92). Dedans, c'est le site en ligne : un changement du site arrive tout seul dans l'appli. Mode d'emploi : `atelier/appli-pc/LISEZ-MOI.md`.
 - **Âges** : 13 ans minimum. Adultes et 13-17 ans se voient et se parlent, appels vocaux compris. Il n'y a plus d'appel vidéo sur Coopô, pour personne (choix d'Aki, 28 décembre 2026).
 - **Thèmes par défaut** (Coopô clair et Sombre) : couleurs unies, sans décor dessiné ; le clair est en noir et blanc. Aki n'aime pas le violet.
 - Le rôle de chaque fichier et l'ordre de chargement du code sont dans `README.md`.
@@ -42,7 +43,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 1. Pars de `main` à jour (`git pull`), puis crée une branche. Claude et GPT travaillent parfois en même temps : fais ton changement dans un dossier à part (`git worktree add`), jamais dans celui d'Aki, et refais `git fetch` juste avant de fusionner. Si `main` a avancé entre-temps, garde ce que l'autre a fait et prends le numéro de version suivant.
 2. **Avant de changer quoi que ce soit**, lance les vérifications sur `main` : `node tests/tout.js avant`.
 3. Fais le changement, et seulement lui.
-4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` et de chaque `<link rel="preload">` dans `index.html`. Il est à **91** : la prochaine mise en ligne sera 92. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
+4. **Change le numéro de version** aux deux endroits : `const V` dans `sw.js` et le `?v=` de chaque `<script src="js/…">` et de chaque `<link rel="preload">` dans `index.html`. Il est à **92** : la prochaine mise en ligne sera 93. Sans ça, les joueurs gardent l'ancien code en cache. `tests/coherence.js` vérifie que les deux sont pareils.
 5. Relance `node tests/tout.js apres`, puis `node tests/comparer.js avant apres`. Tout doit être « même », sauf ce que tu as voulu changer. Si une ancienne vérification n'a plus de sens, adapte-la et dis pourquoi dans la PR.
 6. Regarde le résultat pour de vrai, avec des captures : téléphone (360 px de large) et ordinateur (1280 px), dans les thèmes Coopô et Sombre.
 7. Ouvre la PR en français (ce qui change, comment c'est vérifié), fusionne-la, puis vérifie que GitHub Pages a bien publié et que le site en ligne sert la nouvelle version.
@@ -50,7 +51,7 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 
 ## Les vérifications (dossier `tests/`)
 
-- 68 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
+- 70 vérifications automatiques, dans un navigateur sans fenêtre (Playwright). Elles utilisent un faux Firebase (`tests/fbmock.js`) : **aucune ne touche la vraie base**.
 - Il faut Node.js et Playwright : `npm install playwright` puis `npx playwright install chromium` (une seule fois).
 - Le mode d'emploi est dans `tests/README.md`.
 
@@ -102,8 +103,19 @@ Claude Code lit ce fichier tout seul au début de chaque conversation. Codex le 
 - Les feuilles « Dépenses » et « Sites utilisés » de l'ancien tableau n'ont jamais été retrouvées : ne rien inventer.
 - Si tu ne peux pas ouvrir le carnet d'ici, dis-le à Aki et donne-lui, à la fin, les lignes à ajouter.
 
-## Où on en est (29 décembre 2026)
+## Où on en est (30 décembre 2026)
 
+- **Version 92 (30 décembre) : l'appli Coopô pour Windows, et la page pour la télécharger** (Aki : « il est tant de passer au launcher sur pc », « jimagine quon devrai faire un site ou les gens devront le telecharger comme root et discord », puis « C'est que je voulais dire pas launcher c'est installer »). Dire « installateur » ou « appli PC », jamais « launcher ».
+  - **Ce qu'Aki a choisi** : la petite fenêtre « Le clin d'œil » ; l'onglet Jeux, et l'appli qui s'ouvre sur l'accueil ; la page « Vert vif » ; pas d'entreprise déclarée, donc un fichier sans signature (Windows prévient, et la page montre quoi faire).
+  - **L'appli** : un fichier de 1,3 Mo, fabriqué dans `atelier/appli-pc/`. Un nouveau fichier ne sert que si `source/`, `mots/` ou `icone/` y changent. Son mode d'emploi dit comment le fabriquer, l'essayer et le publier.
+  - **Ce que le site montre en plus dedans** : `pc/appli.js` et `pc/appli.css`, demandés seulement par l'appli (`window.COOPO_PC`). L'onglet Jeux (`#/jeux`), « Coopô sur ce PC » dans les réglages, les notifications de Windows. La connexion Google et le paiement se font dans le navigateur du joueur.
+  - **« Joue à… » pendant un vrai jeu** : l'appli écrit `dispo` dans le profil avec `pc:true`, pour 30 minutes renouvelées. Seuls les mates le voient (`enJeu` dans `js/boutique.js`), et le joueur peut le couper. `dispoActive` ne compte pas ces lignes : un joueur en jeu n'est pas « dispo ». Aucune règle Firebase n'a changé.
+  - **La page** : on change `atelier/appli-pc/page/page.html`, puis `node faire.js` ; jamais `pc/index.html`. Le site y mène seulement sur un PC Windows (`surWindows` dans `js/appareil.js`) : écran des visiteurs, « À la une » jusqu'au 28 février 2027, réglages, bas de page.
+  - **La version à télécharger** : `pc/version.json` (adresse, taille, empreinte). Les applis installées le lisent pour se mettre à jour : ne jamais effacer la publication GitHub (`pc-…`) dont il donne l'adresse.
+  - **Un défaut réparé** : pendant un appel, la photo d'un mate qu'on fait sonner était dans un rond noir depuis la version 68. Deux styles portaient le même nom, `ring` ; celui des appels s'appelle maintenant `sonne`.
+  - **Les e-mails de Firebase en français** (oui d'Aki) : ceux qui confirment une adresse ou changent un mot de passe partaient en anglais. C'est `languageCode='fr'`, dans `initAuth` (`js/connexion.js`). Le nom public du projet, dans Firebase, est « Coopô » depuis le même jour : on le lit dans ces e-mails et dans la fenêtre de Google.
+  - **Google dans l'appli** : seulement par `http://localhost:5000` ou `http://localhost` ; ailleurs, Google refuse le compte (`origin_mismatch`). Voir `atelier/appli-pc/LISEZ-MOI.md`.
+  - Vérifications : `tests/appli.js` et `tests/page-pc.js` (nouvelles), `tests/reglages.js` pour les e-mails.
 - **Version 90 (29 décembre) : six thèmes refaits** (Aki : « maintenant on va ameliorer tout les themes de lapplis fait moi une amelioration de chacun deux avant de faire la travaille »). Chaque thème a d'abord été montré en image. Aki a pris Samouraï, Esthétique, Coopô et Sombre, puis Lo-fi et Lotus après une retouche. **Soft garde son dessin d'avant** (« Garder l'ancien ») : ne pas le refaire sans une nouvelle demande.
   - **Ce qu'Aki aime** : des formes nettes et des couleurs à plat, comme Samouraï. Ce qui brille, ce qui est flou, des fleurs toutes pareilles : « ça fait trop IA ».
   - **Samouraï, Lo-fi, Esthétique et Lotus** ont un paysage en images (`themes/`) : derrière la colonne et l'accueil, en haut et en bas des pages, au dos des cartes. L'atelier et son mode d'emploi : `atelier/themes/LISEZ-MOI.md`. Les styles se changent dans `atelier/themes/paysages.css`, puis `node poser.js` ; jamais dans le bloc `coopo-paysages` d'`index.html`. Un dessin qui change : changer son `?v=` (`sw.js` garde ces images d'une version à l'autre), puis refaire sa vignette de boutique et son image de ticket.

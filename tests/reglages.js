@@ -98,6 +98,7 @@ const RUB = ['profil', 'confidentialite', 'bloques', 'compte', 'apparence', 'not
     ok(`${dev} : mode léger → s'active et se désactive`, lite && !(await ev(() => liteOn())));
     await nav(page, 'parametres/compte', 700); await page.click('#set-pw'); await page.waitForTimeout(300);
     ok(`${dev} : « Changer le mot de passe » → une fenêtre explique qu'un lien est envoyé par e-mail`, await ev(() => { const d = document.getElementById('dlg'); return d.open && /lien/.test(d.textContent) && !!d.querySelector('#pw-go'); }));
+    ok(`${dev} : ce lien, comme l'e-mail qui confirme une adresse, part en français`, await ev(() => firebase.auth().languageCode) === 'fr', await ev(() => firebase.auth().languageCode));
     await closeDlg();
     // v72 : la croix ramène à la page d'avant les réglages (ici, le profil) ; avant, elle ouvrait toujours le profil. Les autres cas sont dans tests/retour.js.
     if (!tel) { await nav(page, 'profil', 500); await nav(page, 'parametres', 500); await nav(page, 'parametres/aide', 600); await ev(() => document.querySelector('.set-x').click()); await page.waitForTimeout(700);

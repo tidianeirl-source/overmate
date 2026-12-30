@@ -1,0 +1,7 @@
+/* Les titres de la petite fenêtre, dans la police de Coopô (Outfit) : node faire.js → une image par titre, quatre fois plus grande que nature.
+   La liste est dans source/Petite.cs (TITRES). La police vient de Google Fonts, comme sur le site : il faut internet. */
+const fs=require('fs'),path=require('path'),{chromium}=require(path.join(__dirname,'../../../tests/node_modules/playwright'));
+const src=fs.readFileSync(path.join(__dirname,'../source/Petite.cs'),'utf8'), L=[...src.slice(src.indexOf('TITRES=')).split('\n')[0].matchAll(/\{"(\w+)","([^"]+)"\}/g)].map(m=>[m[1],m[2]]);
+(async()=>{ const b=await chromium.launch(), p=await b.newPage({viewport:{width:600,height:900},deviceScaleFactor:4}); await p.setContent('<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&display=block" rel="stylesheet"><style>*{margin:0}html,body{background:transparent}div{width:max-content;height:34px;padding:0 2px;font:700 23px/32px Outfit;letter-spacing:-.015em;color:#fff;white-space:nowrap}</style>'+L.map(([c,t])=>`<div id="${c}">${t}</div>`).join(''));
+  await p.waitForFunction(()=>document.fonts.check('700 23px Outfit')); if(!await p.evaluate(()=>[...document.fonts].some(f=>/Outfit/.test(f.family)&&f.status==='loaded'))) throw Error('la police Outfit n\'est pas arrivée');
+  for(const [c,t] of L){ const e=p.locator('#'+c); await e.screenshot({path:path.join(__dirname,c+'.png'),omitBackground:true}); const r=await e.boundingBox(); console.log(c.padEnd(9),t.padEnd(24),Math.round(r.width)+' × '+Math.round(r.height)); } await b.close(); })();

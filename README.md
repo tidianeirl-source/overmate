@@ -42,6 +42,8 @@ En ligne : https://tidianeirl-source.github.io/overmate/ (GitHub Pages). Les com
 | `atelier/themes/` | L'atelier qui dessine les images de `themes/`, et les styles des paysages (`paysages.css`, posés dans `index.html` par `poser.js`). |
 | `emails/` | Les images du ticket envoyé par e-mail après un achat (`emails/v1/`). **Ne jamais les renommer ni les effacer** : les tickets déjà reçus vont les chercher là. |
 | `atelier/emails/` | L'atelier qui fabrique les images de `emails/`. |
+| `pc/` | L'appli Coopô pour Windows, côté site. `index.html` et `page.js` : la page où on la télécharge (fabriquée par l'atelier, ne pas la changer à la main). `appli.js` et `appli.css` : ce que l'appli montre en plus (l'onglet Jeux, les notifications de Windows), jamais chargés par un navigateur. `version.json` : la version à télécharger. |
+| `atelier/appli-pc/` | L'atelier de l'appli Windows : son code (C#), l'installateur, la page de téléchargement et leurs dessins. Mode d'emploi : `atelier/appli-pc/LISEZ-MOI.md`. |
 | `atelier/plaques/` | Outils (Python) qui fabriquent les styles des plaques dans `index.html`. |
 | `atelier/plaques-images/` | L'atelier qui dessine les images de `plaques/` (petites scènes en 3D). |
 
@@ -53,7 +55,7 @@ Les fichiers de `js/` sont des scripts classiques, pas des modules : `index.html
 
 Changer le numéro de version au même endroit dans les deux fichiers :
 
-- `sw.js` : `const V = 91;`
-- `index.html` : le `?v=91` de chaque balise `<script src="js/…">`, et des `<link rel="preload">` qui préparent ces mêmes fichiers
+- `sw.js` : `const V = 92;`
+- `index.html` : le `?v=92` de chaque balise `<script src="js/…">`, et des `<link rel="preload">` qui préparent ces mêmes fichiers
 
 Ainsi, la page et son code vont toujours ensemble : jamais une page neuve avec un vieux fichier gardé en cache.

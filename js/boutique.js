@@ -167,7 +167,7 @@ function buy(item){ const inf=itemInfo(item); if(!inf) return;
       if(!(DB.live&&DB.fns)){ err.textContent='Le serveur de paiement n\'est pas prêt. Réessaie dans un instant.'; return; }
       b.disabled=true; b.textContent='Redirection…'; err.textContent='';
       try{ const r=await DB.fns.httpsCallable('createPayment')({item,currency:cur,price:itemInfo(item,cur).price,parentConsent:!!(pc&&pc.checked),...(tk&&tk.checked?{ticket:true}:{})}); const u=String((r.data&&r.data.url)||'');
-        if(u.startsWith('#/')){ d.close(); location.hash=u; } else if(/^https:\/\//.test(u)) location.href=u; else throw new Error('Le paiement n\'a pas pu démarrer.'); }
+        if(u.startsWith('#/')){ d.close(); location.hash=u; } else if(/^https:\/\//.test(u)){ if(window.COOPO_PC) pcPaie(u,r.data.tx); else location.href=u; } else throw new Error('Le paiement n\'a pas pu démarrer.'); }
       catch(e){ err.textContent=(e&&e.message)||'Le paiement n\'a pas pu démarrer.'; b.disabled=false; b.textContent='Payer'; } }; }); }
 
 /* ---- La page Boutique ---- */
@@ -284,11 +284,15 @@ const SEND_SVG='<svg class="send-ico" viewBox="0 0 24 24" fill="none" stroke="cu
 const PALETTE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
 /* ================= Dispo maintenant ================= */
 const DISPO_DUR=[['1',"1 heure"],['2',"2 heures"],['3',"3 heures"],['5',"Toute la soirée"]];
-const dispoActive = p => !!(p && p.dispo && p.dispo.until > Date.now());
+const dispoActive = p => !!(p && p.dispo && !p.dispo.pc && p.dispo.until > Date.now());
+// v92 — « En jeu » : l'appli Windows (pc/appli.js) l'écrit au même endroit que « Je suis dispo », avec la marque pc, pendant que le jeu tourne. Mes mates seulement le voient, et seulement tant que je suis en ligne.
+const enJeu = p => { const d=p&&p.dispo; return d&&d.pc&&d.until>Date.now()&&(p.id==='me'||!p.id||(isMate(p.id)&&isOnline(p)))?String(d.game||''):''; };
 // v27 — statut « Joue à… », façon Discord : il suit « Je suis dispo » (le jeu choisi, tant que la dispo dure). Rien de nouveau n'est enregistré.
 const PLAY_SVG='<svg class="play-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 4 4v1.5a3.5 3.5 0 0 1-6.3 2.1L14 15h-4l-.7.6A3.5 3.5 0 0 1 3 13.5V12a4 4 0 0 1 4-4z"/><path d="M7.5 11v3M6 12.5h3M16 12h.01M18 13.5h.01"/></svg>';
-const playGame = p => dispoActive(p) ? String(p.dispo.game||'') : '';
-const playLine = p => { const g=playGame(p); return g?`<span class="play-st" title="Dispo pour ${esc(g)} jusqu'à ${fmtUntil(p.dispo.until)}">${PLAY_SVG}<span>Joue à ${esc(g)}</span></span>`:''; };
+const playGame = p => dispoActive(p) ? String(p.dispo.game||'') : enJeu(p);
+const pcDuree = t => { const m=Math.max(1,Math.round((Date.now()-(+t||Date.now()))/60000)), h=Math.floor(m/60); return `depuis ${m<60?`${m} minute${m>1?'s':''}`:`${h} heure${h>1?'s':''}`}`; };
+const playSous = p => dispoActive(p) ? `dispo jusqu'à ${fmtUntil(p.dispo.until)}` : enJeu(p) ? pcDuree(p.dispo.since) : '';
+const playLine = p => { const g=playGame(p); return g?`<span class="play-st" title="${dispoActive(p)?`Dispo pour ${esc(g)} jusqu'à ${fmtUntil(p.dispo.until)}`:`Joue à ${esc(g)} ${playSous(p)}`}">${PLAY_SVG}<span>Joue à ${esc(g)}</span></span>`:''; };
 const playMark = p => { const g=playGame(p); return g?`<span class="play-mk" title="Joue à ${esc(g)}">${PLAY_SVG}<span class="sr-only">joue à ${esc(g)}</span></span>`:''; };
 const dispoList = () => visible().filter(dispoActive).sort((a,b)=>{ const sa=S.me&&S.me.games.includes(a.dispo.game)?1:0, sb=S.me&&S.me.games.includes(b.dispo.game)?1:0; if(sa!==sb) return sb-sa; return (S.me?compat(S.me,b).pct-compat(S.me,a).pct:0); });
 const fmtUntil = ts => new Date(ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});

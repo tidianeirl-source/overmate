@@ -2493,7 +2493,7 @@ html.lite .stk-msg.anim{ animation:none; }
 .co-grid{ display:flex; flex-wrap:wrap; justify-content:center; gap:18px 20px; max-width:440px; margin:0 auto; }
 .co-p{ display:flex; flex-direction:column; align-items:center; gap:6px; width:112px; min-width:0; font-size:14px; font-weight:700; line-height:1.25; }
 .co-p span{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .co-p small{ font-weight:500; font-size:12px; opacity:.85; }
-.co-p.ring .avatar,.co-p.ring .av{ opacity:.5; }
+.co-p.sonne .avatar,.co-p.sonne .av{ opacity:.5; }   /* v92 — « sonne », et plus « ring » : ce nom est celui du cercle de compatibilité, qui posait son rond noir dans la case */
 .co-pick{ position:absolute; left:0; right:0; bottom:0; z-index:5; max-height:74%; display:flex; flex-direction:column; gap:8px; background:#1B1733; color:#fff; border-radius:12px 12px 0 0; padding:16px 14px max(14px,env(safe-area-inset-bottom)); text-align:left; box-shadow:0 -10px 40px rgba(0,0,0,.5); animation:coPick .22s cubic-bezier(.23,1,.32,1); }
 @keyframes coPick{ from{ transform:translateY(24px); opacity:0; } }
 .co-pick-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; } .co-pick h3{ margin:0; font-size:18px; color:#fff; }
@@ -3612,6 +3612,7 @@ html.nv.nv body .wl-hero{ display:flex; flex-direction:column; align-items:cente
 html.nv.nv[data-skin] body .wl-hero h1{ max-width:11ch; margin:30px 0 14px; font-size:clamp(38px,11vw,72px); line-height:1.02; letter-spacing:-.03em; color:var(--n-tx); } html.nv .wl-hero h1 span{ display:block; color:var(--n-mu); }
 html.nv.nv[data-skin] body .wl-hero p{ max-width:34ch; margin:0; font-size:17px; line-height:1.5; color:var(--n-mu) !important; text-shadow:none; } html.nv.nv body .wl-cta{ width:min(100%,360px); flex-direction:column; flex-wrap:nowrap; gap:10px; margin:34px 0 0; } html.nv .wl-cta .n-pil{ min-height:54px; font-size:17px; }
 html.nv.nv body .wl-hero .wl-kicker{ margin-top:18px; padding:0; border:0 !important; background:none !important; color:var(--n-mu) !important; font:500 13.5px/1.4 var(--fb); }
+html.nv .wl-pc{ display:inline-flex; align-items:center; gap:10px; min-height:44px; margin-top:16px; padding:0 14px; border-radius:var(--n-pil); font:600 15.500px/1.3 var(--fb); color:var(--n-tx); } html.nv .wl-pc svg{ width:22px; height:22px; flex:none; } @media (hover:hover){ html.nv .wl-pc:hover{ text-decoration:underline; text-underline-offset:.3em; } }
 html.nv .wl-demo{ display:grid; gap:10px; margin-bottom:12px; } html.nv.nv body .wl-card{ padding:12px 14px; border:0; border-radius:18px; background:var(--n-b1); } html.nv .wl-card b{ font:600 16px/1.3 var(--fb); } html.nv .wl-card > div > span{ color:var(--n-mu); font-size:14px; } html.nv .wl-card .ring span{ font:600 14px/1 var(--fb); color:var(--n-tx); }
 html.nv .wl-feats{ display:grid; gap:10px; margin-bottom:12px; } html.nv.nv body .wl-feats div{ gap:6px; padding:20px; border:0; border-radius:22px; background:var(--n-b1); } html.nv .wl-feats i{ width:44px; height:44px; margin-bottom:26px; border-radius:14px; display:grid; place-items:center; background:var(--n-b2); --trou:var(--n-b2); } html.nv .wl-feats i svg{ width:24px; height:24px; } html.nv .wl-feats b{ font:700 19px/1.25 var(--fd); } html.nv .wl-feats span{ font-size:15px; line-height:1.45; color:var(--n-mu); } html.nv.nv body .wl-feats div:nth-child(2){ background:#D4FF3F; color:#12140A; } html.nv .wl-feats div:nth-child(2) i{ background:rgba(18,20,10,.12); } html.nv .wl-feats div:nth-child(2) span{ color:#33391A; }
 html.nv.nv[data-skin] body .wl-cap, html.nv.nv[data-skin] body :is(.wl-legal,.wl-legal a){ color:var(--n-mu) !important; text-shadow:none; font-size:13px; } html.nv .wl-legal{ padding-block:14px; }
@@ -3691,6 +3692,7 @@ html.nv #call-ov.audio:not(.live) .co-who > .av{ animation:nAppel 1.8s ease-out 
 html.nv #call-ov .co-btns{ gap:4px 8px; padding:12px 14px 10px; border-radius:26px; background:#1C1C20; }
 html.nv .co-b{ min-width:70px; font:600 12px/1.2 var(--fb); color:#D6D6DB; } html.nv .co-b i{ width:54px; height:54px; background:#2C2C31; color:#fff; transition:background .16s ease,transform .16s var(--n-doux); } html.nv .co-b:active i{ transform:scale(.94); } html.nv .co-b.off i{ background:#F4F4F5; color:#111113; } html.nv .co-b.end i{ background:#E5484D; } html.nv .co-b.yes i{ background:#2FA65F; }
 html.nv #call-ov .co-who.multi{ justify-content:space-between; padding:14px 14px 18px; background:none; } html.nv .co-grid{ flex:1 1 0; min-height:0; width:100%; max-width:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } html.nv .co-grid > :only-child{ grid-column:1/-1; } html.nv .co-p{ width:auto; justify-content:center; gap:10px; border-radius:22px; background:#17171A; font:600 15px/1.25 var(--fb); }
+@media (max-height:440px) and (min-width:560px){ html.nv .co-grid{ grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); } html.nv .co-p{ gap:5px; } html.nv .co-p > :is(.av,.avatar){ width:52px !important; height:52px !important; font-size:19px !important; } }   /* téléphone couché : une seule rangée */
 html.nv .co-pick{ background:#17171A; border-radius:22px 22px 0 0; } @media (min-width:700px){ html.nv .co-pick{ border-radius:22px; } } html.nv .co-pick-row{ border-radius:12px; }
 html.nv body .dob-f select:not(#_){ padding:24px 28px 8px 14px; min-height:60px; }
 html.nv dialog > .n-lignes{ margin-top:14px; }
@@ -4177,14 +4179,14 @@ html.nv[data-skin="lofi"] .n-h :is(h1,h2){ line-height:1.35; margin:-.1em 0; } h
 <body>
 <!-- v75 — Avec la balise de sécurité de la page (Content-Security-Policy, en haut), Chrome ne regarde pas la suite d'avance : il demandait les fichiers du code un par un, chacun attendant le précédent.
      Annoncés ici, ils partent tous ensemble : sur une connexion mobile lente, le site est prêt en 3 s au lieu de 8,5. Mêmes fichiers, même ordre, même ?v= que les <script> plus bas (tests/coherence.js). -->
-<link rel="preload" as="script" href="js/ouverture.js?v=91"><link rel="preload" as="script" href="js/base.js?v=91"><link rel="preload" as="script" href="js/navigation.js?v=91"><link rel="preload" as="script" href="js/coque.js?v=91"><link rel="preload" as="script" href="js/bannieres.js?v=91"><link rel="preload" as="script" href="js/pages.js?v=91"><link rel="preload" as="script" href="js/fiche.js?v=91"><link rel="preload" as="script" href="js/accueil.js?v=91"><link rel="preload" as="script" href="js/themes.js?v=91"><link rel="preload" as="script" href="js/boutique.js?v=91"><link rel="preload" as="script" href="js/appareil.js?v=91"><link rel="preload" as="script" href="js/apparence.js?v=91"><link rel="preload" as="script" href="js/connexion.js?v=91"><link rel="preload" as="script" href="js/mates.js?v=91"><link rel="preload" as="script" href="js/cherche.js?v=91"><link rel="preload" as="script" href="js/messages.js?v=91"><link rel="preload" as="script" href="js/appels.js?v=91"><link rel="preload" as="script" href="js/medias.js?v=91"><link rel="preload" as="script" href="js/sessions-flammes.js?v=91"><link rel="preload" as="script" href="js/groupes.js?v=91"><link rel="preload" as="script" href="js/hype.js?v=91"><link rel="preload" as="script" href="js/communaute.js?v=91"><link rel="preload" as="script" href="js/pages-infos.js?v=91"><link rel="preload" as="script" href="js/firebase.js?v=91"><link rel="preload" as="script" href="js/demarrage.js?v=91">
+<link rel="preload" as="script" href="js/ouverture.js?v=92"><link rel="preload" as="script" href="js/base.js?v=92"><link rel="preload" as="script" href="js/navigation.js?v=92"><link rel="preload" as="script" href="js/coque.js?v=92"><link rel="preload" as="script" href="js/bannieres.js?v=92"><link rel="preload" as="script" href="js/pages.js?v=92"><link rel="preload" as="script" href="js/fiche.js?v=92"><link rel="preload" as="script" href="js/accueil.js?v=92"><link rel="preload" as="script" href="js/themes.js?v=92"><link rel="preload" as="script" href="js/boutique.js?v=92"><link rel="preload" as="script" href="js/appareil.js?v=92"><link rel="preload" as="script" href="js/apparence.js?v=92"><link rel="preload" as="script" href="js/connexion.js?v=92"><link rel="preload" as="script" href="js/mates.js?v=92"><link rel="preload" as="script" href="js/cherche.js?v=92"><link rel="preload" as="script" href="js/messages.js?v=92"><link rel="preload" as="script" href="js/appels.js?v=92"><link rel="preload" as="script" href="js/medias.js?v=92"><link rel="preload" as="script" href="js/sessions-flammes.js?v=92"><link rel="preload" as="script" href="js/groupes.js?v=92"><link rel="preload" as="script" href="js/hype.js?v=92"><link rel="preload" as="script" href="js/communaute.js?v=92"><link rel="preload" as="script" href="js/pages-infos.js?v=92"><link rel="preload" as="script" href="js/firebase.js?v=92"><link rel="preload" as="script" href="js/demarrage.js?v=92">
 <!-- L'écran d'ouverture : js/ouverture.js, chargé avant tout le reste, y dessine un des dix logos animés sur téléphone ou une des huit scènes sur ordinateur. Sans lui, le logo fixe reste affiché. -->
 <div id="splash" role="status" aria-live="polite">
   <svg class="sp-logo" viewBox="-23.5 -27 360 360" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" transform="translate(156.5 153) scale(.975) translate(-156.5 -153)" d="M 218.7417 19.1943 C 203.5353 13.5325, 185.6913 15.2392, 173.6353 23.5207 C 167.5507 27.8597, 163.1614 33.0621, 151.8856 49.9924 C 135.9535 73.5875, 134.6741 74.0035, 102.4917 64.5451 C 77.4312 57.3511, 70.4887 56.576, 56.632 59.7764 C 23.0082 67.6146, 1.117 109.1312, 15.8497 137.6134 C 21.7894 149.1256, 30.2827 155.4149, 56.3376 167.6864 C 78.0356 177.9043, 78.7212 179.9168, 69.4138 208.8377 C 62.2207 230.8965, 61.1296 236.3864, 61.9525 246.5611 C 65.1407 288.2389, 123.7862 304.662, 154.3929 272.4497 C 156.7857 269.9052, 163.0651 260.8289, 168.7115 251.849 C 184.8642 226.0718, 186.1936 225.5692, 213.1155 235.3391 C 239.7776 244.959, 248.046 246.0377, 262.6625 242.1212 C 294.5409 233.5062, 313.4107 190.8226, 296.6682 165.2215 C 290.841 156.3146, 284.1896 151.4351, 263.0282 140.4878 C 233.2529 125.26, 233.4493 125.7198, 246.1817 96.4668 C 253.9764 78.5659, 255.981 71.2939, 255.5874 62.1755 C 254.6772 43.7521, 240.6469 27.4534, 218.7417 19.1943 M 183.1581 102.2267 C 181.8885 103.2258, 178.1163 106.3595, 174.7172 109.2468 C 154.9462 125.8912, 141.3628 129.0185, 116.4219 122.8172 C 108.7401 120.9225, 106.8679 120.7653, 105.7081 122.1742 C 104.6349 123.633, 105.2875 124.7026, 111.7683 131.6775 C 129.8154 151.2191, 133.0998 162.9303, 128.1003 190.9898 C 125.5304 205.4409, 126.3964 205.9409, 137.6765 196.4032 C 158.5074 178.5231, 169.3856 175.6815, 197.2817 181.1641 C 211.223 184.017, 212.5426 182.9313, 205.2092 175.2333 C 183.7882 152.9355, 179.9878 140.118, 185.7971 111.2559 C 187.7624 101.6519, 186.9304 99.093, 183.1581 102.2267"/></svg>
   <div class="sp-ecran" id="sp-ecran" aria-hidden="true"></div>
   <div class="sp-txt"><p id="sp-tip"></p><p id="sp-msg">Chargement…</p></div>
 </div>
-<script src="js/ouverture.js?v=91"></script>
+<script src="js/ouverture.js?v=92"></script>
 <script>/* garde-fou (il ne dépend d'aucun fichier) : un fichier de js/ n'arrive pas, le navigateur est trop vieux pour le lire, ou rien n'a démarré au bout de 12 secondes → un message et un bouton, jamais une page vide.
    Chaque fichier est indispensable, sauf ouverture.js (le dessin de cet écran). Si le site finit par arriver, le message s'en va tout seul ; si le réseau revient, la page se recharge.
    tard : une seconde et demie après, une page restée vide compte aussi (elle peut l'être un court instant : redirection vers la connexion). */
@@ -4220,29 +4222,31 @@ addEventListener('online',function(){if(p)location.reload();});})();</script>
 
 <!-- v22 — Le code du site est dans js/ : ces fichiers sont chargés dans cet ordre et se partagent tout ce qu'ils déclarent.
      ?v=77 : à changer à chaque mise en ligne, avec V dans sw.js, pour que la page et son code aillent toujours ensemble. -->
-<script src="js/base.js?v=91"></script>
-<script src="js/navigation.js?v=91"></script>
-<script src="js/coque.js?v=91"></script>
-<script src="js/bannieres.js?v=91"></script>
-<script src="js/pages.js?v=91"></script>
-<script src="js/fiche.js?v=91"></script>
-<script src="js/accueil.js?v=91"></script>
-<script src="js/themes.js?v=91"></script>
-<script src="js/boutique.js?v=91"></script>
-<script src="js/appareil.js?v=91"></script>
-<script src="js/apparence.js?v=91"></script>
-<script src="js/connexion.js?v=91"></script>
-<script src="js/mates.js?v=91"></script>
-<script src="js/cherche.js?v=91"></script>
-<script src="js/messages.js?v=91"></script>
-<script src="js/appels.js?v=91"></script>
-<script src="js/medias.js?v=91"></script>
-<script src="js/sessions-flammes.js?v=91"></script>
-<script src="js/groupes.js?v=91"></script>
-<script src="js/hype.js?v=91"></script>
-<script src="js/communaute.js?v=91"></script>
-<script src="js/pages-infos.js?v=91"></script>
-<script src="js/firebase.js?v=91"></script>
-<script src="js/demarrage.js?v=91"></script>
+<script src="js/base.js?v=92"></script>
+<script src="js/navigation.js?v=92"></script>
+<script src="js/coque.js?v=92"></script>
+<script src="js/bannieres.js?v=92"></script>
+<script src="js/pages.js?v=92"></script>
+<script src="js/fiche.js?v=92"></script>
+<script src="js/accueil.js?v=92"></script>
+<script src="js/themes.js?v=92"></script>
+<script src="js/boutique.js?v=92"></script>
+<script src="js/appareil.js?v=92"></script>
+<script src="js/apparence.js?v=92"></script>
+<script src="js/connexion.js?v=92"></script>
+<script src="js/mates.js?v=92"></script>
+<script src="js/cherche.js?v=92"></script>
+<script src="js/messages.js?v=92"></script>
+<script src="js/appels.js?v=92"></script>
+<script src="js/medias.js?v=92"></script>
+<script src="js/sessions-flammes.js?v=92"></script>
+<script src="js/groupes.js?v=92"></script>
+<script src="js/hype.js?v=92"></script>
+<script src="js/communaute.js?v=92"></script>
+<script src="js/pages-infos.js?v=92"></script>
+<script src="js/firebase.js?v=92"></script>
+<script>/* v92 — Dans l'appli Windows seulement : l'onglet « Jeux » et ce qui la relie au site (pc/appli.js). Un navigateur ne demande jamais ces deux fichiers. */
+if(window.COOPO_PC)document.write('<link rel="stylesheet" href="pc/appli.css?v=92"><script src="pc/appli.js?v=92"><\/script>');</script>
+<script src="js/demarrage.js?v=92"></script>
 </body>
 </html>

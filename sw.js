@@ -6,7 +6,7 @@
    - Firebase, Google, CinetPay et les polices ne sont jamais mis en cache ici. */
 // v22 — Le code du site est dans js/ : à chaque mise en ligne, changer V ici ET le ?v= des balises <script> d'index.html (même nombre).
 // Ainsi une page est toujours servie avec le code de sa version (jamais une page neuve avec un vieux fichier gardé en cache).
-const V = 91;
+const V = 92;
 const CACHE = 'coopo-v' + V;
 const PLAQUES = 'coopo-plaques-1';   // v75 — les images des plaques, (v83) des bannières et (v90) des thèmes : gardées d'une version à l'autre, pour ne pas les retélécharger à chaque mise en ligne
 const WAIT_MS = 3000;
@@ -14,9 +14,13 @@ const JS = ['ouverture', 'base', 'navigation', 'coque', 'bannieres', 'pages', 'f
 const ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'badge-96.png', 'favicon-32.png', 'coopo.svg', 'logo.svg'].map(n => './icons/v4/' + n);
 const SHELL = ['./', './index.html', './manifest.webmanifest', ...ICONS, ...JS.map(n => './js/' + n + '.js?v=' + V)];
 
+// v92 — L'appli Windows a deux fichiers de plus (pc/appli.js et .css). Un navigateur ne les demande jamais : on ne les prépare que si la version d'avant les avait déjà gardés.
+const APPLI = ['./pc/appli.css?v=' + V, './pc/appli.js?v=' + V];
+const dansAppli = async () => { try { for (const k of await caches.keys()) if ((await (await caches.open(k)).keys()).some(r => r.url.includes('/pc/appli.js'))) return true; } catch (err) {} return false; };
+
 self.addEventListener('install', e => {
   // { cache: 'reload' } : à chaque nouvelle version, ces fichiers sont redemandés au serveur (jamais une vieille copie gardée par le navigateur)
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(async c => c.addAll([...SHELL, ...(await dansAppli() ? APPLI : [])].map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -30,6 +34,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;          // services externes : pas de cache
+  const pc = url.pathname.startsWith(new URL('./pc/', self.registration.scope).pathname);   // v92 — la page de téléchargement et l'appli Windows
+  if (pc && !/\/appli\.(js|css)$|\/jeux\//.test(url.pathname)) return;                  // cette page n'est pas Coopô : elle ne doit jamais prendre sa place dans le cache
   if (req.mode === 'navigate') {
     // Un lancement normal utilise le lot déjà installé. Les liens
     // avec paramètres gardent la priorité au réseau. Ne jamais mélanger deux versions ici.
@@ -56,9 +62,9 @@ self.addEventListener('fetch', e => {
     e.waitUntil(net.then(() => saved, () => {}));           // la mise à jour du cache se termine même si la page est déjà affichée
     return;
   }
-  if (/\/(plaques|bannieres|themes)\//.test(url.pathname)) {       // plaques, bannières et thèmes : chargés quand on en voit un, puis gardés (un dessin qui change change aussi son « ?v= »)
+  if (pc || /\/(plaques|bannieres|themes)\//.test(url.pathname)) {   // plaques, bannières, thèmes, décors des jeux : chargés quand on en voit un, puis gardés (un dessin qui change change aussi son « ?v= »)
     e.respondWith((async () => {
-      let c = null; try { c = await caches.open(PLAQUES); const hit = await c.match(req); if (hit) return hit; } catch (err) {}
+      let c = null; try { c = await caches.open(/\/appli\./.test(url.pathname) ? CACHE : PLAQUES); const hit = await c.match(req); if (hit) return hit; } catch (err) {}
       const res = await fetch(req); if (c && res.ok) e.waitUntil(c.put(req, res.clone()).catch(() => {}));
       return res;
     })());
